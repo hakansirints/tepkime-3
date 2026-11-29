@@ -77,6 +77,9 @@
 
 /* Side panel (wide screens): the opened card docks at the right, the beakers stay in view. */
 #app[data-screen="lab"] .observation-card.is-side { position:fixed!important; top:var(--lab-card-top,var(--lab-top))!important; right:var(--experiment-edge,18px)!important; left:auto!important; bottom:auto!important; width:min(460px,36vw)!important; max-width:none!important; height:auto!important; max-height:calc(100dvh - var(--lab-card-top,var(--lab-top)) - 66px)!important; margin:0!important; transform:none!important; overflow:hidden; z-index:9; }
+/* Desktop: nothing happens at the emptied second beaker after the pour, so the card may
+   extend over it (js/lab-scene.js frames only the first beaker while this card is open). */
+@media (min-width:1024px) { #app[data-screen="lab"] .observation-card.is-side { width:min(620px,48vw)!important; } }
 #app .observation-card.is-side > .learning-card-header { grid-template-columns:minmax(0,1fr)!important; gap:8px; padding-right:132px; }
 #app .observation-card.is-side .prediction-heading { flex-wrap:wrap; }
 /* The pair is already named on the live data card at the left. */

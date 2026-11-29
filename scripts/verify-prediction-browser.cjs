@@ -197,8 +197,8 @@ const output=path.join(os.tmpdir(),'tepkime-prediction-qa');fs.mkdirSync(output,
      assert(compact.height<=60&&compact.x>=0&&compact.x+compact.width<=width+1&&compact.y>=0,JSON.stringify({width,height,original,compact}));
     assert(await panel.isHidden());assert(await card.locator('.prediction-pair').isHidden());assert(await card.locator('footer').isHidden());
     await liveData();
-    assert.equal(await page.locator('#benchDock [data-experiment-value="volume"]').textContent(),(await page.evaluate(()=>2*MebiExperiment.defaults.solutionMl))+' mL');
-    assert.equal(await page.locator('#benchDock [data-experiment-value="remainingMl"]').textContent(),'0 mL');
+    assert.equal(await page.locator('#benchDock [data-experiment-value="volume"]').textContent(),(await page.evaluate(()=>2*MebiExperiment.defaults.solutionMl)).toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1})+' mL');
+    assert.equal(await page.locator('#benchDock [data-experiment-value="remainingMl"]').textContent(),'0,0 mL');
     assert.equal(await page.locator('#benchDock details').count(),0);
     assert.equal(await page.locator('#benchDock [data-experiment-value="concentration1"]').textContent(),'0,050');
     await liveData();

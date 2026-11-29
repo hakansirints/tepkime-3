@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 window.THREE = THREE;
 globalThis.THREE = THREE;
-import { OrbitControls } from './vendor/three/OrbitControls.js?v=7e1c2026b129';
-import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=7e1c2026b129';
-import { createPowderMotion } from './powder-motion.js?v=7e1c2026b129';
-import { createLiquidSurface } from './liquid-surface.js?v=7e1c2026b129';
-import { createPourStream } from './pour-stream.js?v=7e1c2026b129';
-import { createPowderPour } from './powder-pour.js?v=7e1c2026b129';
-import { createGasEmitter } from './gas-emitter.js?v=7e1c2026b129';
-import { createPrecipitate } from './precipitate.js?v=7e1c2026b129';
-import { createColorField } from './color-field.js?v=7e1c2026b129';
+import { OrbitControls } from './vendor/three/OrbitControls.js?v=e28641984973';
+import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=e28641984973';
+import { createPowderMotion } from './powder-motion.js?v=e28641984973';
+import { createLiquidSurface } from './liquid-surface.js?v=e28641984973';
+import { createPourStream } from './pour-stream.js?v=e28641984973';
+import { createPowderPour } from './powder-pour.js?v=e28641984973';
+import { createGasEmitter } from './gas-emitter.js?v=e28641984973';
+import { createPrecipitate } from './precipitate.js?v=e28641984973';
+import { createColorField } from './color-field.js?v=e28641984973';
 
 function dismissLabLoader() {
   const loader = document.getElementById('mebiLabLoader');
@@ -329,7 +329,7 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
   let particleLoadError = false;
   function ensureParticleLayer() {
     if (particleLayer || particleLoading || particleLoadError) return;
-    particleLoading = import('./beaker-particles.js?v=7e1c2026b129').then(module => {
+    particleLoading = import('./beaker-particles.js?v=e28641984973').then(module => {
       particleLayer = module.createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature});
       particleLayer.sync(state);resize();renderFrame();
     }).catch(error => {
@@ -346,6 +346,10 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
   let motionAt = performance.now();
   let completionQueued = false;
   let previousFlow = 0;
+  // Camera choreography of a pour: desk view while the beaker moves, then the
+  // "Beherleri Merkeze Al" framing once it is back in place after a full transfer.
+  let pourCamera = false;
+  const SIDE_CARD_WIDE = 1024; // matches the wide side-card rule in css/floating-cards.css
   let reactionStarted = 0;
   let temperature = 22;
   let drag = null;
@@ -460,7 +464,10 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
         rect.bottom = Math.min(rect.bottom, dockTop + 14);
       }
     }
-    const points = [...vesselCorners(main),...vesselCorners(secondary)];
+    // With the wide desktop observation card open, the emptied second beaker may sit behind
+    // the card: only the beaker holding the mixture has to stay in view.
+    const sideCardOnly = !state?.particleInspection && innerWidth >= SIDE_CARD_WIDE && !!document.querySelector('#app .observation-card.is-side');
+    const points = sideCardOnly ? vesselCorners(main) : [...vesselCorners(main),...vesselCorners(secondary)];
     const hideTherm = !!(state?.particleInspection && ['model', 'card'].includes(state.particleInspection.returnScreen));
     if (thermometer.visible && !hideTherm) {
       const box = new THREE.Box3().setFromObject(thermometer);
@@ -930,6 +937,15 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
       }
     }
     const pouring = !!experiment && experiment.mode !== 'idle' && state.screen === 'lab';
+    const replaying = !!(state?.particleInspection || state?.explanationReview);
+    if (pouring && !pourCamera) {
+      pourCamera = true;
+      if (!replaying) { setView('desk'); state.labView = 'desk'; }
+    } else if (!pouring && pourCamera) {
+      pourCamera = false;
+      // Partial pours keep the desk view; a finished transfer frames both beakers.
+      if (!replaying && state.screen === 'lab' && experiment && experiment.transfer >= 1) centerBeakers();
+    }
     const progress = pouring ? experiment.path : 0;
     const reactionProgress = state?.particleInspection && state.particleReplayProgress != null ? state.particleReplayProgress : state?.explanationReview ? state.explanationReplayProgress || 0 : reacting ? (step === 'pouring' ? THREE.MathUtils.clamp((transfer - 0.03) / 0.82, 0, 1) : THREE.MathUtils.clamp((performance.now() - reactionStarted) / 1200, 0, 1)) : 0;
     const fill1 = updateFilling(main, r1, 0, time);
@@ -1144,21 +1160,32 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
       timeScaleLabel = document.createElement('div');
       timeScaleLabel.className = 'lab-time-scale';
       timeScaleLabel.setAttribute('role', 'status');
-      timeScaleLabel.style.cssText = 'position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;pointer-events:none;' +
-        'padding:4px 10px;border-radius:999px;background:rgba(15,23,42,.72);color:#f8fafc;font:600 12px/1.4 system-ui,sans-serif;' +
-        'letter-spacing:.01em;white-space:nowrap;display:none';
       if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
       host.appendChild(timeScaleLabel);
     }
     const busy = snap && transfer > .03 && /^(pouring|reacting|observed)$/.test(step) &&
       ((snap.gas && snap.gas.active && snap.gas.slow) || (snap.ppt && snap.ppt.suspended > snap.ppt.visible * .03 && snap.ppt.visible > .01));
     const parts = [];
-    if (busy && snap.timeScale > 1) parts.push('⏩ Zaman ×' + snap.timeScale + ' hızlandırıldı');
+    if (busy && snap.timeScale > 1) parts.push('×' + snap.timeScale + ' hızlı');
     const spec = snap && snap.condition && window.MebiStoichiometry.conditionSpec(snap.key, snap.condition);
     if (spec && spec.molarity && Object.keys(spec.molarity).length && transfer > .03) parts.push('Sanal koşul: ' + spec.short);
-    const text = parts.join(' · ');
-    if (timeScaleLabel.textContent !== text) timeScaleLabel.textContent = text;
-    timeScaleLabel.style.display = text && state.screen === 'lab' ? 'block' : 'none';
+    const text = parts.join(' · '), label = busy && snap.timeScale > 1 ? 'Zaman ' + snap.timeScale + ' kat hızlandırıldı' : text;
+    if (timeScaleLabel.textContent !== text) { timeScaleLabel.textContent = text; timeScaleLabel.setAttribute('aria-label', label); timeScaleLabel.title = label; }
+    const visible = !!text && state.screen === 'lab';
+    timeScaleLabel.hidden = !visible;
+    if (visible) placeTimeScaleLabel(host);
+  }
+  // Minimal pill right under the reacting (first) beaker, following the camera.
+  const timeScaleAnchor = new THREE.Vector3();
+  function placeTimeScaleLabel(host) {
+    main.group.updateMatrixWorld();
+    timeScaleAnchor.set(0, 0, main.radius); main.group.localToWorld(timeScaleAnchor).project(camera);
+    const canvas = renderer.domElement.getBoundingClientRect(), box = host.getBoundingClientRect();
+    const x = canvas.left - box.left + (timeScaleAnchor.x + 1) / 2 * canvas.width;
+    const y = canvas.top - box.top + (1 - timeScaleAnchor.y) / 2 * canvas.height + 10;
+    const half = timeScaleLabel.offsetWidth / 2, left = Math.max(half + 8, Math.min(box.width - half - 8, x)), top = Math.max(8, Math.min(box.height - timeScaleLabel.offsetHeight - 8, y));
+    const value = Math.round(left) + 'px,' + Math.round(top) + 'px';
+    if (timeScaleLabel.dataset.at !== value) { timeScaleLabel.dataset.at = value; timeScaleLabel.style.transform = 'translate(' + Math.round(left) + 'px,' + Math.round(top) + 'px) translateX(-50%)'; }
   }
   function renderFrame() {
     const time = clock.getElapsedTime();

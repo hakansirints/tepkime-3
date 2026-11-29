@@ -214,7 +214,7 @@
     var a = window.MebiData.getReagent(state.selectedSlot1), b = window.MebiData.getReagent(state.selectedSlot2), q = quantities(state), t = temperature(state);
     var m1 = initialAmount(a).solidGrams, m2 = initialAmount(b).solidGrams, massScale = m1 + m2;
     var initialKey = a.solid ? 'initialGrams' : 'initialMl', sourceKey = b.solid ? 'remainingGrams' : 'remainingMl', movedKey = b.solid ? 'transferredGrams' : 'transferredMl';
-    var initialUnit = a.solid ? 'g' : 'mL', sourceUnit = b.solid ? 'g' : 'mL', digits = function(solid) { return solid ? 3 : undefined; };
+    var initialUnit = a.solid ? 'g' : 'mL', sourceUnit = b.solid ? 'g' : 'mL', digits = function(solid) { return solid ? 3 : 1; }; // fixed decimals: live values keep a constant width
     var finished = state.labStep === 'observed', ts = temperatureScale(t);
     var mixtureValue = !a.solid || !b.solid ? 'volume' : 'inputGrams', mixtureUnit = mixtureValue === 'volume' ? 'mL' : 'g';
     var conc = (!a.solid || !b.solid) ? '<span class="experiment-concentrations" aria-label="Giriş Esaslı Nominal Derişim">' + (!a.solid ? '<span data-experiment-value="concentration1">' + (q.concentration1 == null ? '—' : number(q.concentration1,3)) + '</span>' : '') + (!a.solid && !b.solid ? ' / ' : '') + (!b.solid ? '<span data-experiment-value="concentration2">' + (q.concentration2 == null ? '—' : number(q.concentration2,3)) + '</span>' : '') + ' M</span>' : '';
@@ -387,7 +387,7 @@
       var el = document.querySelector('[data-experiment-value="' + key + '"]');
       if (!el) return;
       // Transferred amounts share the unit printed after the remaining amount ("0,600 / 0,400 g").
-      var text = /[Cc]oncentration/.test(key) ? (q[key] == null ? '—' : number(q[key],3)) : /^transferred/.test(key) ? number(q[key],/Grams/.test(key) ? 3 : undefined) : /Grams/.test(key) ? number(q[key],3) + ' g' : number(q[key]) + ' mL';
+      var text = /[Cc]oncentration/.test(key) ? (q[key] == null ? '—' : number(q[key],3)) : /^transferred/.test(key) ? number(q[key],/Grams/.test(key) ? 3 : 1) : /Grams/.test(key) ? number(q[key],3) + ' g' : number(q[key],1) + ' mL';
       if (el.textContent !== text) el.textContent = text;
     });
     var statusEl = document.querySelector('[data-experiment-status]'), statusLabel = statusText(state);

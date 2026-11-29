@@ -162,6 +162,7 @@ const OUT_DIR = path.resolve('C:/Users/hakan/.gemini/antigravity/brain/5a4a6705-
     await page.selectOption('select[data-model-species="NH3"]', 'reactant');
     await page.selectOption('select[data-model-species="NH4"]', 'other');
     await page.selectOption('select[data-model-species="H2O"]', 'water');
+    await page.selectOption('select[data-model-species="H2O_solvent"]', 'solvent');
     await page.waitForTimeout(300);
 
     // Check S.collection before equation: should be 0!

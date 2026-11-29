@@ -1486,14 +1486,14 @@ html, body {
 /* ----------------- 3. DENEY TEZGAHI VE SİMÜLASYON (GERÇEK LABORATUVAR MASASI) ----------------- */
 .lab-bench {
   background-color: #0b0f19;
-  background-image: url('../image/deney-masa.jpg?v=7e1c2026b129');
+  background-image: url('../image/deney-masa.jpg?v=e28641984973');
   background-image: -webkit-image-set(
-    url('../image/deney-masa.webp?v=7e1c2026b129') 1x,
-    url('../image/deney-masa.jpg?v=7e1c2026b129') 1x
+    url('../image/deney-masa.webp?v=e28641984973') 1x,
+    url('../image/deney-masa.jpg?v=e28641984973') 1x
   );
   background-image: image-set(
-    url('../image/deney-masa.webp?v=7e1c2026b129') type('image/webp'),
-    url('../image/deney-masa.jpg?v=7e1c2026b129') type('image/jpeg')
+    url('../image/deney-masa.webp?v=e28641984973') type('image/webp'),
+    url('../image/deney-masa.jpg?v=e28641984973') type('image/jpeg')
   );
   background-size: cover;
   background-position: center bottom;
@@ -4309,3 +4309,7 @@ body.mebi-mobile-landscape .arena-menu-mint-16-9 .arena-mint-reset-link {
   background: #2a333f;
 }
 
+
+/* Time-compression pill: minimal, thin frame, right under the reacting beaker (lab-scene.js). */
+.lab-time-scale { position:absolute; left:0; top:0; z-index:5; pointer-events:none; padding:2px 10px; border:1px solid rgba(248,250,252,.55); border-radius:999px; background:rgba(15,23,42,.16); color:#f8fafc; font:600 11px/1.5 system-ui,sans-serif; letter-spacing:.02em; white-space:nowrap; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); text-shadow:0 1px 2px rgba(15,23,42,.35); }
+.lab-time-scale[hidden] { display:none; }

@@ -1377,17 +1377,8 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 
 .beaker-particle-key {
-  cursor: pointer !important;
-  transition: background-color 0.2s, box-shadow 0.2s, transform 0.15s !important;
   border-radius: 8px !important;
   padding: 3px 5px !important;
-}
-
-.beaker-particle-key:hover,
-.beaker-particle-key.is-glowing {
-  background: rgba(56, 189, 248, 0.22) !important;
-  box-shadow: 0 0 12px rgba(56, 189, 248, 0.5) !important;
-  transform: scale(1.05) !important;
 }
 
 /* Buton etiketleri tamamen büyük yerine kelimelerin ilk harfleri büyük, diğerleri küçük */

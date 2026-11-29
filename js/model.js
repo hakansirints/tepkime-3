@@ -3,7 +3,7 @@
   'use strict';
   var KEY='tepkime_arenasi_particle_models_v1';
   var roles=[
-    ['reactant','Tepkimeye katılan'],
+    ['reactant','Tepkimeye katılan (bir bölümü artabilir)'],
     ['solid','Oluşan çökelti / katı'],
     ['gas','Oluşan gaz'],
     ['water','Oluşan su'],
@@ -13,6 +13,19 @@
     ['catalyst','Katalizör (korunan tür)'],
     ['unchanged','Diğer değişmeden kalan']
   ];
+
+  // "Diğer değişmeden kalan" is offered only where the selected net reaction has such a species.
+  function roleOptions(model){
+    var needed = !!(model && model.species && model.species.some(function(p){ return p.role === 'unchanged'; }));
+    return roles.filter(function(r){ return r[0] !== 'unchanged' || needed; });
+  }
+
+  // The net reaction (and virtual condition) the roles are judged against.
+  function netReactionHTML(model){
+    if (!model || !model.equation) return '';
+    return '<p class="model-net-reaction"><span class="model-net-reaction-label">Roller bu net tepkimeye göre' +
+      (model.conditionLabel ? ' · ' + esc(model.conditionLabel) : '') + ':</span> <strong>' + esc(model.equation.equation) + '</strong></p>';
+  }
 
   function esc(v){
     return String(v==null?'':v).replace(/[&<>"']/g,function(c){
@@ -36,7 +49,9 @@
   function get(state){
     var id = state.observation && state.observation.record && state.observation.record.id;
     var pair = [state.selectedSlot1, state.selectedSlot2].join('|');
-    if (!state.particleModel || state.particleModel.observationId !== id || state.particleModel.pair !== pair) {
+    // Roles are judged against the net reaction of the chosen condition: keep them per condition.
+    var condition = (window.MebiData && window.MebiData.reactionCondition ? window.MebiData.reactionCondition(state.selectedSlot1, state.selectedSlot2) : null) || null;
+    if (!state.particleModel || state.particleModel.observationId !== id || state.particleModel.pair !== pair || state.particleModel.condition !== condition) {
       var saved;
       try { saved = entries()[id]; } catch(e){}
       var legacy = window.MebiExplanation.get(state).legacyAssignments || {};
@@ -44,6 +59,7 @@
         version: 1,
         observationId: id,
         pair: pair,
+        condition: condition,
         subView: 'relationships',
         assignments: {},
         equationDraft: { reactants: [], products: [] },
@@ -54,8 +70,8 @@
         error: false,
         storageError: false
       };
-      var source = saved && saved.version === 1 && saved.pair === pair ? saved : null;
-      var assignments = source ? source.assignments : legacy;
+      var source = saved && saved.version === 1 && saved.pair === pair && (saved.condition || null) === condition ? saved : null;
+      var assignments = source ? source.assignments : saved && saved.pair === pair ? {} : legacy;
       if (assignments && typeof assignments === 'object') {
         Object.keys(assignments).forEach(function(kind){
           if (roles.some(function(r){ return r[0] === assignments[kind]; })) {
@@ -84,6 +100,7 @@
         version: 1,
         observationId: draft.observationId,
         pair: draft.pair,
+        condition: draft.condition || null,
         subView: draft.subView || 'relationships',
         assignments: draft.assignments,
         revisions: draft.revisions,
@@ -110,8 +127,8 @@
     var model = data(state), draft = get(state);
     return {
       ready: !!model,
-      missing: model ? model.species.filter(function(p){ return !roles.some(function(r){ return r[0] === draft.assignments[p.kind]; }); }) : [],
-      different: model ? model.species.filter(function(p){ return draft.assignments[p.kind] && draft.assignments[p.kind] !== p.role; }) : []
+      missing: model ? model.species.filter(function(p){ return !roles.some(function(r){ return r[0] === draft.assignments[p.key||p.kind]; }); }) : [],
+      different: model ? model.species.filter(function(p){ return draft.assignments[p.key||p.kind] && draft.assignments[p.key||p.kind] !== p.role; }) : []
     };
   }
 
@@ -133,16 +150,47 @@
     if (feedbackEl) feedbackEl.classList.toggle('is-error', draft.subView === 'equation' ? !!draft.storageError : draft.error);
   }
 
+  function speciesName(p){ return p.label + (p.caption ? ' (' + p.caption + ')' : ''); }
+
+  // Role feedback that names the usual confusions: a partly left-over reactant is not a
+  // spectator; a catalyst is not a spectator; solvent water differs from reacting water.
+  function differenceMessage(model, draft, different){
+    var rest = [];
+    var hints = different.map(function(p){
+      var hint = roleHint(p, draft.assignments[p.key||p.kind]);
+      if (!hint) rest.push(p);
+      return hint;
+    }).filter(Boolean);
+    return hints.concat(rest.length ? [rest.map(speciesName).join(', ') + ' için seçtiğin rolleri yeniden incele.'] : []).join(' ');
+  }
+
+  function roleHint(p, chosen){
+    return (function(){
+      if (p.role === 'reactant' && chosen === 'spectator') return speciesName(p) + ' net tepkimeye girdi' + (p.partial ? '; bir bölümünün artması onu seyirci yapmaz' : '') + '.';
+      if (p.role === 'catalyst' && chosen === 'spectator') return speciesName(p) + ' tepkimeyi hızlandırıp sonunda korunur; bu katalizördür, seyirci iyon değil.';
+      if (p.role === 'spectator' && chosen === 'reactant') return speciesName(p) + ' seçilen net tepkimede yer almaz; değişmeden çözeltide kalır.';
+      if (p.key === 'H2O_solvent') return 'Çözücü su ile net tepkimedeki suyu ayrı düşün: ' + speciesName(p) + ' ortamı oluşturur.';
+      if (p.kind === 'H2O' && chosen === 'solvent') return speciesName(p) + ' bu net tepkimede ' + (p.role === 'reactant' ? 'tepken' : 'ürün') + ' olarak yer alır; çözücü su ayrı kartta.';
+      return '';
+    })();
+  }
+
+  function limitingMessage(model){
+    var l = model && model.limiting;
+    if (!l) return '';
+    return ' Sınırlayıcı tepken: ' + l.reagent + ' (' + l.exhausted.join(', ') + ' tükendi); ' + l.leftover.join(', ') + ' tepkimeye girdi ama bir bölümü arttı.';
+  }
+
   function check(state){
-    var result = validate(state), draft = get(state);
+    var result = validate(state), draft = get(state), model = data(state);
     draft.error = !result.ready || !!(result.missing.length || result.different.length);
     draft.message = !result.ready
       ? 'Tanecik modeli hazırlanıyor…'
       : result.missing.length
         ? 'Henüz rol vermediğin ' + result.missing.length + ' tanecik var.'
         : result.different.length
-          ? result.different.map(function(p){ return p.label; }).join(', ') + ' için seçtiğin rolleri yeniden incele.'
-          : 'Tanecik rollerin bu öğretim modeliyle uyumlu. Modelini kaydedebilirsin.';
+          ? differenceMessage(model, draft, result.different)
+          : 'Tanecik rollerin bu öğretim modeliyle uyumlu.' + limitingMessage(model) + ' Modelini kaydedebilirsin.';
     status(state);
     return !draft.error;
   }
@@ -166,7 +214,7 @@
 
   function assign(state, kind, value){
     var model = data(state);
-    if (!canEnter(state) || !model || !model.species.some(function(p){ return p.kind === kind; }) || (value && !roles.some(function(r){ return r[0] === value; }))) return false;
+    if (!canEnter(state) || !model || !model.species.some(function(p){ return (p.key||p.kind) === kind; }) || (value && !roles.some(function(r){ return r[0] === value; }))) return false;
     var draft = get(state);
     draft.assignments[kind] = value;
     draft.message = '';
@@ -185,12 +233,18 @@
     return false;
   }
 
+  // Two water cards (solvent / reacting) are told apart by a short caption under the formula.
+  function caption(p){ return p.caption ? '<small class="species-card-caption">' + esc(p.caption) + '</small>' : ''; }
+
   function badge(p){
     var tooLong = isSpeciesFormulaTooLong(p);
     if (tooLong) {
-      return '<div class="species-card-visual is-formula-only" title="' + esc(p.label) + '">' +
+      // Complex ions: geometry and, for copper, that the short formula is a high-school abbreviation.
+      var info = window.MebiExplanationModel && window.MebiExplanationModel.complexInfo ? window.MebiExplanationModel.complexInfo(p.kind) : null;
+      var note = info ? '<small class="species-card-complex-note">' + esc(info.geometry) + (info.full ? '<br>' + esc(info.abbreviation) + ': ' + esc(info.full) : '') + '</small>' : '';
+      return '<div class="species-card-visual is-formula-only" title="' + esc(p.label) + (info && info.full ? ' · ' + esc(info.abbreviation) + ', ayrıntılı yapı ' + esc(info.full) : '') + '">' +
         '<div class="species-card-symbol">' +
-          '<strong>' + esc(p.label) + '</strong>' +
+          '<strong>' + esc(p.label) + '</strong>' + note +
         '</div>' +
       '</div>';
     }
@@ -204,7 +258,7 @@
           '<path d="M6 10h8M10 6l4 4-4 4"/>' +
         '</svg>' +
       '</div>' +
-      '<div class="species-card-model" title="' + esc(p.label) + ' tanecik modeli">' +
+      '<div class="species-card-model" title="' + esc(p.label) + (window.MebiExplanationModel && window.MebiExplanationModel.isLattice && window.MebiExplanationModel.isLattice(p.kind) ? ' örgü kesiti · temsili, ölçekli değildir' : ' tanecik modeli') + '">' +
         thumb +
       '</div>' +
     '</div>';
@@ -481,33 +535,71 @@
     };
   }
 
+  /* ----------------- DOES THE EQUATION SHOW THE SELECTED REACTION? -----------------
+     Conservation alone is not enough: "NH₃ → NH₃", a reversed equation, a catalyst on both
+     sides or doubled coefficients all conserve atoms and charge. The draft's net change of
+     every species (right − left) must be a positive multiple of the selected condition's net
+     reaction, with no species on both sides, no spectator, no catalyst and lowest coefficients. */
+  function gcd(a, b){ a = Math.abs(a); b = Math.abs(b); while (b) { var t = b; b = a % b; a = t; } return a; }
+
+  var VERDICT = {
+    incomplete: 'Denklem henüz tamamlanmadı. Katılanlar ve ürünler tarafına türleri ekle.',
+    atoms: 'Toplam elektriksel yük korunuyor (+ / -); ancak atom sayıları henüz eşit değil. Katsayıları düzenleyin.',
+    charge: 'Atom sayıları eşit; ancak toplam elektriksel yük korunmuyor. İyon yüklerini kontrol edin.',
+    both: 'Denklemde atom sayıları veya elektriksel yükler henüz eşit değil. Katsayıları düzenleyin.',
+    spectator: 'Atom sayıları ve yükler korunuyor; ancak net tepkime denkleminde seyirci iyonlar yer almaz. Seyirci iyonları denklem taslağından çıkarın.',
+    reversed: 'Atom ve yük korunuyor; ancak tepkenlerle ürünler yer değiştirmiş. Hangi türlerin harcandığını, hangilerinin oluştuğunu gözden geçir.',
+    mismatch: 'Atom ve yük korunuyor; ancak seçilen maddelerin tepkimesi gösterilmiyor. Tepkenleri ve ürünleri gözden geçir.',
+    simplify: 'Tepkime doğru gösteriliyor; ancak katsayılar sade değil. Tüm katsayıları ortak bölenlerine bölerek en küçük tam sayılara sadeleştir.',
+    ok: 'Tebrikler! Atom sayıları ve toplam elektriksel yük tam olarak korunuyor. Denkleminiz denkleştirildi ve seçilen tepkimeyi gösteriyor.'
+  };
+
+  function equationVerdict(state) {
+    var cons = calculateConservation(state), draft = get(state), model = data(state);
+    var eq = draft.equationDraft || { reactants: [], products: [] };
+    var left = eq.reactants || [], right = eq.products || [];
+    var name = function(kind){ return (window.MebiExplanationModel && window.MebiExplanationModel.symbol && window.MebiExplanationModel.symbol(kind)) || kind; };
+    var coeff = function(t){ return Math.max(1, parseInt(t.coeff, 10) || 1); };
+    var verdict = function(code, extra){ return { code: code, ok: code === 'ok', message: extra || VERDICT[code], cons: cons, reaction: code === 'ok' || code === 'simplify' }; };
+    if (!cons.isComplete) return verdict('incomplete');
+    if (!cons.allAtomsEqual || !cons.chargeEqual) return verdict(cons.chargeEqual ? 'atoms' : cons.allAtomsEqual ? 'charge' : 'both');
+    var kinds = left.concat(right).map(function(t){ return t.kind; });
+    if (model && model.species && kinds.some(function(k){ return model.species.some(function(p){ return p.kind === k && p.role === 'spectator'; }); })) return verdict('spectator');
+    var recipe = model && model.model && model.model.recipe;
+    if (!recipe) return verdict('ok');
+    if (recipe.catalyst && kinds.indexOf(recipe.catalyst) >= 0) {
+      return verdict('catalyst', 'Atom ve yük korunuyor; ancak ' + name(recipe.catalyst) + ' katalizördür: tepkimeyi hızlandırır ama harcanmaz, net denkleme yazılmaz.');
+    }
+    var twice = left.map(function(t){ return t.kind; }).filter(function(k){ return right.some(function(t){ return t.kind === k; }); });
+    if (twice.length) {
+      return verdict('twice', 'Atom ve yük korunuyor; ancak ' + twice.map(name).join(', ') + ' iki tarafta da yer alıyor. Net denklem yalnızca harcanan ve oluşan türleri gösterir.');
+    }
+    var drawn = {}, expected = {};
+    left.forEach(function(t){ drawn[t.kind] = (drawn[t.kind] || 0) - coeff(t); });
+    right.forEach(function(t){ drawn[t.kind] = (drawn[t.kind] || 0) + coeff(t); });
+    Object.keys(recipe.consume || {}).forEach(function(k){ expected[k] = (expected[k] || 0) - recipe.consume[k]; });
+    (recipe.produce || []).forEach(function(e){ expected[e[0]] = (expected[e[0]] || 0) + e[1]; });
+    var all = Object.keys(drawn).concat(Object.keys(expected)).filter(function(k, i, a){ return a.indexOf(k) === i && ((drawn[k] || 0) !== 0 || (expected[k] || 0) !== 0); });
+    if (!all.length || all.some(function(k){ return !drawn[k] || !expected[k]; })) return verdict('mismatch');
+    var ratio = drawn[all[0]] / expected[all[0]];
+    if (all.some(function(k){ return Math.abs(drawn[k] / expected[k] - ratio) > 1e-9; })) return verdict('mismatch');
+    if (ratio < 0) return verdict('reversed');
+    var common = left.concat(right).reduce(function(g, t){ return gcd(g, coeff(t)); }, 0);
+    return verdict(common > 1 ? 'simplify' : 'ok');
+  }
+
   /* ----------------- EQUATION ACTIONS ----------------- */
   function checkAutoCelebration(state) {
     if (window.MebiNonReaction && window.MebiNonReaction.scenario(state)) return;
-    var cons = calculateConservation(state);
-    var draft = get(state);
-    var model = data(state);
-    if (cons.isBalanced) {
-      var hasSpectator = false;
-      if (model && model.species && draft.equationDraft) {
-        var allTerms = (draft.equationDraft.reactants || []).concat(draft.equationDraft.products || []);
-        hasSpectator = allTerms.some(function(t){
-          return model.species.some(function(p){
-            return p.kind === t.kind && p.role === 'spectator';
-          });
-        });
-      }
-      if (!hasSpectator) {
-        // Do NOT auto open modal when balanced by coefficient/term editing.
-        // Modal opens strictly when clicking "Denklemi Kontrol Et"!
-        draft.showBalancedModal = false;
-        draft.equationFeedback = {
-          message: 'Tebrikler! Atom sayıları ve toplam elektriksel yük tam olarak korunuyor. Denkleminiz denkleştirildi.',
-          error: false
-        };
-        draft.error = false;
-        return;
-      }
+    var v = equationVerdict(state), draft = get(state);
+    if (v.cons.isBalanced) {
+      // Do NOT auto open modal when balanced by coefficient/term editing.
+      // Modal opens strictly when clicking "Denklemi Kontrol Et"! A conserved draft that does not
+      // show the selected reaction gets its reason right away, never a congratulation.
+      draft.showBalancedModal = false;
+      draft.equationFeedback = { message: v.message, error: !v.ok };
+      draft.error = !v.ok;
+      if (v.ok) return;
     }
     draft.hasCelebrated = false;
   }
@@ -528,7 +620,7 @@
       checkAutoCelebration(state);
     } else {
       draft.assignments = {};
-      model.species.forEach(function(species) { draft.assignments[species.kind] = species.role; });
+      model.species.forEach(function(species) { draft.assignments[species.key||species.kind] = species.role; });
       draft.message = '';
       draft.error = false;
     }
@@ -615,11 +707,11 @@
     var candidates;
     if (side === 'reactants') {
       candidates = model.species.filter(function(p){
-        return draft.assignments[p.kind] === 'reactant' || p.role === 'reactant';
+        return draft.assignments[p.key||p.kind] === 'reactant' || p.role === 'reactant';
       });
     } else {
       candidates = model.species.filter(function(p){
-        return ['solid','gas','water','other'].indexOf(draft.assignments[p.kind]) >= 0 || ['solid','gas','water','other'].indexOf(p.role) >= 0;
+        return ['solid','gas','water','other'].indexOf(draft.assignments[p.key||p.kind]) >= 0 || ['solid','gas','water','other'].indexOf(p.role) >= 0;
       });
     }
     if (!candidates.length) candidates = model.species;
@@ -635,81 +727,18 @@
 
   function checkEquation(state) {
     if (window.MebiNonReaction && window.MebiNonReaction.scenario(state)) return false;
-    var cons = calculateConservation(state);
-    var draft = get(state);
-    var model = data(state);
-
-    if (!cons.isComplete) {
-      draft.equationFeedback = {
-        message: 'Denklem henüz tamamlanmadı. Katılanlar ve ürünler tarafına türleri ekle.',
-        error: true
-      };
-      draft.error = true;
-      draft.showBalancedModal = false;
-      persist(state);
-      status(state);
-      return false;
+    var v = equationVerdict(state), draft = get(state);
+    draft.equationFeedback = { message: v.message, error: !v.ok };
+    draft.error = !v.ok;
+    draft.showBalancedModal = v.ok;
+    if (v.ok) {
+      draft.hasCelebrated = true;
+      if (window.MebiUI && window.MebiUI.fireConfetti) window.MebiUI.fireConfetti();
+      if (window.MebiAudio && window.MebiAudio.playSuccess) window.MebiAudio.playSuccess();
     }
-
-    if (cons.isBalanced) {
-      // Check if net ionic reaction has extraneous spectator ions:
-      var hasSpectator = false;
-      if (model && model.species) {
-        var allTerms = (draft.equationDraft.reactants || []).concat(draft.equationDraft.products || []);
-        hasSpectator = allTerms.some(function(t){
-          return model.species.some(function(p){
-            return p.kind === t.kind && p.role === 'spectator';
-          });
-        });
-      }
-      if (hasSpectator) {
-        draft.equationFeedback = {
-          message: 'Atom sayıları ve yükler korunuyor; ancak net tepkime denkleminde seyirci iyonlar yer almaz. Seyirci iyonları denklem taslağından çıkarın.',
-          error: true
-        };
-        draft.error = true;
-        draft.showBalancedModal = false;
-      } else {
-        draft.equationFeedback = {
-          message: 'Tebrikler! Atom sayıları ve toplam elektriksel yük tam olarak korunuyor. Denkleminiz denkleştirildi.',
-          error: false
-        };
-        draft.error = false;
-        draft.showBalancedModal = true;
-        draft.hasCelebrated = true;
-        if (window.MebiUI && window.MebiUI.fireConfetti) {
-          window.MebiUI.fireConfetti();
-        }
-        if (window.MebiAudio && window.MebiAudio.playSuccess) {
-          window.MebiAudio.playSuccess();
-        }
-      }
-    } else if (cons.chargeEqual && !cons.allAtomsEqual) {
-      draft.equationFeedback = {
-        message: 'Toplam elektriksel yük korunuyor (+ / -); ancak atom sayıları henüz eşit değil. Katsayıları düzenleyin.',
-        error: true
-      };
-      draft.error = true;
-      draft.showBalancedModal = false;
-    } else if (!cons.chargeEqual && cons.allAtomsEqual) {
-      draft.equationFeedback = {
-        message: 'Atom sayıları eşit; ancak toplam elektriksel yük korunmuyor. İyon yüklerini kontrol edin.',
-        error: true
-      };
-      draft.error = true;
-      draft.showBalancedModal = false;
-    } else {
-      draft.equationFeedback = {
-        message: 'Denklemde atom sayıları veya elektriksel yükler henüz eşit değil. Katsayıları düzenleyin.',
-        error: true
-      };
-      draft.error = true;
-      draft.showBalancedModal = false;
-    }
-
     persist(state);
     status(state);
-    return !draft.error;
+    return v.ok;
   }
 
   function saveEquation(state) {
@@ -773,7 +802,7 @@
   function mapHTML(state, model){
     var draft = get(state);
     function getFormulas(roleKeys, isPlus, side){
-      var list = model.species.filter(function(p){ return roleKeys.indexOf(draft.assignments[p.kind]) >= 0; });
+      var list = model.species.filter(function(p){ return roleKeys.indexOf(draft.assignments[p.key||p.kind]) >= 0; });
       if (!list.length) return '<span class="model-map-empty">—</span>';
       if (side) {
         list = list.slice().sort(function(a, b){ return sortSpeciesOrder(a, b, state, side); });
@@ -844,7 +873,7 @@
     if (!model) return '';
     return roles.map(function(role){
       var labels = model.species.filter(function(p){
-        return draft.assignments[p.kind] === role[0];
+        return draft.assignments[p.key||p.kind] === role[0];
       }).map(function(p){ return p.label; });
       return labels.length ? role[1] + ': ' + labels.join(', ') : '';
     }).filter(Boolean).join(' · ');
@@ -865,13 +894,14 @@
             '<button type="button" class="model-dock-return-link" data-action="closeParticleInspection">Model kartına dön ↗</button>' +
           '</div>' +
         '</div>' +
+        netReactionHTML(model) +
         '<div class="explanation-species model-dock-species">' +
           model.species.map(function(p){
-            return '<label class="explanation-species-card" data-species-card="' + esc(p.kind) + '">' + badge(p) +
-              '<select data-model-species="' + esc(p.kind) + '" aria-label="' + esc(p.label) + ' rolü">' +
+            return '<label class="explanation-species-card" data-species-card="' + esc(p.key||p.kind) + '">' + badge(p) + caption(p) +
+              '<select data-model-species="' + esc(p.key||p.kind) + '" aria-label="' + esc(speciesName(p)) + ' rolü">' +
                 '<option value="">Rolünü seç…</option>' +
-                roles.map(function(r){
-                  return '<option value="' + r[0] + '"' + (draft.assignments[p.kind] === r[0] ? ' selected' : '') + '>' + r[1] + '</option>';
+                roleOptions(model).map(function(r){
+                  return '<option value="' + r[0] + '"' + (draft.assignments[p.key||p.kind] === r[0] ? ' selected' : '') + '>' + r[1] + '</option>';
                 }).join('') +
               '</select>' +
             '</label>';
@@ -886,9 +916,9 @@
     var model = data(state), draft = get(state);
     if (!model || !model.species) return;
     model.species.forEach(function(p){
-      var cards = container.querySelectorAll('[data-species-card="' + esc(p.kind) + '"]');
+      var cards = container.querySelectorAll('[data-species-card="' + esc(p.key||p.kind) + '"]');
       cards.forEach(function(card){
-        var userVal = draft.assignments[p.kind];
+        var userVal = draft.assignments[p.key||p.kind];
         card.classList.remove('is-correct', 'is-incorrect');
         if (userVal) {
           if (userVal === p.role) {
@@ -933,7 +963,7 @@
           '<div class="equation-modal-badge" aria-hidden="true">🎉</div>' +
           '<h3 id="equationCelebrationTitle" class="equation-modal-title">Denklem Başarıyla Denkleştirildi!</h3>' +
           '<div class="equation-modal-text">' +
-            '<p class="equation-modal-message"><strong class="equation-modal-check-pill">✓ Tebrikler!</strong> Atom sayıları ve toplam elektriksel yük tam olarak korunuyor. Denkleminiz denkleştirildi. Şimdi Denklemi Tepkime Koleksiyonunuza Kaydedebilirsiniz.</p>' +
+            '<p class="equation-modal-message"><strong class="equation-modal-check-pill">✓ Tebrikler!</strong> Atom sayıları ve toplam elektriksel yük tam olarak korunuyor. Denkleminiz denkleştirildi ve seçilen tepkimeyi gösteriyor. Şimdi Denklemi Tepkime Koleksiyonunuza Kaydedebilirsiniz.</p>' +
           '</div>' +
           '<div class="equation-modal-actions">' +
             '<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-md" data-action="dismissBalancedModal">Denklemi İncele</button>' +
@@ -989,18 +1019,18 @@
   function equationViewHTML(state, model){
     var draft = get(state);
     var eq = draft.equationDraft || { reactants: [], products: [] };
-    var cons = calculateConservation(state);
+    var verdict = equationVerdict(state), cons = verdict.cons;
 
     // Filter species from previous model
     var reactantsPool = model ? model.species.filter(function(p){
-      return draft.assignments[p.kind] === 'reactant' || (p.role === 'reactant' && !draft.assignments[p.kind]);
+      return draft.assignments[p.key||p.kind] === 'reactant' || (p.role === 'reactant' && !draft.assignments[p.key||p.kind]);
     }).sort(function(a, b){ return sortSpeciesOrder(a, b, state, 'reactants'); }) : [];
     if (!reactantsPool.length && model) {
       reactantsPool = model.species.filter(function(p){ return p.role === 'reactant'; }).sort(function(a, b){ return sortSpeciesOrder(a, b, state, 'reactants'); });
     }
 
     var productsPool = model ? model.species.filter(function(p){
-      var r = draft.assignments[p.kind] || p.role;
+      var r = draft.assignments[p.key||p.kind] || p.role;
       return ['solid','gas','water','other'].indexOf(r) >= 0;
     }).sort(function(a, b){ return sortSpeciesOrder(a, b, state, 'products'); }) : [];
 
@@ -1066,7 +1096,7 @@
     function getAuxSpecies(roleKeys){
       if (!model) return '—';
       var list = model.species.filter(function(p){
-        var assigned = draft.assignments[p.kind];
+        var assigned = draft.assignments[p.key||p.kind];
         return roleKeys.indexOf(assigned) >= 0 || (!assigned && roleKeys.indexOf(p.role) >= 0);
       });
       if (!list.length) return '—';
@@ -1079,8 +1109,10 @@
     // Guidance text
     var guidanceText = !cons.isComplete
       ? 'Önce denklemini tamamla, sonra katsayıları düzenle.'
-      : cons.isBalanced
-        ? 'Tebrikler! Atom sayıları ve toplam elektriksel yük tam olarak korunuyor. Denkleminiz denkleştirildi.'
+      : verdict.ok
+        ? VERDICT.ok
+        : cons.isBalanced
+        ? 'Atom ve yük korunuyor; denklemin seçilen tepkimeyi gösterip göstermediğini de kontrol et.'
         : 'Türler eklendi; katsayıları düzenleyerek sol ve sağ toplamları eşitle.';
 
     // Table rows
@@ -1113,6 +1145,14 @@
       '<td><span class="equation-stat-pill ' + chargeCls + '" title="' + chargeStatusWord + '" aria-label="Sağ yük ' + rightChargeStr + ' (' + chargeStatusWord + ')">' + rightChargeStr + '</span></td>' +
     '</tr>';
 
+    // Conservation is necessary, not sufficient: does the draft show the selected net reaction?
+    var reactionState = !cons.isBalanced ? 'pending' : verdict.reaction ? 'equal' : 'unequal';
+    var reactionWord = reactionState === 'pending' ? 'Önce atom ve yük' : reactionState === 'equal' ? 'Gösteriyor' : 'Göstermiyor';
+    var reactionRowHTML = '<tr class="is-reaction-row" data-reaction-match="' + reactionState + '">' +
+      '<th scope="row" class="equation-el-symbol">Tepkime</th>' +
+      '<td colspan="2"><span class="equation-stat-pill ' + (reactionState === 'equal' ? 'is-equal' : reactionState === 'unequal' ? 'is-unequal' : 'is-pending') + '" title="Seçilen tepkimeyi gösteriyor mu?" aria-label="Seçilen tepkimeyi gösteriyor mu: ' + reactionWord + '">' + reactionWord + '</span></td>' +
+    '</tr>';
+
     // Status message under table
     var statusIconClass = 'is-warning';
     var statusIconSymbol = '!';
@@ -1124,9 +1164,9 @@
       statusIconSymbol = draft.equationFeedback.error ? '!' : '✓';
     } else if (cons.isComplete) {
       if (cons.isBalanced) {
-        statusIconClass = 'is-success';
-        statusIconSymbol = '✓';
-        statusText = 'Atom sayıları ve yükler korunuyor.';
+        statusIconClass = verdict.ok ? 'is-success' : 'is-warning';
+        statusIconSymbol = verdict.ok ? '✓' : '!';
+        statusText = verdict.message;
       } else if (cons.chargeEqual && !cons.allAtomsEqual) {
         statusIconClass = 'is-warning';
         statusIconSymbol = '!';
@@ -1142,7 +1182,7 @@
       }
     }
 
-    var isReadyToSave = cons.isBalanced && !draft.equationFeedback.error;
+    var isReadyToSave = verdict.ok && !draft.equationFeedback.error;
 
     function buildLiveEquationSide(terms, side) {
       if (!terms || !terms.length) {
@@ -1164,7 +1204,7 @@
     var liveReactantsHTML = buildLiveEquationSide(eq.reactants, 'reactants');
     var liveProductsHTML = buildLiveEquationSide(eq.products, 'products');
     var hasAnyTerms = (eq.reactants && eq.reactants.length > 0) || (eq.products && eq.products.length > 0);
-    var liveEquationCls = 'equation-live-display' + (cons.isBalanced ? ' is-balanced' : (hasAnyTerms ? ' is-active' : ' is-empty'));
+    var liveEquationCls = 'equation-live-display' + (verdict.ok ? ' is-balanced' : (hasAnyTerms ? ' is-active' : ' is-empty'));
 
     var liveEquationHTML = '<div class="' + liveEquationCls + '" aria-label="Kimyasal denklem önizlemesi">' +
       '<div class="equation-live-badge-label">Kimyasal Denklem:</div>' +
@@ -1280,10 +1320,11 @@
                   '<tbody>' +
                     tableRowsHTML +
                     chargeRowHTML +
+                    reactionRowHTML +
                   '</tbody>' +
                 '</table>' +
               '</div>' +
-              (!cons.isBalanced && statusText ? ('<div class="equation-conservation-status">' +
+              (!verdict.ok && statusText ? ('<div class="equation-conservation-status">' +
                 '<span class="equation-status-icon ' + statusIconClass + '" aria-hidden="true">' + statusIconSymbol + '</span>' +
                 '<span class="equation-status-text">' + statusText + '</span>' +
               '</div>') : '') +
@@ -1335,13 +1376,13 @@
       '<div class="prediction-content model-content">' +
         '<section class="explanation-work">' +
           (model
-            ? '<div class="explanation-species">' +
+            ? netReactionHTML(model) + '<div class="explanation-species">' +
                 model.species.map(function(p){
-                  return '<label class="explanation-species-card" data-species-card="' + esc(p.kind) + '">' + badge(p) +
-                    '<select data-model-species="' + esc(p.kind) + '" aria-label="' + esc(p.label) + ' rolü">' +
+                  return '<label class="explanation-species-card" data-species-card="' + esc(p.key||p.kind) + '">' + badge(p) + caption(p) +
+                    '<select data-model-species="' + esc(p.key||p.kind) + '" aria-label="' + esc(speciesName(p)) + ' rolü">' +
                       '<option value="">Rolünü seç…</option>' +
-                      roles.map(function(r){
-                        return '<option value="' + r[0] + '"' + (draft.assignments[p.kind] === r[0] ? ' selected' : '') + '>' + r[1] + '</option>';
+                      roleOptions(model).map(function(r){
+                        return '<option value="' + r[0] + '"' + (draft.assignments[p.key||p.kind] === r[0] ? ' selected' : '') + '>' + r[1] + '</option>';
                       }).join('') +
                     '</select>' +
                   '</label>';
@@ -1518,6 +1559,7 @@
     quickAddPlaceholder: quickAddPlaceholder,
     calculateConservation: calculateConservation,
     checkEquation: checkEquation,
+    equationVerdict: equationVerdict,
     saveEquation: saveEquation,
     data: data
   };

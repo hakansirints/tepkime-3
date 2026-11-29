@@ -25,8 +25,8 @@ async function enterStudentInputs(page, stage) {
     await page.locator('[data-explanation-change][value="chemical"]').check();
     await page.locator('#explanationEditor').fill('Gözlemimi taneciklerin yeniden düzenlenmesiyle ilişkilendiriyorum; atom türleri korunur.');
   } else if (stage === 'model') {
-    const species = await page.evaluate(() => window.MebiModel.data(window.TepkimeArenasi.state).species.map(p => ({kind:p.kind, role:p.role})));
-    for (const p of species) await page.locator('select[data-model-species="' + p.kind + '"]').selectOption(p.role);
+    const species = await page.evaluate(() => window.MebiModel.data(window.TepkimeArenasi.state).species.map(p => ({key:p.key || p.kind, role:p.role})));
+    for (const p of species) await page.locator('select[data-model-species="' + p.key + '"]').selectOption(p.role);
   } else throw Error('Unknown student-input stage: ' + stage);
 }
 module.exports = enterStudentInputs;

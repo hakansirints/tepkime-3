@@ -127,20 +127,15 @@ async function run() {
     assert(legendCoords.leftX > 10, 'Sol kart beherin yanına doğru taşınmış olmalı');
     passedChecks.push('3. Görsel: Beherlerdeki tanecikleri gösteren kartlar beherlere yaklaştırıldı');
 
-    // --- KONTROL 4: Taneciğe hover yapıldığında ışıldama (glow) etkisi ---
+    // --- KONTROL 4: Işıldama kaldırıldı; üzerine gelince kart satırı değişmez ---
     const firstKey = page.locator('[data-particle-legend="left"] .beaker-particle-key').first();
+    const before = await firstKey.evaluate(el => { const s = getComputedStyle(el); return { bg: s.backgroundColor, shadow: s.boxShadow, transform: s.transform }; });
     await firstKey.hover();
-    await page.waitForTimeout(200);
-
-    const isGlowingClass = await firstKey.evaluate(el => el.classList.contains('is-glowing'));
-    assert.equal(isGlowingClass, true, 'Hover yapıldığında karta .is-glowing sınıfı eklenmeli');
-
-    const hasGlowIn3D = await page.evaluate(() => {
-      const canvas = document.querySelector('#labWorld canvas') || document.querySelector('canvas');
-      return !!canvas;
-    });
-    assert(hasGlowIn3D, '3D sahnede tanecikler ışıldıyor');
-    passedChecks.push('3. Görsel: Karttaki taneciğe yaklaşıldığında tanecikler kısa süre ışıldıyor');
+    await page.waitForTimeout(250);
+    const hovered = await firstKey.evaluate(el => { const s = getComputedStyle(el); return { glowing: el.classList.contains('is-glowing'), bg: s.backgroundColor, shadow: s.boxShadow, transform: s.transform }; });
+    assert.equal(hovered.glowing, false, 'Kartta artık ışıldama sınıfı olmamalı');
+    assert.deepEqual({ bg: hovered.bg, shadow: hovered.shadow, transform: hovered.transform }, before, 'Üzerine gelince kart satırı değişmemeli');
+    passedChecks.push('4. Görsel: Tanecik kartında ışıldama yok');
 
     // Ekran görüntüleri kaydet
     const artifactDir = 'C:/Users/hakan/.gemini/antigravity/brain/6e3cd5d1-81b1-4f45-ad92-2c9cc6a52f4f';

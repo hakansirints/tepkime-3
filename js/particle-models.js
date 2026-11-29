@@ -28,7 +28,18 @@ const T={
 };
 const IONIC={NaHCO3:['Na','HCO3'],Na2CO3:['Na','Na','CO3'],CaCO3:['Ca','CO3'],AgCl:['Ag','Cl'],AgI:['Ag','I'],PbI2:['Pb','I','I'],PbCl2:['Pb','Cl','Cl'],PbCO3:['Pb','CO3'],'Pb(OH)2':['Pb','OH','OH'],'Ca(OH)2':['Ca','OH','OH'],'Cu(OH)2':['Cu','OH','OH'],Ag2O:['Ag','Ag','O'],Ag2CO3:['Ag','Ag','CO3'],CuI:['Cu','I'],malachite:['Cu','Cu','CO3','OH','OH']};
 const REAGENTS={NaHCO3:{parts:['NaHCO3'],solid:true,soluble:true},Na2CO3:{parts:['Na2CO3'],solid:true,soluble:true},CaCO3:{parts:['CaCO3'],solid:true},HCl:{parts:['H3O','Cl'],acid:true},H2O2:{parts:['H2O2']},KI:{parts:['K','I']},'Pb(NO3)2':{parts:['Pb','NO3','NO3']},CaCl2:{parts:['Ca','Cl','Cl']},NaOH:{parts:['Na','OH']},NH3:{parts:['NH3']},AgNO3:{parts:['Ag','NO3']},'Cu(NO3)2':{parts:['Cu','NO3','NO3']}};
-function combine(parts){const atoms=[],bonds=[];parts.forEach(([name,offset])=>{const t=template(name),base=atoms.length;t.atoms.forEach(a=>atoms.push({...a,position:a.position.map((n,i)=>n+offset[i])}));t.bonds.forEach(([a,b,order=1])=>bonds.push([a+base,b+base,order]))});return{atoms,bonds}}
+// Small vector helpers: ligands and hydration waters are turned so their donor end faces the ion.
+const vsub=(a,b)=>a.map((n,i)=>n-b[i]),vlen=a=>Math.hypot(...a),vnorm=a=>{const l=vlen(a)||1;return a.map(n=>n/l)},vdot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],vcross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+export function rotateTo(from,to){
+ const f=vnorm(from),t=vnorm(to),c=vdot(f,t);let axis=vcross(f,t),s=vlen(axis);
+ if(s<1e-9){if(c>0)return v=>[...v];axis=Math.abs(f[0])<.9?vcross(f,[1,0,0]):vcross(f,[0,1,0]);s=0}
+ const k=vnorm(axis),angle=Math.atan2(s,c),cos=Math.cos(angle),sin=Math.sin(angle);
+ return v=>{const kv=vcross(k,v),kd=vdot(k,v);return v.map((n,i)=>n*cos+kv[i]*sin+k[i]*kd*(1-cos))};
+}
+// Lone-pair (donor) direction of each ligand template: NH₃ N points +y, H₂O O points −y.
+export const DONOR={NH3:{atom:'N',lone:[0,1,0]},H2O:{atom:'O',lone:[0,-1,0]}};
+const ligand=(name,offset)=>[name,offset,rotateTo(DONOR[name].lone,vsub([0,0,0],offset))];
+function combine(parts){const atoms=[],bonds=[];parts.forEach(([name,offset,rot])=>{const t=template(name),base=atoms.length;t.atoms.forEach(a=>atoms.push({...a,position:(rot?rot(a.position):a.position).map((n,i)=>n+offset[i])}));t.bonds.forEach(([a,b,order=1])=>bonds.push([a+base,b+base,order]))});return{atoms,bonds}}
 export function template(name){
  if(T[name])return T[name];
  if(name==='AgMetal')return T[name]=molecule([['Ag',0,0]],[]);
@@ -41,11 +52,115 @@ export function template(name){
  if(name==='Ag2CO3')return T[name]=combine([['CO3',[0,0,0]],['Ag',[.030,0,0]],['Ag',[-.030,0,0]]]);
  if(name==='malachite')return T[name]=combine([['CO3',[0,0,0]],['Cu',[.028,0,0]],['Cu',[-.028,0,0]],['OH',[.050,0,0]],['OH',[-.050,0,0]]]);
  if(name==='CuCl4')return T[name]=combine([['Cu',[0,0,0]],...[[.030,.020,.020],[-.030,.020,.020],[0,-.028,.028],[0,-.012,-.032]].map(p=>['Cl',p])]);
- if(name==='AgNH3'){const centers=[[-.038,0,0],[.038,0,0]],result=combine([['Ag',[0,0,0]],...centers.map(p=>['NH3',p])]);centers.forEach((_,i)=>result.bonds.push([0,1+i*4]));return T[name]=result}
- if(name==='CuNH3'){const eq=[[.036,0,0],[-.036,0,0],[0,0,.036],[0,0,-.036]],result=combine([['Cu',[0,0,0]],...eq.map(p=>['NH3',p]),['H2O',[0,.046,0]],['H2O',[0,-.046,0]]]);eq.forEach((_,i)=>result.bonds.push([0,1+i*4]));result.bonds.push([0,17],[0,20]);return T[name]=result}
+ // Coordination bonds carry a 4th field: 'N' (metal–NH₃) or 'O' (metal–axial water).
+ if(name==='AgNH3'){const centers=[[-.038,0,0],[.038,0,0]],result=combine([['Ag',[0,0,0]],...centers.map(p=>ligand('NH3',p))]);centers.forEach((_,i)=>result.bonds.push([0,1+i*4,1,'N']));return T[name]=result}
+ if(name==='CuNH3'){const eq=[[.036,0,0],[-.036,0,0],[0,0,.036],[0,0,-.036]],result=combine([['Cu',[0,0,0]],...eq.map(p=>ligand('NH3',p)),ligand('H2O',[0,.046,0]),ligand('H2O',[0,-.046,0])]);eq.forEach((_,i)=>result.bonds.push([0,1+i*4,1,'N']));result.bonds.push([0,17,1,'O'],[0,20,1,'O']);return T[name]=result}
  if(IONIC[name]){const ions=IONIC[name],positions=ions.length===2?[[-.024,0,0],[.024,0,0]]:ions.map((_,i)=>[Math.cos(i/ions.length*Math.PI*2)*.030,Math.sin(i/ions.length*Math.PI*2)*.024,0]);return T[name]=combine(ions.map((n,i)=>[n,positions[i]]))}
  if(atomicRadii[name])return T[name]=molecule([[name,0,0]],[]);
  throw new Error('Unknown particle species: '+name);
+}
+/* Ionic solids as a representative lattice section (not to scale): neighbouring ions touch,
+ * cations and anions alternate, polyatomic ions stay intact and every formula unit keeps its
+ * ratio. Coordinates are template units; x/z are centred and the lowest ion rests on y=0.
+ *  rocksalt  1:1 → alternating checkerboard in every row, layer and depth row;
+ *  layered   1:2 / 2:1 → dense–sparse–dense sandwiches (sparse ions sit in the hollows);
+ *  rows      anything else (malachite) → alternating cation and anion rows per formula unit. */
+const ION_LABELS={O:'O²⁻'};
+const ionLabel=name=>ION_LABELS[name]||LABELS[name]||name;
+const ionCharge=name=>name==='O'?-2:CHARGES[name]||0;
+const ionRadius=name=>{const t=template(name);return Math.max(...t.atoms.map(a=>Math.hypot(...a.position)+a.radius))};
+export function isLattice(kind){return !!IONIC[kind]}
+export function ionSlices(kind){let start=0;return IONIC[kind].map(name=>{const length=template(name).atoms.length,slice={name,start,length,cation:ionCharge(name)>0};start+=length;return slice})}
+export function formulaRatio(kind){
+ const counts=new Map();for(const name of IONIC[kind])counts.set(name,(counts.get(name)||0)+1);
+ const names=[...counts.keys()].sort((a,b)=>(ionCharge(b)>0)-(ionCharge(a)>0));
+ return names.map(ionLabel).join(' : ')+' = '+names.map(n=>counts.get(n)).join(' : ');
+}
+const latticeCache=new Map();
+export function lattice(kind,count,options={}){
+ const id=kind+'|'+count+'|'+(options.maxHalf||'')+'|'+(options.nx||'')+'|'+(options.nz||'')+'|'+(options.fullLayers||'');if(latticeCache.has(id))return latticeCache.get(id);
+ // fullLayers: the first N units should fill whole layers (a solid reagent that is partly
+ // consumed keeps a flat top, so the product section can rest on it without a gap).
+ const adjust=(nx,nz,maxNx,step,per)=>{const R=options.fullLayers;if(!R||options.nx||R%per(nx,nz)===0)return[nx,nz];let best=null;for(const z of[2,1])for(let x=maxNx;x>=step;x-=step){const n=per(x,z);if(n>=2&&R%n===0&&(!best||n>best[2]))best=[x,z,n]}return best?[best[0],best[1]]:[nx,nz]};
+ const ions=IONIC[kind],cations=ions.filter(n=>ionCharge(n)>0),anions=ions.filter(n=>ionCharge(n)<0),maxHalf=options.maxHalf||.21;
+ const rc=Math.max(...cations.map(ionRadius)),ra=Math.max(...anions.map(ionRadius)),units=[];
+ const one=(list)=>new Set(list).size===1;
+ let mode='rows';
+ if(cations.length===anions.length&&cations.length===1)mode='rocksalt';
+ else if(one(cations)&&one(anions)&&(cations.length===2*anions.length||anions.length===2*cations.length))mode='layered';
+ const fit=(pitch,radius)=>Math.max(1,Math.floor((2*maxHalf-2*radius)/pitch)+1);
+ if(mode==='rocksalt'){
+   const s=(rc+ra)*.96,maxNx=Math.max(2,fit(s,Math.max(rc,ra))-fit(s,Math.max(rc,ra))%2);let nz=options.nz||(count*2<=maxNx?1:2);
+   let nx=options.nx||Math.min(maxNx,2*Math.ceil(count/nz));nx=Math.max(2,nx-nx%2);
+   [nx,nz]=adjust(nx,nz,maxNx,2,(x,z)=>x/2*z);
+   const perLayer=nx/2*nz;
+   for(let u=0;u<count;u++){
+     const j=Math.floor(u/perLayer),rest=u%perLayer,k=Math.floor(rest/(nx/2)),m=rest%(nx/2);
+     const a=[2*m*s,j*s,k*s],b=[(2*m+1)*s,j*s,k*s],cationFirst=(2*m+j+k)%2===0;
+     units.push(ions.map(n=>ionCharge(n)>0===cationFirst?a:b));
+   }
+ }else if(mode==='layered'){
+   const denseName=cations.length>anions.length?cations[0]:anions[0],sparseName=denseName===cations[0]?anions[0]:cations[0];
+   const rd=ionRadius(denseName),rp=ionRadius(sparseName),s=2*Math.max(rd,rp)*.98;
+   const maxNx=Math.max(1,fit(s,rd)-1);let nz=options.nz||(count<=maxNx?1:2),nx=options.nx||Math.max(1,Math.min(maxNx,Math.ceil(count/nz)));
+   [nx,nz]=adjust(nx,nz,maxNx,1,(x,z)=>x*z);
+   const offset2=nz>1?s*s/2:s*s/4,dy=Math.max(Math.sqrt(Math.max(0,Math.pow((rd+rp)*.94,2)-offset2)),.9*rd),pitch=2*dy+2*rd*.98,perLayer=nx*nz;
+   for(let u=0;u<count;u++){
+     const L=Math.floor(u/perLayer),rest=u%perLayer,k=Math.floor(rest/nx),i=rest%nx,y=L*pitch;
+     const sites=[[i*s,y,k*s],[i*s,y+2*dy,k*s]],sparse=[(i+.5)*s,y+dy,(k+(nz>1?.5:0))*s];let d=0;
+     units.push(ions.map(n=>n===sparseName?sparse:sites[d++]));
+   }
+ }else{
+   // One formula unit is an alternating chain (e.g. OH⁻ Cu²⁺ CO₃²⁻ Cu²⁺ OH⁻), so every ion
+   // touches an oppositely charged neighbour and the unit's ratio can be counted along a row.
+   const plus=ions.map((n,j)=>j).filter(j=>ionCharge(ions[j])>0),minus=ions.map((n,j)=>j).filter(j=>ionCharge(ions[j])<0);
+   const major=minus.length>=plus.length?minus:plus,minor=major===minus?plus:minus,chain=[];
+   for(let i=0;i<major.length;i++){chain.push(major[i]);if(i<minor.length)chain.push(minor[i])}
+   for(let i=major.length;i<minor.length;i++)chain.push(minor[i]);
+   const xs=[0];for(let i=1;i<chain.length;i++)xs.push(xs[i-1]+(ionRadius(ions[chain[i-1]])+ionRadius(ions[chain[i]]))*.96);
+   const ends=ionRadius(ions[chain[0]])+ionRadius(ions[chain[chain.length-1]]),width=xs[xs.length-1]+ends*.98,pitch=2*Math.max(rc,ra)*.96;
+   const maxNx=Math.max(1,Math.floor(2*maxHalf/width));let nz=options.nz||(count<=maxNx?1:2),nx=options.nx||Math.max(1,Math.min(maxNx,Math.ceil(count/nz)));
+   [nx,nz]=adjust(nx,nz,maxNx,1,(x,z)=>x*z);const perLayer=nx*nz;
+   for(let u=0;u<count;u++){
+     const L=Math.floor(u/perLayer),rest=u%perLayer,k=Math.floor(rest/nx),i=rest%nx,sites=[];
+     chain.forEach((j,slot)=>{sites[j]=[i*width+xs[slot],L*pitch,k*pitch]});units.push(sites);
+   }
+ }
+ const all=units.flatMap((sites,u)=>sites.map((site,j)=>({site,r:ionRadius(ions[j])})));
+ const mid=i=>(Math.min(...all.map(x=>x.site[i]))+Math.max(...all.map(x=>x.site[i])))/2,cx=mid(0),cz=mid(2),floor=Math.min(...all.map(x=>x.site[1]-x.r));
+ const placed=units.map(sites=>sites.map(([x,y,z])=>[x-cx,y-floor,z-cz]));
+ const result={kind,mode,count,ratio:formulaRatio(kind),units:placed.map(sites=>({ions:sites,center:[0,1,2].map(i=>sites.reduce((t,s)=>t+s[i],0)/sites.length)})),height:Math.max(...placed.flatMap((sites)=>sites.map((s,j)=>s[1]+ionRadius(ions[j])))),halfWidth:Math.max(...placed.flatMap(sites=>sites.map((s,j)=>Math.hypot(s[0],s[2])+ionRadius(ions[j]))))};
+ latticeCache.set(id,result);return result;
+}
+// Atom offsets of one formula unit relative to its lattice centre, in template order.
+export function latticeAtoms(kind,layout,unit){const {ions,center}=layout.units[unit],out=[];ionSlices(kind).forEach((slice,j)=>{for(const atom of template(slice.name).atoms)out.push(atom.position.map((n,i)=>n+ions[j][i]-center[i]))});return out}
+// A tiny front section for model cards and legends: two formula units in one depth row.
+export function latticeSection(kind){const columns=sectionColumns(kind),layout=lattice(kind,columns,{nx:columns,nz:1}),points=[];layout.units.forEach((u,unit)=>ionSlices(kind).forEach((slice,j)=>{for(const atom of template(slice.name).atoms)points.push({element:atom.element,radius:atom.radius,position:atom.position.map((n,i)=>n+u.ions[j][i]),ion:slice.name})}));return{points,ratio:layout.ratio}}
+function sectionColumns(kind){const ions=IONIC[kind],c=ions.filter(n=>ionCharge(n)>0).length,a=ions.length-c;return c===1&&a===1?2:(c===2*a||a===2*c)&&new Set(ions).size===2?2:1}
+// The particle model's own net ionic equation, with the ions that stay in solution.
+export function ionicEquation(model){
+ if(!model?.recipe||!model.events.length)return null;
+ const phaseOf=kind=>{const item=model.dissolved.find(p=>p.kind===kind);return item?.phase||'aqueous'};
+ const tag=(kind,phase)=>phase==='solid'?'(katı)':phase==='gas'?'(gaz)':kind==='H2O'?'(sıvı)':'(suda)';
+ const term=(kind,n,phase)=>(n>1?n:'')+symbol(kind)+tag(kind,phase);
+ const left=Object.entries(model.recipe.consume).map(([kind,n])=>term(kind,n,phaseOf(kind))),right=model.recipe.produce.map(([kind,n,phase])=>term(kind,n,phase));
+ const stay=unique(model.spectators.filter(p=>CHARGES[p.kind]&&!model.recipe.consume[p.kind]&&p.kind!==model.recipe.catalyst)).map(p=>symbol(p.kind));
+ const join=list=>list.length>1?list.slice(0,-1).join(', ')+' ve '+list[list.length-1]:list[0]||'';
+ return{equation:left.join(' + ')+' → '+right.join(' + '),remain:stay.length?join(stay)+' çözeltide kalır':'',catalyst:model.recipe.catalyst?symbol(model.recipe.catalyst)+' katalizör olarak korunur':''};
+}
+// Complex ions: geometry and the high-school abbreviation shown to the student.
+const COMPLEX_INFO={
+ AgNH3:{metal:'Ag',geometry:'doğrusal · N–Ag–N 180°',bonds:['N']},
+ CuNH3:{metal:'Cu',geometry:'4 NH₃ düzlemde + 2 eksenel H₂O',full:'[Cu(NH₃)₄(H₂O)₂]²⁺',abbreviation:'Lise düzeyinde kısaltma',bonds:['N','O']}
+};
+export function complexInfo(kind){return COMPLEX_INFO[kind]||null}
+// One hydration water next to an ion, in template units relative to the ion centre:
+// a cation gets the water's O end (lone pairs), an anion gets one O–H end. dir: ion → water.
+export function hydrationWater(ionKind,dir){
+ const t=template('H2O'),[O,H]=t.atoms,d=vnorm(dir),toIon=d.map(n=>-n),r=ionRadius(ionKind),cation=(CHARGES[ionKind]||0)>0;
+ const rot=cation?rotateTo(DONOR.H2O.lone,toIon):rotateTo(H.position,toIon);
+ const dist=cation?(r+O.radius)*.97:(r+H.radius)*.97+vlen(H.position);
+ return t.atoms.map(a=>rot(a.position).map((n,i)=>n+d[i]*dist));
 }
 const key=(a,b)=>[a,b].sort().join('|');
 const recipes={};
@@ -119,7 +234,7 @@ export function buildModel(first,second,amounts,condition){
  const spectators=dissolved.filter(item=>!used.has(item.id)),final=[...spectators,...products],startInventory=inventory(initial),endInventory=inventory(final);
  const atoms=new Set([...Object.keys(startInventory.atoms),...Object.keys(endInventory.atoms)]),balanced=startInventory.charge===endInventory.charge&&Array.from(atoms).every(atom=>startInventory.atoms[atom]===endInventory.atoms[atom]);
  if(!balanced)throw new Error('Unbalanced particle model '+key(first,second));
- return{pair:[first,second],condition:condition||null,amounts,mols,initial,dissolved,spectators,products,events,recipe,units,wet,balanced,startInventory,endInventory,notes:[recipe?.condition,recipe?.catalyst?'Katalizörün net miktarı korunur; ara basamaklar sadeleştirilmiştir.':'',first==='NH3'||second==='NH3'?'Amonyağın sulu çözeltisinde çoğunlukla nötr NH₃ molekülleri ve su bulunur; az miktarda NH₄⁺ ve OH⁻ iyonu denge hâlindedir.':'',definitions.some(d=>d.solid)?'Tanecikler alan dolduran (CPK / space-filling) modelle gösterilir; çubuk şeklinde mekanik bağ bulunmaz, elektron bulutları birbirine temas eder. Katı maddelerde kutu biçimli kafes temsili kristal örgüdür.':'',wet?'Sulu çözeltide çözücü su molekülleri ve ayrı hidratlanmış iyonlar gösterilir.':'',definitions.some(d=>d.acid)?'Modeldeki H₃O⁺ (hidronyum) iyonu, metinlerde kısaca H⁺(suda) olarak da yazılır.':''].filter(Boolean)};
+ return{pair:[first,second],condition:condition||null,amounts,mols,initial,dissolved,spectators,products,events,recipe,units,wet,balanced,startInventory,endInventory,notes:[recipe?.condition,recipe?.catalyst?'Katalizörün net miktarı korunur; ara basamaklar sadeleştirilmiştir.':'',first==='NH3'||second==='NH3'?'Amonyağın sulu çözeltisinde çoğunlukla nötr NH₃ molekülleri ve su bulunur; az miktarda NH₄⁺ ve OH⁻ iyonu denge hâlindedir.':'',definitions.some(d=>d.solid)||products.some(p=>p.phase==='solid'&&IONIC[p.kind])?'Tanecikler alan dolduran (CPK / space-filling) modelle gösterilir; çubuk şeklinde mekanik bağ bulunmaz, elektron bulutları birbirine temas eder. İyonik katılar, iyonların birbirine değdiği temsili bir örgü kesitiyle gösterilir; formül birimi oranı korunur, ancak gerçek kristal geometrisi, tanecik sayısı ve boyutları ölçekli değildir.':'',wet?'Sulu çözeltide çözücü su molekülleri ve ayrı hidratlanmış iyonlar gösterilir; katyonun yanındaki suyun O ucu, anyonun yanındaki suyun H ucu iyona yönelir.':'',definitions.some(d=>d.acid)?'Modeldeki H₃O⁺ (hidronyum) iyonu, metinlerde kısaca H⁺(suda) olarak da yazılır.':''].filter(Boolean)};
 }
 export function symbol(kind){return LABELS[kind]||kind}
 export function unique(items){return [...new Map(items.map(item=>[item.kind,item])).values()]}

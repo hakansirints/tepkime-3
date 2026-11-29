@@ -19,7 +19,9 @@
 .experiment-rows .experiment-row { padding:0; margin:0 0 9px; border:0; }
 .experiment-rows .experiment-row:last-child { margin-bottom:0; }
 .experiment-rows .experiment-row-head { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
-.experiment-rows .experiment-row-name { display:flex; align-items:baseline; flex-wrap:wrap; gap:1px 5px; min-width:0; font-size:12px; }
+/* No wrapping on desktop: a value that changes while pouring must not push the label to a new line (card height jitter). */
+.experiment-rows .experiment-row-name { display:flex; align-items:baseline; flex-wrap:nowrap; gap:1px 5px; min-width:0; font-size:12px; }
+.experiment-rows .experiment-row-name small { min-width:0; overflow:hidden; text-overflow:ellipsis; }
 .experiment-rows .experiment-row-name>strong { font-weight:700; }
 .experiment-rows .experiment-row-name small { font-size:10px; color:var(--mebi-text-secondary); font-weight:400; white-space:nowrap; }
 .experiment-rows .experiment-row-value { flex:none; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
@@ -77,6 +79,7 @@
  .experiment-rows .experiment-condition { margin-bottom:7px; padding-bottom:6px; }
  .experiment-rows .experiment-condition button { min-height:24px; font-size:10px; padding:2px 4px; }
  .experiment-rows .experiment-row-name,.experiment-rows .experiment-row-value { font-size:11px; }
+ .experiment-rows .experiment-row-name { flex-wrap:wrap; }
  .experiment-rows .experiment-row-name small { flex-basis:100%; }
  .experiment-live-data.experiment-rows .experiment-temperature { padding-top:6px; }
  .lab-3d-active #app[data-screen="lab"] #benchDock:not(.observation-live-dock) { padding:8px 10px; gap:6px; }
