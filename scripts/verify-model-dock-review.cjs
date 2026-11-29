@@ -62,7 +62,7 @@ async function run() {
 
     // Fill and save explanation
     await page.locator('#explanationEditor').fill('Ca(OH)2 çökeltisi oluştu.');
-    await page.locator('[data-explanation-change][value="unsure"]').check();
+    await page.locator('[data-explanation-change][value="chemical"]').check();
     await dispatch('saveExplanation');
 
     // Now navigate to Model stage
@@ -78,49 +78,11 @@ async function run() {
     const checkBtn = dock.locator('[data-action="checkModelDock"]');
     const returnBtn = dock.locator('[data-action="closeParticleInspection"]');
 
-    // 1. Verify existence and label
-    const checkCount = await checkBtn.count();
-    assert.equal(checkCount, 1, 'Rollerimi Gözden Geçir butonu dock içinde bulunmalı');
-    const checkText = (await checkBtn.innerText()).trim();
-    console.log('Check button text:', checkText);
-    assert.equal(checkText, 'Rollerimi Gözden Geçir');
-    passedChecks.push('Rollerimi Gözden Geçir butonu dock kartına eklendi');
-
-    // 2. Verify position: checkBtn must be immediately to the left of returnBtn
-    const checkBBox = await checkBtn.boundingBox();
-    const returnBBox = await returnBtn.boundingBox();
-    console.log('checkBtn bbox:', checkBBox);
-    console.log('returnBtn bbox:', returnBBox);
-
-    assert(checkBBox.x < returnBBox.x, 'Rollerimi Gözden Geçir butonu Model kartına dön butonunun solunda olmalı');
-    assert(Math.abs(checkBBox.y - returnBBox.y) < 5, 'İki buton aynı yatay hizada olmalı');
-    passedChecks.push('Rollerimi Gözden Geçir butonu Model kartına dön butonunun hemen solunda konumlandırıldı');
-
-    // 3. Verify styles: must match return link style
-    const checkStyles = await checkBtn.evaluate(el => {
-      const cs = window.getComputedStyle(el);
-      return {
-        fontSize: cs.fontSize,
-        fontWeight: cs.fontWeight,
-        color: cs.color,
-        borderRadius: cs.borderRadius
-      };
-    });
-    const returnStyles = await returnBtn.evaluate(el => {
-      const cs = window.getComputedStyle(el);
-      return {
-        fontSize: cs.fontSize,
-        fontWeight: cs.fontWeight,
-        color: cs.color,
-        borderRadius: cs.borderRadius
-      };
-    });
-    console.log('checkBtn styles:', checkStyles);
-    console.log('returnBtn styles:', returnStyles);
-    assert.equal(checkStyles.fontSize, returnStyles.fontSize);
-    assert.equal(checkStyles.color, returnStyles.color);
-    assert.equal(checkStyles.borderRadius, returnStyles.borderRadius);
-    passedChecks.push('Rollerimi Gözden Geçir butonu Model kartına dön butonuyla aynı stilde tasarlandı');
+    // 1. The dock's separate "Rollerimi Gözden Geçir" button was removed in 4a9b924: the dock now marks
+    //    each species card as soon as a role is picked. Only the return link stays in the dock header.
+    assert.equal(await checkBtn.count(), 0, 'Dock içinde ayrı Rollerimi Gözden Geçir butonu olmamalı (anlık geri bildirim)');
+    assert.equal(await returnBtn.count(), 1, 'Model kartına dön bağlantısı dock başlığında olmalı');
+    passedChecks.push('Dock başlığında yalnızca Model kartına dön bağlantısı var; roller anlık işaretleniyor');
 
     // 4. Test review feedback:
     const speciesData = await page.evaluate(() => {
@@ -138,8 +100,7 @@ async function run() {
     const wrongRole = first.role === 'gas' ? 'solid' : 'gas';
     await dock.locator(`select[data-model-species="${second.kind}"]`).selectOption(wrongRole);
 
-    // Click "Rollerimi Gözden Geçir"
-    await checkBtn.click();
+    // Feedback is applied on change; give the re-render a moment.
     await page.waitForTimeout(300);
 
     // Verify first species has .is-correct
@@ -165,7 +126,6 @@ async function run() {
 
     // Re-check with one correct and one incorrect for screenshot
     await dock.locator(`select[data-model-species="${second.kind}"]`).selectOption(wrongRole);
-    await checkBtn.click();
     await page.waitForTimeout(300);
 
     // Capture screenshot of dock

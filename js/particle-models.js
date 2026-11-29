@@ -57,7 +57,7 @@ reaction('NaHCO3','CaCl2',{Ca:1,HCO3:2},[['CaCO3',1,solid],['CO2',1,gas],['H2O',
 reaction('NaHCO3','NaOH',{OH:1,HCO3:1},[['CO3',1,aq],['H2O',1,aq]]);
 reaction('NaHCO3','AgNO3',{Ag:2,HCO3:2},[['Ag2CO3',1,solid],['CO2',1,gas],['H2O',1,aq]]);
 reaction('NaHCO3','Cu(NO3)2',{Cu:2,HCO3:4},[['malachite',1,solid],['CO2',3,gas],['H2O',1,aq]]);
-reaction('H2O2','KI',{H2O2:2},[['H2O',2,aq],['O2',1,gas]],{catalyst:'I',condition:'İyodür (I⁻) hidrojen peroksidin parçalanmasını katalizler; I⁻ net tepkimede tükenmez ve çözeltide korunur (oluşan geçici sarı/kahverengi renk ara ürün iyottan kaynaklanır).'});
+reaction('H2O2','KI',{H2O2:2},[['H2O',2,aq],['O2',1,gas]],{catalyst:'I',condition:'İyodür (I⁻) hidrojen peroksidin parçalanmasını katalizler; I⁻ net tepkimede tükenmez ve çözeltide korunur; ürün değildir. Koşullara bağlı olarak görülebilen geçici sarımsı renk ara türlerden kaynaklanır; iyot bu senaryoda son ürün değildir.'});
 reaction('H2O2','Cu(NO3)2',{H2O2:2},[['H2O',2,aq],['O2',1,gas]],{catalyst:'Cu',condition:'Bakır(II) iyonları H₂O₂ parçalanmasını katalizler; Cu²⁺ katalizör olarak çözeltide korunur.'});
 reaction('H2O2','HCl',{H2O2:1,H3O:2,Cl:2},[['Cl2',1,gas],['H2O',4,aq]],{condition:'Klor oluşumu bu uygulamanın asitli ortam senaryosudur; gerçek hız ve verim modellenmez.'});
 reaction('H2O2','NaOH',{H2O2:1,OH:1},[['HO2',1,aq],['H2O',1,aq]],{fraction:.75,equilibrium:true});
@@ -85,11 +85,21 @@ reaction('NaOH','AgNO3',{Ag:2,OH:2},[['Ag2O',1,solid],['H2O',1,aq]]);
 reaction('NaOH','Cu(NO3)2',{Cu:1,OH:2},[['Cu(OH)2',1,solid]]);
 reaction('NH3','AgNO3',{Ag:1,NH3:2},[['AgNH3',1,aq]],{equilibrium:true});
 reaction('NH3','Cu(NO3)2',{Cu:1,NH3:4,H2O:2},[['CuNH3',1,aq]],{equilibrium:true,condition:'Fazla NH₃ varlığında [Cu(NH₃)₄(H₂O)₂]²⁺ kompleksi oluşur (az NH₃ ortamında geçici Cu(OH)₂ çökeleği oluşabilir). Lise düzeyinde [Cu(NH₃)₄]²⁺ şeklinde kısaltılır; 3B gerçek yapıda Cu²⁺ çevresinde 4 ekvatoryal NH₃ ve 2 eksenel H₂O içeren uzamış oktahedral geometri sergilenir.'});
+// Virtual conditions (stoichiometry.js): a recipe keyed "pair#condition" replaces the pair recipe;
+// null means no reaction under that condition. Amounts come from the caller (initialAmount).
+const conditionRecipes={};
+function conditional(a,b,condition,consume,produce,options={}){conditionRecipes[key(a,b)+'#'+condition]=consume?{consume,produce,...options}:null}
+conditional('NH3','Cu(NO3)2','limited',{Cu:1,NH3:2,H2O:2},[['Cu(OH)2',1,solid],['NH4',2,aq]],{condition:'Sınırlı NH₃ (1 : 1): amonyak kompleks için yetmez; açık mavi Cu(OH)₂ çöker ve Cu²⁺ iyonlarının bir kısmı çözeltide kalır.'});
+conditional('NH3','Cu(NO3)2','excess',{Cu:1,NH3:4,H2O:2},[['CuNH3',1,aq]],{equilibrium:true,condition:'Fazla NH₃ (0,50 M): önce oluşan Cu(OH)₂ çözünür ve [Cu(NH₃)₄(H₂O)₂]²⁺ kompleksi oluşur. Lise düzeyinde [Cu(NH₃)₄]²⁺ şeklinde kısaltılır; 3B gerçek yapıda Cu²⁺ çevresinde 4 ekvatoryal NH₃ ve 2 eksenel H₂O içeren uzamış oktahedral geometri sergilenir. Artan NH₃ molekülleri çözeltide kalır.'});
+conditional('NH3','AgNO3','limited',{Ag:2,NH3:2,H2O:1},[['Ag2O',1,solid],['NH4',2,aq]],{condition:'Sınırlı NH₃ (1 : 1): amonyak kompleks için yetmez; kahverengi Ag₂O çöker ve çökelti çözünmez.'});
+conditional('NH3','AgNO3','excess',{Ag:1,NH3:2},[['AgNH3',1,aq]],{equilibrium:true,condition:'Fazla NH₃ (0,50 M): önce oluşan Ag₂O çözünür ve berrak [Ag(NH₃)₂]⁺ kompleksi oluşur; artan NH₃ molekülleri çözeltide kalır.'});
+conditional('HCl','Cu(NO3)2','dilute',null);
+conditional('HCl','Cu(NO3)2','concentrated',{Cu:1,Cl:4},[['CuCl4',1,aq]],{fraction:.6,equilibrium:true,condition:'Derişik HCl (karışımda Cl⁻ ≈ 3 M): Cu²⁺ iyonlarının bir kısmı [CuCl₄]²⁻ klorokompleksine dönüşür; denge tersinirdir.'});
 reaction('Na2CO3','AgNO3',{Ag:2,CO3:1},[['Ag2CO3',1,solid]]);
 reaction('Na2CO3','Cu(NO3)2',{Cu:2,CO3:2,H2O:1},[['malachite',1,solid],['CO2',1,gas]]);
 export function inventory(items){const result={charge:0,atoms:{}};for(const item of items){result.charge+=CHARGES[item.kind]||0;for(const atom of template(item.kind).atoms)result.atoms[atom.element]=(result.atoms[atom.element]||0)+1}return result}
 function add(list,kind,count,source,phase='aqueous',extra={}){for(let i=0;i<count;i++)list.push({id:list.length,kind,source,phase,...extra})}
-export function buildModel(first,second,amounts){
+export function buildModel(first,second,amounts,condition){
  const definitions=[REAGENTS[first],REAGENTS[second]];if(definitions.some(x=>!x))throw new Error('Unsupported reagent');
  if(!Array.isArray(amounts)||amounts.length!==2||amounts.some(a=>!Number.isFinite(a.moles)||a.moles<=0))throw new Error('Two explicit starting sample amounts are required');
  const mols=amounts.map(a=>a.moles),quantum=Math.max(...mols)/12,units=mols.map(m=>Math.max(2,Math.round(m/quantum)));
@@ -97,7 +107,7 @@ export function buildModel(first,second,amounts){
  definitions.forEach((d,source)=>{const waters=d.solid?0:(d.acid?28:20);d.parts.forEach(name=>add(initial,name,units[source],source,d.solid?'solid':'aqueous',{reagent:true}));add(initial,'H2O',waters-(d.acid?units[source]:0),source,'aqueous',{solvent:true})});
  const wet=definitions.some(d=>!d.solid);
  for(const item of initial){const d=definitions[item.source];if(item.phase==='solid'&&d.soluble&&wet){for(const name of IONIC[item.kind])dissolved.push({...item,id:virtualID++,parent:item.id,kind:name,phase:'aqueous',dissolving:true})}else dissolved.push({...item,id:virtualID++,parent:item.id})}
- const recipe=recipes[key(first,second)]||null,available={};for(const item of dissolved)(available[item.kind]??=[]).push(item);
+ const conditionKey=key(first,second)+'#'+condition,recipe=(condition&&conditionKey in conditionRecipes?conditionRecipes[conditionKey]:recipes[key(first,second)])||null,available={};for(const item of dissolved)(available[item.kind]??=[]).push(item);
  let cycles=recipe?Math.min(...Object.entries(recipe.consume).map(([name,count])=>Math.floor((available[name]?.length||0)/count))):0;
  if(recipe?.fraction&&cycles>0)cycles=Math.max(1,Math.floor(cycles*recipe.fraction));
  const events=[],used=new Set(),products=[];
@@ -109,7 +119,7 @@ export function buildModel(first,second,amounts){
  const spectators=dissolved.filter(item=>!used.has(item.id)),final=[...spectators,...products],startInventory=inventory(initial),endInventory=inventory(final);
  const atoms=new Set([...Object.keys(startInventory.atoms),...Object.keys(endInventory.atoms)]),balanced=startInventory.charge===endInventory.charge&&Array.from(atoms).every(atom=>startInventory.atoms[atom]===endInventory.atoms[atom]);
  if(!balanced)throw new Error('Unbalanced particle model '+key(first,second));
- return{pair:[first,second],amounts,mols,initial,dissolved,spectators,products,events,recipe,units,wet,balanced,startInventory,endInventory,notes:[recipe?.condition,recipe?.catalyst?'Katalizörün net miktarı korunur; ara basamaklar sadeleştirilmiştir.':'',first==='NH3'||second==='NH3'?'Amonyağın sulu çözeltisinde çoğunlukla nötr NH₃ molekülleri ve su bulunur; az miktarda NH₄⁺ ve OH⁻ iyonu denge hâlindedir.':'',definitions.some(d=>d.solid)?'Tanecikler alan dolduran (CPK / space-filling) modelle gösterilir; çubuk şeklinde mekanik bağ bulunmaz, elektron bulutları birbirine temas eder. Katı maddelerde kutu biçimli kafes temsili kristal örgüdür.':'',wet?'Sulu çözeltide çözücü su molekülleri ve ayrı hidratlanmış iyonlar gösterilir.':''].filter(Boolean)};
+ return{pair:[first,second],condition:condition||null,amounts,mols,initial,dissolved,spectators,products,events,recipe,units,wet,balanced,startInventory,endInventory,notes:[recipe?.condition,recipe?.catalyst?'Katalizörün net miktarı korunur; ara basamaklar sadeleştirilmiştir.':'',first==='NH3'||second==='NH3'?'Amonyağın sulu çözeltisinde çoğunlukla nötr NH₃ molekülleri ve su bulunur; az miktarda NH₄⁺ ve OH⁻ iyonu denge hâlindedir.':'',definitions.some(d=>d.solid)?'Tanecikler alan dolduran (CPK / space-filling) modelle gösterilir; çubuk şeklinde mekanik bağ bulunmaz, elektron bulutları birbirine temas eder. Katı maddelerde kutu biçimli kafes temsili kristal örgüdür.':'',wet?'Sulu çözeltide çözücü su molekülleri ve ayrı hidratlanmış iyonlar gösterilir.':'',definitions.some(d=>d.acid)?'Modeldeki H₃O⁺ (hidronyum) iyonu, metinlerde kısaca H⁺(suda) olarak da yazılır.':''].filter(Boolean)};
 }
 export function symbol(kind){return LABELS[kind]||kind}
 export function unique(items){return [...new Map(items.map(item=>[item.kind,item])).values()]}

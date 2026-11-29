@@ -1,10 +1,12 @@
-import {buildModel, template, COLORS, CHARGES, LABELS, symbol, unique} from './particle-models.js?v=2c9b49d4c90a';
+import {buildModel, template, COLORS, CHARGES, LABELS, symbol, unique} from './particle-models.js?v=7e1c2026b129';
 
 // Share the laboratory's chemical model; never infer spectators from leftover quantity.
 function build(state) {
-  const amounts = [state.selectedSlot1, state.selectedSlot2].map(id =>
-    window.MebiExperiment.initialAmount(window.MebiData.getReagent(id)));
-  const model = buildModel(state.selectedSlot1, state.selectedSlot2, amounts);
+  const pair = [state.selectedSlot1, state.selectedSlot2];
+  const amounts = pair.map((id, i) =>
+    window.MebiExperiment.initialAmount(window.MebiData.getReagent(id), pair[1 - i]));
+  const condition = window.MebiData.reactionCondition ? window.MebiData.reactionCondition(pair[0], pair[1]) : null;
+  const model = buildModel(pair[0], pair[1], amounts, condition);
   const consumed = model.recipe?.consume || {};
   const species = unique([...model.dissolved.filter(p => !p.solvent || consumed[p.kind]), ...model.products]);
   return {model, species:species.map(p => {

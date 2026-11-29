@@ -1,10 +1,15 @@
 import * as THREE from 'three';
 window.THREE = THREE;
 globalThis.THREE = THREE;
-import { OrbitControls } from './vendor/three/OrbitControls.js?v=2c9b49d4c90a';
-import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=2c9b49d4c90a';
-import { createPowderMotion } from './powder-motion.js?v=2c9b49d4c90a';
-import { createLiquidSurface } from './liquid-surface.js?v=2c9b49d4c90a';
+import { OrbitControls } from './vendor/three/OrbitControls.js?v=7e1c2026b129';
+import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=7e1c2026b129';
+import { createPowderMotion } from './powder-motion.js?v=7e1c2026b129';
+import { createLiquidSurface } from './liquid-surface.js?v=7e1c2026b129';
+import { createPourStream } from './pour-stream.js?v=7e1c2026b129';
+import { createPowderPour } from './powder-pour.js?v=7e1c2026b129';
+import { createGasEmitter } from './gas-emitter.js?v=7e1c2026b129';
+import { createPrecipitate } from './precipitate.js?v=7e1c2026b129';
+import { createColorField } from './color-field.js?v=7e1c2026b129';
 
 function dismissLabLoader() {
   const loader = document.getElementById('mebiLabLoader');
@@ -290,64 +295,30 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
 
   // Pour visuals and motion adapted from tepkimenin-uc-yuzu's LabGlassware.
   const pourVisualScale = main.height * beakerScale / 0.57;
-  const streamMaterial = new THREE.MeshStandardMaterial({
-    color: '#ffffff', transparent: true, opacity: 0.78, roughness: 0.2, depthWrite:false
-  });
-  const streamMesh = new THREE.Mesh(new THREE.CylinderGeometry(
-    0.008 * pourVisualScale, 0.011 * pourVisualScale, 1, 12, 20), streamMaterial);
-  const streamBase = streamMesh.geometry.attributes.position.array.slice();
-  streamMesh.renderOrder = 3;
-  streamMesh.visible = false;
-  scene.add(streamMesh);
-  const splashRings = Array.from({ length: 3 }, (_, index) => {
-    const ring = mesh(new THREE.TorusGeometry(0.03 * pourVisualScale,
-      0.0018 * pourVisualScale, 6, 48), new THREE.MeshBasicMaterial({
-      color: '#e5f0e9', transparent: true, opacity: 0.3, depthWrite: false
-    }));
-    ring.name = index === 0 ? 'surface-ripple' : 'surface-ripple-' + (index + 1);
-    ring.rotation.x = -Math.PI / 2;
-    ring.renderOrder = 3;
-    ring.visible = false;
-    return ring;
-  });
-  const pourDrops = Array.from({ length: 4 }, () => {
-    const drop = mesh(new THREE.SphereGeometry(0.006 * pourVisualScale, 8, 6), streamMaterial);
-    drop.visible = false;
-    return drop;
-  });
+  // Liquid pours use a physical stream (parabola, continuity thinning, drop
+  // breakup, splash, entrained air and ripples); see pour-stream.js.
+  const liquidPour = createPourStream(scene);
+  const pourSpout = new THREE.Vector3(), pourCenter = new THREE.Vector3();
   const fillStreams = [main, secondary].map(vessel => {
     const flow = cylinder(0.008, 0.15, vessel.liquid.material.clone()); flow.visible = false;
     const grains = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.0054, 0), standard('#ffffff', 0.95), 30);
     scene.add(grains); grains.visible = false;
     return { flow, grains, vessel, started: -Infinity, id: null };
   });
-  const powderStreamCount = 180;
-  const pourGrains = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.0035, 0), standard('#ffffff', 0.95), powderStreamCount);
-  scene.add(pourGrains); pourGrains.visible = false;
-  const impactGrains = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.0045, 0), standard('#ffffff', 0.95), 24);
-  scene.add(impactGrains); impactGrains.visible = false;
-  const bubbleCount = 56;
-  const bubbles = new THREE.InstancedMesh(new THREE.SphereGeometry(0.025, 14, 10),
-    new THREE.MeshPhysicalMaterial({ color: '#e8fbff', roughness: 0.02, metalness: 0, transmission: 0.18,
-      thickness: 0.012, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.48,
-      side: THREE.DoubleSide, depthWrite: false }), bubbleCount);
-  main.group.add(bubbles);
-  bubbles.visible = false;
-  const gasSurfaceRings = Array.from({ length: 7 }, (_, index) => {
-    const ring = mesh(new THREE.TorusGeometry(0.027 + index % 2 * 0.006, 0.0038, 7, 32),
-      new THREE.MeshBasicMaterial({ color:'#dff8fb', transparent:true, opacity:0, depthWrite:false }), main.group);
-    ring.rotation.x = Math.PI / 2;
-    ring.visible = false;
-    return ring;
-  });
-  const flakes = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.016, 0), standard('#ffffff', 0.85), 80);
-  flakes.name = 'precipitate-flakes';
-  main.group.add(flakes);
-  flakes.visible = false;
-  const foam = cylinder(main.radius - 0.035, 0.028,
-    new THREE.MeshStandardMaterial({ color: '#edf8f5', transparent: true, opacity: 0.62, roughness: 0.9 }), main.group);
-  foam.visible = false;
-  const dummy = new THREE.Object3D();
+  // Solid pours: ballistic grains that settle on a dry bed or sink (and
+  // dissolve, unless insoluble) in liquid; see powder-pour.js.
+  const powderPour = createPowderPour(scene);
+  // Reaction effects read one amount model (stoichiometry.js): gas, precipitate,
+  // colour plumes and the remaining solid all follow the instantaneous amounts.
+  const mobileEffects = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 820;
+  const gasEmitter = createGasEmitter(main.group, { mobile: mobileEffects });
+  const precipitate = createPrecipitate(main.group, main, { mobile: mobileEffects });
+  const colorField = createColorField(main.group, { mobile: mobileEffects });
+  let reactionTracker = null, trackerKey = '', trackerTransfer = 0, trackerSettled = false, lastSnapshot = null;
+  let lastExtent = 0, hazeLevel = 0;
+  const shownLiquidColor = new THREE.Color('#ffffff');
+  const effectImpact = { x: main.innerRadius * .3, z: 0 }, impactWorld = new THREE.Vector3(), solidLocal = new THREE.Vector3();
+  let timeScaleLabel = null;  const dummy = new THREE.Object3D();
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
   const projection = new THREE.Vector3();
@@ -358,7 +329,7 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
   let particleLoadError = false;
   function ensureParticleLayer() {
     if (particleLayer || particleLoading || particleLoadError) return;
-    particleLoading = import('./beaker-particles.js?v=2c9b49d4c90a').then(module => {
+    particleLoading = import('./beaker-particles.js?v=7e1c2026b129').then(module => {
       particleLayer = module.createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature});
       particleLayer.sync(state);resize();renderFrame();
     }).catch(error => {
@@ -445,7 +416,7 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
     const gap = innerHeight < 650 ? 8 : 14;
     const top = Math.max(...['.mebi-top-shell','.mebi-stepper'].map(s => visibleRect(document.querySelector(s))?.bottom || 0)) + gap;
     const base = {left:gap,right:innerWidth-gap,top,bottom:(visibleRect(cameraTools)?.top || innerHeight)-gap};
-    const selectors = '.lab-experiment-heading,.observation-live-dock>.experiment-live-data,#benchDock:not(.observation-live-dock),.observation-live-dock>.beaker-particle-entry,.prediction-card.is-minimized:not(.observation-card),.observation-card.is-collapsed';
+    const selectors = '.lab-experiment-heading,.observation-live-dock>.experiment-live-data,#benchDock:not(.observation-live-dock),.observation-live-dock>.beaker-particle-entry,.prediction-card.is-minimized:not(.observation-card),.observation-card.is-collapsed,.observation-card.is-side';
     const obstacles = [...document.querySelectorAll(selectors)].filter(n => !n.closest('[data-floating-ghost]')).map(visibleRect).filter(r => r && r.right>base.left && r.left<base.right && r.bottom>base.top && r.top<base.bottom);
     const xs = [base.left,base.right], ys = [base.top,base.bottom];
     for (const r of obstacles) {
@@ -525,7 +496,8 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
   function setTemperature(value) {
     temperature = value;
     const ctx = displayCanvas.getContext('2d');
-    const isHeating = state && state.activeReaction && state.activeReaction.hasTempRise && value > 22.5;
+    const rxT = state && state.activeReaction;
+    const isHeating = !!rxT && window.MebiData.showsHeating(rxT) && window.MebiData.isNoticeableTemperatureChange(value - rxT.tempInit);
     const accentColor = isHeating ? '#f59e0b' : '#38bdf8';
     const numColor = isHeating ? '#fbbf24' : '#22d3ee';
     // Koyu LCD arka planı
@@ -573,7 +545,7 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
     refreshLayout();
   }
 
-  let particleFramingSnapshot = null, particleFramingSize = "";
+  let particleFramingSnapshot = null, particleFramingSize = "", sideFramingSnapshot = null, sideFramingSize = '';
   function refreshLayout() {
     const h = window.innerHeight;
     const dock = document.getElementById('benchDock');
@@ -619,7 +591,31 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
       if (state) state.labView = previous.view;
       moveCamera(previous.position,previous.target,1,previous.fov);
     }
+    // Observation card docked at the side: frame the beakers in the remaining space and
+    // return to the student's view when the card folds back into the strip.
+    const sideCard = !inspection && state?.screen === 'lab' && document.querySelector('#app .observation-card.is-side');
+    if (sideCard) {
+      if (!sideFramingSnapshot) sideFramingSnapshot = {position:camera.position.clone(),target:controls.target.clone(),fov:camera.fov,view:activeView,close:closeView};
+      const size = innerWidth + 'x' + innerHeight + '-' + Math.round(sideCard.getBoundingClientRect().width);
+      if (sideFramingSize !== size) { sideFramingSize = size; centerBeakers(); }
+    } else if (sideFramingSnapshot) {
+      const previous = sideFramingSnapshot; sideFramingSnapshot = null; sideFramingSize = '';
+      activeView = previous.view; closeView = previous.close;
+      if (state) state.labView = previous.view;
+      moveCamera(previous.position,previous.target,1,previous.fov);
+    }
     updateCameraTools();
+  }
+
+  // Whether the mixture has visibly come to rest: everything poured, no gas still
+  // leaving and no precipitate still drifting down. Without a tracker it counts as settled.
+  function reactionStatus() {
+    const s = lastSnapshot;
+    if (!s) return { settled: true, known: false };
+    const pouring = s.transfer < 1 - 1e-6;
+    const gas = !!(s.gas && s.gas.active);
+    const ppt = !!(s.ppt && s.ppt.visible > .01 && s.ppt.suspended > s.ppt.visible * .15);
+    return { settled: !(pouring || gas || ppt), known: true, pouring, gas, ppt, slow: !!(s.gas && s.gas.slow) };
   }
 
   function moveCamera(position, target = focus, duration = 650, fov = 40) {
@@ -743,8 +739,7 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
         secondary.group.position.copy(secondaryHome);
         secondary.group.rotation.set(0, 0, 0);
         main.level = 0.42; secondary.level = 0.52;
-        if (streamMesh) streamMesh.visible = false;
-        if (splashRings) splashRings.forEach(r => { r.visible = false; });
+        liquidPour.clear(); powderPour.clear();
       }
       lastStep = state.labStep;
     }
@@ -920,10 +915,6 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
           const curSign = curD > 0 ? ('+' + curD) : curD;
           sensorEl.innerHTML = window.MebiSVG.icon('temp') + '<span>' + state.currentTemp.toFixed(1) + '°C</span><span style="font-size:11px;opacity:0.85;margin-left:4px;">(ΔT: ' + curSign + '°C)</span>';
         }
-        if (experiment.transfer > 0.08 && !experiment.fizzPlayed && (rx.obs.indexOf('gas') > -1 || rx.hasTempRise)) {
-          experiment.fizzPlayed = true;
-          if (window.MebiAudio) window.MebiAudio.playFizz();
-        }
       }
       if (experiment.mode === 'idle' && !experiment.safetyOpen) controls.enabled = true;
       window.MebiExperiment.paint(state);
@@ -951,16 +942,17 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
     updateContents(secondary, r2, (r2 && r2.solid ? .52 * window.MebiExperiment.initialAmount(r2).solidGrams : mlDepth(secondary, amount)) * fill2 * (1 - transfer), pourAngle);
     const mix = window.MebiChemistry.mixture(r1, r2, rx, transfer, reactionProgress);
     if (state && r1 && r2) mix.liquid = mlDepth(main, window.MebiExperiment.quantities(state).volume);
-    if (transfer > 0) {
-      setVesselContents(main, mix.liquid, mix.powder, mix.color, mix.opacity);
-      main.liquid.material.color.lerp(new THREE.Color(mix.targetColor), reactionProgress);
+    const snap = stepReactionTracker(r1, r2, step, transfer, dt);
+    if (snap && transfer > 0) applySnapshot(mix, snap, r1, r2, dt);
+    if (transfer > 0) setVesselContents(main, mix.liquid, mix.powder, mix.color, mix.opacity);
+    if (snap && transfer > 0 && snap.ppt && snap.ppt.type === 'coating') {
+      // Slow surface reactions coat the remaining solid with the product colour.
+      const coat = Math.min(.75, snap.ppt.formed / Math.max(1e-6, snap.extentFinal * 1));
+      main.powder.material.color.lerp(new THREE.Color(snap.ppt.color), coat);
+      main.grains.material.color.copy(main.powder.material.color);
     }
     const transferring = pouring && experiment.flow > 0 && transfer < 1 && r2;
-    streamMesh.visible = !!(transferring && !r2.solid);
-    pourGrains.visible = !!(transferring && r2.solid);
-    impactGrains.visible = pourGrains.visible;
-    splashRings.forEach(ring => { ring.visible = false; });
-    pourDrops.forEach(drop => { drop.visible = false; });
+    let liquidPourActive = false, pourStreamRan = false, powderPourRan = false;
     main.surface.scale.set(1, 1, 1);
     main.surface.rotation.set(0, 0, 0);
     if (pouring && r2) {
@@ -1002,135 +994,172 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
       end.z = main.group.position.z;
 
       const visual = window.MebiChemistry.appearance(r2);
-      streamMaterial.color.set(visual.color);
-      if (streamMesh.visible) {
-        const direction = end.clone().sub(start);
-        streamMesh.position.copy(start).add(end).multiplyScalar(0.5);
-        streamMesh.scale.y = direction.length();
-        streamMesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), direction.normalize());
-        const positions = streamMesh.geometry.attributes.position;
-        const strength = Math.sin(transfer * Math.PI) ** 0.4;
-        for (let i = 0; i < positions.count; i++) {
-          const x = streamBase[i * 3], y = streamBase[i * 3 + 1], z = streamBase[i * 3 + 2];
-          const t = 0.5 - y;
-          const taper = (0.45 + 0.55 * strength) * (1 - 0.25 * t);
-          positions.setXYZ(i, x * taper + Math.sin(t * Math.PI) * 0.008 * pourVisualScale
-            * Math.sin(progress * 65 + t * 8), y, z * taper);
-        }
-        positions.needsUpdate = true;
-        streamMesh.geometry.computeVertexNormals();
-        streamMesh.geometry.computeBoundingSphere();
+      liquidPourActive = !r2.solid && !!transferring;
+      if (!r2.solid) {
+        // Visual flow: the experiment's rate, a head term that weakens as the
+        // source empties (Torricelli, v ∝ √h) and a short start-up ramp.
+        const rate = THREE.MathUtils.clamp(experiment.flow / .5, 0, 1);
+        const head = .45 + .55 * Math.sqrt(Math.max(0, 1 - transfer));
+        const ramp = .4 + .6 * Math.min(1, transfer / .05);
+        const hasLiquid = (mix && mix.liquid > 0.005) || (!!r1 && !r1.solid);
+        pourSpout.copy(start);
+        pourCenter.set(main.group.position.x, end.y, main.group.position.z);
+        const impact = liquidPour.update({
+          dt: document.hidden ? 0 : dt, time, active: liquidPourActive, spout: pourSpout,
+          surfaceY: end.y, floorY: main.group.position.y + main.floor * beakerScale,
+          center: pourCenter, innerRadius: main.innerRadius * beakerScale, liquid: hasLiquid,
+          flow: liquidPourActive ? rate * head * ramp : 0,
+          color: visual.color, opacity: visual.opacity, reduced: reducedMotion.matches
+        });
+        pourStreamRan = true;
+        if (impact) { impactWorld.copy(impact); main.group.worldToLocal(impactWorld); effectImpact.x = impactWorld.x; effectImpact.z = impactWorld.z; }
+        if (impact && hasLiquid && !reducedMotion.matches) main.surface.rotation.set(0.005 * Math.sin(time * 19),
+          0, 0.006 * Math.cos(time * 16));
       }
-      const active = !r2.solid && transferring;
-      splashRings.forEach((ring, index) => {
-        ring.visible = active;
-        if (!active) return;
-        const phase = (progress * 12 + index / 3) % 1;
-        ring.position.copy(end).add(new THREE.Vector3(0, 0.003 * pourVisualScale, 0));
-        ring.scale.setScalar(0.3 + phase * 3.2);
-        ring.material.opacity = (1 - phase) * 0.32;
-      });
-      pourDrops.forEach((drop, index) => {
-        drop.visible = !r2.solid && transferring && progress > 0.765;
-        if (!drop.visible) return;
-        const t = THREE.MathUtils.clamp((progress - 0.765 - index * 0.009) / 0.035, 0, 1);
-        drop.position.copy(targetSpout).lerp(end, t * t);
-        drop.scale.set(1, 1.5, 1);
-        drop.visible = t > 0 && t < 1;
-      });
-      if (active) main.surface.rotation.set(0.006 * Math.sin(progress * 95),
-        0, 0.008 * Math.cos(progress * 80));
-      const fallingGrains = Math.round(35 + (powderStreamCount - 35) * Math.min(1, experiment.flow / .5));
-      pourGrains.count = fallingGrains;
-      for (let i = 0; i < fallingGrains; i++) {
-        const fall = (time * (2.6 + i % 5 * .13) + i / fallingGrains) % 1;
-        dummy.position.set(THREE.MathUtils.lerp(start.x, end.x, fall),THREE.MathUtils.lerp(start.y, end.y, fall * fall),THREE.MathUtils.lerp(start.z,end.z,fall));
-        dummy.position.x += Math.sin(i * 5.1 + time * 4) * (0.002 + .007 * fall);
-        dummy.position.z += Math.cos(i * 3.3) * (0.002 + .005 * fall);
-        dummy.rotation.set(time * 3 + i, time * 2 + i * 0.4, i);
-        dummy.scale.setScalar(0.55 + i % 4 * 0.18); dummy.updateMatrix(); pourGrains.setMatrixAt(i, dummy.matrix);
+      if (r2.solid) {
+        const flowing = !!transferring;
+        const hasLiquid = (mix && mix.liquid > 0.005) || (!!r1 && !r1.solid);
+        pourSpout.copy(start);
+        pourCenter.set(main.group.position.x, end.y, main.group.position.z);
+        powderPour.update({
+          dt: document.hidden ? 0 : dt, time, active: flowing, spout: pourSpout,
+          surfaceY: end.y, floorY: main.group.position.y + (main.floor + .004) * beakerScale,
+          rimY: main.group.position.y + main.rimHeight * beakerScale,
+          center: pourCenter, innerRadius: main.innerRadius * beakerScale, liquid: hasLiquid,
+          // CaCO₃ is insoluble; the carbonate/hydrogencarbonate salts dissolve.
+          soluble: r2.id !== 'CaCO3',
+          flow: flowing ? THREE.MathUtils.clamp(experiment.flow / .5, 0, 1) : 0,
+          color: visual.color
+        });
+        powderPourRan = true;
+        impactWorld.copy(end); main.group.worldToLocal(impactWorld); effectImpact.x = impactWorld.x; effectImpact.z = impactWorld.z;
       }
-      pourGrains.instanceMatrix.needsUpdate = true;
-      pourGrains.material.color.set(visual.color);
-      for (let i = 0; i < 24; i++) {
-        const phase = (time * 1.6 + i / 24) % 1;
-        const angle = i * 2.39996;
-        const radius = phase * 0.045;
-        dummy.position.copy(end).add(new THREE.Vector3(Math.cos(angle) * radius, 0.012 + Math.sin(phase * Math.PI) * 0.02, Math.sin(angle) * radius));
-        dummy.rotation.set(i, phase * 4, time);
-        dummy.scale.setScalar((1 - phase) * 0.75); dummy.updateMatrix(); impactGrains.setMatrixAt(i, dummy.matrix);
-      }
-      impactGrains.instanceMatrix.needsUpdate = true;
-      impactGrains.material.color.set(visual.color);
-    } else if (!drag) {
-      splashRings.forEach(ring => { ring.visible = false; });
-      pourDrops.forEach(drop => { drop.visible = false; });
-      if (streamMesh) streamMesh.visible = false;
-      pourGrains.visible = false;
-      impactGrains.visible = false;
+    }
+    if (!pourStreamRan) liquidPour.update({ dt: document.hidden ? 0 : dt, time, active: false, flow: 0, reduced: reducedMotion.matches });
+    if (!powderPourRan) powderPour.update({ dt: document.hidden ? 0 : dt, time, active: false, flow: 0 });
+    if (!(pouring && r2) && !drag) {
       main.surface.scale.set(1, 1, 1);
       secondary.group.position.lerp(secondaryHome, 0.12);
       secondary.group.rotation.z *= 0.82;
     }
-    const gas = reacting && mix.gas;
-    const precipitate = reacting && mix.precipitate;
-    bubbles.visible = gas;
-    gasSurfaceRings.forEach(ring => { ring.visible = gas; });
-    foam.visible = false; // No detergent is present: show bubbles, not stable soap foam.
-    flakes.visible = main.sediment.visible = precipitate;
-    const liquidHeight = main.floor + .002 + mix.liquid;
-    if (gas) {
-      foam.position.y = liquidHeight + 0.006;
-      for (let i = 0; i < bubbleCount; i++) {
-        const phase = (time * (step === 'observed' ? 0.34 : 0.72) + i * 0.137) % 1;
-        const a = i * 2.39996;
-        const bubbleScale = 0.34 + phase * 0.92 + (i % 4) * 0.10;
-        const safeRadius = Math.max(0.05, main.radius - 0.055 - 0.025 * bubbleScale);
-        const radialSeed = Math.sqrt((((i * 29) % bubbleCount) + 0.5) / bubbleCount);
-        const r = radialSeed * safeRadius;
-        const wobble = Math.sin(time * (2.8 + i % 3 * 0.35) + i * 1.7) * 0.008 * phase;
-        const verticalSpan = Math.max(0.02, liquidHeight - 0.145);
-        dummy.position.set(Math.cos(a) * r + wobble, 0.105 + phase * verticalSpan, Math.sin(a) * r + wobble * 0.55);
-        dummy.scale.setScalar(bubbleScale);
-        dummy.updateMatrix(); bubbles.setMatrixAt(i, dummy.matrix);
-      }
-      bubbles.instanceMatrix.needsUpdate = true;
-      gasSurfaceRings.forEach((ring, index) => {
-        const phase = (time * (step === 'observed' ? 0.30 : 0.62) + index / gasSurfaceRings.length) % 1;
-        const angle = index * 2.39996;
-        const radial = 0.045 + (index % 3) * 0.052;
-        ring.position.set(Math.cos(angle) * radial, liquidHeight + 0.005 + index * 0.0004, Math.sin(angle) * radial);
-        ring.scale.setScalar(0.35 + phase * 1.75);
-        ring.material.opacity = Math.sin(phase * Math.PI) * 0.42;
-      });
-    } else {
-      gasSurfaceRings.forEach(ring => { ring.visible = false; ring.material.opacity = 0; });
+    updateReactionEffects(snap, mix, dt, time, step, transfer);
+  }
+
+  // Keeps one stoichiometry tracker per run, pair and condition. It restarts
+  // when the transfer runs backwards (a replay) and fast-forwards when the
+  // scene opens on a finished experiment or the user prefers reduced motion.
+  function stepReactionTracker(r1, r2, step, transfer, dt) {
+    const S = window.MebiStoichiometry;
+    if (!S || !state || !r1 || !r2) { lastSnapshot = null; return null; }
+    const run = state.experiment ? state.experiment.run : '';
+    const condition = window.MebiData.reactionCondition ? window.MebiData.reactionCondition(r1.id, r2.id) : null;
+    const key = r1.id + '|' + r2.id + '|' + run + '|' + (condition || '-');
+    if (!reactionTracker || key !== trackerKey || transfer < trackerTransfer - 1e-6) {
+      reactionTracker = S.createTracker({ r1: r1.id, r2: r2.id, condition });
+      trackerKey = key; trackerSettled = false; lastExtent = 0; hazeLevel = 0;
+      gasEmitter.reset(); precipitate.reset(); colorField.reset();
+      if (transfer >= 1 && /^(reacting|observed)$/.test(step)) { reactionTracker.settle(90, 1); trackerSettled = true; }
+      const first = reactionTracker.snapshot(); shownLiquidColor.set(first.liquidMl > 0 ? first.color : '#ffffff');
     }
-    if (precipitate) {
-      const color = rx.precipColor || '#ffffff';
-      flakes.material.color.set(color);
-      main.sediment.material.color.set(color);
-      const settled = state?.particleInspection && state.particleReplayProgress != null ? THREE.MathUtils.clamp(state.particleReplayProgress*2,0.05,1) : state?.explanationReview ? THREE.MathUtils.clamp(state.explanationReplayProgress*2,0.05,1) : THREE.MathUtils.clamp((performance.now() - reactionStarted) / 1800, 0.05, 1);
-      main.sediment.scale.y = 0.08 * settled;
-      main.sediment.position.y = 0.065 + 0.04 * settled;
-      const maxY = Math.max(0.12, liquidHeight - 0.045);
-      const minY = 0.088 + 0.035 * settled;
-      for (let i = 0; i < 80; i++) {
-        const phase = (time * 0.22 + i * 0.117) % 1;
-        const angle = i * 2.39996;
-        const flakeScale = 0.55 + (i % 3) * 0.12;
-        const safeRadius = Math.max(0.025, (main.radius - 0.085) * (0.8 + 0.2 * (1 - settled)));
-        const r = Math.sqrt((i + 0.5) / 80) * safeRadius;
-        const fallProgress = (1 - phase) * (1 - settled * 0.75);
-        const yPos = minY + fallProgress * (maxY - minY);
-        dummy.position.set(Math.cos(angle) * r, yPos, Math.sin(angle) * r);
-        dummy.scale.setScalar(flakeScale);
-        dummy.updateMatrix(); flakes.setMatrixAt(i, dummy.matrix);
-      }
-      flakes.instanceMatrix.needsUpdate = true;
+    trackerTransfer = transfer;
+    let snap = reactionTracker.step(document.hidden ? 0 : dt, transfer);
+    if (reducedMotion.matches && transfer >= 1 && !trackerSettled) { snap = reactionTracker.settle(90, 1); trackerSettled = true; }
+    lastSnapshot = snap;
+    return snap;
+  }
+
+  function applySnapshot(mix, snap, r1, r2, dt) {
+    // Bulk colour follows the mixed composition with a spreading lag; the
+    // local plume (color-field.js) shows where the change starts.
+    if (snap.liquidMl > 0) {
+      shownLiquidColor.lerp(new THREE.Color(snap.color), reducedMotion.matches ? 1 : 1 - Math.exp(-dt / 1.4));
+      mix.color = '#' + shownLiquidColor.getHexString();
+      mix.opacity = Math.min(.66, .24 + snap.colorStrength * .45);
+    }
+    // Remaining solid: reacted or dissolved solid leaves the bed; CaCO₃ stays.
+    if (snap.solid && snap.liquidMl > 0 && !(r1.solid && r2.solid)) {
+      const grams = window.MebiExperiment.initialAmount(snap.solid.id).solidGrams;
+      const base = (snap.solid.id === r1.id ? .42 : .34) * grams;
+      mix.powder = base * (snap.solid.initial ? snap.solid.inBeaker / snap.solid.initial : 0);
     }
   }
 
+  function updateReactionEffects(snap, mix, dt, time, step, transfer) {
+    const floorY = main.floor + .002, surfaceY = floorY + mix.liquid, liquid = mix.liquid > .005;
+    const powderTop = mix.powder > .005 ? .065 + mix.powder * .35 : floorY;
+    const innerRadius = main.innerRadius - .004, reduced = reducedMotion.matches;
+    const fxDt = document.hidden ? 0 : dt;
+    const gas = snap && transfer > 0 ? snap.gas : null;
+    gasEmitter.update({ dt: fxDt, gas, surfaceY, floorY: Math.max(floorY, powderTop - .01), innerRadius, impact: effectImpact,
+      liquid, reduced, mobile: mobileEffects, solidPoint: (random) => solidBirthPoint(random, powderTop) });
+    // Insoluble grains (CaCO₃) stir up a brief haze of fines that settles again.
+    const grains = powderPour.summary();
+    hazeLevel = hazeLevel * Math.exp(-fxDt / 4) + (snap && snap.solid && !snap.solid.soluble ? grains.sinking * .0009 : 0);
+    hazeLevel = Math.min(.6, hazeLevel);
+    const ppt = precipitate.update({ dt: fxDt, time, ppt: snap && transfer > 0 ? snap.ppt : null, surfaceY, floorY,
+      bedBase: Math.max(floorY, powderTop), innerRadius, impact: effectImpact, liquid, haze: hazeLevel, reduced });
+    const sources = [];
+    const r2 = state && window.MebiData.getReagent(state.selectedSlot2);
+    const experiment = state && state.experiment;
+    if (r2 && !r2.solid && experiment && experiment.flow > 0 && transfer < 1) {
+      const look = window.MebiChemistry.appearance(r2);
+      if (look.color.toLowerCase() !== '#ffffff') sources.push({ color: look.color, strength: Math.min(1, experiment.flow / .4) });
+    }
+    if (snap && snap.liquidMl > 0 && reactionTracker && reactionTracker.profile && reactionTracker.profile.colorProduct) {
+      const formed = Math.max(0, snap.extent - lastExtent);
+      if (formed > 0 && fxDt > 0) sources.push({ color: reactionTracker.profile.colorProduct, strength: Math.min(1, formed / fxDt / 1.5) });
+    }
+    lastExtent = snap ? snap.extent : 0;
+    colorField.update({ dt: fxDt, sources, impact: effectImpact, surfaceY, floorY, innerRadius, liquid, reduced });
+    if (snap && snap.gas && snap.gas.rate > .08 && experiment && !experiment.fizzPlayed && step === 'pouring') {
+      experiment.fizzPlayed = true;
+      if (window.MebiAudio) window.MebiAudio.playFizz();
+    }
+    updateTimeScaleLabel(snap, step, transfer, ppt);
+  }
+
+  // Gas from solids rises from sinking grains and the bed surface.
+  function solidBirthPoint(random, powderTop) {
+    const world = powderPour.sample(random);
+    if (world && random() < .6) { solidLocal.copy(world); main.group.worldToLocal(solidLocal); return solidLocal; }
+    if (!main.powder.visible) return world ? (solidLocal.copy(world), main.group.worldToLocal(solidLocal)) : null;
+    const a = random() * Math.PI * 2, r = Math.sqrt(random()) * (main.innerRadius - .03);
+    return solidLocal.set(Math.cos(a) * r, powderTop, Math.sin(a) * r);
+  }
+
+  function effectSummary() {
+    const s = lastSnapshot;
+    return { gas: gasEmitter.summary(), snapshot: s && { key: s.key, condition: s.condition, timeScale: s.timeScale, color: s.color,
+      gas: s.gas && { produced: s.gas.produced, vented: s.gas.vented, rate: s.gas.rate, active: s.gas.active },
+      ppt: s.ppt && { type: s.ppt.type, formed: s.ppt.formed, settled: s.ppt.settled, suspended: s.ppt.suspended },
+      solid: s.solid && { id: s.solid.id, inBeaker: s.solid.inBeaker, initial: s.solid.initial } },
+      sediment: main.sediment.visible ? main.sediment.scale.y : 0, timeLabel: timeScaleLabel ? timeScaleLabel.textContent : '' };
+  }
+
+  // Slow processes (settling, slow decomposition) are time-compressed on screen.
+  function updateTimeScaleLabel(snap, step, transfer, ppt) {
+    const host = renderer.domElement.parentElement;
+    if (!host) return;
+    if (!timeScaleLabel) {
+      timeScaleLabel = document.createElement('div');
+      timeScaleLabel.className = 'lab-time-scale';
+      timeScaleLabel.setAttribute('role', 'status');
+      timeScaleLabel.style.cssText = 'position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;pointer-events:none;' +
+        'padding:4px 10px;border-radius:999px;background:rgba(15,23,42,.72);color:#f8fafc;font:600 12px/1.4 system-ui,sans-serif;' +
+        'letter-spacing:.01em;white-space:nowrap;display:none';
+      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+      host.appendChild(timeScaleLabel);
+    }
+    const busy = snap && transfer > .03 && /^(pouring|reacting|observed)$/.test(step) &&
+      ((snap.gas && snap.gas.active && snap.gas.slow) || (snap.ppt && snap.ppt.suspended > snap.ppt.visible * .03 && snap.ppt.visible > .01));
+    const parts = [];
+    if (busy && snap.timeScale > 1) parts.push('⏩ Zaman ×' + snap.timeScale + ' hızlandırıldı');
+    const spec = snap && snap.condition && window.MebiStoichiometry.conditionSpec(snap.key, snap.condition);
+    if (spec && spec.molarity && Object.keys(spec.molarity).length && transfer > .03) parts.push('Sanal koşul: ' + spec.short);
+    const text = parts.join(' · ');
+    if (timeScaleLabel.textContent !== text) timeScaleLabel.textContent = text;
+    timeScaleLabel.style.display = text && state.screen === 'lab' ? 'block' : 'none';
+  }
   function renderFrame() {
     const time = clock.getElapsedTime();
     if (cameraTransition) {
@@ -1217,9 +1246,10 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
     available: true,
     handlesTransfer: true,
     // Read-only scene values also allow the shared trajectory to be verified.
-    getTransferPose: () => ({ path:state && state.experiment ? state.experiment.path : 0, angle:secondary.group.rotation.z, position:secondary.group.position.toArray(), home:secondaryHome.toArray(), screen:screenPoint(secondary.group.position.clone().add(new THREE.Vector3(0,.20,0))), powder:secondary.powderMotion.summary, powderFlow:pourGrains.visible, liquids:[main,secondary].map(v=>({visible:v.liquid.visible,opacity:v.liquid.material.opacity,surface:v.surface.visible,surfaceOpacity:v.surface.material.opacity,surfaceVertices:v.liquidSurface?.summary?.vertices||0})), stream:{visible:streamMesh.visible,opacity:streamMaterial.opacity}, spout:secondary.group.localToWorld(secondary.spoutPoint.clone()).toArray() }),
+    getTransferPose: () => ({ path:state && state.experiment ? state.experiment.path : 0, angle:secondary.group.rotation.z, position:secondary.group.position.toArray(), home:secondaryHome.toArray(), screen:screenPoint(secondary.group.position.clone().add(new THREE.Vector3(0,.20,0))), powder:secondary.powderMotion.summary, powderFlow:powderPour.summary().flowing, powderGrains:powderPour.summary(), liquids:[main,secondary].map(v=>({visible:v.liquid.visible,opacity:v.liquid.material.opacity,surface:v.surface.visible,surfaceOpacity:v.surface.material.opacity,surfaceVertices:v.liquidSurface?.summary?.vertices||0})), stream:liquidPour.summary(), effects:effectSummary(), spout:secondary.group.localToWorld(secondary.spoutPoint.clone()).toArray() }),
     sync,
     refreshLayout,
+    reactionStatus,
     getCameraState: () => ({position:camera.position.toArray(),target:controls.target.toArray(),projection:camera.projectionMatrix.toArray(),fov:camera.fov,view:activeView,near:camera.near,minDistance:controls.minDistance,zoomToCursor:controls.zoomToCursor,thermometerVisible:thermometer.visible}),
     getCameraFraming: () => ({...cameraFraming,beakers:[projectedBounds(vesselCorners(main)),projectedBounds(vesselCorners(secondary))]}),
     getParticleState: () => particleLayer && particleLayer.enabled ? particleLayer.getSummary() : null,

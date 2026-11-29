@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),asse
 const root=path.resolve(__dirname,'..'),storage=new Map();
 function setup(blockStorage=false){
  const c={console,document:{getElementById(){return null},querySelectorAll(){return[]}},localStorage:{getItem(key){if(blockStorage)throw Error('blocked');return storage.get(key)||null},setItem(key,value){if(blockStorage)throw Error('blocked');storage.set(key,String(value))}}};c.window=c;
- vm.createContext(c);for(const file of ['data.js','prediction.js'])vm.runInContext(fs.readFileSync(path.join(root,'js',file),'utf8'),c,{filename:file});c.MebiSVG={icon(){return ''}};
+ vm.createContext(c);for(const file of ['data.js','stoichiometry.js','prediction.js'])vm.runInContext(fs.readFileSync(path.join(root,'js',file),'utf8'),c,{filename:file});c.MebiSVG={icon(){return ''}};
  const state={screen:'lab',labStep:'predict',selectedSlot1:'NaHCO3',selectedSlot2:'HCl',activeReaction:c.MebiData.getReaction('NaHCO3','HCl')};c.MebiPrediction.reset(state);
  return{p:c.MebiPrediction,state,c};
 }
@@ -38,8 +38,14 @@ const stale={...state,labStep:'predict',predictionRecord:{...state.predictionRec
 const storedBeforeReload=storage.get('tepkime_arenasi_predictions_v1');
 const reloaded=setup();assert(!reloaded.p.render(reloaded.state).includes('Bu tarayıcıdaki tahmin kayıtları'));
 assert.equal(storage.get('tepkime_arenasi_predictions_v1'),storedBeforeReload,'Hiding history preserves saved predictions');
-assert.equal(p.outcomes({obs:[],tempInit:22,tempFinal:21.5}).tempFall,true);
-assert.equal(p.outcomes({obs:[],tempInit:22,tempFinal:22.5}).tempRise,true,'Numerical thermometer changes remain visible even without the legacy temp flag');
+// The answer key uses the explicit noticeable threshold (|ΔT| ≥ 1,0 °C), not any numerical difference.
+const D=reloaded.c.MebiData;
+assert.equal(p.outcomes(D.getReaction('HCl','NaHCO3')).tempFall,true,'−1,2 °C is a noticeable fall');
+assert.equal(p.outcomes(D.getReaction('HCl','Na2CO3')).tempRise,true,'+1,4 °C is a noticeable rise');
+const neutral=p.outcomes(D.getReaction('HCl','NaOH'));
+assert.equal(neutral.tempRise,false,'+0,7 °C lies within the measurement uncertainty');assert.equal(neutral.tempFall,false);
+assert.equal(p.outcomes({obs:[],tempInit:22,tempFinal:22.5}).tempRise,false,'22,0 → 22,5 °C is below the threshold');
+assert.equal(p.outcomes({obs:[],tempInit:22,tempFinal:23,hasTempRise:true}).tempRise,true);
 assert.equal(p.outcomes({obs:['none'],tempInit:22,tempFinal:22}).tempRise,false);
 for(const item of p.items)state.predictionRecord.answers[item.key].choice='no';state.predictionRecord.answers.gas.choice='no';
 assert(p.feedbackHTML(state).includes('Farklı'));assert(!p.feedbackHTML(state).includes('Yanlış gerekçe'));

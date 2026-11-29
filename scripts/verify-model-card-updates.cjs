@@ -60,7 +60,7 @@ async function run() {
 
     // Fill and save explanation so Model becomes eligible
     await page.locator('#explanationEditor').fill('Atomlar yeniden düzenlendi.');
-    await page.locator('[data-explanation-change][value="unsure"]').check();
+    await page.locator('[data-explanation-change][value="chemical"]').check();
     await dispatch('saveExplanation');
 
     // Now go to Model stage
@@ -73,64 +73,53 @@ async function run() {
     assert.equal(modelWorkText.includes('Seçimlerinle kendi tanecik ilişki şemanı oluştur.'), false, '"Seçimlerinle kendi tanecik ilişki şemanı oluştur." alt başlığı kaldırılmış olmalı');
     passedChecks.push('Eski başlık ve alt başlık yazıları kaldırıldı');
 
-    // 2. "Rolleri ayırt ederken nelere bakmalıyım?" en üstte ve AÇIK halde olmalı
-    const helpDetails = page.locator('.model-content .explanation-help');
-    assert(await helpDetails.isVisible(), 'Yardım kutusu görünür olmalı');
-    const isOpen = await helpDetails.evaluate(el => el.hasAttribute('open'));
-    assert.equal(isOpen, true, 'Yardım kutusu AÇIK (open) halde olmalı');
-    const summaryText = await helpDetails.locator('summary').innerText();
-    assert(summaryText.includes('Rolleri ayırt ederken nelere bakmalıyım?'), 'Başlık doğru olmalı');
-    const helpContent = await helpDetails.locator('p').innerText();
-    assert(helpContent.includes('Katı tepkeni başlangıçta serbest iyon gibi gösterme'), 'Yardım metni içeriği bulunmalı');
-    
-    // Altta yinelenen yardım kutusu olmamalı (sadece 1 adet olmalı)
-    const helpCount = await page.locator('.model-card .explanation-help').count();
-    assert.equal(helpCount, 1, 'Yardım kutusu sadece en üstte 1 adet olmalı');
-    passedChecks.push('"Rolleri ayırt ederken nelere bakmalıyım?" bağlantısı ve içeriği en üstte AÇIK halde getirildi');
+    // 2. "Rolleri ayırt ederken nelere bakmalıyım?" artık kart içinde değil; ilk girişte kendiliğinden açılan
+    //    bilgi penceresinde (#modelHelpModal, js/model.js) gösteriliyor.
+    assert.equal(await page.locator('.model-card .explanation-help').count(), 0, 'Kart içinde ayrı yardım kutusu kalmamalı');
+    const helpModal = page.locator('#modelHelpModal');
+    await page.waitForFunction(() => { const m = document.getElementById('modelHelpModal'); return m && !m.classList.contains('is-hidden'); }, null, { timeout: 4000 });
+    assert(await helpModal.isVisible(), 'Yardım penceresi ilk girişte kendiliğinden açılmalı');
+    assert((await helpModal.locator('#modelHelpTitle').innerText()).includes('Rolleri ayırt ederken nelere bakmalıyım?'), 'Başlık doğru olmalı');
+    assert((await helpModal.locator('.model-info-modal-body p').innerText()).includes('Katı tepkeni başlangıçta serbest iyon gibi gösterme'), 'Yardım metni içeriği bulunmalı');
+    await helpModal.locator('.model-info-modal-footer [data-action="closeModelHelpModal"]').click();
+    assert.equal(await helpModal.isVisible(), false, 'Anladım, Tamam ile pencere kapanmalı');
+    passedChecks.push('"Rolleri ayırt ederken nelere bakmalıyım?" bilgisi ilk girişte açılan pencerede gösteriliyor');
 
-    // 3. Üst alanda buton kalmamış olmalı, hepsi footer prediction-actions içine taşınmış olmalı
+    // 3. Üst alanda buton kalmamış olmalı
     const stepToolsCount = await page.locator('.explanation-step-tools').count();
     assert.equal(stepToolsCount, 0, 'Üstteki explanation-step-tools alanı tamamen kaldırılmış olmalı');
 
     // "Benim tanecik ilişkim" yanında "Rollerimi Gözden Geçir" butonu kalmamış olmalı
-    const captionBtnCount = await page.locator('.explanation-model-caption button').count();
+    const captionBtnCount = await page.locator('.explanation-model-caption button, .model-relationship-caption-row button').count();
     assert.equal(captionBtnCount, 0, 'Rollerimi gözden geçir butonu başlıktan kaldırılmış olmalı');
 
     // 4. Footer kontrolleri
     const footerActions = page.locator('#modelCard .explanation-footer .prediction-actions');
     assert(await footerActions.isVisible(), 'Footer prediction-actions görünür olmalı');
 
-    // 4.1 "3 Boyutlu Tanecik Modellerini İncele" butonu
-    const particle3DBtn = footerActions.locator('[data-action="openParticleInspection"]');
-    assert(await particle3DBtn.isVisible(), '3B İncele butonu footer içinde olmalı');
+    // 4.1 3B inceleme butonu tanecik kartlarının altında, deney masasına yönlendiriyor
+    const particle3DBtn = page.locator('#modelCard .model-desk-action-wrap [data-action="openParticleInspection"]');
+    assert(await particle3DBtn.isVisible(), '3B inceleme butonu tanecik kartlarının altında olmalı');
     const particle3DText = await particle3DBtn.evaluate(el => el.textContent);
-    assert(particle3DText.includes('3 Boyutlu Tanecik Modellerini İncele'), `Buton metni "3 Boyutlu Tanecik Modellerini İncele" olmalı, mevcut: "${particle3DText}"`);
-    passedChecks.push('"3b beheri incele" butonu footer\'a taşındı ve adı "3 Boyutlu Tanecik Modellerini İncele" yapıldı');
-
-    // 4.2 "Rollerimi Gözden Geçir" butonu
-    const checkModelBtn = footerActions.locator('[data-action="checkModel"]');
-    assert(await checkModelBtn.isVisible(), 'Rollerimi Gözden Geçir butonu footer içinde olmalı');
-    passedChecks.push('"Rollerimi Gözden Geçir" butonu footer\'a taşındı');
+    assert(particle3DText.includes('Tanecik İlişkilendirmeni Deney Masasında Yap'), `Buton metni "Tanecik İlişkilendirmeni Deney Masasında Yap" olmalı, mevcut: "${particle3DText}"`);
+    passedChecks.push('3B inceleme butonu "Tanecik İlişkilendirmeni Deney Masasında Yap" olarak kartta yer alıyor');
 
     assert.equal(await page.getByText('Test İçin Doldur', {exact:true}).count(), 0);
     passedChecks.push('Model kartında test doldurma düğmesi bulunmuyor');
 
-    // 4.4 "Açıklamama Dön" ve "Modelimi Kaydet" butonları
+    // 4.4 "Açıklamama Dön" ve "Tanecik Modelini Kaydet ve Denklemi Kur" butonları
     const backBtn = footerActions.locator('[data-action="backToExplanation"]');
-    const saveBtn = footerActions.locator('[data-action="saveModel"]');
+    const saveBtn = footerActions.locator('[data-action="saveModelAndToEquation"]');
     assert(await backBtn.isVisible(), 'Açıklamama Dön butonu mevcut olmalı');
-    assert(await saveBtn.isVisible(), 'Modelimi Kaydet butonu mevcut olmalı');
+    assert(await saveBtn.isVisible(), 'Tanecik Modelini Kaydet ve Denklemi Kur butonu mevcut olmalı');
     passedChecks.push('Footer eylem butonları tam ve eksiksiz');
 
-    // 5. Fonksiyonel kontroller
+    // 5. Fonksiyonel kontroller: rol denetimi kaydetme düğmesinde yapılıyor
     await enterStudentInputs(page, 'model');
-
-    // Rollerimi Gözden Geçir'e tıklayalım
-    await checkModelBtn.click();
+    await dispatch('checkModel');
     await page.waitForTimeout(100);
     const checkFeedback = await page.locator('#modelStatus').innerText();
-    assert(checkFeedback.includes('Tanecik rollerin bu öğretim modeliyle uyumlu'), 'Rollerimi gözden geçir doğrulamayı tetiklemeli');
-
+    assert(checkFeedback.includes('Tanecik rollerin bu öğretim modeliyle uyumlu'), 'Doğru roller onaylanmalı');
     // Ekran görüntüsü kaydedelim
     const screenshotDir = path.join(root, 'artifacts');
     if (!fs.existsSync(screenshotDir)) fs.mkdirSync(screenshotDir, { recursive: true });

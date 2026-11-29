@@ -9,7 +9,7 @@
   function clone(v) { return JSON.parse(JSON.stringify(v)); }
   function icon(name) { return window.MebiSVG ? window.MebiSVG.icon(name) : ''; }
   function label(kind) { return window.MebiExplanationModel.symbol(kind); }
-  function phase(p) { return p === 'solid' ? 'katı' : p === 'gas' ? 'gaz' : 'suda'; }
+  function phase(p, kind) { return p === 'solid' && !(kind && window.MebiExplanationModel && window.MebiExplanationModel.CHARGES[kind]) ? 'katı' : p === 'gas' ? 'gaz' : 'suda'; }
   function charge(kind) { return window.MebiExplanationModel.CHARGES[kind] || 0; }
   function termKey(t) { return t.kind + ':' + t.phase; }
   function count(items) {
@@ -67,6 +67,7 @@
     return state.nonReaction;
   }
   function persist(state) {
+    if (state.exampleAttempt) return true;
     var d = get(state);
     try {
       var all = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -119,6 +120,19 @@
     d.message='Modelin ve tepkimesiz sonucunun gerekçesi laboratuvar günlüğüne kaydedildi.';
     return record;
   }
+  function fillExample(state, s, reason) {
+    var d = get(state);
+    invalidate(d);
+    if (d.view === 'cancel') {
+      d.pairs = s.before.map(termKey);
+    } else {
+      d.terms = clone(s.after);
+      d.decision = 'no';
+      d.reason = reason;
+      d.interpretation = validate(state).expectedInterpretation;
+    }
+    return true;
+  }
   function action(state, type, value) {
     var s=scenario(state), d=get(state);
     if (!s || !window.MebiModel.canEnter(state) || state.screen !== 'model') return false;
@@ -151,7 +165,7 @@
     persist(state);return true;
   }
   function number(n) {return n>0?'+'+n:String(n);}
-  function formula(t) {return '<strong>'+esc(label(t.kind))+'</strong><small>('+phase(t.phase)+')</small>';}
+  function formula(t) {return '<strong>'+esc(label(t.kind))+'</strong><small>('+phase(t.phase,t.kind)+')</small>';}
   function compactLabel(text,short) {return '<span class="nr-button-full">'+text+'</span><span class="nr-button-short">'+short+'</span>';}
   function button(text, type, value, primary, disabled) {
     var short={clear:'Temizle',check:'Kontrol et',cancelView:'Net değişim',compareView:'← Geri dön'}[type];
@@ -183,10 +197,10 @@
     if (!saved && !d.storageError) {
       s.after.forEach(function(t){
         var found=d.terms.find(function(u){return termKey(u)===termKey(t);});
-        if(!found) errors.push(label(t.kind)+' ('+phase(t.phase)+') karışım sonrası taslağında eksik. Temsili sayısı '+t.count+' olmalı.');
-        else if(found.count!==t.count) errors.push(label(t.kind)+' ('+phase(t.phase)+') temsili sayısı '+found.count+'; başlangıçla eşleşmesi için '+t.count+' olmalı.');
+        if(!found) errors.push(label(t.kind)+' ('+phase(t.phase,t.kind)+') karışım sonrası taslağında eksik. Temsili sayısı '+t.count+' olmalı.');
+        else if(found.count!==t.count) errors.push(label(t.kind)+' ('+phase(t.phase,t.kind)+') temsili sayısı '+found.count+'; başlangıçla eşleşmesi için '+t.count+' olmalı.');
       });
-      d.terms.forEach(function(t){if(!s.after.some(function(u){return termKey(u)===termKey(t);}))errors.push(label(t.kind)+' ('+phase(t.phase)+') bu karışımın son durumuyla eşleşmiyor. Türü ve fiziksel hâlini kontrol et.');});
+      d.terms.forEach(function(t){if(!s.after.some(function(u){return termKey(u)===termKey(t);}))errors.push(label(t.kind)+' ('+phase(t.phase,t.kind)+') bu karışımın son durumuyla eşleşmiyor. Türü ve fiziksel hâlini kontrol et.');});
       if(!v.interpretation)errors.push('Karışmayı yorumlama seçimini başlangıç ve son durumdaki türlere göre yeniden değerlendir.');
       if(!v.decision)errors.push(d.decision?'Bu koşullarda yeni kimyasal ürün oluşumu gösterilmiyor. Ürün oluşumuna ilişkin kararını yeniden değerlendir.':'Yeni kimyasal ürün oluşumuna ilişkin kararını seç.');
       if(!v.reason)errors.push('Gerekçe alanı boş. Gözlemini tanecik modeliyle ilişkilendirerek sonucunu açıkla.');
@@ -314,5 +328,5 @@
     var drop=host.querySelector('.nr-dropzone');
     if(drop){drop.addEventListener('dragover',function(e){e.preventDefault();drop.classList.add('is-drop-active');});drop.addEventListener('dragleave',function(){drop.classList.remove('is-drop-active');});drop.addEventListener('drop',function(e){e.preventDefault();drop.classList.remove('is-drop-active');var value=e.dataTransfer&&e.dataTransfer.getData('application/x-tepkime-inventory');if(value){action(state,'add',value);window.TepkimeArenasi.render(false);}});}
   }
-  window.MebiNonReaction={scenario:scenario,get:get,persist:persist,totals:totals,validate:validate,check:check,save:save,showSaveNotice:showSaveNotice,action:action,renderModel:renderModel,explanationHTML:explanationHTML,wire:wire};
+  window.MebiNonReaction={scenario:scenario,get:get,persist:persist,fillExample:fillExample,totals:totals,validate:validate,check:check,save:save,showSaveNotice:showSaveNotice,action:action,renderModel:renderModel,explanationHTML:explanationHTML,wire:wire};
 })(window);

@@ -6,7 +6,7 @@
 #app .observation-card.is-collapsed { height:auto!important; min-height:46px; max-height:none!important; padding:6px 10px 6px 14px!important; gap:0; justify-content:center; opacity:1!important; border:1px solid #e2e8f0; border-radius:18px; background:#ffffff; box-shadow:0 4px 20px rgba(15,23,42,0.1); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); transition:opacity .18s ease,background-color .18s ease,box-shadow .2s ease; }
 [data-theme="dark"] #app .observation-card.is-collapsed { background:var(--mebi-bg-surface-solid); border-color:var(--mebi-border); color:var(--mebi-text-main); }
 #app .observation-card.is-collapsed:hover,#app .observation-card.is-collapsed:has(:focus-visible) { opacity:1; background:#ffffff; box-shadow:0 6px 24px rgba(15,23,42,0.14); }
-#app .observation-card.is-collapsed > :not(header):not(.observation-peek-toggle):not(.observation-auto-open) { display:none!important; }
+#app .observation-card.is-collapsed > :not(header):not(.observation-peek-toggle):not(.observation-status) { display:none!important; }
 .observation-card.is-collapsed .prediction-intro { display:none; }
 .observation-card.is-collapsed .prediction-heading { margin-bottom:0; }
 #app .prediction-card[data-floating-ghost] { z-index:41; pointer-events:none!important; overflow:hidden; }
@@ -14,9 +14,9 @@
 @media(pointer:coarse) { .observation-peek-toggle { top:3px; right:3px; min-height:40px; } }
 @media(prefers-reduced-motion:reduce) { #app .observation-card.is-collapsed { transition:none; } }
 
-/* Attention pulse / glowing shimmer when beaker pouring finishes */
+/* Invitation glow once the mixture has come to rest (a few times, then quiet). */
 #app .observation-card.is-collapsed.is-attention-pulse {
-  animation: cardAttentionGlow 1.8s ease-in-out infinite !important;
+  animation: cardAttentionGlow 1.8s ease-in-out 3 !important;
   border-color: #0284c7 !important;
 }
 
@@ -53,9 +53,34 @@
 #app .observation-card.is-collapsed > .observation-peek-toggle { position:static; transform:none; grid-column:2; grid-row:1; }
 #app .observation-card.is-collapsed > .learning-card-header { grid-column:1; grid-row:1; }
 
-#app .observation-card.is-collapsed:has(.observation-auto-open) { grid-template-columns:minmax(0,1fr) auto 32px; column-gap:8px; }
-#app .observation-card.is-collapsed > .observation-auto-open { display:block; grid-column:3; grid-row:1; width:32px; height:32px; }
-.observation-auto-open svg { display:block; width:32px; height:32px; transform:rotate(-90deg); fill:none; stroke-width:3; }
-.observation-auto-track { stroke:color-mix(in srgb,#0284c7 18%,transparent); }
-.observation-auto-progress { stroke:#0284c7; stroke-linecap:round; stroke-dasharray:100; stroke-dashoffset:100; animation:observationAutoOpen 5s linear forwards; animation-delay:var(--auto-open-elapsed,0ms); }
-@keyframes observationAutoOpen { to { stroke-dashoffset:0; } }
+/* Mixture status in the strip: "Değişim sürüyor…" → "Değişim durdu". */
+#app .observation-card.is-collapsed > .observation-peek-toggle { white-space:nowrap; }
+#app .observation-card.is-collapsed:has(.observation-status) { width:min(500px,calc(100vw - 24px))!important; grid-template-columns:minmax(max-content,1fr) auto auto; column-gap:8px; }
+#app .observation-card.is-collapsed > .observation-status { display:inline-flex; grid-column:2; grid-row:1; }
+#app .observation-card.is-collapsed:has(.observation-status) .prediction-heading h1 { display:none; }
+#app .observation-card.is-collapsed > .observation-peek-toggle { grid-column:-2; }
+.observation-status { align-items:center; gap:6px; min-height:26px; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:600; line-height:1.2; white-space:nowrap; color:#475569; background:#f1f5f9; border:1px solid #e2e8f0; }
+.observation-status-dot { width:8px; height:8px; flex:none; border-radius:50%; background:#f59e0b; animation:observationStatusBlink 1.2s ease-in-out infinite; }
+.observation-status[data-phase="slow"] .observation-status-dot { background:#a855f7; }
+.observation-status[data-phase="ready"] { color:#047857; background:#ecfdf5; border-color:#a7f3d0; }
+.observation-status[data-phase="ready"] .observation-status-dot { background:#10b981; animation:none; }
+@keyframes observationStatusBlink { 50% { opacity:.3; } }
+[data-theme="dark"] .observation-status { color:var(--mebi-text-secondary); background:var(--mebi-bg-subtle); border-color:var(--mebi-border); }
+[data-theme="dark"] .observation-status[data-phase="ready"] { color:#6ee7b7; background:rgba(16,185,129,.14); border-color:rgba(16,185,129,.4); }
+@media(prefers-reduced-motion:reduce) { .observation-status-dot { animation:none; } }
+@media(max-height:650px) and (orientation:landscape) {
+ #app .observation-card.is-collapsed:has(.observation-status) { width:auto!important; grid-template-columns:auto auto; }
+ #app .observation-card.is-collapsed:has(.observation-status) > .learning-card-header { display:none!important; }
+ #app .observation-card.is-collapsed > .observation-status { grid-column:1; }
+ .observation-status { min-height:24px; padding:2px 8px; font-size:11px; }
+}
+
+/* Side panel (wide screens): the opened card docks at the right, the beakers stay in view. */
+#app[data-screen="lab"] .observation-card.is-side { position:fixed!important; top:var(--lab-card-top,var(--lab-top))!important; right:var(--experiment-edge,18px)!important; left:auto!important; bottom:auto!important; width:min(460px,36vw)!important; max-width:none!important; height:auto!important; max-height:calc(100dvh - var(--lab-card-top,var(--lab-top)) - 66px)!important; margin:0!important; transform:none!important; overflow:hidden; z-index:9; }
+#app .observation-card.is-side > .learning-card-header { grid-template-columns:minmax(0,1fr)!important; gap:8px; padding-right:132px; }
+#app .observation-card.is-side .prediction-heading { flex-wrap:wrap; }
+/* The pair is already named on the live data card at the left. */
+#app .observation-card.is-side > .learning-card-header .prediction-pair { display:none; }
+#app .observation-card.is-side :is(.observation-form-layout,.observation-compare-layout) { grid-template-columns:minmax(0,1fr)!important; gap:12px; }
+#app .observation-card.is-side .observation-footer { flex-wrap:wrap; }
+#app .observation-card.is-side ~ .observation-live-dock > .beaker-particle-entry { display:none; }

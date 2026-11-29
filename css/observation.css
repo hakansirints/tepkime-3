@@ -33,6 +33,7 @@
 .observation-options button:disabled { cursor:default; }
 .observation-temperature { display:flex; align-items:center; justify-content:space-between; gap:5px; flex-wrap:wrap; font-size:11px; color:var(--mebi-text-secondary); margin:10px 0 3px; }
 .observation-temperature strong { color:var(--mebi-text-main); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.observation-temperature .observation-temperature-rule { flex-basis:100%; font-size:10px; line-height:1.35; opacity:.85; }
 .observation-model-note { color:var(--mebi-text-secondary); font-size:10px; margin:0 0 8px; line-height:1.4; }
 .observation-label { display:block; margin:10px 0 5px; font-size:12px; font-weight:700; }
 .observation-label span { font-weight:400; }

@@ -1,0 +1,77 @@
+// Scientific accuracy of equations and roles (chemistry teacher review, 2026-11-29):
+//  1. A free ion is never labelled solid; a soluble solid salt dissolves into (suda) ions.
+//  2. Neutralisation: H₃O⁺ + OH⁻ → 2H₂O, Na⁺/Cl⁻ spectators, H⁺ explained as shorthand.
+//  3. Catalysts (I⁻, Cu²⁺) are conserved species, not products; iodine colour is transient.
+const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), assert = require('node:assert/strict');
+const { pathToFileURL } = require('node:url');
+const root = path.resolve(__dirname, '..'), context = { console };
+context.window = context; vm.createContext(context);
+for (const file of ['data.js', 'stoichiometry.js']) vm.runInContext(fs.readFileSync(path.join(root, 'js', file), 'utf8'), context, { filename: file });
+const D = context.MebiData, S = context.MebiStoichiometry;
+
+(async () => {
+  const PM = await import(pathToFileURL(path.join(root, 'js', 'particle-models.js')).href);
+  const ids = D.REAGENTS.map(r => r.id);
+  let checked = 0;
+
+  // 1. No ion with a solid label anywhere in reaction texts.
+  const ionSolid = /[⁺⁻]\s*\((katı|k)[),]/;
+  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+    const rx = D.getReaction(ids[i], ids[j]);
+    if (!rx) continue;
+    for (const field of ['eq', 'netIonic', 'products', 'mainProductSymbol', 'spectators']) {
+      if (rx[field]) assert(!ionSolid.test(rx[field]), `${ids[i]}|${ids[j]} ${field}: ion labelled solid → ${rx[field]}`);
+    }
+    checked++;
+  }
+
+  // 1b. Particle model: every charged species is aqueous after a soluble solid dissolves.
+  const amounts = [{ moles: 0.005 }, { moles: 0.0119 }];
+  for (const pair of [['HCl', 'NaHCO3'], ['NaHCO3', 'NaOH'], ['HCl', 'Na2CO3'], ['NaHCO3', 'Pb(NO3)2'], ['CaCl2', 'Na2CO3']]) {
+    const m = PM.buildModel(pair[0], pair[1], amounts, null);
+    for (const p of [...m.dissolved, ...m.products]) {
+      if (PM.CHARGES[p.kind]) assert.equal(p.phase, 'aqueous', `${pair.join('+')}: ${p.kind} must be (suda)`);
+    }
+    const dissolving = m.dissolved.filter(p => p.dissolving);
+    assert(dissolving.length > 0, `${pair.join('+')}: soluble salt must show a dissolution step`);
+    for (const p of dissolving) assert.equal(m.initial[p.parent].phase, 'solid', `${pair.join('+')}: dissolution starts from the solid salt`);
+  }
+
+  // 2. Neutralisation.
+  const n = D.getReaction('HCl', 'NaOH');
+  assert.equal(n.netIonic, 'H₃O⁺(suda) + OH⁻(suda) → 2H₂O(sıvı)');
+  assert(!/su ve tuz oluştur/.test(n.pedagogicalNote), 'net ionic does not form a salt');
+  assert(/seyirci/.test(n.pedagogicalNote) && /Na⁺/.test(n.pedagogicalNote) && /Cl⁻/.test(n.pedagogicalNote), 'Na⁺/Cl⁻ named as spectators');
+  assert(/H⁺\(suda\).*kısa gösterim/.test(n.pedagogicalNote), 'H⁺ shorthand explained once');
+  // H₃O⁺ notation everywhere the particle model uses hydronium.
+  for (const pair of [['HCl', 'NaHCO3'], ['HCl', 'NH3'], ['CaCO3', 'HCl'], ['H2O2', 'HCl'], ['AgNO3', 'H2O2'], ['HCl', 'Na2CO3']]) {
+    const rx = D.getReaction(pair[0], pair[1]);
+    assert(!/H⁺\(suda\)/.test(rx.netIonic), `${pair.join('+')} netIonic should use H₃O⁺: ${rx.netIonic}`);
+  }
+  const acidModel = PM.buildModel('HCl', 'NaOH', amounts, null);
+  assert(acidModel.notes.some(t => /H₃O⁺.*H⁺\(suda\)/.test(t)), 'model notes explain H₃O⁺ ↔ H⁺');
+
+  // 3. Catalysts and iodine.
+  const ki = D.getReaction('H2O2', 'KI');
+  assert(!/I₂/.test(ki.products) && !/I₂/.test(ki.mainProductSymbol), 'I₂ is not a final product');
+  assert(/geçici/.test(ki.macroProductsText) && /geçici/.test(ki.pedagogicalNote), 'iodine colour presented as transient');
+  assert(ki.colorTransient === true);
+  const cu = D.getReaction('Cu(NO3)2', 'H2O2');
+  assert(!/Cu\(NO₃\)₂|Cu²⁺/.test(cu.products), 'Cu²⁺ catalyst is not a product');
+  for (const [a, b, kind] of [['H2O2', 'KI', 'I'], ['H2O2', 'Cu(NO3)2', 'Cu']]) {
+    const m = PM.buildModel(a, b, amounts, null);
+    assert.equal(m.recipe.catalyst, kind);
+    assert(!m.products.some(p => p.kind === kind || p.kind === 'I2'), `${a}+${b}: catalyst/iodine not among model products`);
+    assert(m.spectators.some(p => p.kind === kind), `${a}+${b}: catalyst conserved in solution`);
+  }
+  // Transient colour rises, then fades as H₂O₂ runs out.
+  const t = S.createTracker({ r1: 'H2O2', r2: 'KI' });
+  for (let i = 0; i <= 80; i++) t.step(.05, i / 80);
+  let peak = 0;
+  for (let k = 0; k < 400; k++) { const s = t.settle(10, 1); peak = Math.max(peak, s.colorStrength); }
+  const end = t.snapshot();
+  assert(peak > 0.05, `iodine colour should be visible at some point (peak ${peak})`);
+  assert(end.colorStrength < peak * 0.25, `iodine colour must fade (end ${end.colorStrength}, peak ${peak})`);
+
+  console.log(`verify-equation-roles: OK (${checked} reaction cards, colour peak ${peak.toFixed(3)} → ${end.colorStrength.toFixed(3)})`);
+})().catch(err => { console.error(err); process.exit(1); });

@@ -1,43 +1,53 @@
 /* Compact, independent overlay. Its geometry never changes the scene camera. */
 #app { --experiment-card-width:248px; --experiment-edge:18px; }
-.experiment-live-data[data-layout="vertical"] { display:block; min-width:0; padding:10px 12px 9px; border:1px solid #e2e8f0 !important; border-radius:16px; background:#ffffff !important; color:#0f172a !important; box-shadow:0 10px 25px -5px rgba(15,23,42,0.08) !important; font-size:12px; line-height:1.18; text-align:left; text-transform:none; }
-.experiment-live-data[data-layout="vertical"] * { box-sizing:border-box; line-height:1.18; text-transform:none; }
-.experiment-card-heading { display:flex; align-items:center; gap:6px; margin-bottom:3px; color:var(--mebi-teal,var(--mebi-primary)); }
-.experiment-card-heading svg { width:16px; height:16px; flex:none; }
-.experiment-card-heading strong { font-size:12px; font-weight:750; white-space:nowrap; }
-.experiment-card-vessel { padding:6px 0; border-bottom:1px solid var(--mebi-border); }
-.experiment-card-vessel .experiment-vessel-title { display:flex; justify-content:space-between; align-items:baseline; gap:6px; margin:0 0 3px; font-size:12px; font-weight:700; }
-.experiment-vessel-title>span { display:flex; align-items:center; gap:5px; white-space:nowrap; }
-.experiment-vessel-title svg { width:14px; height:14px; }
-.experiment-formula { display:inline-flex; align-items:center; padding:3px 9px; border-radius:999px; background:#e6f1ff; color:#1e40af; white-space:nowrap; letter-spacing:normal; font-variant:normal; }
-.experiment-card-vessel .experiment-reading { padding:0; font-size:11px; }
-.experiment-card-vessel .experiment-reading strong { font-size:13px; }
-.experiment-card-vessel .experiment-amount-meter { height:3px; margin:5px 0 0; box-shadow:none; border:0; }
-.experiment-live-data[data-layout="vertical"] .experiment-meter-scale { display:none; }
-.experiment-mixture-caption { display:block; font-size:11px; color:var(--mebi-text-secondary); }
-.experiment-card-mixture>.experiment-reading { margin-top:4px; }
-.experiment-card-mixture>.experiment-vessel-title>strong { font-variant-numeric:tabular-nums; white-space:nowrap; font-size:13px; }
-.experiment-live-data[data-layout="vertical"] .experiment-concentrations { display:flex; flex-wrap:nowrap; align-items:baseline; justify-content:space-between; gap:5px; font-size:10px; margin-top:5px; color:var(--mebi-text-secondary); }
-.experiment-concentrations>strong { font-size:10px; white-space:nowrap; font-weight:600; color:var(--mebi-text-main); font-variant-numeric:tabular-nums; }
-.experiment-live-data[data-layout="vertical"] .experiment-temperature { padding:7px 0 0; margin:0; border:0; }
-.experiment-live-data[data-layout="vertical"] .experiment-temperature-heading { display:flex; align-items:center; justify-content:space-between; gap:5px; margin-bottom:5px; font-size:12px; font-weight:700; }
-.experiment-temperature-heading>span { display:flex; align-items:center; gap:5px; }
-.experiment-temperature-heading svg { width:14px; height:14px; color:var(--mebi-danger); }
-.experiment-temperature-heading small { font-size:10px; color:var(--mebi-text-secondary); white-space:nowrap; font-weight:400; }
-.experiment-temperature-values { display:flex; justify-content:space-between; align-items:baseline; gap:5px; }
-.experiment-temperature-values>span { display:flex; flex-direction:column; gap:2px; }
-.experiment-temperature-values small { font-size:10px; color:var(--mebi-text-secondary); }
-.experiment-temperature-values strong { font-size:11px; font-weight:650; white-space:nowrap; font-variant-numeric:tabular-nums; }
-.experiment-temperature-values .is-current strong { color:var(--mebi-danger); font-size:13px; }
-.experiment-live-data[data-layout="vertical"] .experiment-thermometer { height:10px; margin:7px 0 4px; }
-.experiment-live-data[data-layout="vertical"] .experiment-thermometer-bulb { width:10px; height:10px; top:0; left:0; box-shadow:none; }
-.experiment-live-data[data-layout="vertical"] .experiment-thermometer-bulb::after { display:none; }
-.experiment-live-data[data-layout="vertical"] .experiment-thermometer-track { top:2px; left:6px; right:0; height:6px; border:0; box-shadow:none; }
-.experiment-live-data[data-layout="vertical"] .experiment-thermometer-track .experiment-amount-fill { top:0; height:6px; border-radius:999px; }
-.experiment-live-data[data-layout="vertical"] .experiment-start-mark { position:absolute; z-index:2; left:var(--temperature-start); top:0; height:6px; width:2px; background:var(--mebi-text-main); opacity:.7; }
-.experiment-thermometer-range { display:flex; justify-content:space-between; color:var(--mebi-text-secondary); font-size:9px; margin:-1px 0 4px; font-variant-numeric:tabular-nums; }
-.experiment-live-data[data-layout="vertical"] .experiment-temperature-change { margin:0; font-size:10px; }
-.experiment-temperature-change strong { color:var(--mebi-text-main); }
+.experiment-live-data[data-layout="vertical"] { display:block; min-width:0; padding:11px 13px 10px; border:1px solid #e2e8f0 !important; border-radius:16px; background:#ffffff !important; color:#0f172a !important; box-shadow:0 10px 25px -5px rgba(15,23,42,0.08) !important; font-size:12px; line-height:1.2; text-align:left; text-transform:none; }
+.experiment-live-data[data-layout="vertical"] * { box-sizing:border-box; line-height:1.2; text-transform:none; }
+/* Row card: "substance · where → amount" over one bar; temperature uses the same grammar. */
+.experiment-rows .experiment-card-heading { display:flex; align-items:center; gap:6px; margin:0 0 9px; color:var(--mebi-teal,var(--mebi-primary)); }
+.experiment-rows .experiment-card-heading svg { width:15px; height:15px; flex:none; }
+.experiment-rows .experiment-card-heading strong { font-size:12px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.experiment-rows .experiment-status { margin-left:auto; flex:none; padding:2px 7px; border-radius:999px; background:var(--mebi-bg-sunken,#f1f5f9); color:var(--mebi-text-secondary); font-size:10px; font-weight:500; white-space:nowrap; }
+/* Virtual condition (ratio-dependent pairs): a two-way segmented choice, locked once pouring starts. */
+.experiment-rows .experiment-condition { display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin:0 0 9px; padding:0 0 8px; border-bottom:1px solid var(--mebi-border); }
+.experiment-rows .experiment-condition-label { font-size:10px; font-weight:700; color:var(--mebi-text-secondary); margin-right:2px; }
+.experiment-rows .experiment-condition button { flex:1 1 0; min-width:0; min-height:26px; padding:3px 6px; border:1px solid var(--mebi-border,#e2e8f0); border-radius:8px; background:transparent; color:var(--mebi-text-main,#0f172a); font:600 11px/1.15 inherit; white-space:nowrap; cursor:pointer; }
+.experiment-rows .experiment-condition button[aria-pressed="true"] { border-color:#378add; background:#e6f1fb; color:#0c447c; }
+.experiment-rows .experiment-condition button:disabled { cursor:default; opacity:.55; }
+.experiment-rows .experiment-condition button[aria-pressed="true"]:disabled { opacity:.85; }
+.experiment-rows .experiment-condition button:focus-visible { outline:2px solid var(--mebi-border-focus,#378add); outline-offset:1px; }
+.experiment-rows .experiment-condition-note { flex-basis:100%; font-size:10px; color:var(--mebi-text-secondary); }
+.experiment-rows .experiment-row { padding:0; margin:0 0 9px; border:0; }
+.experiment-rows .experiment-row:last-child { margin-bottom:0; }
+.experiment-rows .experiment-row-head { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
+.experiment-rows .experiment-row-name { display:flex; align-items:baseline; flex-wrap:wrap; gap:1px 5px; min-width:0; font-size:12px; }
+.experiment-rows .experiment-row-name>strong { font-weight:700; }
+.experiment-rows .experiment-row-name small { font-size:10px; color:var(--mebi-text-secondary); font-weight:400; white-space:nowrap; }
+.experiment-rows .experiment-row-value { flex:none; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.experiment-rows .experiment-formula { display:inline; padding:0; border-radius:0; background:none; color:inherit; font-weight:700; white-space:nowrap; letter-spacing:normal; font-variant:normal; }
+.experiment-live-data.experiment-rows .experiment-concentrations { display:inline; margin:0; font-size:inherit; color:inherit; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.experiment-rows .experiment-row-bar { position:relative; display:flex; height:4px; margin:5px 0 0; border:0; border-radius:999px; overflow:hidden; background:#e2e8f0; box-shadow:none; }
+.experiment-rows .experiment-row-bar .experiment-amount-fill { height:100%; border-radius:999px; background:#378add; }
+.experiment-rows .experiment-row-bar.is-solid .experiment-amount-fill { background:#888780; }
+.experiment-rows .experiment-row-bar.is-mixture .experiment-amount-fill { background:#85b7eb; }
+/* Source bar: the remaining part (light, right) shrinks; the transferred part (dark, left) is the track. */
+.experiment-rows .experiment-row-bar.is-split { justify-content:flex-end; background:#378add; }
+.experiment-rows .experiment-row-bar.is-split.is-solid { background:#888780; }
+.experiment-rows .experiment-row-bar.is-split .experiment-amount-fill { background:#d3d1c7; border-radius:0 999px 999px 0; }
+.experiment-rows .experiment-row-bar.is-split.is-liquid .experiment-amount-fill { background:#b5d4f4; }
+.experiment-live-data.experiment-rows .experiment-temperature { order:0; padding:8px 0 0; margin:0; border:0; border-top:1px solid var(--mebi-border); border-radius:0; }
+.experiment-live-data.experiment-rows .experiment-thermometer { position:relative; height:12px; margin:5px 0 4px; color:inherit; }
+.experiment-rows .experiment-temp-bar::before { content:""; position:absolute; left:0; right:0; top:4px; height:4px; border-radius:999px; background:#e2e8f0; }
+.experiment-rows .experiment-temp-band { position:absolute; top:1px; height:10px; border:1px dashed #94a3b8; border-radius:4px; }
+.experiment-live-data.experiment-rows .experiment-thermometer .experiment-amount-fill { position:absolute; top:4px; height:4px; border-radius:999px; background:#94a3b8; transition:left .1s linear,width .1s linear; }
+.experiment-live-data.experiment-rows .experiment-start-mark { position:absolute; left:50%; top:0; width:2px; height:12px; margin-left:-1px; background:var(--mebi-text-main); opacity:.55; }
+.experiment-rows .experiment-temp-dot { position:absolute; top:2px; width:8px; height:8px; margin-left:-4px; border-radius:50%; background:#94a3b8; box-shadow:0 0 0 2px #ffffff; transition:left .1s linear; }
+.experiment-rows .experiment-temp-bar.is-rise .experiment-amount-fill,.experiment-rows .experiment-temp-bar.is-rise .experiment-temp-dot { background:#d85a30; }
+.experiment-rows .experiment-temp-bar.is-fall .experiment-amount-fill,.experiment-rows .experiment-temp-bar.is-fall .experiment-temp-dot { background:#378add; }
+.experiment-live-data.experiment-rows .experiment-temperature-change { display:flex; justify-content:space-between; gap:6px; margin:0; font-size:10px; color:var(--mebi-text-secondary); font-variant-numeric:tabular-nums; }
+.experiment-rows .experiment-temperature-change strong { font-weight:600; color:var(--mebi-text-main); white-space:nowrap; }
+.experiment-rows .experiment-temperature-change span { text-align:right; }
+.experiment-rows .experiment-temperature-end { display:flex; justify-content:space-between; flex-wrap:wrap; gap:1px 6px; margin-top:3px; font-size:10px; color:var(--mebi-text-secondary); font-variant-numeric:tabular-nums; }
+.experiment-rows .experiment-temperature-end strong { color:var(--mebi-text-main); font-weight:600; }
 .lab-3d-active #app[data-screen="lab"] .lab-experiment-heading { top:var(--lab-card-top,var(--lab-top))!important; left:var(--experiment-edge)!important; right:auto!important; width:var(--experiment-card-width)!important; max-width:none; transform:none!important; display:block!important; margin:0; z-index:8; }
 .lab-3d-active #app[data-screen="lab"] #benchDock:not(.observation-live-dock) { top:var(--lab-card-top,var(--lab-top))!important; max-height:calc(100dvh - var(--lab-card-top,var(--lab-top)) - 68px)!important; }
 .lab-3d-active #app[data-screen="lab"] #benchDock.observation-live-dock { position:fixed!important; inset:0!important; width:auto!important; max-width:none!important; max-height:none!important; margin:0!important; padding:0!important; border:0!important; border-radius:0; background:transparent!important; box-shadow:none!important; pointer-events:none!important; overflow:visible!important; animation:none; }
@@ -59,15 +69,16 @@
  #app { --experiment-card-width:196px; --experiment-edge:8px; }
  .experiment-live-data[data-layout="vertical"] { padding:9px 10px 8px; border-radius:14px; }
  .experiment-live-data[data-layout="vertical"],.experiment-live-data[data-layout="vertical"] * { line-height:1.12; }
- .experiment-card-heading { gap:5px; }
- .experiment-card-heading strong { font-size:11px; }
- .experiment-card-heading svg { width:14px; height:14px; }
- .experiment-card-vessel { padding:4px 0; }
- .experiment-card-vessel .experiment-vessel-title,.experiment-card-vessel .experiment-reading strong,.experiment-card-mixture>.experiment-vessel-title>strong { font-size:11px; }
- .experiment-card-vessel .experiment-reading,.experiment-mixture-caption { font-size:10px; }
- .experiment-live-data[data-layout="vertical"] .experiment-temperature-heading { font-size:11px; }
- .experiment-temperature-values strong { font-size:10px; }
- .experiment-temperature-values .is-current strong { font-size:12px; }
+ /* Clear the floating header-recall button that sits over the card's top-left corner. */
+ .experiment-rows .experiment-card-heading { gap:5px; margin-bottom:7px; min-height:34px; padding-left:38px; }
+ .experiment-rows .experiment-card-heading strong { font-size:11px; }
+ .experiment-rows .experiment-card-heading svg { width:13px; height:13px; }
+ .experiment-rows .experiment-row { margin-bottom:7px; }
+ .experiment-rows .experiment-condition { margin-bottom:7px; padding-bottom:6px; }
+ .experiment-rows .experiment-condition button { min-height:24px; font-size:10px; padding:2px 4px; }
+ .experiment-rows .experiment-row-name,.experiment-rows .experiment-row-value { font-size:11px; }
+ .experiment-rows .experiment-row-name small { flex-basis:100%; }
+ .experiment-live-data.experiment-rows .experiment-temperature { padding-top:6px; }
  .lab-3d-active #app[data-screen="lab"] #benchDock:not(.observation-live-dock) { padding:8px 10px; gap:6px; }
  #benchDock:not(.observation-live-dock) .dock-badge,#benchDock:not(.observation-live-dock) .dock-subtext { display:none; }
  #benchDock:not(.observation-live-dock) .dock-header { margin:0; }

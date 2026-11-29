@@ -89,7 +89,14 @@
 }
 [data-theme="dark"] #app .experiment-card-heading { color: #7dd3fc !important; }
 [data-theme="dark"] #app .experiment-formula { background: #183d5c !important; color: #dbeafe !important; }
-[data-theme="dark"] #app :is(.experiment-amount-meter,.experiment-thermometer-track) { background: #454e60 !important; }
+[data-theme="dark"] #app .experiment-rows .experiment-formula { background: none !important; color: #f1f5f9 !important; }
+[data-theme="dark"] #app :is(.experiment-amount-meter:not(.is-split),.experiment-thermometer-track) { background: #454e60 !important; }
+[data-theme="dark"] #app .experiment-rows .experiment-temp-bar::before { background: #454e60; }
+[data-theme="dark"] #app .experiment-rows .experiment-temp-dot { box-shadow: 0 0 0 2px #202630; }
+[data-theme="dark"] #app .experiment-rows .experiment-status { background: #2d3542; color: #cbd5e1; }
+[data-theme="dark"] #app .experiment-rows .experiment-condition { border-color: #3b4554; }
+[data-theme="dark"] #app .experiment-rows .experiment-condition button { border-color: #566479; color: #e2e8f0; }
+[data-theme="dark"] #app .experiment-rows .experiment-condition button[aria-pressed="true"] { border-color: #85b7eb; background: #0c447c; color: #e6f1fb; }
 [data-theme="dark"] #app .experiment-temperature-values .is-current strong { color: #fda4af !important; }
 [data-theme="dark"] .lab-3d-active #app[data-screen="lab"] #benchDock .mebi-btn-primary { background: #0369a1 !important; color: #fff !important; }
 [data-theme="dark"] #app .experiment-safety-card.is-all-approved .experiment-safety-progress-pill,

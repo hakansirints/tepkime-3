@@ -1,4 +1,4 @@
-import {buildModel,template,COLORS,symbol,unique} from './particle-models.js?v=2c9b49d4c90a';
+import {buildModel,template,COLORS,CHARGES,symbol,unique} from './particle-models.js?v=7e1c2026b129';
 
 /* One batched layer in the existing WebGL scene. No label is drawn inside a beaker. */
 export function createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature}){
@@ -84,8 +84,9 @@ export function createBeakerParticles({THREE,scene,renderer,camera,controls,main
  function sync(state){
    const wanted=active(state);if(!wanted){stop();return}
    if(!enabled){enabled=true;prepareVessels();cameraSnapshot={near:camera.near,minDistance:controls.minDistance,zoomToCursor:controls.zoomToCursor};camera.near=.0015;controls.minDistance=.015;controls.zoomToCursor=true;camera.updateProjectionMatrix();controls.update();last=performance.now();lastTemperature=null}
-   const key=state.selectedSlot1+'|'+state.selectedSlot2+'|'+state.experiment.run;
-   if(pairKey!==key){clear();model=buildModel(state.selectedSlot1,state.selectedSlot2,[state.selectedSlot1,state.selectedSlot2].map(id=>window.MebiExperiment.initialAmount(id)));graph=compile();pairKey=key;command=-1;motion=0}
+   const a=state.selectedSlot1,b=state.selectedSlot2,condition=window.MebiData.reactionCondition?window.MebiData.reactionCondition(a,b):null;
+   const key=a+'|'+b+'|'+state.experiment.run+'|'+(condition||'');
+   if(pairKey!==key){clear();model=buildModel(a,b,[window.MebiExperiment.initialAmount(a,b),window.MebiExperiment.initialAmount(b,a)],condition);graph=compile();pairKey=key;command=-1;motion=0}
    const p=state.particleInspection;if(command!==p.revision||view!==p.view){view=p.view;time=p.time||0;command=p.revision;stamp='';lastPhase='';legendKey=''}
  }
  function displayState(state){
@@ -136,7 +137,7 @@ export function createBeakerParticles({THREE,scene,renderer,camera,controls,main
  let activeHoverSpecies=null,activeSparkles=[],lastSparkleSpawn=0;
  function setHoverSpecies(kind,source){if(kind){activeHoverSpecies={kind:kind,source:source};lastSparkleSpawn=0;}else{activeHoverSpecies=null;}}
  function wireLegendHovers(container,source){if(!container)return;container.querySelectorAll('.beaker-particle-key[data-species]').forEach(function(el){el.addEventListener('pointerenter',function(){setHoverSpecies(el.dataset.species,source);el.classList.add('is-glowing');});el.addEventListener('pointerleave',function(){setHoverSpecies(null,null);el.classList.remove('is-glowing');});});}
- function legendHTML(title,items){return '<h4>'+title+'</h4>'+(items.length?unique(items).map(p=>'<div class="beaker-particle-key" data-species="'+p.kind+'">'+sampleSVG(p.kind)+'<span>'+symbol(p.kind)+'<small>'+ (p.phase==='solid'?'katı · örgü kesiti':p.phase==='gas'?'gaz':p.kind==='H2O'?'su':'suda')+'</small></span></div>').join(''):'<p class="beaker-particle-empty">Yeni ürün oluşmaz.</p>')}
+ function legendHTML(title,items){return '<h4>'+title+'</h4>'+(items.length?unique(items).map(p=>'<div class="beaker-particle-key" data-species="'+p.kind+'">'+sampleSVG(p.kind)+'<span>'+symbol(p.kind)+'<small>'+ (p.phase==='solid'&&!CHARGES[p.kind]?'katı · örgü kesiti':p.phase==='gas'?'gaz':p.kind==='H2O'?'su':'suda')+'</small></span></div>').join(''):'<p class="beaker-particle-empty">Yeni ürün oluşmaz.</p>')}
  function legends(fraction){
    const host=document.getElementById('beakerParticleLegends');if(!host)return;host.hidden=false;
    if(legendHost!==host){legendHost=host;legendKey='';legendLayoutValid=false}

@@ -1,6 +1,6 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const c=vm.createContext({console});c.window=c;
-for(const file of ['data.js','experiment.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../js',file),'utf8'),c);
+for(const file of ['data.js','stoichiometry.js','experiment.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../js',file),'utf8'),c);
 let pairs=0;
 for(const a of c.MebiData.REAGENTS)for(const b of c.MebiData.REAGENTS){
  if(a===b)continue;

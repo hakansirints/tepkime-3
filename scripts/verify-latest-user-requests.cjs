@@ -28,6 +28,8 @@ async function run() {
   const passedChecks = [];
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    // The welcome modal opens after load, so closing it right after goto is too early; suppress it like the other browser checks.
+    await page.addInitScript(() => localStorage.setItem('mebi_hide_welcome_modal', 'true'));
     await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'networkidle' });
 
     // Close welcome modal
@@ -82,14 +84,14 @@ async function run() {
     await beginBtn.click();
     await page.waitForTimeout(100);
 
-    // Kart üzerinde Tahmininiz kaydedildi mesajı ve buton pasifliği kontrolü
-    const savedStatusText = await page.locator('#predictionSavedStatus').innerText();
-    assert(savedStatusText.includes('Tahmininiz kaydedildi'), 'Deney aşamasına geç tıklandığında hemen Tahmininiz kaydedildi mesajı görünmeli');
+    // Since 4a9b924 every save-and-continue button shows the shared saving ring (js/app.js animateSave) instead of a status text.
+    assert.equal(await page.locator('.prediction-save-group .mebi-saving-indicator').count(), 1, 'Deney aşamasına geç tıklandığında kaydetme göstergesi görünmeli');
+    assert.equal(await page.evaluate(() => TepkimeArenasi.state.labStep), 'predictionSaved', 'Tahmin tıklama anında kaydedilmeli');
     assert.equal(await beginBtn.isDisabled(), true, 'Geçiş süresince buton pasif olmalı');
 
-    // 2 saniye sonra deney aşamasına geçmiş olmalı
+    // Kısa geçişten sonra deney aşamasına geçmiş olmalı
     await page.waitForFunction(() => TepkimeArenasi.state.labStep === 'ready', { timeout: 4000 });
-    passedChecks.push('1. Görsel: Deney aşamasına geç butonuna tıklandığında kartta mesaj göründü ve 2 saniye sonra deneye geçti');
+    passedChecks.push('1. Görsel: Deney aşamasına geç butonuna tıklandığında tahmin kaydedildi, kaydetme göstergesi göründü ve ardından deneye geçti');
 
     // ==========================================
     // 2. GÖRSEL 2 KONTROLLERİ (Gözlem Ekranı)
@@ -111,6 +113,11 @@ async function run() {
       TepkimeArenasi.render(false);
     });
     await page.waitForSelector('#observationCard');
+    // The observation card now opens as a collapsed strip; open it before measuring its fields.
+    if (await page.locator('#observationCard.is-collapsed').count()) {
+      await page.click('#observationCard .observation-peek-toggle');
+      await page.waitForTimeout(450);
+    }
 
     // 2.0 "5 / 5 belirti seçildi" ve "Emin Değilim geçerli bir yanıttır." ifadeleri kaldırılmış olmalı
     const obsFooterText = await page.locator('.observation-footer').innerText();
@@ -129,7 +136,7 @@ async function run() {
     assert(obsNoteHeight <= 120 && obsNoteHeight >= 80, `Gözlem notu yüksekliği azaltılmış olmalı (~100px), mevcut: ${obsNoteHeight}px`);
 
     // 2.3 Boş bırakıldığında soft kırmızı uyarısı hem satırlara hem de gözlem notu metin kutusuna uygulanmalı
-    await page.click('#compareObservationButton');
+    await page.click('#saveAndProceedButton'); // renamed from #compareObservationButton in 4a9b924
     await page.waitForTimeout(100);
 
     const noteHasError = await page.locator('#observationNote').evaluate(el => el.classList.contains('has-error'));
@@ -155,23 +162,25 @@ async function run() {
     assert.equal(tempFallDisabled, false, 'Sıcaklık kutusu pasif/disabled olmamalı');
     passedChecks.push('2. Görsel: Sıcaklık onay kutuları pasif olmadan birbirini kaldırıyor ve gözlem notuna soft kırmızı uygulanıyor');
 
-    // 2.5 Tahmin ve gözlemi karşılaştır butonuna tıklandığında mesaj görünmeli ve 2 saniye sonra geçmeli
+    // 2.5 Since 4a9b924 the observation footer button is "save and proceed": it shows the shared saving ring and then
+    //     moves on to the explanation card (js/app.js saveObservationAndProceed). The comparison view is still reachable
+    //     through setObservationTab, which is what section 3 below inspects.
     await page.evaluate(() => {
       MebiPrediction.items.forEach(i=>MebiObservation.setChoice(TepkimeArenasi.state,i.key+':no'));MebiObservation.setNote(TepkimeArenasi.state,'Karışımın görünüşünü ve termometreyi gözlemledim.');TepkimeArenasi.render(false);
     });
     await page.waitForTimeout(200);
 
-    const compareBtn = page.locator('#compareObservationButton');
-    await compareBtn.click();
+    const proceedBtn = page.locator('#saveAndProceedButton');
+    await proceedBtn.click();
     await page.waitForTimeout(100);
-
-    const obsSavedText = await page.locator('#observationSavedStatus').innerText();
-    assert(obsSavedText.includes('Tahmininiz kaydedildi'), 'Karşılaştır tıklandığında hemen Tahmininiz kaydedildi mesajı görünmeli');
-    assert.equal(await compareBtn.isDisabled(), true, 'Geçiş süresince karşılaştır butonu pasif olmalı');
-
-    await page.waitForFunction(() => TepkimeArenasi.state.observation.tab === 'compare', { timeout: 4000 });
-    passedChecks.push('2. Görsel: Karşılaştır butonuna tıklandığında kartta mesaj göründü ve 2 saniye sonra karşılaştırma kartına geçti');
-
+    assert.equal(await page.locator('#observationCard .mebi-saving-indicator').count(), 1, 'Kaydet ve ilerle tıklandığında kaydetme göstergesi görünmeli');
+    assert.equal(await proceedBtn.isDisabled(), true, 'Geçiş süresince buton pasif olmalı');
+    assert(await page.evaluate(() => !!TepkimeArenasi.state.observation.record), 'Gözlem tıklama anında kaydedilmeli');
+    await page.waitForFunction(() => TepkimeArenasi.state.screen === 'card', null, { timeout: 4000 });
+    await page.evaluate(() => { TepkimeArenasi.dispatch('backToObservation'); TepkimeArenasi.dispatch('setObservationTab', 'compare'); });
+    await page.waitForFunction(() => TepkimeArenasi.state.observation.tab === 'compare', null, { timeout: 4000 });
+    if (await page.locator('#observationCard.is-collapsed').count()) { await page.click('#observationCard .observation-peek-toggle'); await page.waitForTimeout(450); }
+    passedChecks.push('2. Görsel: Kaydet ve ilerle butonu kaydetme göstergesiyle gözlemi kaydedip açıklama kartına geçti');
     // ==========================================
     // 3. GÖRSEL 3 KONTROLLERİ (Karşılaştırma Ekranı)
     // ==========================================

@@ -10,7 +10,7 @@
     ['other','Diğer ürün / kompleks'],
     ['spectator','Seyirci iyon'],
     ['solvent','Çözücü'],
-    ['catalyst','Katalizör'],
+    ['catalyst','Katalizör (korunan tür)'],
     ['unchanged','Diğer değişmeden kalan']
   ];
 
@@ -76,6 +76,7 @@
   }
 
   function persist(state){
+    if (state.exampleAttempt) return;
     var draft = get(state);
     try {
       var all = entries();
@@ -252,6 +253,11 @@
         if (!label) label = found.label;
       }
     }
+
+    // A free ion is never a solid on its own: it exists either inside a salt lattice
+    // (written with the salt's formula, e.g. NaHCO₃(k)) or dissolved in water.
+    var chargeTable = (window.MebiExplanationModel && window.MebiExplanationModel.CHARGES) || {};
+    if (chargeTable[kind] || /[⁺⁻]$/.test(label)) return '(suda)';
 
     // Role / Phase direct checks
     if (phase === 'gas' || role === 'gas') return '(g)';
@@ -506,6 +512,29 @@
     draft.hasCelebrated = false;
   }
 
+  function fillExample(state) {
+    var model = data(state), recipe = model && model.model.recipe;
+    if (!recipe) return false;
+    var draft = get(state);
+    if (draft.subView === 'equation') {
+      draft.equationDraft = {
+        reactants: Object.entries(recipe.consume).map(function(entry) { return {kind:entry[0], coeff:entry[1]}; }),
+        products: recipe.produce.map(function(entry) { return {kind:entry[0], coeff:entry[1]}; })
+      };
+      draft.equationFeedback = { message:'', error:false };
+      draft.equationSaved = false;
+      draft.showBalancedModal = false;
+      draft.hasCelebrated = false;
+      checkAutoCelebration(state);
+    } else {
+      draft.assignments = {};
+      model.species.forEach(function(species) { draft.assignments[species.kind] = species.role; });
+      draft.message = '';
+      draft.error = false;
+    }
+    return true;
+  }
+
   function addTerm(state, side, kind) {
     if (!side || !kind) return false;
     var draft = get(state);
@@ -697,6 +726,49 @@
     return true;
   }
 
+  /* ----------------- DISSOLUTION STEP OF A SOLID SALT -----------------
+     A soluble solid salt (NaHCO₃, Na₂CO₃) first separates into hydrated ions;
+     only then do those ions take part in the net ionic reaction. */
+  function dissolutionSteps(model) {
+    var pm = model && model.model;
+    if (!pm || !pm.dissolved || !pm.initial) return [];
+    var symbolOf = (window.MebiExplanationModel && window.MebiExplanationModel.symbol) || function(k){ return k; };
+    var byParent = {};
+    pm.dissolved.forEach(function(p){
+      if (!p.dissolving) return;
+      var salt = pm.initial[p.parent];
+      if (!salt) return;
+      var entry = byParent[salt.kind] || (byParent[salt.kind] = {salt: salt.kind, parent: p.parent, ions: {}});
+      if (entry.parent !== p.parent) return; // one formula unit is enough
+      entry.ions[p.kind] = (entry.ions[p.kind] || 0) + 1;
+    });
+    return Object.keys(byParent).map(function(k){
+      var entry = byParent[k];
+      return {
+        salt: symbolOf(entry.salt),
+        ions: Object.keys(entry.ions).map(function(ion){ return {label: symbolOf(ion), coeff: entry.ions[ion]}; })
+      };
+    });
+  }
+
+  function dissolutionHTML(model) {
+    var steps = dissolutionSteps(model);
+    if (!steps.length) return '';
+    return '<div class="model-map-dissolution">' +
+      '<span class="model-map-strip-badge">Çözünme basamağı</span>' +
+      steps.map(function(step){
+        return '<div class="model-map-dissolution-eq">' +
+          '<span class="model-map-formula">' + formatFormula(step.salt) + '<sub class="equation-phase">(k)</sub></span>' +
+          '<span class="model-map-plus">→</span>' +
+          step.ions.map(function(ion){
+            return '<span class="model-map-formula">' + (ion.coeff > 1 ? ion.coeff : '') + formatFormula(ion.label) + '<sub class="equation-phase">(suda)</sub></span>';
+          }).join('<span class="model-map-plus">+</span>') +
+        '</div>';
+      }).join('') +
+      '<p class="model-map-dissolution-note">Katı tuz önce iyonlarına ayrışarak çözünür. Net iyon tepkimesi bu çözünmüş iyonlarla yazılır; iyonlar tek başına katı olarak gösterilmez.</p>' +
+    '</div>';
+  }
+
   /* ----------------- RELATIONSHIP MAP (SCHEMA) HTML ----------------- */
   function mapHTML(state, model){
     var draft = get(state);
@@ -723,7 +795,7 @@
     var solventsHTML = getFormulas(['solvent'], false);
     var remainingsHTML = getFormulas(['catalyst','unchanged'], false);
 
-    return '<div class="model-relationship-panel">' +
+    return '<div class="model-relationship-panel">' + dissolutionHTML(model) +
       '<div class="model-map-strip">' +
         '<div class="model-map-side is-reactants">' +
           '<span class="model-map-strip-badge">Tepkimeye katılanlar</span>' +
@@ -759,7 +831,7 @@
         '<div class="model-map-group">' +
           '<div class="model-map-group-title">' +
             '<span class="model-map-dot is-purple" aria-hidden="true"></span>' +
-            '<span>Değişmeden kalanlar / katalizör</span>' +
+            '<span>Değişmeden kalanlar / katalizör (ürün değil)</span>' +
           '</div>' +
           '<div class="model-map-group-content">' + remainingsHTML + '</div>' +
         '</div>' +
@@ -1437,6 +1509,7 @@
     assign: assign,
     dockHTML: dockHTML,
     setSubView: setSubView,
+    fillExample: fillExample,
     addTerm: addTerm,
     removeTerm: removeTerm,
     setCoefficient: setCoefficient,

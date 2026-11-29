@@ -1,6 +1,6 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const root=path.resolve(__dirname,'..'),context={console,document:{querySelector(){return null},querySelectorAll(){return[]},getElementById(){return null}}};context.window=context;vm.createContext(context);
-for(const file of ['data.js','experiment.js'])vm.runInContext(fs.readFileSync(path.join(root,'js',file),'utf8'),context,{filename:file});
+for(const file of ['data.js','stoichiometry.js','experiment.js'])vm.runInContext(fs.readFileSync(path.join(root,'js',file),'utf8'),context,{filename:file});
 const e=context.MebiExperiment,data=context.MebiData;
 assert.equal(e.defaults.solutionMl,50);
 for(const [id,grams]of Object.entries({NaHCO3:1,CaCO3:1,Na2CO3:1}))assert.equal(e.initialAmount(id).solidGrams,grams);
@@ -24,10 +24,59 @@ let cases=0;
 for(const a of data.REAGENTS)for(const b of data.REAGENTS){if(a===b)continue;state.selectedSlot1=a.id;state.selectedSlot2=b.id;e.reset(state);for(const f of [0,.25,.5,1]){state.experiment.transfer=f;const q=e.quantities(state);assert.equal(q.volume+q.remainingMl,(a.solid?0:50)+(b.solid?0:50));assert(Math.abs(q.inputGrams+q.remainingGrams-(e.initialAmount(a).solidGrams+e.initialAmount(b).solidGrams))<1e-12);if(!a.solid&&q.volume)assert(Math.abs(q.concentration1*q.volume-5)<1e-12);if(!b.solid&&q.volume)assert(Math.abs(q.concentration2*q.volume-5*f)<1e-12);if(b.solid)assert.equal(q.sourceConcentration,null);}cases++;}
 state.selectedSlot1='HCl';state.selectedSlot2='NaOH';e.reset(state);e.request(state,'auto');e.toggleAllSafetyItems(state);e.accept(state);state.experiment.transfer=.4;assert(e.startAuto(state));let done=0;for(let i=0;i<270;i++)if(e.advance(state,.02))done++;assert.equal(done,1);assert.equal(state.experiment.transfer,1);assert.equal(state.experiment.path,0);const q=e.quantities(state);assert.equal(q.volume,100);assert.equal(q.concentration1,.05);assert.equal(q.concentration2,.05);assert.equal(q.sourceConcentration,null);
 context.MebiSVG={icon:()=>''};state.activeReaction=data.getReaction('HCl','NaOH');
-for(const [current,delta,trend] of [[22,0,'Sabit'],[36.5,14.5,'↑ Artış'],[18,-4,'↓ Düşüş']]){
+// Trend uses the same noticeable threshold (|ΔT| ≥ 1,0 °C) as the observation answer key.
+for(const [current,delta,trend] of [[22,0,'Sabit'],[22.5,0.5,'Belirgin değişim yok'],[21.1,-0.9,'Belirgin değişim yok'],[23,1,'↑ Artış'],[18,-4,'↓ Düşüş']]){
  state.currentTemp=current;const t=e.temperature(state);assert.equal(t.current,current);assert.equal(t.delta,delta);assert.equal(t.trend,trend);
  assert.equal(t.minimum,0);assert.equal(t.maximum,100);assert.equal(t.startPercent,22);assert(t.currentPercent>0);assert(Math.abs(t.currentPercent-current/t.maximum*100)<1e-9);
  const html=e.cardHTML(state);assert(html.includes('data-experiment-meter="temperature"'));assert(html.includes('data-experiment-temperature-delta'));assert(!html.includes('<details'));assert(!html.includes('experiment-model-conditions'));assert(!html.includes('100 mL Beherler'));
+}
+for (const pair of [['HCl','NaOH'], ['NaOH','HCl']]) {
+ state.selectedSlot1=pair[0];state.selectedSlot2=pair[1];state.activeReaction=data.getReaction(...pair);
+ state.labStep='ready';state.currentTemp=state.activeReaction.tempInit;
+ assert(!e.cardHTML(state).includes('Model tahmini'));
+ state.labStep='observed';state.currentTemp=state.activeReaction.tempFinal;
+ assert.equal(state.activeReaction.tempInit,22);
+ // 5 mmol × −55,8 kJ/mol over 100 mL: +0,7 °C, inside the measurement uncertainty.
+ assert.equal(state.activeReaction.tempFinal,22.7);
+ assert.equal(state.activeReaction.hasTempRise,false);
+ assert.deepEqual([...state.activeReaction.obs],['none']);
+ assert.equal(e.temperature(state).delta,0.7);
+ assert.equal(e.temperature(state).trend,'Belirgin değişim yok');
+ assert.match(state.activeReaction.macroProductsText, /belirgin değişim olmaz/);
+ const html=e.cardHTML(state);
+ assert(html.includes('Son (tahmini)')&&html.includes('ΔT ≈ +0,7 °C (model)')&&html.includes('Model tahmini, ±0,5 °C'));
+}
+// Heat is energy, not a substance: never list it among equation products.
+for (const [key, rx] of Object.entries(data.REACTION_PAIRS)) assert.doesNotMatch(rx.eq + rx.products, /\+\s*Isı/, key);
+// Every pair takes its temperature from the single heat model; 'temp' follows the threshold.
+for (const [key, rx] of Object.entries(data.REACTION_PAIRS)) {
+ assert.equal(rx.temperatureEstimated,true,key);
+ const d=Math.round((rx.tempFinal-rx.tempInit)*10)/10, noticeable=Math.abs(d)>=1;
+ assert.equal(rx.obs.includes('temp'),noticeable,key);assert.equal(rx.hasTempRise,noticeable&&d>0,key);assert.equal(rx.hasTempFall,noticeable&&d<0,key);
+ assert(Math.abs(d)<3,key+' stays within a few °C at 5 mmol');
+ assert.doesNotMatch(rx.macroProductsText.replace(rx.temperatureText,''),/°C/,key+' card text has no hand-entered temperature');
+}
+// The warm thermometer style follows the same threshold.
+assert.equal(data.showsHeating(data.getReaction('HCl','NaOH')), false);
+assert.equal(data.showsHeating(data.getReaction('HCl','NaHCO3')), false);
+assert.equal(data.showsHeating(data.getReaction('HCl','Na2CO3')), true);
+for (const pair of [['HCl','NaHCO3'], ['NaHCO3','HCl']]) {
+ state.selectedSlot1=pair[0];state.selectedSlot2=pair[1];state.activeReaction=data.getReaction(...pair);
+ state.labStep='observed';state.currentTemp=state.activeReaction.tempFinal;
+ assert.equal(state.activeReaction.tempInit,22);
+ // 5 mmol H⁺ + HCO₃⁻ (+12,7 kJ/mol), dissolved CO₂ (−20,3) and 11,9 mmol NaHCO₃ dissolving (+18,7).
+ assert.equal(state.activeReaction.tempFinal,20.8);
+ assert.equal(state.activeReaction.hasTempRise,false);
+ assert.equal(state.activeReaction.hasTempFall,true);
+ assert.doesNotMatch(state.activeReaction.eq + state.activeReaction.products, /[Iı]s[ıI]/);
+ assert.doesNotMatch(state.activeReaction.netIonic, /⁻\(katı\)/);
+ assert.match(state.activeReaction.macroProductsText, /artan NaHCO₃/);
+ assert.equal(e.temperature(state).trend,'↓ Düşüş');
+ const html=e.cardHTML(state);
+ assert(html.includes('Son (tahmini)')&&html.includes('ΔT ≈ -1,2 °C (model)')&&html.includes('Model tahmini, ±0,5 °C'));
+}
+for (const pair of [['NaHCO3','NaOH'], ['HCl','Na2CO3']]) {
+ assert.doesNotMatch(data.getReaction(...pair).netIonic, /[⁻⁺]\(katı\)/);
 }
 for(const a of data.REAGENTS)for(const b of data.REAGENTS){
  if(a===b)continue;

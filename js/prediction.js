@@ -2,12 +2,15 @@
 (function(window) {
   'use strict';
   var STORAGE_KEY = 'tepkime_arenasi_predictions_v1';
+  // A temperature change counts only when it reaches the noticeable threshold (data.js TEMPERATURE).
+  var NOTICEABLE = (window.MebiData && window.MebiData.temperature && window.MebiData.temperature.noticeable) || 1;
+  var NOTICEABLE_TEXT = NOTICEABLE.toFixed(1).replace('.', ',') + ' °C';
   var items = [
     { key:'gas', label:'Gaz çıkışı', detail:'Yeni gaz oluşumu', icon:'gas', prompt:'Bu maddelerle ilgili hangi bilgin kararını destekliyor?' },
     { key:'precipitate', label:'Çökelti oluşumu', detail:'Yeni bir katı oluşumu', icon:'precipitate', prompt:'Yeni bir katı bekliyor musun? Neden?' },
     { key:'color', label:'Renk değişimi', detail:'Başlangıca göre değişim', icon:'color', prompt:'Başlangıç renklerini ve karışımı nasıl düşünüyorsun?' },
-    { key:'tempRise', label:'Sıcaklık artışı', detail:'Son sıcaklık > ilk sıcaklık', icon:'temp', prompt:'Sıcaklığın artacağını neden düşünüyor veya düşünmüyorsun?' },
-    { key:'tempFall', label:'Sıcaklık düşmesi', detail:'Son sıcaklık < ilk sıcaklık', icon:'temp', prompt:'Sıcaklığın düşeceğini neden düşünüyor veya düşünmüyorsun?' }
+    { key:'tempRise', label:'Sıcaklık artışı', detail:'Son sıcaklık en az ' + NOTICEABLE_TEXT + ' yüksek', icon:'temp', prompt:'Sıcaklığın artacağını neden düşünüyor veya düşünmüyorsun?' },
+    { key:'tempFall', label:'Sıcaklık düşmesi', detail:'Son sıcaklık en az ' + NOTICEABLE_TEXT + ' düşük', icon:'temp', prompt:'Sıcaklığın düşeceğini neden düşünüyor veya düşünmüyorsun?' }
   ];
   var options = [{value:'yes',label:'Evet'},{value:'no',label:'Hayır'},{value:'unsure',label:'Kararsızım'}];
   function esc(value) { return String(value == null ? '' : value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -42,6 +45,7 @@
     return records.filter(validRecord);
   }
   function writeRecord(state, record) {
+    if (state.exampleAttempt) return;
     try {
       var records = readRecords();
       var existing = records.findIndex(function(value) { return value.id === record.id; });
@@ -150,7 +154,7 @@
   }
   function outcomes(reaction) {
     return { gas:reaction.obs.indexOf('gas') !== -1, precipitate:reaction.obs.indexOf('precipitate') !== -1, color:reaction.obs.indexOf('color') !== -1,
-      tempRise:Number(reaction.tempFinal) > Number(reaction.tempInit), tempFall:Number(reaction.tempFinal) < Number(reaction.tempInit) };
+      tempRise:!!reaction.hasTempRise, tempFall:!!reaction.hasTempFall };
   }
   function matches(state) {
     var answers = state.predictionRecord && state.predictionRecord.answers;
@@ -160,7 +164,7 @@
   function materialHTML(id) {
     var reagent = window.MebiData.getReagent(id);
     var kind = reagent.solid ? 'powder' : reagent.id === 'Cu(NO3)2' ? 'blue' : 'clear';
-    return '<div class="prediction-material"><span class="prediction-material-image is-' + kind + '"><img src="image/reagents/' + kind + '.webp?v=2c9b49d4c90a" width="640" height="440" alt=""></span><span><strong>' + esc(reagent.f) + '</strong><small>' + esc(reagent.name) + ' · ' + (reagent.solid ? 'katı toz' : 'suda') + '</small></span></div>';
+    return '<div class="prediction-material"><span class="prediction-material-image is-' + kind + '"><img src="image/reagents/' + kind + '.webp?v=7e1c2026b129" width="640" height="440" alt=""></span><span><strong>' + esc(reagent.f) + '</strong><small>' + esc(reagent.name) + ' · ' + (reagent.solid ? 'katı toz' : 'suda') + '</small></span></div>';
   }
   function answersHTML(answers) {
     return items.map(function(item) { return '<div class="prediction-summary-row"><strong>' + item.label + '</strong><span class="prediction-answer">' + label(answers[item.key].choice) + '</span><p>' + esc(answers[item.key].reason) + '</p></div>'; }).join('');
@@ -173,6 +177,13 @@
       return '<details class="prediction-history-record"><summary>' + record.pair.map(function(id) { return esc(window.MebiData.getReagent(id).f); }).join(' + ') + ' · ' + esc(new Date(record.createdAt).toLocaleString('tr-TR')) + ' · ' + (record.startedAt ? 'Deney öncesi kayıt' : 'Deney henüz başlamadı') + '</summary>' + answersHTML(record.answers) + '</details>';
     }).join('') + '</details>';
   }
+  // Ratio-dependent pairs: the "Gözlem" column belongs to the condition chosen before pouring.
+  function conditionLineHTML(state) {
+    var rx = state.activeReaction, S = window.MebiStoichiometry;
+    if (!rx || !rx.condition || !S || !S.conditionSpec) return '';
+    var spec = S.conditionSpec([state.selectedSlot1, state.selectedSlot2].sort().join('|'), rx.condition);
+    return spec ? '<p class="prediction-temperature">Deney koşulu: ' + esc(spec.label) + '</p>' : '';
+  }
   function feedbackHTML(state) {
     var actual = outcomes(state.activeReaction);
     var answers = state.predictionRecord && state.predictionRecord.answers;
@@ -181,7 +192,7 @@
       var choice = answers[item.key].choice;
       var feedback = choice === 'unsure' ? 'Kararsızdım' : (choice === (actual[item.key] ? 'yes' : 'no') ? 'Uyumlu' : 'Farklı');
       return '<div class="prediction-comparison-row"><strong>' + item.label + '</strong><span>' + label(choice) + '</span><span>' + (actual[item.key] ? 'Var' : 'Yok') + '</span><small class="' + (feedback === 'Uyumlu' ? 'is-match' : feedback === 'Farklı' ? 'is-different' : '') + '">' + feedback + '</small></div>';
-    }).join('') + '</div><p class="prediction-temperature">Termometre: ' + Number(state.activeReaction.tempInit).toFixed(1) + ' → ' + Number(state.activeReaction.tempFinal).toFixed(1) + ' °C</p><details class="prediction-reasons"><summary>Kaydettiğim gerekçeler</summary>' + answersHTML(answers) + '</details><p class="prediction-reflection">Düşünceni hangi gözlem değiştirdi? Açıkla adımında değerlendir.</p>';
+    }).join('') + '</div>' + conditionLineHTML(state) + '<p class="prediction-temperature">Termometre: ' + Number(state.activeReaction.tempInit).toFixed(1) + ' → ' + Number(state.activeReaction.tempFinal).toFixed(1) + ' °C · ' + (state.activeReaction.hasTempRise || state.activeReaction.hasTempFall ? 'belirgin değişim' : 'belirgin değişim yok (|ΔT| < ' + NOTICEABLE_TEXT + ')') + '</p><details class="prediction-reasons"><summary>Kaydettiğim gerekçeler</summary>' + answersHTML(answers) + '</details><p class="prediction-reflection">Düşünceni hangi gözlem değiştirdi? Açıkla adımında değerlendir.</p>';
   }
   function decisionListHTML(state) {
     var answers = state.predictionRecord.answers;

@@ -30,6 +30,8 @@ async function run() {
   const passedChecks = [];
 
   try {
+    // The welcome modal opens after load, so closing it right after goto is too early; suppress it like the other browser checks.
+    await page.addInitScript(() => localStorage.setItem('mebi_hide_welcome_modal', 'true'));
     await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'networkidle' });
     await page.waitForFunction(() => window.TepkimeArenasi && window.MebiData);
     await page.evaluate(() => {
@@ -57,7 +59,8 @@ async function run() {
 
     // Hepsini okudum butonuna tıkla
     await page.click('.experiment-safety-check-all');
-    await page.waitForTimeout(100);
+    // Colours ease over 220ms (css/card-shell.css:420); read them after the transition.
+    await page.waitForTimeout(400);
 
     // is-all-approved sınıfı eklenmiş olmalı
     assert.equal(await cardEl.evaluate(el => el.classList.contains('is-all-approved')), true, 'Tüm uyarılar işaretlendiğinde is-all-approved eklenmeli');
@@ -70,13 +73,16 @@ async function run() {
       return {
         headerIconBg: window.getComputedStyle(headerIcon).backgroundColor,
         badgeBg: window.getComputedStyle(badge).backgroundColor,
-        noteBg: window.getComputedStyle(note).backgroundColor
+        noteBg: window.getComputedStyle(note).backgroundColor,
+        noteAccent: window.getComputedStyle(note).borderLeftColor
       };
     });
-    // #dcfce7 = rgb(220, 252, 231), #f0fdf4 = rgb(240, 253, 244)
+    // #dcfce7 = rgb(220, 252, 231), #10b981 = rgb(16, 185, 129)
     assert.equal(safetyColors.headerIconBg, 'rgb(220, 252, 231)', 'Header ikonu açık yeşil olmalı');
     assert.equal(safetyColors.badgeBg, 'rgb(220, 252, 231)', 'Protokol rozeti açık yeşil olmalı');
-    assert.equal(safetyColors.noteBg, 'rgb(240, 253, 244)', 'Not alanı açık yeşil olmalı');
+    // Since 4a9b924 the approved note is white with a green accent border (css/card-shell.css:619).
+    assert.equal(safetyColors.noteBg, 'rgb(255, 255, 255)', 'Not alanı beyaz zeminli olmalı');
+    assert.equal(safetyColors.noteAccent, 'rgb(16, 185, 129)', 'Not alanının sol kenarı yeşil olmalı');
     passedChecks.push('İstem 2: Güvenlik protokolü onaylandığında tüm sarı uyarı renkleri açık yeşile dönüştü');
 
     // Deneye geç
@@ -93,6 +99,8 @@ async function run() {
     // 2. İSTEM 1 & 3: GÖZLEM KARTI, SICAKLIK NOTU, EMİN DEĞİLİM, HATA VURGUSU, SICAKLIK KISITLAMASI
     // ==========================================
     await page.waitForSelector('#observationCard');
+    // The observation card never opens by itself; the student opens it from the strip.
+    if (await page.locator('#observationCard.is-collapsed').count()) { await page.click('#observationCard .observation-peek-toggle'); await page.waitForSelector('#observationCard:not(.is-collapsed)'); }
 
     // İstem 3 Kontrol: "Sıcaklıklar sanal deney modeline aittir" yazısı kaldırılmış olmalı
     const obsText = await page.locator('#observationCard').innerText();
@@ -116,7 +124,7 @@ async function run() {
     passedChecks.push('İstem 1: Sıcaklık artışı ve azalışı karşılıklı seçimi kaldırır');
 
     // İstem 1 Kontrol: Hata bildiriminde boş bırakılan yerlerin soft kırmızı vurgulanması
-    await page.click('#compareObservationButton');
+    await page.click('#saveAndProceedButton'); // renamed from #compareObservationButton in 4a9b924
     await page.waitForTimeout(100);
 
     const errorRows = await page.locator('.observation-row.has-error').count();
@@ -168,35 +176,36 @@ async function run() {
     assert.equal(await decisionGroup.evaluate(el => el.classList.contains('is-horizontal')), true);
 
     const changeOptionsCount = await page.locator('.explanation-change-option').count();
-    assert.equal(changeOptionsCount, 3, '3 seçenek bulunmalı');
+    // Reacting pairs offer only chemical/physical; 'unsure' remains for non-reactions (js/explanation.js:6-8).
+    assert.equal(changeOptionsCount, 2, '2 seçenek bulunmalı');
 
     // İkon kontrolü: kimyasal, fiziksel ve kararsızlık ikonları
     const chemIcon = await page.locator('.explanation-change-icon-badge.is-chemical svg').count();
     const physIcon = await page.locator('.explanation-change-icon-badge.is-physical svg').count();
-    const unsureIcon = await page.locator('.explanation-change-icon-badge.is-unsure svg').count();
-    assert(chemIcon > 0 && physIcon > 0 && unsureIcon > 0, 'Kimyasal, fiziksel ve kararsızlık ikonları bulunmalı');
+    assert(chemIcon > 0 && physIcon > 0, 'Kimyasal ve fiziksel ikonları bulunmalı');
     passedChecks.push('İstem 5: Açıkla kartından Kaydettiğim Gözlem kaldırıldı, karar kartı yatay yayıldı, yüksekliği azaltıldı ve şık ikonlar eklendi');
 
     // İstem 4 Kontrol: Dialog iki bölümlü (1. Bölüm: Tahmin ve Gerekçeler, 2. Bölüm: Kaydettiğim Gözlemlerim)
     await page.click('.explanation-prediction-trigger');
     await page.waitForSelector('#explanationPredictionDialog[open]');
 
-    const sec1Title = await page.locator('.explanation-section-predictions .explanation-dialog-subtitle').innerText();
-    const sec2Title = await page.locator('.explanation-section-observations .explanation-dialog-subtitle').innerText();
-    assert(sec1Title.includes('1.') && sec1Title.includes('Tahmin'), 'Birinci bölümde tahmin ve gerekçeler bulunmalı');
-    assert(sec2Title.includes('2.') && sec2Title.includes('Gözlem'), 'İkinci bölümde kaydettiğim gözlemlerim bulunmalı');
+    // Since 4a9b924 the dialog reuses the observation comparison view (MebiObservation.reviewModalHTML) instead of two sections.
+    assert.equal((await page.locator('#explanationPredictionDialog #predictionReviewTitle').innerText()).trim(), 'Tahminim ve Gözlemim', 'Dialog tahmin ve gözlemi birlikte göstermeli');
+    assert((await page.locator('#explanationPredictionDialog #observationPanelModal').innerText()).trim().length > 0, 'Karşılaştırma içeriği bulunmalı');
 
     // Dialog boyutu Açıkla kartının %20 küçük boyutunda ve en-boy oranında
     const dialogMetrics = await page.locator('#explanationPredictionDialog').evaluate(el => {
       const r = el.getBoundingClientRect();
       return { width: r.width, height: r.height, ratio: r.width / r.height };
     });
-    assert(dialogMetrics.width <= 950 && dialogMetrics.width >= 700, 'Dialog genişliği Açıkla kartından yaklaşık %20 küçük olmalı');
+    // Since 4a9b924 the comparison dialog shares the activity card shell width (css/explanation.css:2636).
+    const cardWidth = await page.locator('#explanationCard').evaluate(el => el.getBoundingClientRect().width);
+    assert(dialogMetrics.width <= cardWidth + 1 && dialogMetrics.width >= 700, 'Dialog Açıkla kartı genişliğini aşmamalı: ' + JSON.stringify({ dialogMetrics, cardWidth }));
     assert(dialogMetrics.ratio > 1.2, 'Dialog yatay en-boy oranına sahip olmalı');
-    passedChecks.push('İstem 4: Tahmin ve gözlem kartı iki bölümlü hale getirildi, %20 küçük boyutta ve şık bir şekilde sığacak şekilde tasarlandı');
+    passedChecks.push('İstem 4: Tahmin ve gözlem penceresi karşılaştırma görünümüyle, kart genişliğinde ve yatay oranda açılıyor');
 
     // Dialogu kapat
-    await page.click('#explanationPredictionDialog button[type="submit"]');
+    await page.click('#explanationPredictionDialog .prediction-actions [data-action="closePredictionDialog"]');
     await page.waitForTimeout(100);
 
     // ==========================================
@@ -208,7 +217,11 @@ async function run() {
       TepkimeArenasi.dispatch('saveExplanation');
       TepkimeArenasi.dispatch('toModel');
       MebiModel.data(TepkimeArenasi.state).species.forEach(p=>MebiModel.assign(TepkimeArenasi.state,p.kind,p.role));TepkimeArenasi.render(false);
-      TepkimeArenasi.dispatch('saveModel');
+      // The 'saveModel' action is gone; entries now reach the collection when the equation is saved (js/app.js:1677).
+      // Save the model and add one entry in the same shape saveEquation builds, so the collection checks have a card.
+      const s = TepkimeArenasi.state; MebiModel.save(s);
+      const pair = [s.selectedSlot1, s.selectedSlot2].sort().join('|');
+      s.collection.push({ r1: MebiData.getReagent(s.selectedSlot1).f, r2: MebiData.getReagent(s.selectedSlot2).f, type: s.activeReaction.canonical, eq: MebiModel.summary(s), pair, reaction: s.activeReaction.typeCategory !== 'none', explanationId: s.observation.record.id });
       TepkimeArenasi.dispatch('goCollection');
     });
     await page.waitForSelector('.collection-shell');

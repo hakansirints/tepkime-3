@@ -7,6 +7,9 @@ async function enterStudentInputs(page, stage) {
       await page.locator('[data-reason-key="' + key + '"]').fill('Bu belirtiyi deneyde gözlemleyerek değerlendireceğim.');
     }
   } else if (stage === 'observation') {
+    // The observation card never opens by itself; the student opens it from the strip.
+    const strip = page.locator('#observationCard.is-collapsed .observation-peek-toggle');
+    if (await strip.count()) { await strip.click(); await page.waitForSelector('#observationCard:not(.is-collapsed)'); }
     const answers = await page.evaluate(() => {
       const s = window.TepkimeArenasi.state;
       const observed = window.MebiPrediction.outcomes(s.activeReaction);

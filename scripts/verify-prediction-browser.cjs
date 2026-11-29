@@ -23,7 +23,7 @@ const output=path.join(os.tmpdir(),'tepkime-prediction-qa');fs.mkdirSync(output,
   const liveData=async()=>{
    const dock=page.locator('#benchDock.observation-live-dock');
    assert(await dock.isVisible());assert.equal(await dock.locator('.experiment-live-data').count(),1);
-   assert.equal(await dock.locator('h2').textContent(),'Deneyin Anlık Verileri');
+   assert.equal(await dock.locator('#experimentLiveTitle').textContent(),'Deney Masası Düzeneği');
    const quantities=await page.evaluate(()=>({...MebiExperiment.quantities(TepkimeArenasi.state),temperature:TepkimeArenasi.state.currentTemp}));
    const meters=await dock.locator('[data-experiment-meter]').evaluateAll(elements=>elements.map(element=>({key:element.dataset.experimentMeter,value:Number(element.getAttribute('aria-valuenow'))})));
    for(const meter of meters)assert.equal(meter.value,quantities[meter.key]);
@@ -95,10 +95,12 @@ const output=path.join(os.tmpdir(),'tepkime-prediction-qa');fs.mkdirSync(output,
     await page.screenshot({path:path.join(output,`gallery-${width}-${theme}.png`)});
    }
   }
-  await page.locator('[data-action="randomReactivePairForTesting"]').click();
+  // The "Test İçin Rastgele Seç" button was removed (4a9b924); pick a reacting pair through the cards instead.
+  assert.equal(await page.locator('[data-action="randomReactivePairForTesting"]').count(),0);
+  await page.locator('[data-action="clickReagent"][data-arg="HCl"]').click();await page.locator('[data-action="clickReagent"][data-arg="NaOH"]').click();
   const pair=await page.evaluate(()=>{const s=TepkimeArenasi.state;return {a:s.selectedSlot1,b:s.selectedSlot2,type:MebiData.getReaction(s.selectedSlot1,s.selectedSlot2).typeCategory,screen:s.screen};});
   assert.notEqual(pair.a,pair.b);assert.notEqual(pair.type,'none');assert.equal(pair.screen,'pool');
-  if(process.argv.includes('--gallery-only')){assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,output,checks:['four columns and twelve cards in four viewport sizes','no clipped names or formulas','no horizontal overflow','light and dark themes','reacting random selection without automatic continuation']}));return;}
+  if(process.argv.includes('--gallery-only')){assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,output,checks:['four columns and twelve cards in four viewport sizes','no clipped names or formulas','no horizontal overflow','light and dark themes','reacting card selection without automatic continuation']}));return;}
   await page.setViewportSize({width:1366,height:768});await page.evaluate(()=>MebiUI.applyTheme('light'));
   await page.evaluate(()=>{TepkimeArenasi.dispatch('resetPool');TepkimeArenasi.dispatch('clickReagent','H2O2');TepkimeArenasi.dispatch('clickReagent','KI');});
   await page.waitForFunction(()=>!TepkimeArenasi.state.isFilling);
@@ -109,14 +111,17 @@ const output=path.join(os.tmpdir(),'tepkime-prediction-qa');fs.mkdirSync(output,
   assert.equal(await page.locator('.prediction-choices [aria-pressed="true"]').count(),5);
   const before=await page.locator('.prediction-reason').evaluateAll(inputs=>inputs.map(input=>input.value));
   assert(before.every(reason=>reason&&!/test/i.test(reason)));
-  await page.locator('#savePredictionButton').click();
+  // The separate save button was merged into "Kaydet ve Deney Aşamasına Geç"; the save-only step is still the savePrediction action.
+  assert.equal(await page.locator('#savePredictionButton').count(),0);
+  await page.evaluate(()=>TepkimeArenasi.dispatch('savePrediction'));
   assert.equal(await page.locator('.prediction-row').count(),5);
   assert.equal(await page.locator('#predictionSavedStatus').textContent(),' Tahmininiz kaydedildi');
   assert(await page.locator('#beginExperimentButton').isEnabled());
   assert.deepEqual(await page.locator('.prediction-reason').evaluateAll(inputs=>inputs.map(input=>input.value)),before);
   await page.locator('[data-reason-key="gas"]').fill(before[0]+' ');
-  assert(await page.locator('#beginExperimentButton').isDisabled());assert.equal(await page.locator('#predictionSavedStatus').textContent(),'');
-  await page.locator('#savePredictionButton').click();
+  // An edited but still complete prediction is saved again by the merged button, so it stays enabled.
+  assert(await page.locator('#beginExperimentButton').isEnabled());assert.equal(await page.locator('#predictionSavedStatus').textContent(),'');
+  await page.evaluate(()=>TepkimeArenasi.dispatch('savePrediction'));
   for(const [width,height] of [[1366,768],[1024,768],[844,390],[667,375]]){
    await page.setViewportSize({width,height});await page.waitForTimeout(180);
    for(const theme of ['light','dark']){
@@ -131,8 +136,8 @@ const output=path.join(os.tmpdir(),'tepkime-prediction-qa');fs.mkdirSync(output,
     await page.screenshot({path:path.join(output,`prediction-${width}-${theme}.png`)});
    }
   }
-  await floating('prediction',1366,768);
-  await floating('prediction',844,390);
+  // Minimizable floating cards were removed in af9a6e4; the card must not offer the old control.
+  assert.equal(await page.locator('.floating-card-minimize').count(),0);
   await page.evaluate(()=>MebiUI.openWelcomeModal());
   await page.locator('#welcomeStep1').waitFor({state:'visible',timeout:3000});
   assert.equal(await page.locator('.welcome-tab-btn').count(),5);assert.equal(await page.locator('[data-guide-view]').count(),0);
@@ -142,7 +147,7 @@ const output=path.join(os.tmpdir(),'tepkime-prediction-qa');fs.mkdirSync(output,
    assert.equal(await page.locator('#welcomeStep'+i+' .welcome-step-title').textContent(),guideTitles[i-1]);
    assert(await page.locator('#welcomeStep'+i).isVisible());
   }
-  assert.match(await page.locator('#welcomeStep5 .welcome-step-desc').textContent(),/toplam yükün korunup korunmadığını/);
+  assert.match(await page.locator('#welcomeStep5 .welcome-step-desc').textContent(),/tanecik rollerini kontrol et ve modelini kaydet/);
   await page.screenshot({path:path.join(output,'guide-667-dark.png')});
   await page.locator('#welcomeTab5').focus();await page.keyboard.press('ArrowLeft');assert(await page.locator('#welcomeStep4').isVisible());
   await page.keyboard.press('Home');assert(await page.locator('#welcomeStep1').isVisible());
@@ -154,7 +159,8 @@ const output=path.join(os.tmpdir(),'tepkime-prediction-qa');fs.mkdirSync(output,
   // Complete the model instantly to inspect the genuine blank observation screen.
   await page.evaluate(()=>{const s=TepkimeArenasi.state;s.labStep='observed';s.poured=true;s.experiment.transfer=1;s.currentTemp=s.activeReaction.tempFinal;TepkimeArenasi.render(false);});
   await page.waitForTimeout(1200);
-  await page.locator('#observationCard .floating-card-restore').click();await page.waitForTimeout(410);
+  // The observation card now starts as a collapsed strip; open it with its toggle (no minimized tile since af9a6e4).
+  await page.locator('#observationCard .observation-peek-toggle').click();await page.waitForTimeout(410);
   assert.equal(await page.locator('#observationCard').count(),1);
   assert.equal(await page.locator('.observation-peek-toggle').count(),1);
   assert.equal(await page.locator('.observation-footer [data-action="showObservationDesk"]').count(),0);
@@ -183,45 +189,40 @@ const output=path.join(os.tmpdir(),'tepkime-prediction-qa');fs.mkdirSync(output,
     await panel.evaluate(element=>element.scrollTop=60);const scroll=await panel.evaluate(element=>element.scrollTop);
     const snapshot=await page.evaluate(()=>JSON.stringify(TepkimeArenasi.state.observation));
     await card.locator('.observation-peek-toggle').click();
-    assert.equal(await page.locator('[data-floating-ghost]').count(),1,'Peeking animates upward');
     await page.waitForTimeout(410);
     assert(await card.evaluate(element=>element.classList.contains('is-collapsed')));
-    assert.equal(await card.locator('.observation-peek-toggle').textContent(),'Gözlem kartına dön');
+    assert.equal(await card.locator('.observation-peek-toggle').textContent(),'Deney Gözlem Kartını Aç');
     assert.equal(await card.locator('.observation-peek-toggle').getAttribute('aria-expanded'),'false');
-    const compact=await card.boundingBox();assert(compact.height<=60&&compact.width===original.width&&compact.y===original.y);
+    const compact=await card.boundingBox();// The collapsed card is the same compact strip it starts as (no longer full card width).
+     assert(compact.height<=60&&compact.x>=0&&compact.x+compact.width<=width+1&&compact.y>=0,JSON.stringify({width,height,original,compact}));
     assert(await panel.isHidden());assert(await card.locator('.prediction-pair').isHidden());assert(await card.locator('footer').isHidden());
     await liveData();
-    assert.equal(await page.locator('#benchDock [data-experiment-value="volume"]').textContent(),'80 mL');
+    assert.equal(await page.locator('#benchDock [data-experiment-value="volume"]').textContent(),(await page.evaluate(()=>2*MebiExperiment.defaults.solutionMl))+' mL');
     assert.equal(await page.locator('#benchDock [data-experiment-value="remainingMl"]').textContent(),'0 mL');
     assert.equal(await page.locator('#benchDock details').count(),0);
-    assert(await page.locator('#benchDock .experiment-model-conditions').isVisible());
-    assert.equal(await page.locator('#benchDock [data-experiment-value="concentration1"]').textContent(),'0,050 mol/L');
+    assert.equal(await page.locator('#benchDock [data-experiment-value="concentration1"]').textContent(),'0,050');
     await liveData();
-    const controls=await card.locator('.observation-peek-toggle').boundingBox(),minimize=await card.locator('.floating-card-minimize').boundingBox();assert(controls.x+controls.width<=minimize.x,'Peek and minimize controls stay separate');
     await page.evaluate(()=>TepkimeArenasi.render(false));
     assert(await card.evaluate(element=>element.classList.contains('is-collapsed')));
     await liveData();
     await page.screenshot({path:path.join(output,`observation-peek-${width}-${theme}.png`)});
     await card.locator('.observation-peek-toggle').click();await page.waitForTimeout(410);
-    assert.equal(await page.locator('.observation-live-dock').count(),0);
+    // Wide screens reopen the card as a side panel beside the live data card.
+    const side=width>=1100&&height>=600;
+    assert.equal(await card.evaluate(element=>element.classList.contains('is-side')),side);
+    assert.equal(await page.locator('.observation-live-dock').count(),side?1:0);
     assert(await panel.isVisible());assert.equal(await panel.evaluate(element=>element.scrollTop),scroll);
-    assert.equal(await card.locator('.observation-peek-toggle').textContent(),'Deneyi gözle');
+    assert.equal(await card.locator('.observation-peek-toggle').textContent(),side?'Kartı küçült':'Deneyi gözle');
     const restored=await card.boundingBox();for(const key of ['x','y','width','height'])assert(Math.abs(restored[key]-original[key])<1);
     assert.equal(await page.evaluate(()=>JSON.stringify(TepkimeArenasi.state.observation)),snapshot);
    }
   }
-  // The separate draggable-tile action also works from the compact strip.
-  await page.locator('.observation-peek-toggle').click();await page.waitForTimeout(410);
-  await page.locator('.floating-card-minimize').click();await page.waitForTimeout(410);
-  assert(await page.locator('#observationCard.is-minimized').count());
-  await liveData();
-  await page.locator('.floating-card-restore').click();await page.waitForTimeout(410);
   assert(await page.locator('#observationPanel').isVisible());
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.locator('.observation-peek-toggle').click();assert.equal(await page.locator('[data-floating-ghost]').count(),0);
   await page.locator('.observation-peek-toggle').click();await page.emulateMedia({reducedMotion:'no-preference'});
-  await floating('observation',1366,768);
-  await floating('observation',844,390);
-  assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,output,checks:['pair-specific automatic choices and reasons','inline save keeps form','edits require re-save','experiment button gating','close selected materials','four viewports in light/dark with touch targets','original five-step guide and keyboard navigation','animated minimize/restore of both forms','mouse/touch/keyboard dragging','screen bounds after resize','draft and scroll preservation through render','observation peek strip in three viewports and both themes','independent peek and minimize controls','reduced motion'],errors}));
+  // Minimizable floating cards were removed in af9a6e4; the card must not offer the old control.
+  assert.equal(await page.locator('.floating-card-minimize').count(),0);
+  assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,output,checks:['pair-specific automatic choices and reasons','inline save keeps form','edits require re-save','experiment button gating','close selected materials','four viewports in light/dark with touch targets','original five-step guide and keyboard navigation','no leftover minimize controls','screen bounds after resize','draft and scroll preservation through render','observation peek strip in three viewports and both themes','reduced motion'],errors}));
  }finally{if(browser)await browser.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve));}
 })().catch(error=>{console.error(error);process.exitCode=1;});

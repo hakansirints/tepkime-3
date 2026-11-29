@@ -1,7 +1,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
 const storage=new Map();let failWrites=false;
 const context=vm.createContext({console,Date,Math,localStorage:{getItem:k=>storage.get(k)||null,setItem(k,v){if(failWrites)throw Error('Quota exceeded');storage.set(k,String(v));}}});context.window=context;
-for(const file of ['data.js','svg-models.js','prediction.js','experiment.js','observation.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../js',file),'utf8'),context,{filename:file});
+for(const file of ['data.js','stoichiometry.js','svg-models.js','prediction.js','experiment.js','observation.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../js',file),'utf8'),context,{filename:file});
 const p=context.MebiPrediction,o=context.MebiObservation,e=context.MebiExperiment;
 const state={screen:'lab',labStep:'predict',selectedSlot1:'HCl',selectedSlot2:'NaOH',activeReaction:context.MebiData.getReaction('HCl','NaOH'),currentTemp:55.5,poured:false};
 p.reset(state);e.reset(state,false);o.reset(state);

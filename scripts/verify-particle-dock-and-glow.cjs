@@ -59,7 +59,7 @@ async function run() {
     await page.waitForSelector('#explanationCard');
 
     await page.locator('#explanationEditor').fill('Kompleks oluşumu');
-    await page.locator('[data-explanation-change][value="unsure"]').check();
+    await page.locator('[data-explanation-change][value="chemical"]').check();
     await dispatch('saveExplanation');
 
     await dispatch('toModel');

@@ -147,7 +147,7 @@ async function shot(page, name) { await page.screenshot({ path: path.join(out, n
     await shot(p, mode + '-model-dark');
     await advance(p, '[data-action="saveNonReaction"]', () => !!document.querySelector('#nrNotice[open]'));
     assert.equal(await p.locator('#nrNoticeMessage').textContent(), 'Modelin ve tepkimesiz sonucunun gerekçesi laboratuvar günlüğüne kaydedildi.');
-    assert.equal(await p.locator('#nrNotice button').count(), 2);
+    assert.equal(await p.locator('#nrNotice .nr-notice-actions button').count(), 2); // capsule scrollbar thumbs (e76ac00) are buttons too
     await shot(p, mode + '-saved-dark');
     if (mode === 'dry') {
       await p.locator('#nrNotice [data-action="viewCollectionFromCompletion"]').click();

@@ -60,7 +60,7 @@ async function run() {
 
     // Complete explanation step
     await page.locator('#explanationEditor').fill('Karışım sonucunda çökelme ve gaz çıkışı gözlendi.');
-    await page.locator('[data-explanation-change][value="unsure"]').check();
+    await page.locator('[data-explanation-change][value="chemical"]').check();
     await dispatch('saveExplanation');
 
     // Go to Model stage
@@ -147,17 +147,17 @@ async function run() {
     console.log('Model map text:\n', modelMapText);
 
     // Check that reactant group contains HCO3- and Ca2+
-    const reactantText = await modelMap.locator('.explanation-map-path > div:first-child').innerText();
+    const reactantText = await modelMap.locator('.model-map-side.is-reactants').innerText();
     assert(reactantText.includes('HCO3') || reactantText.includes('HCO₃'), 'Tepkimeye katılanlarda HCO3- olmalı');
     assert(reactantText.includes('Ca'), 'Tepkimeye katılanlarda Ca2+ olmalı');
 
     // Check that products group contains CaCO3, CO2, H2O
-    const productsText = await modelMap.locator('.explanation-map-path > div:last-child').innerText();
+    const productsText = await modelMap.locator('.model-map-side.is-products').innerText();
     assert(productsText.includes('CaCO3') || productsText.includes('CaCO₃'), 'Ürünlerde CaCO3 olmalı');
     assert(productsText.includes('CO2') || productsText.includes('CO₂'), 'Ürünlerde CO2 olmalı');
 
     // Check that spectator group contains Na+ and Cl-
-    const spectatorText = await modelMap.locator('.explanation-map-remain').innerText();
+    const spectatorText = await modelMap.locator('.model-map-group').filter({ hasText: 'Seyirci iyonlar' }).innerText();
     assert(spectatorText.includes('Na'), 'Seyirci iyonlarda Na+ olmalı');
     assert(spectatorText.includes('Cl'), 'Seyirci iyonlarda Cl- olmalı');
     passedChecks.push('Benim tanecik ilişkim şemasında seçilen tüm roller doğru gruplarda gösterildi');

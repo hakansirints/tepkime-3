@@ -4,19 +4,8 @@
   var serial = 0;
   // Solid transfer starts at this shared tilt phase.
   var SOLID_FLOW_START = 0.58;
-  // Educational sample sizes, not a universal practical-laboratory recipe.
-  // Each solid starts at 1 g so its bed remains visible in the laboratory.
-  var DEFAULTS = Object.freeze({ solutionMl:50, molarity:0.10,
-    solidGrams:Object.freeze({ NaHCO3:1, CaCO3:1, Na2CO3:1 }) });
-  var SOLID_MOLAR_MASS = Object.freeze({ NaHCO3:84.01, CaCO3:100.09, Na2CO3:105.99 });
-  function initialAmount(id) {
-    var reagent = typeof id === 'string' ? window.MebiData.getReagent(id) : id;
-    if (!reagent) return { solutionMl:0, solidGrams:0, moles:0 };
-    var grams = reagent.solid ? DEFAULTS.solidGrams[reagent.id] : 0;
-    if (reagent.solid && !(grams > 0)) throw new Error('Missing solid sample size: ' + reagent.id);
-    return { solutionMl:reagent.solid ? 0 : DEFAULTS.solutionMl, solidGrams:grams,
-      moles:reagent.solid ? grams / SOLID_MOLAR_MASS[reagent.id] : DEFAULTS.solutionMl / 1000 * DEFAULTS.molarity };
-  }
+  var DEFAULTS = window.MebiData.experimentDefaults;
+  var initialAmount = window.MebiData.initialAmount;
   // Retire the old preference so previously hidden reminders also return.
   try { window.localStorage.removeItem('mebi_hide_safety_warning'); } catch (e) {}
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
@@ -134,13 +123,15 @@
   }
   function quantities(state) {
     var a = window.MebiData.getReagent(state.selectedSlot1), b = window.MebiData.getReagent(state.selectedSlot2);
-    var amounts = [initialAmount(a),initialAmount(b)], f = get(state).transfer, v1 = amounts[0].solutionMl;
+    // Amounts follow the pair's chosen virtual condition (e.g. 0,50 M NH₃ for "Fazla NH₃").
+    var amounts = [initialAmount(a,b),initialAmount(b,a)], f = get(state).transfer, v1 = amounts[0].solutionMl;
     var v2 = amounts[1].solutionMl, volume = v1 + v2 * f, m1 = amounts[0].solidGrams, m2 = amounts[1].solidGrams;
+    var c1 = amounts[0].molarity, c2 = amounts[1].molarity;
     return { initialMl:v1, initialGrams:m1, volume:volume, remainingMl:v2 * (1 - f), remainingGrams:m2 * (1 - f),
-      inputGrams:m1 + m2 * f,
-      concentration1:volume && v1 ? DEFAULTS.molarity * v1 / volume : null,
-      concentration2:volume && v2 ? DEFAULTS.molarity * v2 * f / volume : null,
-      sourceConcentration:v2 && f < 1 ? DEFAULTS.molarity : null,
+      inputGrams:m1 + m2 * f, molarity1:c1, molarity2:c2,
+      concentration1:volume && v1 ? c1 * v1 / volume : null,
+      concentration2:volume && v2 ? c2 * v2 * f / volume : null,
+      sourceConcentration:v2 && f < 1 ? c2 : null,
       transferredMl:v2 * f, transferredGrams:m2 * f };
   }
   // Replay owns a presentation clock, never the student's recorded experiment.
@@ -160,41 +151,88 @@
   function number(value, digits) { return Number(value).toLocaleString('tr-TR', { minimumFractionDigits:digits || 0, maximumFractionDigits:digits == null ? 1 : digits }); }
   function concentration(value) { return value == null ? '—' : number(value, 3) + ' mol/L'; }
   function temperature(state) {
-    var initial = state.activeReaction ? Number(state.activeReaction.tempInit) : 22;
+    var reaction = state.activeReaction;
+    var initial = reaction ? Number(reaction.tempInit) : 22;
     var current = Number(state.currentTemp);
     if (!isFinite(initial)) initial = 22;
     if (!isFinite(current)) current = initial;
     var delta = Math.round((current - initial) * 10) / 10;
+    var change = (delta > 0 ? '+' : '') + number(delta,1) + ' °C';
+    var estimated = state.explanationReview ? state.observation.record.temperature.estimated : reaction && reaction.temperatureEstimated;
+    var modelNote = reaction && estimated && state.labStep === 'observed' ? reaction.temperatureModelNote : '';
     var minimum = 0, maximum = 100;
+    var noticeable = window.MebiData.isNoticeableTemperatureChange ? window.MebiData.isNoticeableTemperatureChange(delta) : delta !== 0;
     return { initial:initial, current:current, delta:delta, minimum:minimum, maximum:maximum,
+      estimated:estimated, modelNote:modelNote, change:change,
+      changeLabel:modelNote ? 'ΔT ≈ ' + change + ' (model)' : 'ΔT: ' + change,
       zeroPercent:(0 - minimum) / (maximum - minimum) * 100,
       startPercent:clamp(initial,minimum,maximum), currentPercent:clamp(current,minimum,maximum),
-      trend:delta > 0 ? '↑ Artış' : delta < 0 ? '↓ Düşüş' : 'Sabit',
-      change:(delta > 0 ? '+' : '') + number(delta,1) + ' °C' };
+      trend:!noticeable ? (delta === 0 ? 'Sabit' : 'Belirgin değişim yok') : delta > 0 ? '↑ Artış' : '↓ Düşüş' };
   }
-  function field(key, label, value) { return '<div class="experiment-reading"><span>' + label + '</span><strong data-experiment-value="' + key + '">' + value + '</strong></div>'; }
-  function meterHTML(key, label, value, maximum, unit) {
+  /* Row layout: every row reads "substance · where → amount" over one bar, so beaker
+   * contents, transfer and temperature share a single visual grammar. The temperature bar
+   * is centred on the start value (±TEMP_SPAN °C) and outlines the "no noticeable change" band. */
+  var TEMP_SPAN = 4;
+  function temperatureScale(t) {
+    var noticeable = (window.MebiData.temperature && window.MebiData.temperature.noticeable) || 1;
+    var pos = function(v) { return clamp(50 + (v - t.initial) / TEMP_SPAN * 50, 0, 100); };
+    var current = pos(t.current), threshold = noticeable / TEMP_SPAN * 50;
+    var state = Math.abs(t.delta) < noticeable - 1e-9 ? 'flat' : t.delta > 0 ? 'rise' : 'fall';
+    return { left:Math.min(50, current), width:Math.abs(current - 50), current:current, bandLeft:50 - threshold, bandWidth:threshold * 2, state:state };
+  }
+  function statusText(state) {
+    var e = get(state);
+    if (state.labStep === 'observed') return 'Tamamlandı';
+    if (state.labStep === 'reacting') return 'Tepkime sürüyor';
+    if (e.transfer >= 1) return 'Aktarıldı';
+    return e.transfer > 0 || e.mode !== 'idle' ? 'Dökülüyor' : 'Hazır';
+  }
+  /* Virtual reaction condition (only ratio-dependent pairs). It is chosen in the Deney step
+   * before pouring and locked from the first drop until the experiment is restarted. */
+  function conditionEditable(state) {
+    var e = get(state);
+    return state.screen === 'lab' && state.labStep === 'ready' && !(e.transfer > 0) && (e.mode === 'idle' || !e.mode);
+  }
+  function conditionHTML(state) {
+    var D = window.MebiData, list = D.reactionConditions && D.reactionConditions(state.selectedSlot1, state.selectedSlot2);
+    if (!list) return '';
+    var current = D.reactionCondition(state.selectedSlot1, state.selectedSlot2), editable = conditionEditable(state);
+    return '<div class="experiment-condition" role="group" aria-label="Tepkime koşulu (sanal)"><span class="experiment-condition-label">Koşul</span>' +
+      list.map(function(c) {
+        return '<button type="button" data-action="setReactionCondition" data-arg="' + esc(c.id) + '" data-experiment-condition aria-pressed="' + (c.id === current) + '" title="' + esc(c.label) + '"' + (editable ? '' : ' disabled') + '>' + esc(c.short) + '</button>';
+      }).join('') +
+      '<small class="experiment-condition-note" data-experiment-condition-note>' + (editable ? 'Dökmeden önce seç' : 'Kilitli') + '</small></div>';
+  }
+  function rowHTML(cls, name, where, valueHTML, meter) {
+    return '<div class="experiment-row ' + cls + '"><div class="experiment-row-head"><span class="experiment-row-name">' + name + (where ? '<small>' + where + '</small>' : '') + '</span><span class="experiment-row-value">' + valueHTML + '</span></div>' + meter + '</div>';
+  }
+  function barHTML(key, label, value, maximum, unit, cls) {
     var percent = clamp(value / maximum, 0, 1) * 100;
-    return '<div class="experiment-amount-meter" role="meter" aria-label="' + esc(label) + '" aria-valuemin="0" aria-valuemax="' + maximum + '" aria-valuenow="' + value + '" aria-valuetext="' + number(value,unit === 'g' ? 3 : 1) + ' ' + unit + '" data-experiment-meter="' + key + '" data-meter-unit="' + unit + '"><span class="experiment-amount-fill" style="width:' + percent + '%"></span></div><small class="experiment-meter-scale">0–' + number(maximum,unit === 'g' ? 3 : 0) + ' ' + unit + '</small>';
+    return '<div class="experiment-amount-meter experiment-row-bar' + (cls ? ' ' + cls : '') + '" role="meter" aria-label="' + esc(label) + '" aria-valuemin="0" aria-valuemax="' + maximum + '" aria-valuenow="' + value + '" aria-valuetext="' + number(value,unit === 'g' ? 3 : 1) + ' ' + unit + '" data-experiment-meter="' + key + '" data-meter-unit="' + unit + '"><span class="experiment-amount-fill" style="width:' + percent + '%"></span></div>';
   }
   function cardHTML(state) {
     var a = window.MebiData.getReagent(state.selectedSlot1), b = window.MebiData.getReagent(state.selectedSlot2), q = quantities(state), t = temperature(state);
     var m1 = initialAmount(a).solidGrams, m2 = initialAmount(b).solidGrams, massScale = m1 + m2;
-    var initialKey = a.solid ? 'initialGrams' : 'initialMl', sourceKey = b.solid ? 'remainingGrams' : 'remainingMl';
-    var initialUnit = a.solid ? 'g' : 'mL', sourceUnit = b.solid ? 'g' : 'mL';
-    var finished = state.labStep === 'observed';
-    var mixtureValue = !a.solid || !b.solid ? 'volume' : 'inputGrams';
-    var mixtureUnit = mixtureValue === 'volume' ? 'mL' : 'g';
-    var nominal = (!a.solid || !b.solid) ? '<div class="experiment-concentrations" aria-label="Giriş Esaslı Nominal Derişim"><span>' + (!a.solid && !b.solid ? 'C₁ / C₂' : !a.solid ? 'C₁' : 'C₂') + ' · mol/L</span><strong>' + (!a.solid ? '<span data-experiment-value="concentration1">' + (q.concentration1 == null ? '—' : number(q.concentration1,3)) + '</span>' : '') + (!a.solid && !b.solid ? ' / ' : '') + (!b.solid ? '<span data-experiment-value="concentration2">' + (q.concentration2 == null ? '—' : number(q.concentration2,3)) + '</span>' : '') + '</strong></div>' : '';
-    return '<section class="experiment-live-data" data-layout="vertical" aria-labelledby="experimentLiveTitle"><header class="experiment-card-heading">' + window.MebiSVG.icon('beakerIc') + '<strong id="experimentLiveTitle">Deney Masası Düzeneği</strong></header>' +
-      '<section class="experiment-card-vessel"><div class="experiment-vessel-title"><span>1. Beher</span><strong class="experiment-formula">' + esc(a.f) + '</strong></div>' + field(initialKey,'Başlangıç',number(q[initialKey],a.solid ? 3 : undefined) + ' ' + initialUnit) + meterHTML(initialKey,'Birinci Maddenin Başlangıç Miktarı',q[initialKey],a.solid ? m1 : 100,initialUnit) + '</section>' +
-      '<section class="experiment-card-vessel"><div class="experiment-vessel-title"><span>2. Beher</span><strong class="experiment-formula">' + esc(b.f) + '</strong></div>' + field(sourceKey,'Kalan',number(q[sourceKey],b.solid ? 3 : undefined) + ' ' + sourceUnit) + meterHTML(sourceKey,'İkinci Beherde Kalan Miktar',q[sourceKey],b.solid ? m2 : 100,sourceUnit) + '</section>' +
-      '<section class="experiment-card-vessel experiment-card-mixture"><div class="experiment-vessel-title"><span>' + window.MebiSVG.icon('flaskOutline') + 'Karışım</span><strong data-experiment-value="' + mixtureValue + '">' + number(q[mixtureValue],mixtureValue === 'inputGrams' ? 3 : undefined) + ' ' + mixtureUnit + '</strong></div><small class="experiment-mixture-caption">' + (mixtureValue === 'volume' ? 'Çözelti Hacmi · 1. Beherde' : 'Toplam Katı · Sıvı Eklenmedi') + '</small>' + meterHTML(mixtureValue,'Karışım Miktarı',q[mixtureValue],mixtureValue === 'volume' ? 100 : massScale,mixtureUnit) +
-      (mixtureValue === 'volume' && massScale ? field('inputGrams','Eklenen Katı',number(q.inputGrams,3) + ' g') : '') + nominal + '</section>' +
-      '<section class="experiment-temperature" aria-label="Sıcaklık Verileri"><div class="experiment-temperature-heading"><span>' + window.MebiSVG.icon('temp') + 'Sıcaklık</span><small data-experiment-temperature-trend>' + t.trend + '</small></div><div class="experiment-temperature-values"><span><small>İlk</small><strong>' + number(t.initial,1) + ' °C</strong></span><span class="is-current"><small>Anlık</small><strong data-experiment-value="temperature">' + number(t.current,1) + ' °C</strong></span><span><small>Son</small><strong data-experiment-temperature-end>' + (finished ? number(t.current,1) + ' °C' : '—') + '</strong></span></div>' +
-      '<div class="experiment-thermometer" role="meter" aria-label="Karışımın Anlık Sıcaklığı" aria-valuemin="' + t.minimum + '" aria-valuemax="' + t.maximum + '" aria-valuenow="' + t.current + '" aria-valuetext="Başlangıç ' + number(t.initial,1) + ' °C; anlık ' + number(t.current,1) + ' °C" data-experiment-meter="temperature" data-meter-unit="°C" style="--temperature-start:' + t.startPercent + '%;--temperature-current:' + t.currentPercent + '%"><span class="experiment-thermometer-bulb" aria-hidden="true"></span><div class="experiment-thermometer-track"><span class="experiment-amount-fill" style="left:' + Math.min(t.zeroPercent,t.currentPercent) + '%;width:' + Math.abs(t.currentPercent-t.zeroPercent) + '%"></span><span class="experiment-start-mark" aria-hidden="true"></span></div></div><div class="experiment-thermometer-range" aria-hidden="true"><span>0 °C</span><span>100 °C</span></div><div class="experiment-temperature-change"><span>Değişim</span><strong data-experiment-temperature-delta>ΔT: ' + t.change + '</strong></div></section></section>';
+    var initialKey = a.solid ? 'initialGrams' : 'initialMl', sourceKey = b.solid ? 'remainingGrams' : 'remainingMl', movedKey = b.solid ? 'transferredGrams' : 'transferredMl';
+    var initialUnit = a.solid ? 'g' : 'mL', sourceUnit = b.solid ? 'g' : 'mL', digits = function(solid) { return solid ? 3 : undefined; };
+    var finished = state.labStep === 'observed', ts = temperatureScale(t);
+    var mixtureValue = !a.solid || !b.solid ? 'volume' : 'inputGrams', mixtureUnit = mixtureValue === 'volume' ? 'mL' : 'g';
+    var conc = (!a.solid || !b.solid) ? '<span class="experiment-concentrations" aria-label="Giriş Esaslı Nominal Derişim">' + (!a.solid ? '<span data-experiment-value="concentration1">' + (q.concentration1 == null ? '—' : number(q.concentration1,3)) + '</span>' : '') + (!a.solid && !b.solid ? ' / ' : '') + (!b.solid ? '<span data-experiment-value="concentration2">' + (q.concentration2 == null ? '—' : number(q.concentration2,3)) + '</span>' : '') + ' M</span>' : '';
+    // The solid in the mixture is already shown by its own row (initial or transferred grams).
+    var mixtureWhere = mixtureValue === 'volume' ? conc : 'kuru katılar';
+    var finalLabel = t.estimated ? 'Son (tahmini)' : 'Son';
+    return '<section class="experiment-live-data experiment-rows" data-layout="vertical" aria-labelledby="experimentLiveTitle"><header class="experiment-card-heading"><strong id="experimentLiveTitle">Deney Masası Düzeneği</strong><span class="experiment-status" data-experiment-status>' + statusText(state) + '</span></header>' + conditionHTML(state) +
+      rowHTML('is-first', '<strong class="experiment-formula">' + esc(a.f) + '</strong>', '1. beher' + (a.solid ? '' : ' · ' + number(q.molarity1,2) + ' M'),'<span data-experiment-value="' + initialKey + '">' + number(q[initialKey],digits(a.solid)) + ' ' + initialUnit + '</span>',
+        barHTML(initialKey,'Birinci Beherdeki Başlangıç Miktarı',q[initialKey],a.solid ? m1 : 100,initialUnit,a.solid ? 'is-solid' : 'is-liquid')) +
+      rowHTML('is-source', '<strong class="experiment-formula">' + esc(b.f) + '</strong>', 'aktarılan / kalan' + (b.solid ? '' : ' · ' + number(q.molarity2,2) + ' M'),'<span data-experiment-value="' + movedKey + '">' + number(q[movedKey],digits(b.solid)) + '</span> / <span data-experiment-value="' + sourceKey + '">' + number(q[sourceKey],digits(b.solid)) + ' ' + sourceUnit + '</span>',
+        barHTML(sourceKey,'İkinci Beherde Kalan Miktar',q[sourceKey],b.solid ? m2 : 50,sourceUnit,'is-split ' + (b.solid ? 'is-solid' : 'is-liquid'))) +
+      rowHTML('experiment-card-mixture', '<strong>Karışım</strong>', mixtureWhere, '<span data-experiment-value="' + mixtureValue + '">' + number(q[mixtureValue],digits(mixtureValue === 'inputGrams')) + ' ' + mixtureUnit + '</span>',
+        barHTML(mixtureValue,'Karışım Miktarı',q[mixtureValue],mixtureValue === 'volume' ? 100 : massScale,mixtureUnit,'is-mixture')) +
+      '<section class="experiment-row experiment-temperature" aria-label="Sıcaklık Verileri"><div class="experiment-row-head"><span class="experiment-row-name"><strong>Sıcaklık</strong><small>ilk ' + number(t.initial,1) + ' °C</small></span><span class="experiment-row-value"><span data-experiment-value="temperature">' + number(t.current,1) + ' °C</span></span></div>' +
+      '<div class="experiment-thermometer experiment-temp-bar is-' + ts.state + '" role="meter" aria-label="Karışımın Anlık Sıcaklığı" aria-valuemin="' + t.minimum + '" aria-valuemax="' + t.maximum + '" aria-valuenow="' + t.current + '" aria-valuetext="Başlangıç ' + number(t.initial,1) + ' °C; anlık ' + number(t.current,1) + ' °C" data-experiment-meter="temperature" data-meter-unit="°C"><span class="experiment-temp-band" aria-hidden="true" style="left:' + ts.bandLeft + '%;width:' + ts.bandWidth + '%"></span><span class="experiment-amount-fill" style="left:' + ts.left + '%;width:' + ts.width + '%"></span><span class="experiment-start-mark" aria-hidden="true"></span><span class="experiment-temp-dot" aria-hidden="true" style="left:' + ts.current + '%"></span></div>' +
+      '<div class="experiment-temperature-change"><strong data-experiment-temperature-delta>' + t.changeLabel + '</strong><span data-experiment-temperature-trend>' + t.trend + '</span></div>' +
+      '<div class="experiment-temperature-end"><span>' + finalLabel + ' <strong data-experiment-temperature-end>' + (finished ? number(t.current,1) + ' °C' : '—') + '</strong></span>' + (t.modelNote ? '<span>' + esc(t.modelNote) + '</span>' : '') + '</div></section></section>';
   }
-
   function actionsHTML() {
     return '<div class="experiment-live-actions"><button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="restartExperiment">' + window.MebiSVG.icon('reset') + '<span>Deneyi Yeniden Başlat</span></button><button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="changeReactants">' + window.MebiSVG.icon('undo') + '<span>Tepkenleri Değiştir</span></button></div>';
   }
@@ -345,27 +383,36 @@
   }
   function paint(state) {
     var e = get(state), q = quantities(state), t = temperature(state);
-    ['initialMl','initialGrams','volume','remainingMl','remainingGrams','inputGrams','concentration1','concentration2','sourceConcentration'].forEach(function(key) {
+    ['initialMl','initialGrams','volume','remainingMl','remainingGrams','inputGrams','transferredMl','transferredGrams','concentration1','concentration2','sourceConcentration'].forEach(function(key) {
       var el = document.querySelector('[data-experiment-value="' + key + '"]');
       if (!el) return;
-      var text = /[Cc]oncentration/.test(key) ? (q[key] == null ? '—' : number(q[key],3)) : /Grams/.test(key) ? number(q[key],3) + ' g' : number(q[key]) + ' mL';
+      // Transferred amounts share the unit printed after the remaining amount ("0,600 / 0,400 g").
+      var text = /[Cc]oncentration/.test(key) ? (q[key] == null ? '—' : number(q[key],3)) : /^transferred/.test(key) ? number(q[key],/Grams/.test(key) ? 3 : undefined) : /Grams/.test(key) ? number(q[key],3) + ' g' : number(q[key]) + ' mL';
       if (el.textContent !== text) el.textContent = text;
     });
+    var statusEl = document.querySelector('[data-experiment-status]'), statusLabel = statusText(state);
+    if (statusEl && statusEl.textContent !== statusLabel) statusEl.textContent = statusLabel;
+    var editable = conditionEditable(state);
+    document.querySelectorAll('[data-experiment-condition]').forEach(function(btn) { if (btn.disabled === editable) btn.disabled = !editable; });
+    var condNote = document.querySelector('[data-experiment-condition-note]'), condText = editable ? 'Dökmeden önce seç' : 'Kilitli';
+    if (condNote && condNote.textContent !== condText) condNote.textContent = condText;
     document.querySelectorAll('[data-experiment-meter]').forEach(function(meter) {
       var value = meter.dataset.experimentMeter === 'temperature' ? t.current : q[meter.dataset.experimentMeter], max = Number(meter.getAttribute('aria-valuemax'));
       var isTemperature = meter.dataset.experimentMeter === 'temperature';
-      var width = (isTemperature ? Math.abs(t.currentPercent-t.zeroPercent) : clamp(value / max, 0, 1) * 100) + '%';
+      var ts = isTemperature ? temperatureScale(t) : null;
+      var width = (isTemperature ? ts.width : clamp(value / max, 0, 1) * 100) + '%';
       var fill = meter.querySelector('.experiment-amount-fill');
       if (fill && fill.style.width !== width) fill.style.width = width;
       if (isTemperature) {
-        meter.style.setProperty('--temperature-start',t.startPercent + '%'); meter.style.setProperty('--temperature-current',t.currentPercent + '%');
-        if (fill) fill.style.left = Math.min(t.zeroPercent,t.currentPercent) + '%';
+        if (fill) fill.style.left = ts.left + '%';
+        var dot = meter.querySelector('.experiment-temp-dot'); if (dot) dot.style.left = ts.current + '%';
+        ['flat','rise','fall'].forEach(function(name) { meter.classList.toggle('is-' + name, ts.state === name); });
         meter.setAttribute('aria-valuemin',String(t.minimum)); meter.setAttribute('aria-valuemax',String(t.maximum));
       }
       meter.setAttribute('aria-valuenow',String(value));
       meter.setAttribute('aria-valuetext',(isTemperature ? 'Başlangıç ' + number(t.initial,1) + ' °C; anlık ' : '') + number(value,meter.dataset.meterUnit === 'g' ? 3 : 1) + ' ' + meter.dataset.meterUnit);
     });
-    [['[data-experiment-value="temperature"]',number(t.current,1) + ' °C'],['[data-experiment-temperature-trend]',t.trend],['[data-experiment-temperature-delta]','ΔT: ' + t.change],['[data-experiment-temperature-end]',(state.labStep === 'observed' ? number(t.current,1) + ' °C' : '—')]].forEach(function(row) {
+    [['[data-experiment-value="temperature"]',number(t.current,1) + ' °C'],['[data-experiment-temperature-trend]',t.trend],['[data-experiment-temperature-delta]',t.changeLabel],['[data-experiment-temperature-end]',(state.labStep === 'observed' ? number(t.current,1) + ' °C' : '—')]].forEach(function(row) {
       var el = document.querySelector(row[0]); if (el && el.textContent !== row[1]) el.textContent = row[1];
     });
     var button = document.querySelector('#benchDock [data-action="triggerPour"]');
@@ -405,5 +452,5 @@
   window.MebiExperiment = { defaults:DEFAULTS, initialAmount:initialAmount, reset:reset, get:get, sample:sample, request:request, accept:accept,
     allSafetyChecked:allSafetyChecked, toggleSafetyItem:toggleSafetyItem, toggleAllSafetyItems:toggleAllSafetyItems, syncSafetyDOM:syncSafetyDOM,
     startManual:startManual, scrub:scrub, release:release, startAuto:startAuto, park:park, advance:advance,
-    quantities:quantities, replayState:replayState, temperature:temperature, cardHTML:cardHTML, actionsHTML:actionsHTML, safetyHTML:safetyHTML, paint:paint, wire:wire };
+    quantities:quantities, conditionEditable:conditionEditable, replayState:replayState, temperature:temperature, cardHTML:cardHTML, actionsHTML:actionsHTML, safetyHTML:safetyHTML, paint:paint, wire:wire };
 })(window);

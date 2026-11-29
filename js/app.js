@@ -109,26 +109,115 @@
   }
   function enterPredictionScreen() {
     if (!S.selectedSlot1 || !S.selectedSlot2) return false;
+    // Every new experiment starts from the default (real 50 mL × 0,10 M) condition.
+    if (window.MebiData.setReactionCondition) window.MebiData.setReactionCondition(S.selectedSlot1, S.selectedSlot2, null);
     S.activeReaction = window.MebiData.getReaction(S.selectedSlot1, S.selectedSlot2);
+    S.stageReview = null;
     S.particleInspection = null;
+    S.explanationReview = null;
+    S.resumeScreen = null;
+    S.resumeLabStep = null;
+    S.exampleAttempt = false;
+    S.experimentCompleted = false;
+    S.showCompletionModal = false;
+    S.benchAttention = false;
+    S.labSettingsOpen = false;
+    if (S.modelHelpTimeout) clearTimeout(S.modelHelpTimeout);
+    S.modelHelpTimeout = null;
+    S.explanation = null;
+    S.particleModel = null;
+    S.nonReaction = null;
     window.MebiPrediction.reset(S);
     window.MebiExperiment.reset(S, false);
     window.MebiObservation.reset(S);
     S.labStep = 'predict';
     S.poured = false;
     S.currentTemp = S.activeReaction.tempInit;
-
-
-
-
-
-
-
     S.screen = 'lab';
     S.reagentPanelCollapsed = true;
     highlightSettingsGearOnce();
     return true;
   }
+  function canUseStageShortcuts() {
+    return S.selectedSlot1 && S.selectedSlot2 && !S.isFilling && !stageNavigationBusy() &&
+      /^(pool|lab|card|model)$/.test(S.screen);
+  }
+
+  function editableExampleStage() {
+    if (!canUseStageShortcuts() || !S.activeReaction || S.stageReview || S.particleInspection || S.explanationReview) return null;
+    if (S.screen === 'lab') {
+      if (/^(predict|predictionSaved)$/.test(S.labStep) && !window.MebiPrediction.started(S)) return 'prediction';
+      if (window.MebiObservation.editable(S) && !S.observation.labVisible) {
+        return S.observation.tab === 'compare' ? 'reflection' : 'observation';
+      }
+    }
+    if (S.screen === 'card' && window.MebiExplanation.eligible(S)) return 'explanation';
+    if (S.screen === 'model' && window.MebiExplanationModel && window.MebiModel.canEnter(S)) return 'model';
+    return null;
+  }
+
+  function stageShortcutsHTML(inGallery) {
+    var cls = inGallery ? 'gallery-test' : 'mebi-btn mebi-btn-secondary mebi-btn-sm mebi-btn-icon-only';
+    return [
+      ['autoFillStages', 'sparkles', 'Bu kartı örnek yanıtlarla doldur', !inGallery && editableExampleStage()],
+      ['resetStages', 'reset', 'Aşamaları sıfırla, maddeleri koru', canUseStageShortcuts()]
+    ].map(function(item) {
+      return '<button type="button" class="' + cls + ' stage-shortcut" data-action="' + item[0] +
+        '" title="' + item[2] + '" aria-label="' + item[2] + '"' + (item[3] ? '' : ' disabled') + '>' +
+        window.MebiSVG.icon(item[1]) + '</button>';
+    }).join('');
+  }
+
+  function fillExampleCard(stage) {
+    var prediction = window.MebiPrediction, observation = window.MebiObservation;
+    var reaction = S.activeReaction;
+    if (stage === 'prediction' || stage === 'observation') {
+      var actual = prediction.outcomes(reaction);
+      prediction.items.forEach(function(item) {
+        var choice = actual[item.key] ? 'yes' : 'no';
+        if (stage === 'observation') {
+          observation.setChoice(S, item.key + ':' + choice);
+        } else {
+          prediction.setChoice(S, item.key + ':' + choice);
+          prediction.setReason(S, item.key, 'Örnek tahmin: ' + item.label +
+            (actual[item.key] ? ' beklenir.' : ' beklenmez.') + ' ' + reaction.macroProductsText);
+        }
+      });
+      if (stage === 'observation') observation.setNote(S, 'Örnek gözlem: ' + reaction.macroProductsText);
+      return true;
+    }
+    if (stage === 'reflection') {
+      var record = S.observation.record;
+      var differences = prediction.items.filter(function(item) {
+        return record.prediction.answers[item.key].choice !== record.answers[item.key];
+      }).map(function(item) { return item.label; });
+      var comment = differences.length ?
+        'Tahminimle gözlemim şu belirtilerde farklı: ' + differences.join(', ') + '.' :
+        'Tahminim ve gözlemim incelenen belirtilerde uyuşuyor.';
+      return observation.setReflection(S, 'Örnek değerlendirme: ' + comment);
+    }
+
+    var exampleReason = 'Örnek açıklama: ' + reaction.pedagogicalNote;
+    if (stage === 'explanation') {
+      var draft = window.MebiExplanation.get(S);
+      draft.changeType = reaction.typeCategory === 'none' ? 'physical' : 'chemical';
+      draft.html = esc(exampleReason);
+      draft.error = false;
+      draft.validationAttempted = false;
+      draft.message = '';
+      return true;
+    }
+    var scenario = window.MebiNonReaction.scenario(S);
+    return scenario ? window.MebiNonReaction.fillExample(S, scenario, exampleReason) : window.MebiModel.fillExample(S);
+  }
+
+  function focusStageTitle(id) {
+    var heading = document.getElementById(id);
+    if (!heading) return;
+    heading.setAttribute('tabindex', '-1');
+    heading.focus({preventScroll:true});
+  }
+
   function finishSelection() {
     ++fillToken;
     S.isFilling = false;
@@ -143,6 +232,15 @@
     }
   } catch (e) {
     S.collection = [];
+  }
+
+  // An attempt filled with the ✦ example is saved too (so the save button always responds),
+  // but it is marked and never replaces the student's own saved work for the same pair.
+  function storeCollectionItem(item, samePair) {
+    if (S.exampleAttempt) item.example = true;
+    var index = S.collection.findIndex(samePair);
+    if (index < 0) S.collection.push(item);
+    else if (!item.example || S.collection[index].example) S.collection[index] = item;
   }
 
   function saveCollectionToStorage() {
@@ -173,6 +271,15 @@
       '<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>' +
     '</svg>';
 
+    function reactionConditionHTML() {
+      var options = S.screen === 'lab' && window.MebiData.reactionConditions && window.MebiData.reactionConditions(S.selectedSlot1, S.selectedSlot2);
+      if (!options) return '';
+      var current = window.MebiData.reactionCondition(S.selectedSlot1, S.selectedSlot2);
+      var editable = window.MebiExperiment.conditionEditable(S);
+      return '<div class="lab-settings-section"><span class="lab-settings-label">Tepkime Koşulu (sanal)</span><div class="lab-settings-views" role="group" aria-label="Tepkime koşulu">' +
+        options.map(function(o) { return '<button type="button" data-action="setReactionCondition" data-arg="' + o.id + '" aria-pressed="' + (current === o.id) + '"' + (editable ? '' : ' disabled') + '>' + o.label + '</button>'; }).join('') +
+        '</div><small class="lab-settings-hint">' + (editable ? 'Dökmeden önce seçilir; dökme başlayınca kilitlenir.' : 'Koşul Deney adımında, dökmeden önce seçilir. Değiştirmek için deneyi yeniden başlat.') + '</small></div>';
+    }
     var showLabSettings = true;
     var settingsHTML = showLabSettings ? '<div class="lab-settings-wrap">' +
       '<button class="mebi-btn-icon mebi-btn-secondary lab-settings-trigger" data-action="toggleLabSettings" aria-expanded="' + S.labSettingsOpen + '" aria-controls="labSettingsPanel" title="Ayarlar" aria-label="Ayarlar">' +
@@ -200,11 +307,13 @@
         '<div class="lab-settings-section"><span class="lab-settings-label">Laboratuvar Ortamı</span>' +
           '<button type="button" class="lab-settings-light" data-action="toggleLabLighting" aria-pressed="' + (S.labLighting === 'dark') + '">' + (S.labLighting === 'dark' ? '☾ Ortam: Karanlık' : '☀ Ortam: Aydınlık') + '</button>' +
         '</div>' +
+        reactionConditionHTML() +
         '<div class="lab-settings-section"><span class="lab-settings-label">Masa Rengi</span><div class="lab-settings-colors" role="group" aria-label="Masa rengi">' +
           [['#466455','Yeşil'],['#3d4547','Antrasit'],['#fff2d7','Açık']].map(function(color) { return '<button type="button" data-action="setTableColor" data-arg="' + color[0] + '" aria-pressed="' + (S.tableColor.toLowerCase() === color[0]) + '"><span style="--swatch:' + color[0] + '"></span>' + color[1] + '</button>'; }).join('') +
         '</div></div>' +
       '</section></div>' : '';
-      var toolsHTML = settingsHTML +
+      var stageTools = S.screen !== 'collection' && (stage !== 'pool' || S.stageReview) ? stageShortcutsHTML(false) : '';
+      var toolsHTML = stageTools + settingsHTML +
         '<button class="mebi-btn mebi-btn-secondary mebi-btn-sm mebi-btn-icon-only' + (S.screen === 'collection' ? ' is-active' : '') + '" data-action="goCollection" title="Tepkime Koleksiyonum (' + totalDiscovered + ')" aria-label="Tepkime Koleksiyonum">' +
           '<span class="mebi-btn-badge">' + window.MebiSVG.icon('grid') + '</span>' +
         '</button>' +
@@ -289,7 +398,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=2c9b49d4c90a)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=7e1c2026b129)"></span>';
   }
 
   function screenMenu() {
@@ -423,7 +532,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=2c9b49d4c90a" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=7e1c2026b129" width="640" height="440" alt="" decoding="async" draggable="false">' +
         '</span><span class="reagent-card-caption">' + (slot ? '<span class="reagent-card-selection">✓ ' + slot + '. beher</span>' : '') + '<strong>' + esc(r.f) + '</strong>' + (completed ? '<span class="reagent-card-history">Daha önce denendi</span>' : '') + '<span>' + esc(r.name) +
         ' <small>' + (r.solid ? '(katı toz)' : '(suda)') + '</small></span></span></button>';
     }).join('');
@@ -446,7 +555,7 @@
       '<div class="reagent-gallery-grid" aria-label="Madde kartları">' + (cards || '<p class="gallery-empty">Bu aramada madde bulunamadı.</p>') + '</div>' +
       '<footer class="reagent-gallery-footer"><div class="gallery-selected-slots" aria-label="Seçilen maddeler">' + slots + '</div>' +
       '<span class="gallery-selection-status" role="status" aria-live="polite">' + count + ' / 2 madde seçildi</span>' +
-      '<div class="gallery-actions"><button type="button" class="gallery-clear" data-action="resetPool"' + (!count ? ' disabled' : '') + '>Temizle</button>' +
+      '<div class="gallery-actions">' + stageShortcutsHTML(true) + '<button type="button" class="gallery-clear" data-action="resetPool"' + (!count ? ' disabled' : '') + '>Temizle</button>' +
       '<button type="button" class="gallery-continue" data-action="startExperiment"' + (count !== 2 || S.isFilling ? ' disabled' : '') +
       '>Tahmin aşamasına geç <span aria-hidden="true">→</span></button></div></footer></section>';
   }
@@ -492,11 +601,7 @@
     var precipColor = rx.precipColor || '#ffffff';
 
     var thermoHeight = 25;
-    if (isReacting && rx.hasTempRise) {
-      thermoHeight = Math.min(85, Math.max(25, 25 + ((rx.tempFinal - 20) / 40) * 60));
-    } else if (isReacting && rx.tempFinal > rx.tempInit) {
-      thermoHeight = 35;
-    }
+    if (isReacting) thermoHeight = Math.min(85, Math.max(15, 25 + (rx.tempFinal - rx.tempInit) * 6));
 
     var bubblesHTML = '';
     var surfaceFizzHTML = '';
@@ -635,7 +740,7 @@
 
                   // 3. Dijital Laboratuvar Termometresi (Prob beherin içinde, Gösterge beherin biraz üstünde)
                   '<div class="digital-thermo-wrap" id="digitalThermoWrap">' +
-                    '<div class="digital-thermo-head' + ((isReacting && rx.hasTempRise) ? ' is-heating' : '') + '" id="digitalThermoHead">' +
+                    '<div class="digital-thermo-head' + ((isReacting && window.MebiData.showsHeating(rx)) ? ' is-heating' : '') + '" id="digitalThermoHead">' +
                       '<div class="digital-lcd-display">' +
                         '<div class="digital-head-top">' +
                           '<span class="digital-brand-label">DIGITAL TEMP</span>' +
@@ -999,7 +1104,10 @@
       var item1 = reagents.find(function(r) { return r.id === r1 || r.f === r1; });
       var item2 = reagents.find(function(r) { return r.id === r2 || r.f === r2; });
       if (!item1 || !item2) return;
-      var rx = window.MebiData.getReaction(item1.id, item2.id);
+      // A collected card shows the condition (and pouring order) it was carried out under.
+      var saved = (S.collection || []).find(function(c) { return c.pair === [item1.id, item2.id].sort().join('|'); });
+      if (saved && saved.first === item2.id) { var tmp = item1; item1 = item2; item2 = tmp; }
+      var rx = window.MebiData.getReaction(item1.id, item2.id, saved && saved.condition);
       if (!rx) return;
       S.selectedSlot1 = item1.id;
       S.selectedSlot2 = item2.id;
@@ -1091,6 +1199,17 @@
       S.labLighting = S.labLighting === 'dark' ? 'light' : 'dark';
       if (window.LabScene && window.LabScene.setLighting) window.LabScene.setLighting(S.labLighting);
       try { localStorage.setItem('three-faces-laboratory-lighting', S.labLighting); } catch (e) {}
+      render(false);
+    },
+    // Virtual condition of ratio-dependent pairs (stoichiometry.js conditions). It changes the
+    // amounts, the 3D effects, the card texts, the answer key and the temperature together, and
+    // may only be chosen in the Deney step before pouring (locked afterwards).
+    setReactionCondition: function(id) {
+      if (!window.MebiExperiment.conditionEditable(S)) return;
+      if (!window.MebiData.setReactionCondition(S.selectedSlot1, S.selectedSlot2, id)) return;
+      S.activeReaction = window.MebiData.getReaction(S.selectedSlot1, S.selectedSlot2);
+      S.currentTemp = S.activeReaction.tempInit;
+      if (window.MebiAudio) window.MebiAudio.playClick();
       render(false);
     },
     setTableColor: function(color) {
@@ -1189,6 +1308,23 @@
         if (approved) doReset();
       }
     },
+    autoFillStages: function() {
+      var stage = editableExampleStage();
+      if (!stage || !fillExampleCard(stage)) return;
+      S.exampleAttempt = true;
+      render(false);
+      if (/^(observation|reflection)$/.test(stage) && window.MebiFloatingCards) window.MebiFloatingCards.expand(S);
+      var button = document.querySelector('[data-action="autoFillStages"]:not([disabled])');
+      if (button) button.focus({preventScroll:true});
+    },
+    resetStages: function() {
+      if (!canUseStageShortcuts()) return;
+      HISTORY.length = 0;
+      enterPredictionScreen();
+      render(false);
+      focusStageTitle('predictionTitle');
+      window.MebiUI.showToast('info', 'Aşamalar sıfırlandı', 'Seçtiğin maddeler korundu.');
+    },
     startExperiment: function() {
       if (S.screen !== 'pool' || !S.selectedSlot1 || !S.selectedSlot2 || S.isFilling) return;
       if (window.MebiAudio) window.MebiAudio.playClick();
@@ -1285,13 +1421,15 @@
       S.poured = true;
       S.labStep = 'reacting';
       var rx = S.activeReaction;
-      if (window.MebiAudio && (rx.obs.indexOf('gas') > -1 || rx.hasTempRise)) {
+      // The fizz sound represents gas bubbles, so a temperature change alone does not trigger it.
+      if (window.MebiAudio && rx.obs.indexOf('gas') > -1) {
         window.MebiAudio.playFizz();
       }
 
       var targetTemp = rx.tempFinal;
-      var initTemp = rx.tempInit;
-      var tempStep = (targetTemp - initTemp) / 10;
+      // The 3D pour may already have moved the thermometer to the final reading.
+      var startTemp = S.currentTemp;
+      var tempStep = (targetTemp - startTemp) / 10;
       var count = 0;
       var tempInterval = setInterval(function() {
         if (S.activeReaction !== reactionAtStart || !S.experiment || S.experiment.run !== experimentRun || (S.labStep !== 'reacting' && S.labStep !== 'observed')) {
@@ -1299,7 +1437,7 @@
           return;
         }
         count++;
-        S.currentTemp += tempStep;
+        S.currentTemp = count < 10 ? startTemp + tempStep * count : targetTemp;
         var digitalValEl = document.getElementById('digitalTempValue');
         var thermoHeadEl = document.getElementById('digitalThermoHead');
         var sensorEl = document.getElementById('sensorTempDisplay');
@@ -1312,7 +1450,7 @@
         }
         if (window.LabScene) window.LabScene.setTemperature(S.currentTemp);
 
-        if (thermoHeadEl && rx.hasTempRise) {
+        if (thermoHeadEl && window.MebiData.showsHeating(rx)) {
           thermoHeadEl.classList.add('is-heating');
         }
 
@@ -1322,11 +1460,7 @@
           sensorEl.innerHTML = window.MebiSVG.icon('temp') + '<span>' + S.currentTemp.toFixed(1) + '°C</span><span style="font-size:11px;opacity:0.85;margin-left:4px;">(ΔT: ' + curSign + '°C)</span>';
         }
 
-        if (count >= 10) {
-          clearInterval(tempInterval);
-          S.currentTemp = targetTemp;
-          if (digitalValEl) digitalValEl.textContent = targetTemp.toFixed(1);
-        }
+        if (count >= 10) clearInterval(tempInterval);
         window.MebiExperiment.paint(S);
       }, 100);
 
@@ -1568,16 +1702,17 @@
           type: rx.canonical,
           eq: window.MebiModel.summary(S),
           pair: pair,
+          condition: rx.condition || null,
+          first: rx.pourFirst || null,
           reaction: rx.typeCategory !== 'none',
-          explanationId: S.observation.record.id,
+          explanationId: S.observation.record ? S.observation.record.id : null,
           model: {
             type: 'particle-relationships',
             record: draft.revisions && draft.revisions.length ? draft.revisions[draft.revisions.length - 1] : null,
             equation: draft.equationDraft
           }
         };
-        var index = S.collection.findIndex(function(c){ return c.pair === pair || c.eq === rx.eq; });
-        if (index < 0) S.collection.push(item); else S.collection[index] = item;
+        storeCollectionItem(item, function(c){ return c.pair === pair || c.eq === rx.eq; });
         if (!saveCollectionToStorage()) draft.storageError = true;
         S.experimentCompleted = true;
         draft.showBalancedModal = false;
@@ -1599,11 +1734,10 @@
       if (record) {
         var pair=[S.selectedSlot1,S.selectedSlot2].sort().join('|');
         var item={r1:window.MebiData.getReagent(S.selectedSlot1).f,r2:window.MebiData.getReagent(S.selectedSlot2).f,
-          pair:pair,reaction:false,type:'Bu koşullarda net kimyasal tepkime yok',
+          pair:pair,condition:(S.activeReaction&&S.activeReaction.condition)||null,reaction:false,type:'Bu koşullarda net kimyasal tepkime yok',
           eq:'Yeni kimyasal ürün oluşumu gösterilmiyor. '+record.reason,
-          explanationId:S.observation.record.id,model:{type:'nonreaction-inventory',record:record,equation:null}};
-        var index=S.collection.findIndex(function(c){return c.pair===pair;});
-        if(index<0)S.collection.push(item);else S.collection[index]=item;
+          explanationId:S.observation.record?S.observation.record.id:null,model:{type:'nonreaction-inventory',record:record,equation:null}};
+        storeCollectionItem(item,function(c){return c.pair===pair;});
         if (saveCollectionToStorage()) {
           S.experimentCompleted=true;
           animateSave(btn,function(){window.MebiNonReaction.showSaveNotice(S,true);render(false);});

@@ -10,10 +10,10 @@ async function main(){
     localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},setTimeout,clearTimeout};
   c.window=c;vm.createContext(c);
   const load=name=>vm.runInContext(fs.readFileSync(path.join(root,'js',name),'utf8'),c,{filename:name});
-  load('data.js');load('experiment.js');load('prediction.js');load('svg-models.js');
+  load('data.js');load('stoichiometry.js');load('experiment.js');load('prediction.js');load('svg-models.js');
   c.MebiExplanation={get:s=>s.explanation,eligible:()=>true};
   c.MebiObservation={pairHTML:()=>'<span>Selected pair</span>'};
-  c.MebiExplanationModel={...api,thumbnail:()=>'',build(s){const model=api.buildModel(s.selectedSlot1,s.selectedSlot2,[s.selectedSlot1,s.selectedSlot2].map(id=>c.MebiExperiment.initialAmount(id)));const consume=model.recipe?.consume||{};return{model,species:api.unique([...model.dissolved.filter(p=>!p.solvent||consume[p.kind]),...model.products]).map(p=>({kind:p.kind,label:api.symbol(p.kind),phase:p.phase,role:consume[p.kind]?'reactant':model.products.some(t=>t.kind===p.kind)?p.phase==='solid'?'solid':p.phase==='gas'?'gas':p.kind==='H2O'?'water':'other':model.recipe?.catalyst===p.kind?'catalyst':api.CHARGES[p.kind]&&p.phase==='aqueous'?'spectator':'unchanged'}))};}};
+  c.MebiExplanationModel={...api,thumbnail:()=>'',build(s){const model=api.buildModel(s.selectedSlot1,s.selectedSlot2,[c.MebiExperiment.initialAmount(s.selectedSlot1,s.selectedSlot2),c.MebiExperiment.initialAmount(s.selectedSlot2,s.selectedSlot1)],c.MebiData.reactionCondition(s.selectedSlot1,s.selectedSlot2));const consume=model.recipe?.consume||{};return{model,species:api.unique([...model.dissolved.filter(p=>!p.solvent||consume[p.kind]),...model.products]).map(p=>({kind:p.kind,label:api.symbol(p.kind),phase:p.phase,role:consume[p.kind]?'reactant':model.products.some(t=>t.kind===p.kind)?p.phase==='solid'?'solid':p.phase==='gas'?'gas':p.kind==='H2O'?'water':'other':model.recipe?.catalyst===p.kind?'catalyst':api.CHARGES[p.kind]&&p.phase==='aqueous'?'spectator':'unchanged'}))};}};
   load('model.js');load('nonreaction.js');
   const currentModel=c.MebiModel;
   let baselineModel,baselineExplanation,currentExplanation;
@@ -61,8 +61,13 @@ async function main(){
       nr.action(s,'compareView');assert(nr.check(s),'Advanced cancellation remains optional');
     }else assert.equal(nr.action(s,'cancelView'),false);
   }
-  assert.equal(reactive,72);assert.equal(none,60);assert(ionic>0&&dissolution>0&&dry===6);
-  assert.equal(nr.scenario(state('AgNO3','NH3')),null,'A reaction with obs:none must not enter nonreaction flow');
+  // Default conditions: Cu(NO₃)₂ + 0,10 M HCl gives no observable reaction (both orders).
+  assert.equal(reactive,70);assert.equal(none,62);assert(ionic>0&&dissolution>0&&dry===6);
+  assert.equal(nr.scenario(state('AgNO3','NH3')),null,'A reaction must not enter nonreaction flow');
+  assert(nr.scenario(state('Cu(NO3)2','HCl')).ionic,'Cu2+ and Cl- stay separate at 0,10 M');
+  c.MebiData.setReactionCondition('Cu(NO3)2','HCl','concentrated');
+  assert.equal(nr.scenario(state('Cu(NO3)2','HCl')),null,'Concentrated HCl forms the chlorido complex');
+  c.MebiData.setReactionCondition('Cu(NO3)2','HCl',null);
   const molecular=state('H2O2','NH3');assert(!nr.scenario(molecular).ionic);
   // Equal atoms and charge are insufficient if species or phases do not match.
   const wrongPhase=state('KI','CaCl2');fill(wrongPhase);nr.get(wrongPhase).terms[0].phase='solid';

@@ -61,7 +61,7 @@ async function run() {
 
     // Fill and save explanation so Model becomes eligible
     await page.locator('#explanationEditor').fill('Ca(OH)2 çökeltisi oluştu.');
-    await page.locator('[data-explanation-change][value="unsure"]').check();
+    await page.locator('[data-explanation-change][value="chemical"]').check();
     await dispatch('saveExplanation');
 
     // --- 1. GÖRSEL KONTROLLERİ ---
@@ -69,9 +69,9 @@ async function run() {
     assert.equal(await explainInspectBtn.count(), 1, 'Açıklama kartında 3B inceleme butonu olmalı');
     const explainBtnText = await explainInspectBtn.innerText();
     console.log('Explanation card inspect button text:', explainBtnText);
-    assert(explainBtnText.includes('3 Boyutlu Tanecik Modellerini İncele'), 'Buton etiketinde "3 Boyutlu Tanecik Modellerini İncele" yazmalı');
+    assert(explainBtnText.includes('3 Boyutlu Tanecik Modelini İncele'), 'Buton etiketinde "3 Boyutlu Tanecik Modelini İncele" yazmalı');
     assert.equal(await explainInspectBtn.getAttribute('data-arg'), 'before', 'Buton data-arg="before" taşımalı');
-    passedChecks.push('1. Görsel: Buton etiketi "3 Boyutlu Tanecik Modellerini İncele" yapıldı ve data-arg="before" olarak ayarlandı');
+    passedChecks.push('1. Görsel: Buton etiketi "3 Boyutlu Tanecik Modelini İncele" yapıldı ve data-arg="before" olarak ayarlandı');
 
     // Screenshot of Explanation card with updated button
     const artifactDir = 'C:/Users/hakan/.gemini/antigravity/brain/6e3cd5d1-81b1-4f45-ad92-2c9cc6a52f4f';

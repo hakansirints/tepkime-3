@@ -6,6 +6,11 @@ body #app .mebi-top-shell.is-unified-header:not([hidden]) {
 body #app .mebi-top-shell[hidden],
 body #app .mebi-header-recall[hidden] { display:none !important; }
 body #app .mebi-stage-toggle svg { transform:none !important; }
+#app .stage-shortcut { display:grid; place-items:center; flex:none; }
+#app .stage-shortcut svg { width:17px; height:17px; }
+#app .gallery-actions .stage-shortcut { width:36px; padding:0; }
+#app .stage-shortcut:focus-visible { outline:2px solid var(--mebi-primary); outline-offset:2px; }
+#app .stage-shortcut:disabled { opacity:.45; cursor:default; }
 body #app .mebi-header-recall {
   position:fixed; top:max(8px,env(safe-area-inset-top)); left:max(8px,env(safe-area-inset-left));
   z-index:100000; display:grid; place-items:center;

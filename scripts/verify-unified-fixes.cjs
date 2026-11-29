@@ -28,6 +28,8 @@ async function run() {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 
   try {
+    // The welcome modal now opens after load (closeWelcomeModal below runs too early); suppress it like the other browser checks.
+    await page.addInitScript(() => localStorage.setItem('mebi_hide_welcome_modal', 'true'));
     await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'networkidle' });
     await page.waitForFunction(() => window.TepkimeArenasi && window.MebiData);
     await page.evaluate(() => {
@@ -45,8 +47,8 @@ async function run() {
       TepkimeArenasi.dispatch('clickReagent', 'NaOH');
       TepkimeArenasi.dispatch('startExperiment');
     });
-    await page.waitForSelector('.mebi-topbar .lab-settings-trigger');
-    await page.click('.mebi-topbar .lab-settings-trigger');
+    await page.waitForSelector('.lab-settings-trigger');
+    await page.click('.lab-settings-trigger');
     await page.waitForSelector('#labSettingsPanel:not([hidden])');
 
     const settingsData = await page.evaluate(() => {
@@ -76,7 +78,7 @@ async function run() {
     // 3. Verify Collection screen from stage review and direct (Issue 2)
     await page.evaluate(() => {
       TepkimeArenasi.state.collection = [
-        { r1: 'HCl', r2: 'NaOH', pair: 'HCl|NaOH', type: 'Asit-baz tepkimesi', eq: 'HCl(suda) + NaOH(suda) → NaCl(suda) + H2O(sıvı) + Isı' },
+        { r1: 'HCl', r2: 'NaOH', pair: 'HCl|NaOH', type: 'Asit-baz tepkimesi', eq: 'HCl(suda) + NaOH(suda) → NaCl(suda) + H2O(sıvı)' },
         { r1: 'CaCO3', r2: 'HCl', pair: 'CaCO3|HCl', type: 'Asit-baz tepkimesi', eq: 'CaCO3 + 2HCl → CaCl2 + CO2 + H2O' }
       ];
       TepkimeArenasi.dispatch('navigateStage', 0); // Stage review for pool
@@ -153,6 +155,8 @@ async function run() {
     });
     assert(obsInit.hasRecord, 'Observation record exists: ' + JSON.stringify(obsInit));
 
+    // The observation card never opens by itself; the student opens it from the strip.
+    if (await page.locator('#observationCard.is-collapsed').count()) { await page.click('#observationCard .observation-peek-toggle'); await page.waitForSelector('#observationCard:not(.is-collapsed)'); }
     await page.waitForSelector('.observation-saved-note');
     const obsStyles = await page.evaluate(() => {
       const note = document.querySelector('.comparison-evidence .observation-saved-note');

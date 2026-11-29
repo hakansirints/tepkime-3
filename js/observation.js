@@ -37,7 +37,7 @@
   function get(state) {
     var observation = state.observation || reset(state);
     // A restored navigation snapshot cannot replace an already saved first record.
-    if (!observation.record) {
+    if (!observation.record && !state.exampleAttempt) {
       try { var entry = readEntries().find(function(entry) { return entry.record.id === observation.attemptId; }); if (entry) applyEntry(observation, entry); } catch (error) {}
     }
     return observation;
@@ -74,6 +74,7 @@
     o.message = ''; return true;
   }
   function writeEntry(state, reflectionOnly) {
+    if (state.exampleAttempt) return;
     var o = get(state);
     try {
       var entries = readEntries(), index = entries.findIndex(function(entry) { return entry.record.id === o.record.id; });
@@ -99,9 +100,10 @@
     if (o.answers.tempRise === 'yes' && o.answers.tempFall === 'yes') { o.message = 'Son sıcaklık ilk sıcaklıktan hem yüksek hem düşük olamaz. Sıcaklık gözlemlerini gözden geçir.'; return false; }
     var temperature = { initial:Number(state.activeReaction.tempInit), final:Number(state.currentTemp) };
     if (!isFinite(temperature.initial) || !isFinite(temperature.final)) { o.message = 'Sıcaklık verisi henüz hazır değil.'; return false; }
+    if (state.activeReaction.temperatureEstimated) temperature.estimated = true;
     o.record = { version:1, id:o.attemptId, predictionId:state.predictionRecord.id, pair:[state.selectedSlot1,state.selectedSlot2],
       createdAt:(o.record && o.record.createdAt) || new Date().toISOString(), answers:copy(o.answers), note:o.note.trim(), temperature:temperature,
-      quantities:copy(window.MebiExperiment.quantities(state)), conditions:copy(window.MebiExperiment.defaults), prediction:copy(state.predictionRecord) };
+      quantities:copy(window.MebiExperiment.quantities(state)), conditions:copy(window.MebiExperiment.defaults), reactionCondition:state.activeReaction.condition || null, prediction:copy(state.predictionRecord) };
     o.note = o.record.note; o.message = ''; writeEntry(state, false); return true;
   }
   function setTab(state, tab) {
@@ -122,8 +124,16 @@
   }
   function number(value) { return Number(value).toLocaleString('tr-TR', { minimumFractionDigits:1, maximumFractionDigits:1 }); }
   function temperatureHTML(state) {
-    var o = get(state), t = o.record ? o.record.temperature : { initial:state.activeReaction.tempInit, final:state.currentTemp };
-    return '<div class="observation-temperature" aria-label="Sanal deney sıcaklık verileri"><span>İlk: <strong>' + number(t.initial) + ' °C</strong></span><span>Son: <strong>' + number(t.final) + ' °C</strong></span><span>ΔT: <strong>' + number(t.final - t.initial) + ' °C</strong></span></div>';
+    var o = get(state), t = o.record ? o.record.temperature : {
+      initial:state.activeReaction.tempInit, final:state.currentTemp, estimated:state.activeReaction.temperatureEstimated
+    };
+    var finalLabel = t.estimated ? 'Son (tahmini)' : 'Son';
+    return '<div class="observation-temperature" aria-label="Sanal deney sıcaklık verileri"><span>İlk: <strong>' + number(t.initial) + ' °C</strong></span><span>' + finalLabel + ': <strong>' + number(t.final) + ' °C</strong></span><span>ΔT: <strong>' + number(t.final - t.initial) + ' °C</strong></span>' + thresholdHTML() + '</div>';
+  }
+  // Measurement rule shown with the readings, so 22,0 → 22,5 °C is not silently read as "no change".
+  function thresholdHTML() {
+    var T = window.MebiData.temperature || { uncertainty:0.5, noticeable:1 };
+    return '<small class="observation-temperature-rule">Termometre ±' + number(T.uncertainty) + ' °C · |ΔT| < ' + number(T.noticeable) + ' °C ise belirgin değişim yok sayılır</small>';
   }
   function observationLabel(value) { return value === 'yes' ? 'Gözledim' : value === 'no' ? 'Gözlemedim' : 'Emin Değilim'; }
   function comparisonHTML(state, reviewOnly) {
@@ -155,7 +165,7 @@
   function pairHTML(state) {
     return '<div class="prediction-pair" aria-label="Deneyde karıştırılan maddeler">' + [state.selectedSlot1,state.selectedSlot2].map(function(id, index) {
       var reagent = window.MebiData.getReagent(id), kind = reagent.solid ? 'powder' : reagent.id === 'Cu(NO3)2' ? 'blue' : 'clear';
-      return (index ? '<span aria-hidden="true">+</span>' : '') + '<div class="prediction-material"><span class="prediction-material-image is-' + kind + '"><img src="image/reagents/' + kind + '.webp?v=2c9b49d4c90a" width="640" height="440" alt=""></span><span><strong>' + esc(reagent.f) + '</strong><small>' + esc(reagent.name) + ' · ' + (reagent.solid ? 'katı toz · ' + window.MebiExperiment.initialAmount(reagent).solidGrams.toLocaleString('tr-TR',{minimumFractionDigits:3,maximumFractionDigits:3}) + ' g' : 'suda · ' + window.MebiExperiment.defaults.solutionMl + ' mL') + '</small></span></div>';
+      return (index ? '<span aria-hidden="true">+</span>' : '') + '<div class="prediction-material"><span class="prediction-material-image is-' + kind + '"><img src="image/reagents/' + kind + '.webp?v=7e1c2026b129" width="640" height="440" alt=""></span><span><strong>' + esc(reagent.f) + '</strong><small>' + esc(reagent.name) + ' · ' + (reagent.solid ? 'katı toz · ' + window.MebiExperiment.initialAmount(reagent).solidGrams.toLocaleString('tr-TR',{minimumFractionDigits:3,maximumFractionDigits:3}) + ' g' : 'suda · ' + window.MebiExperiment.defaults.solutionMl + ' mL') + '</small></span></div>';
     }).join('') + '</div>';
   }
   function deskHTML(state) {

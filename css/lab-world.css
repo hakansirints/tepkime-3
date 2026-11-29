@@ -337,6 +337,8 @@ body[data-panel-compact="true"] #app .lab-panel-footer { padding-top:5px; }
 .lab-settings-section { display:grid; gap:6px; padding:8px 0; border-top:1px solid rgba(95,114,102,.15); }
 .lab-settings-label { color:var(--mebi-text-secondary); font-size:9.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; }
 .lab-settings-views { display:grid; grid-template-columns:repeat(2,1fr); gap:5px; }
+.lab-settings-views button:disabled { opacity:.55; cursor:default; }
+.lab-settings-hint { color:var(--mebi-text-secondary); font-size:10px; line-height:1.35; }
 .lab-settings-colors { display:grid; grid-template-columns:repeat(3,1fr); gap:5px; }
 .lab-settings-panel button { min-height:30px; border:1px solid rgba(79,105,90,.18); border-radius:10px; color:inherit; background:rgba(255,255,255,.50); font:700 9.5px/1.2 inherit; cursor:pointer; transition:background .16s,border-color .16s,transform .16s; }
 .lab-settings-panel button:hover { transform:translateY(-1px); background:rgba(255,255,255,.82); }
