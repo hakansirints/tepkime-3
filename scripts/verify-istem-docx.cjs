@@ -46,7 +46,7 @@ async function run() {
       TepkimeArenasi.dispatch('clickReagent', 'HCl');
       TepkimeArenasi.dispatch('clickReagent', 'NaOH');
       TepkimeArenasi.dispatch('startExperiment');
-      MebiPrediction.items.forEach(i=>{MebiPrediction.setChoice(TepkimeArenasi.state,i.key+':unsure');MebiPrediction.setReason(TepkimeArenasi.state,i.key,'Bu belirtiyi deneyde gözlemleyeceğim.');});TepkimeArenasi.render(false);
+      MebiPrediction.questions.forEach(i=>{MebiPrediction.setChoice(TepkimeArenasi.state,i.key+':unsure');MebiPrediction.setReason(TepkimeArenasi.state,i.key,'Bu belirtiyi deneyde gözlemleyeceğim.');});TepkimeArenasi.render(false);
       TepkimeArenasi.dispatch('savePrediction');
       TepkimeArenasi.dispatch('beginExperiment');
       TepkimeArenasi.dispatch('triggerPour');

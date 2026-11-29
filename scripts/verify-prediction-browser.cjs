@@ -108,13 +108,13 @@ const output=path.join(os.tmpdir(),'tepkime-prediction-qa');fs.mkdirSync(output,
   assert(await page.locator('#beginExperimentButton').isDisabled());
   assert.equal(await page.getByText('Bu tarayıcıdaki tahmin kayıtları',{exact:false}).count(),0);
   await enterStudentInputs(page, 'prediction');
-  assert.equal(await page.locator('.prediction-choices [aria-pressed="true"]').count(),5);
+  assert.equal(await page.locator('.prediction-choices [aria-pressed="true"]').count(),3);assert.equal(await page.locator('[data-prediction-select="temp"]').inputValue(),'unsure');
   const before=await page.locator('.prediction-reason').evaluateAll(inputs=>inputs.map(input=>input.value));
   assert(before.every(reason=>reason&&!/test/i.test(reason)));
   // The separate save button was merged into "Kaydet ve Deney Aşamasına Geç"; the save-only step is still the savePrediction action.
   assert.equal(await page.locator('#savePredictionButton').count(),0);
   await page.evaluate(()=>TepkimeArenasi.dispatch('savePrediction'));
-  assert.equal(await page.locator('.prediction-row').count(),5);
+  assert.equal(await page.locator('.prediction-row').count(),4);
   assert.equal(await page.locator('#predictionSavedStatus').textContent(),' Tahmininiz kaydedildi');
   assert(await page.locator('#beginExperimentButton').isEnabled());
   assert.deepEqual(await page.locator('.prediction-reason').evaluateAll(inputs=>inputs.map(input=>input.value)),before);

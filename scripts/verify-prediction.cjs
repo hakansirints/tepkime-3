@@ -11,16 +11,17 @@ const {p,state}=setup();
 assert.equal(p.complete(state),0);assert.equal(p.save(state),false);assert.equal(p.begin(state),false);
 assert.equal(p.setChoice(state,'invalid:yes'),false);assert.equal(p.setChoice(state,'gas:invalid'),false);
 p.setChoice(state,'gas:yes');p.setReason(state,'gas','Ön bilgime göre gaz bekliyorum.');
-p.toggleNone(state);assert(p.items.every(item=>state.predictionAnswers[item.key].choice==='no'));
+p.toggleNone(state);assert(p.questions.every(item=>state.predictionAnswers[item.key].choice===(item.key==='temp'?'flat':'no')),'Hiçbiri = no gas/solid/colour and no noticeable temperature change');
 assert.equal(state.predictionAnswers.gas.reason,'Ön bilgime göre gaz bekliyorum.');
 p.toggleNone(state);assert.equal(state.predictionAnswers.gas.choice,'yes');assert.equal(state.predictionAnswers.color.choice,null);
-for(const item of p.items){p.setChoice(state,item.key+':unsure');p.setReason(state,item.key,'Bu konuda hangi bilginin gerekli olduğundan emin değilim.');}
-p.setReason(state,'gas',' '.repeat(20));assert.equal(p.complete(state),4);assert.equal(p.save(state),false);
+assert.equal(p.questions.map(q=>q.key).join(','),'gas,precipitate,color,temp','Temperature is asked once');assert.equal(p.setChoice(state,'temp:yes'),false);assert.equal(p.setChoice(state,'tempRise:yes'),false);
+for(const item of p.questions){p.setChoice(state,item.key+':unsure');p.setReason(state,item.key,'Bu konuda hangi bilginin gerekli olduğundan emin değilim.');}
+p.setReason(state,'gas',' '.repeat(20));assert.equal(p.complete(state),3);assert.equal(p.save(state),false);
 p.setReason(state,'gas','<img src=x onerror=alert(1)> & gerekçem');
-p.setChoice(state,'tempRise:yes');p.setChoice(state,'tempFall:yes');assert.equal(state.predictionAnswers.tempRise.choice,null);assert.equal(p.save(state),false);
-state.predictionAnswers.tempRise.choice='yes';assert.equal(p.save(state),false);assert(state.predictionMessage.includes('hem yüksek'));
-p.setChoice(state,'tempRise:unsure');p.setChoice(state,'tempFall:unsure');
-assert.equal(p.complete(state),5);assert.equal(p.save(state),true);assert.equal(state.labStep,'predictionSaved');assert.equal(state.predictionRecord.startedAt,null);
+// One temperature answer is stored with tempRise / tempFall derived for the observation comparison.
+for(const [choice,rise,fall] of [['up','yes','no'],['down','no','yes'],['flat','no','no']]){p.setChoice(state,'temp:'+choice);assert.equal(state.predictionAnswers.temp.choice,choice);assert(p.save(state));assert.equal(state.predictionRecord.answers.tempRise.choice,rise);assert.equal(state.predictionRecord.answers.tempFall.choice,fall);assert.equal(state.predictionRecord.answers.tempRise.reason,state.predictionRecord.answers.temp.reason);p.edit(state);}
+p.setChoice(state,'temp:unsure');
+assert.equal(p.complete(state),4);assert.equal(p.save(state),true);assert.equal(state.labStep,'predictionSaved');assert.equal(state.predictionRecord.startedAt,null);
 assert.equal(p.matches(state),false,'Uncertainty is preserved and not graded as an incorrect Yes/No');
 const id=state.predictionRecord.id,created=state.predictionRecord.createdAt;
 assert(p.render(state).includes('&lt;img'));assert(!p.render(state).includes('<img src=x'));
@@ -49,7 +50,7 @@ assert.equal(p.outcomes({obs:[],tempInit:22,tempFinal:23,hasTempRise:true}).temp
 assert.equal(p.outcomes({obs:['none'],tempInit:22,tempFinal:22}).tempRise,false);
 for(const item of p.items)state.predictionRecord.answers[item.key].choice='no';state.predictionRecord.answers.gas.choice='no';
 assert(p.feedbackHTML(state).includes('Farklı'));assert(!p.feedbackHTML(state).includes('Yanlış gerekçe'));
-const blocked=setup(true);for(const item of blocked.p.items){blocked.p.setChoice(blocked.state,item.key+':unsure');blocked.p.setReason(blocked.state,item.key,'Bu bilgiye henüz sahip değilim.');}
+const blocked=setup(true);for(const item of blocked.p.questions){blocked.p.setChoice(blocked.state,item.key+':unsure');blocked.p.setReason(blocked.state,item.key,'Bu bilgiye henüz sahip değilim.');}
 assert.equal(blocked.p.save(blocked.state),true);assert.equal(blocked.state.predictionStorageError,true);assert.equal(blocked.p.begin(blocked.state),true);assert.equal(blocked.p.edit(blocked.state),false);
 // Manual decisions and reasons remain saveable for every supported pair.
 const manual=setup(),reagents=manual.c.MebiData.REAGENTS;
@@ -58,16 +59,16 @@ for(const a of reagents)for(const b of reagents){
  if(a.id===b.id)continue;
  const s={screen:'lab',labStep:'predict',selectedSlot1:a.id,selectedSlot2:b.id,activeReaction:manual.c.MebiData.getReaction(a.id,b.id)};
  manual.p.reset(s);
- for(const item of manual.p.items){manual.p.setChoice(s,item.key+':unsure');manual.p.setReason(s,item.key,'Bu belirtiyi deneyde gözlemleyerek değerlendireceğim.');}
+ for(const item of manual.p.questions){manual.p.setChoice(s,item.key+':unsure');manual.p.setReason(s,item.key,'Bu belirtiyi deneyde gözlemleyerek değerlendireceğim.');}
  const actual=manual.p.outcomes(s.activeReaction);
- for(const item of manual.p.items){const answer=s.predictionAnswers[item.key];assert.equal(answer.choice,'unsure');assert(answer.reason.trim());assert(answer.reason.length<=240);assert(!/test|tes amaçlı/i.test(answer.reason));}
- assert.equal(manual.p.complete(s),5);assert.equal(s.predictionRecord,null);
+ for(const item of manual.p.questions){const answer=s.predictionAnswers[item.key];assert.equal(answer.choice,'unsure');assert(answer.reason.trim());assert(answer.reason.length<=240);assert(!/test|tes amaçlı/i.test(answer.reason));}
+ assert.equal(manual.p.complete(s),4);assert.equal(s.predictionRecord,null);
  assert(!/id="beginExperimentButton"[^>]* disabled/.test(manual.p.render(s)));
  assert(manual.p.save(s));assert(!manual.p.matches(s));
- const html=manual.p.render(s);assert.equal((html.match(/class="prediction-row"/g)||[]).length,5);assert(!html.includes('Tahmin kaydın hazır'));
+ const html=manual.p.render(s);assert.equal((html.match(/class="prediction-row"/g)||[]).length,3);assert.equal((html.match(/data-prediction-select="temp"/g)||[]).length,1);assert(html.includes('Belirgin değişmez'));assert(!html.includes('Tahmin kaydın hazır'));
  assert(html.includes('Tahmininiz kaydedildi'));assert(!/id="beginExperimentButton"[^>]* disabled/.test(html));
  manual.p.setReason(s,'gas',s.predictionAnswers.gas.reason+' ');assert.equal(s.labStep,'predict');assert(!manual.p.begin(s));
  assert(manual.p.save(s));manual.p.setChoice(s,'gas:'+(actual.gas?'no':'yes'));assert.equal(s.labStep,'predict');assert(!manual.p.begin(s));
  pairs++;
 }
-console.log(JSON.stringify({passed:true,pairs,checks:'Five decisions and reasons; all pairs preserve manually entered uncertainty; inline save confirmation and unchanged form; edits invalidate experiment continuation; save/edit/start and original record protection; local persistence and unavailable storage'},null,2));
+console.log(JSON.stringify({passed:true,pairs,checks:'Four decisions (single temperature question) and reasons; all pairs preserve manually entered uncertainty; inline save confirmation and unchanged form; edits invalidate experiment continuation; save/edit/start and original record protection; local persistence and unavailable storage'},null,2));

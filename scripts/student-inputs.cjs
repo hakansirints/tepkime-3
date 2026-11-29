@@ -2,10 +2,13 @@
    this file is never loaded by the site. */
 async function enterStudentInputs(page, stage) {
   if (stage === 'prediction') {
-    for (const key of ['gas', 'precipitate', 'color', 'tempRise', 'tempFall']) {
+    for (const key of ['gas', 'precipitate', 'color']) {
       await page.locator('[data-prediction-control="' + key + '-unsure"]').click();
       await page.locator('[data-reason-key="' + key + '"]').fill('Bu belirtiyi deneyde gözlemleyerek değerlendireceğim.');
     }
+    // Temperature is one question with a drop-down (Artar / Azalır / Belirgin değişmez / Kararsızım).
+    await page.locator('[data-prediction-select="temp"]').selectOption('unsure');
+    await page.locator('[data-reason-key="temp"]').fill('Bu belirtiyi deneyde gözlemleyerek değerlendireceğim.');
   } else if (stage === 'observation') {
     // The observation card never opens by itself; the student opens it from the strip.
     const strip = page.locator('#observationCard.is-collapsed .observation-peek-toggle');
@@ -15,6 +18,7 @@ async function enterStudentInputs(page, stage) {
       const observed = window.MebiPrediction.outcomes(s.activeReaction);
       observed.tempRise = s.currentTemp > s.activeReaction.tempInit;
       observed.tempFall = s.currentTemp < s.activeReaction.tempInit;
+      delete observed.temp; // the single prediction answer; observation keeps its two rows
       return observed;
     });
     for (const [key, value] of Object.entries(answers)) {

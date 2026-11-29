@@ -13,12 +13,26 @@
     { key:'tempFall', label:'Sıcaklık düşmesi', detail:'Son sıcaklık en az ' + NOTICEABLE_TEXT + ' düşük', icon:'temp', prompt:'Sıcaklığın düşeceğini neden düşünüyor veya düşünmüyorsun?' }
   ];
   var options = [{value:'yes',label:'Evet'},{value:'no',label:'Hayır'},{value:'unsure',label:'Kararsızım'}];
+  // The prediction asks temperature once (teacher review: one question, less cognitive load):
+  // "Son sıcaklık ilk sıcaklığa göre nasıl değişir?" Artar / Azalır / Belirgin değişmez / Kararsızım.
+  // `items` stays the five observable signs used by observation and comparison; a saved record
+  // also carries tempRise / tempFall derived from this one answer.
+  var tempOptions = [{value:'up',label:'Artar'},{value:'down',label:'Azalır'},{value:'flat',label:'Belirgin değişmez'},{value:'unsure',label:'Kararsızım'}];
+  var tempQuestion = { key:'temp', label:'Sıcaklık değişimi', detail:'Son sıcaklık ilk sıcaklığa göre nasıl değişir?', icon:'temp', prompt:'Sıcaklığın nasıl değişeceğini neden böyle düşünüyorsun?' };
+  var questions = items.slice(0, 3).concat([tempQuestion]);
+  var CHOICE = /^(yes|no|unsure)$/, TEMP_CHOICE = /^(up|down|flat|unsure)$/;
+  function validChoice(key, choice) { return (key === 'temp' ? TEMP_CHOICE : CHOICE).test(choice); }
+  function tempLabel(value) { var o = tempOptions.find(function(option) { return option.value === value; }); return o ? o.label : 'Yanıt yok'; }
+  function derive(temp) {
+    var map = { up:['yes','no'], down:['no','yes'], flat:['no','no'], unsure:['unsure','unsure'] }[temp.choice];
+    return { tempRise:{ choice:map[0], reason:temp.reason }, tempFall:{ choice:map[1], reason:temp.reason } };
+  }
   function esc(value) { return String(value == null ? '' : value).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   function copy(value) { return JSON.parse(JSON.stringify(value)); }
   function label(value) { return value === 'yes' ? 'Evet' : value === 'no' ? 'Hayır' : value === 'unsure' ? 'Kararsızım' : 'Yanıt yok'; }
   function empty() {
     var answers = {};
-    items.forEach(function(item) { answers[item.key] = { choice:null, reason:'' }; });
+    questions.forEach(function(item) { answers[item.key] = { choice:null, reason:'' }; });
     return answers;
   }
   function reset(state) {
@@ -65,38 +79,24 @@
   function editable(state) { return state.screen === 'lab' && (state.labStep === 'predict' || state.labStep === 'predictionSaved') && !started(state); }
   function invalidateSave(state) { state.labStep = 'predict'; state.predictionMessage = ''; }
   function complete(state) {
-    return items.filter(function(item) {
+    return questions.filter(function(item) {
       var answer = state.predictionAnswers && state.predictionAnswers[item.key];
-      return answer && /^(yes|no|unsure)$/.test(answer.choice) && answer.reason.trim();
+      return answer && validChoice(item.key, answer.choice) && answer.reason.trim();
     }).length;
   }
-  function contradiction(state) {
-    var answers = state.predictionAnswers;
-    return answers && answers.tempRise.choice === 'yes' && answers.tempFall.choice === 'yes';
-  }
-  function allNo(state) { return items.every(function(item) { return state.predictionAnswers[item.key].choice === 'no'; }); }
+  // "Hiçbiri": no gas, no new solid, no colour change and no noticeable temperature change.
+  function noneChoice(item) { return item.key === 'temp' ? 'flat' : 'no'; }
+  function allNo(state) { return questions.every(function(item) { return state.predictionAnswers[item.key] && state.predictionAnswers[item.key].choice === noneChoice(item); }); }
   function setChoice(state, value) {
     if (!editable(state)) return false;
     var parts = String(value).split(':');
-    if (!items.some(function(item) { return item.key === parts[0]; }) || !/^(yes|no|unsure)$/.test(parts[1])) return false;
+    if (!questions.some(function(item) { return item.key === parts[0]; }) || !validChoice(parts[0], parts[1])) return false;
     if (state.predictionAnswers[parts[0]].choice !== parts[1]) invalidateSave(state);
     state.predictionAnswers[parts[0]].choice = parts[1];
-    if (parts[0] === 'tempRise' && parts[1] === 'yes') {
-      if (state.predictionAnswers.tempFall && state.predictionAnswers.tempFall.choice === 'yes') {
-        state.predictionAnswers.tempFall.choice = null;
-      }
-    } else if (parts[0] === 'tempFall' && parts[1] === 'yes') {
-      if (state.predictionAnswers.tempRise && state.predictionAnswers.tempRise.choice === 'yes') {
-        state.predictionAnswers.tempRise.choice = null;
-      }
-    }
-    if (state.predictionMessage && state.predictionMessage.indexOf('sıcaklık') !== -1) {
-      state.predictionMessage = '';
-    }
     return true;
   }
   function setReason(state, key, value) {
-    if (!editable(state) || !items.some(function(item) { return item.key === key; })) return false;
+    if (!editable(state) || !questions.some(function(item) { return item.key === key; })) return false;
     value = String(value).slice(0,240);
     if (state.predictionAnswers[key].reason !== value) invalidateSave(state);
     state.predictionAnswers[key].reason = value;
@@ -106,13 +106,13 @@
     if (!editable(state)) return false;
     invalidateSave(state);
     if (allNo(state)) {
-      items.forEach(function(item) { state.predictionAnswers[item.key].choice = state.predictionNonePrevious ? state.predictionNonePrevious[item.key] : null; });
+      questions.forEach(function(item) { state.predictionAnswers[item.key].choice = state.predictionNonePrevious ? state.predictionNonePrevious[item.key] : null; });
       state.predictionNonePrevious = null;
     } else {
       state.predictionNonePrevious = {};
-      items.forEach(function(item) {
+      questions.forEach(function(item) {
         state.predictionNonePrevious[item.key] = state.predictionAnswers[item.key].choice;
-        state.predictionAnswers[item.key].choice = 'no';
+        state.predictionAnswers[item.key].choice = noneChoice(item);
       });
     }
     state.predictionMessage = '';
@@ -124,12 +124,20 @@
     if (items.every(function(item) { return answers[item.key].choice === 'no'; })) selected.push('none');
     return selected;
   }
+  // Older drafts (two temperature rows) or restored snapshots get the current question set.
+  function ensure(state) {
+    var answers = state.predictionAnswers || (state.predictionAnswers = empty());
+    questions.forEach(function(item) { if (!answers[item.key]) answers[item.key] = { choice:null, reason:'' }; });
+    return answers;
+  }
   function save(state) {
     if (!editable(state) || !state.activeReaction) return false;
-    if (contradiction(state)) { state.predictionMessage = 'Son sıcaklık, ilk sıcaklıktan hem yüksek hem düşük olamaz. Sıcaklık kararlarını gözden geçir.'; return false; }
-    if (complete(state) !== 5) { state.predictionMessage = 'Her belirti için bir karar seç ve kısa gerekçeni yaz. Kararsızım geçerli bir yanıttır.'; return false; }
-    var answers = copy(state.predictionAnswers);
-    items.forEach(function(item) { answers[item.key].reason = answers[item.key].reason.trim(); });
+    ensure(state);
+    if (complete(state) !== questions.length) { state.predictionMessage = 'Her belirti için bir karar seç ve kısa gerekçeni yaz. Kararsızım geçerli bir yanıttır.'; return false; }
+    var answers = {};
+    questions.forEach(function(item) { answers[item.key] = { choice:state.predictionAnswers[item.key].choice, reason:state.predictionAnswers[item.key].reason.trim() }; });
+    var derived = derive(answers.temp);
+    answers.tempRise = derived.tempRise; answers.tempFall = derived.tempFall;
     var now = new Date().toISOString();
     state.predictionRecord = { version:1, id:state.predictionRecord ? state.predictionRecord.id : (window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2)),
       pair:[state.selectedSlot1,state.selectedSlot2], answers:answers, createdAt:state.predictionRecord ? state.predictionRecord.createdAt : now, updatedAt:now, startedAt:null };
@@ -154,7 +162,7 @@
   }
   function outcomes(reaction) {
     return { gas:reaction.obs.indexOf('gas') !== -1, precipitate:reaction.obs.indexOf('precipitate') !== -1, color:reaction.obs.indexOf('color') !== -1,
-      tempRise:!!reaction.hasTempRise, tempFall:!!reaction.hasTempFall };
+      tempRise:!!reaction.hasTempRise, tempFall:!!reaction.hasTempFall, temp:reaction.hasTempRise ? 'up' : reaction.hasTempFall ? 'down' : 'flat' };
   }
   function matches(state) {
     var answers = state.predictionRecord && state.predictionRecord.answers;
@@ -164,10 +172,15 @@
   function materialHTML(id) {
     var reagent = window.MebiData.getReagent(id);
     var kind = reagent.solid ? 'powder' : reagent.id === 'Cu(NO3)2' ? 'blue' : 'clear';
-    return '<div class="prediction-material"><span class="prediction-material-image is-' + kind + '"><img src="image/reagents/' + kind + '.webp?v=e28641984973" width="640" height="440" alt=""></span><span><strong>' + esc(reagent.f) + '</strong><small>' + esc(reagent.name) + ' · ' + (reagent.solid ? 'katı toz' : 'suda') + '</small></span></div>';
+    return '<div class="prediction-material"><span class="prediction-material-image is-' + kind + '"><img src="image/reagents/' + kind + '.webp?v=0be9f794c76e" width="640" height="440" alt=""></span><span><strong>' + esc(reagent.f) + '</strong><small>' + esc(reagent.name) + ' · ' + (reagent.solid ? 'katı toz' : 'suda') + '</small></span></div>';
+  }
+  // A record answered with the single temperature question shows it once; older records keep two rows.
+  function shownAnswers(answers) {
+    var list = answers.temp ? questions : items;
+    return list.map(function(item) { var a = answers[item.key]; return { item:item, choice:item.key === 'temp' ? tempLabel(a.choice) : label(a.choice), reason:a.reason }; });
   }
   function answersHTML(answers) {
-    return items.map(function(item) { return '<div class="prediction-summary-row"><strong>' + item.label + '</strong><span class="prediction-answer">' + label(answers[item.key].choice) + '</span><p>' + esc(answers[item.key].reason) + '</p></div>'; }).join('');
+    return shownAnswers(answers).map(function(row) { return '<div class="prediction-summary-row"><strong>' + row.item.label + '</strong><span class="prediction-answer">' + row.choice + '</span><p>' + esc(row.reason) + '</p></div>'; }).join('');
   }
   function historyHTML() {
     var records;
@@ -188,23 +201,33 @@
     var actual = outcomes(state.activeReaction);
     var answers = state.predictionRecord && state.predictionRecord.answers;
     if (!answers) return '';
-    return '<div class="prediction-comparison"><div class="prediction-comparison-head"><span>Belirti</span><span>Tahminim</span><span>Gözlem</span></div>' + items.map(function(item) {
-      var choice = answers[item.key].choice;
-      var feedback = choice === 'unsure' ? 'Kararsızdım' : (choice === (actual[item.key] ? 'yes' : 'no') ? 'Uyumlu' : 'Farklı');
-      return '<div class="prediction-comparison-row"><strong>' + item.label + '</strong><span>' + label(choice) + '</span><span>' + (actual[item.key] ? 'Var' : 'Yok') + '</span><small class="' + (feedback === 'Uyumlu' ? 'is-match' : feedback === 'Farklı' ? 'is-different' : '') + '">' + feedback + '</small></div>';
+    return '<div class="prediction-comparison"><div class="prediction-comparison-head"><span>Belirti</span><span>Tahminim</span><span>Gözlem</span></div>' + (answers.temp ? questions : items).map(function(item) {
+      var choice = answers[item.key].choice, temp = item.key === 'temp';
+      var expected = temp ? actual.temp : (actual[item.key] ? 'yes' : 'no');
+      var feedback = choice === 'unsure' ? 'Kararsızdım' : (choice === expected ? 'Uyumlu' : 'Farklı');
+      return '<div class="prediction-comparison-row"><strong>' + item.label + '</strong><span>' + (temp ? tempLabel(choice) : label(choice)) + '</span><span>' + (temp ? tempLabel(actual.temp) : actual[item.key] ? 'Var' : 'Yok') + '</span><small class="' + (feedback === 'Uyumlu' ? 'is-match' : feedback === 'Farklı' ? 'is-different' : '') + '">' + feedback + '</small></div>';
     }).join('') + '</div>' + conditionLineHTML(state) + '<p class="prediction-temperature">Termometre: ' + Number(state.activeReaction.tempInit).toFixed(1) + ' → ' + Number(state.activeReaction.tempFinal).toFixed(1) + ' °C · ' + (state.activeReaction.hasTempRise || state.activeReaction.hasTempFall ? 'belirgin değişim' : 'belirgin değişim yok (|ΔT| < ' + NOTICEABLE_TEXT + ')') + '</p><details class="prediction-reasons"><summary>Kaydettiğim gerekçeler</summary>' + answersHTML(answers) + '</details><p class="prediction-reflection">Düşünceni hangi gözlem değiştirdi? Açıkla adımında değerlendir.</p>';
   }
   function decisionListHTML(state) {
     var answers = state.predictionRecord.answers;
-    return items.map(function(item) { return '<div class="dock-obs-chip is-locked"><span class="dock-chip-left"><span class="dock-chip-icon">' + window.MebiSVG.icon(item.icon) + '</span><span class="dock-chip-label">' + item.label + '</span></span><span class="dock-chip-status status-neutral">' + label(answers[item.key].choice) + '</span></div>'; }).join('');
+    return shownAnswers(answers).map(function(row) { return '<div class="dock-obs-chip is-locked"><span class="dock-chip-left"><span class="dock-chip-icon">' + window.MebiSVG.icon(row.item.icon) + '</span><span class="dock-chip-label">' + row.item.label + '</span></span><span class="dock-chip-status status-neutral">' + row.choice + '</span></div>'; }).join('');
   }
   function render(state) {
     var saved = state.labStep === 'predictionSaved';
-    var content = '<table class="learning-matrix prediction-matrix"><caption class="sr-only">Her belirti için bir karar seç ve kısa gerekçeni yaz.</caption><colgroup><col class="learning-sign-col"><col class="learning-choice-col" span="3"><col></colgroup><thead><tr><th scope="col">Olası Belirti</th>' + options.map(function(option) { return '<th scope="col" class="learning-choice-heading">' + option.label + '</th>'; }).join('') + '<th scope="col">Kısa Gerekçem <small>· en fazla 240 karakter</small></th></tr></thead><tbody>' + items.map(function(item) {
+    ensure(state);
+    var content = '<table class="learning-matrix prediction-matrix"><caption class="sr-only">Her belirti için bir karar seç ve kısa gerekçeni yaz.</caption><colgroup><col class="learning-sign-col"><col class="learning-choice-col" span="3"><col></colgroup><thead><tr><th scope="col">Olası Belirti</th>' + options.map(function(option) { return '<th scope="col" class="learning-choice-heading">' + option.label + '</th>'; }).join('') + '<th scope="col">Kısa Gerekçem <small>· en fazla 240 karakter</small></th></tr></thead><tbody>' + questions.map(function(item) {
         var answer = state.predictionAnswers[item.key];
-        return '<tr class="prediction-row"><th scope="row"><div class="prediction-label"><span class="prediction-icon">' + window.MebiSVG.icon(item.icon) + '</span><div><strong>' + item.label + '</strong><small>' + esc(item.detail) + '</small></div></div></th>' + options.map(function(option) {
+        var labelHTML = '<th scope="row"><div class="prediction-label"><span class="prediction-icon">' + window.MebiSVG.icon(item.icon) + '</span><div><strong>' + item.label + '</strong><small>' + esc(item.detail) + '</small></div></div></th>';
+        var reasonHTML = '<td><label class="prediction-reason-label"><span class="sr-only">' + item.label + ' için kısa gerekçem</span><textarea class="prediction-reason" data-prediction-control="reason-' + item.key + '" data-reason-key="' + item.key + '" rows="2" maxlength="240" placeholder="' + item.prompt + '">' + esc(answer.reason) + '</textarea></label></td>';
+        if (item.key === 'temp') {
+          // One drop-down over the three choice columns: the row keeps the table's height.
+          return '<tr class="prediction-row prediction-temp-row">' + labelHTML + '<td class="prediction-select-cell" colspan="3"><label class="prediction-select-wrap"><span class="sr-only">' + item.detail + '</span><select class="prediction-select' + (answer.choice ? ' has-value' : '') + '" data-prediction-control="temp" data-prediction-select="temp" aria-label="' + item.label + ': ' + item.detail + '"><option value=""' + (answer.choice ? '' : ' selected') + ' disabled>Seç…</option>' + tempOptions.map(function(option) {
+            return '<option value="' + option.value + '"' + (answer.choice === option.value ? ' selected' : '') + (option.value === 'flat' ? ' title="Fark ' + NOTICEABLE_TEXT + '’den az"' : '') + '>' + option.label + '</option>';
+          }).join('') + '</select></label></td>' + reasonHTML + '</tr>';
+        }
+        return '<tr class="prediction-row">' + labelHTML + options.map(function(option) {
           return '<td class="prediction-choices"><button type="button" class="learning-mark" data-prediction-control="' + item.key + '-' + option.value + '" data-action="setPredictionChoice" data-arg="' + item.key + ':' + option.value + '" aria-label="' + item.label + ': ' + option.label + '" title="' + option.label + '" aria-pressed="' + (answer.choice === option.value) + '"><span class="learning-tick" aria-hidden="true">' + window.MebiSVG.icon('check') + '</span></button></td>';
-        }).join('') + '<td><label class="prediction-reason-label"><span class="sr-only">' + item.label + ' için kısa gerekçem</span><textarea class="prediction-reason" data-prediction-control="reason-' + item.key + '" data-reason-key="' + item.key + '" rows="2" maxlength="240" placeholder="' + item.prompt + '">' + esc(answer.reason) + '</textarea></label></td></tr>';
+        }).join('') + reasonHTML + '</tr>';
       }).join('') + '</tbody></table><div class="prediction-none"><label><input type="checkbox" data-prediction-control="none" data-action="togglePredictionNone"' + (allNo(state) ? ' checked' : '') + '>Hiçbiri: Belirgin bir değişim beklemiyorum</label></div>';
     return '<section class="prediction-card" aria-labelledby="predictionTitle"><header class="learning-card-header"><div class="learning-header-copy"><div class="prediction-heading arena-stage-heading"><span class="prediction-eyebrow">' + window.MebiSVG.icon('helpCircle') + ' 2. Tahmin</span><h1 id="predictionTitle">Tepkime Belirtilerini Tahmin Et</h1></div><p class="prediction-intro">Her belirti için kararını seç, düşünceni bir cümleyle açıkla.</p></div>' +
       '<div class="prediction-pair" aria-label="Seçilen maddeler">' + materialHTML(state.selectedSlot1) + '<span aria-hidden="true">+</span>' + materialHTML(state.selectedSlot2) + '</div></header>' +
@@ -212,7 +235,7 @@
       '<footer class="prediction-footer"><div class="prediction-actions prediction-actions-full">' +
       '<div class="prediction-save-group">' +
       '<span id="predictionSavedStatus" class="prediction-saved-status" role="status" aria-live="polite">' + (saved ? window.MebiSVG.icon('check') + ' Tahmininiz kaydedildi' : '') + '</span>' +
-      '<button type="button" id="beginExperimentButton" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="beginExperiment" title="' + (complete(state) === 5 || saved ? 'Deney aşamasına geç' : 'Önce 5 belirti kararını tamamla') + '"' + (complete(state) !== 5 && !saved ? ' disabled' : '') + '>' + window.MebiSVG.icon('save') + ' Kaydet ve Deney Aşamasına Geç</button></div></div></footer></section>';
+      '<button type="button" id="beginExperimentButton" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="beginExperiment" title="' + (complete(state) === questions.length || saved ? 'Deney aşamasına geç' : 'Önce ' + questions.length + ' belirti kararını tamamla') + '"' + (complete(state) !== questions.length && !saved ? ' disabled' : '') + '>' + window.MebiSVG.icon('save') + ' Kaydet ve Deney Aşamasına Geç</button></div></div></footer></section>';
   }
   function reviewHTML(state) {
     var record = state.predictionRecord;
@@ -226,19 +249,25 @@
     var beginButton = document.getElementById('beginExperimentButton');
     var savedStatus = document.getElementById('predictionSavedStatus');
     var saved = state.labStep === 'predictionSaved';
-    var isComplete = complete(state) === 5;
-    if (count) count.textContent = complete(state) + ' / 5 karar ve gerekçe tamamlandı';
-    if (button) { button.disabled = !isComplete || contradiction(state) || saved; button.title = saved ? 'Tahmininiz kaydedildi. Bir yanıtı değiştirirsen yeniden kaydedebilirsin.' : 'Beş kararını ve gerekçeni tamamlayıp kaydet'; }
-    if (beginButton) { beginButton.disabled = !isComplete && !saved; beginButton.title = (isComplete || saved) ? 'Deney aşamasına geç' : 'Önce 5 belirti kararını tamamla'; }
+    var total = questions.length, isComplete = complete(state) === total;
+    if (count) count.textContent = complete(state) + ' / ' + total + ' karar ve gerekçe tamamlandı';
+    if (button) { button.disabled = !isComplete || saved; button.title = saved ? 'Tahmininiz kaydedildi. Bir yanıtı değiştirirsen yeniden kaydedebilirsin.' : 'Kararlarını ve gerekçeni tamamlayıp kaydet'; }
+    if (beginButton) { beginButton.disabled = !isComplete && !saved; beginButton.title = (isComplete || saved) ? 'Deney aşamasına geç' : 'Önce ' + total + ' belirti kararını tamamla'; }
     if (savedStatus) savedStatus.innerHTML = saved ? window.MebiSVG.icon('check') + ' Tahmininiz kaydedildi' : '';
-    if (message) message.textContent = contradiction(state) ? 'Son sıcaklık, ilk sıcaklıktan hem yüksek hem düşük olamaz. Sıcaklık kararlarını gözden geçir.' : state.predictionMessage;
+    if (message) message.textContent = state.predictionMessage;
   }
   function wireInputs(state) {
     document.querySelectorAll('.prediction-reason').forEach(function(input) {
       input.addEventListener('input', function() { if (setReason(state,input.dataset.reasonKey,input.value)) updateStatus(state); });
     });
+    document.querySelectorAll('[data-prediction-select]').forEach(function(select) {
+      select.addEventListener('change', function() {
+        var value = select.dataset.predictionSelect + ':' + select.value;
+        if (window.TepkimeArenasi && window.TepkimeArenasi.dispatch) window.TepkimeArenasi.dispatch('setPredictionChoice', value);
+        else if (setChoice(state, value)) updateStatus(state);
+      });
+    });
     if (editable(state)) updateStatus(state);
-  }
-  window.MebiPrediction = { items:items, reset:reset, setChoice:setChoice, setReason:setReason, toggleNone:toggleNone, complete:complete, save:save, edit:edit, begin:begin,
+  }  window.MebiPrediction = { items:items, questions:questions, tempOptions:tempOptions, reset:reset, setChoice:setChoice, setReason:setReason, toggleNone:toggleNone, complete:complete, save:save, edit:edit, begin:begin,
     started:started, outcomes:outcomes, matches:matches, render:render, reviewHTML:reviewHTML, wireInputs:wireInputs, feedbackHTML:feedbackHTML, decisionListHTML:decisionListHTML };
 })(window);

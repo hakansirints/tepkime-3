@@ -5,7 +5,7 @@ for(const file of ['data.js','stoichiometry.js','svg-models.js','prediction.js',
 const p=context.MebiPrediction,o=context.MebiObservation,e=context.MebiExperiment;
 const state={screen:'lab',labStep:'predict',selectedSlot1:'HCl',selectedSlot2:'NaOH',activeReaction:context.MebiData.getReaction('HCl','NaOH'),currentTemp:55.5,poured:false};
 p.reset(state);e.reset(state,false);o.reset(state);
-p.items.forEach(i=>{p.setChoice(state,i.key+':yes');p.setReason(state,i.key,'Önceki bilgilerime göre değerlendiriyorum.');});p.setChoice(state,'tempFall:no');p.setChoice(state,'tempRise:yes');assert(p.save(state));assert(p.begin(state));
+p.questions.forEach(i=>{p.setChoice(state,i.key+':'+(i.key==='temp'?'up':'yes'));p.setReason(state,i.key,'Önceki bilgilerime göre değerlendiriyorum.');});assert(p.save(state));assert(p.begin(state));
 const originalPrediction=JSON.stringify(state.predictionRecord);
 assert.equal(o.setChoice(state,'gas:yes'),false);assert.equal(o.save(state),false,'Cannot save an observation before the experiment');assert.equal(o.showLab(state,true),false);
 state.labStep='observed';state.poured=true;state.experiment.transfer=1;

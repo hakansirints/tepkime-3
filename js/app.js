@@ -173,14 +173,16 @@
     var reaction = S.activeReaction;
     if (stage === 'prediction' || stage === 'observation') {
       var actual = prediction.outcomes(reaction);
-      prediction.items.forEach(function(item) {
-        var choice = actual[item.key] ? 'yes' : 'no';
+      // Prediction asks temperature once (temp: up/down/flat); observation keeps its two rows.
+      (stage === 'observation' ? prediction.items : prediction.questions).forEach(function(item) {
+        var choice = item.key === 'temp' ? actual.temp : actual[item.key] ? 'yes' : 'no';
         if (stage === 'observation') {
           observation.setChoice(S, item.key + ':' + choice);
         } else {
           prediction.setChoice(S, item.key + ':' + choice);
-          prediction.setReason(S, item.key, 'Örnek tahmin: ' + item.label +
-            (actual[item.key] ? ' beklenir.' : ' beklenmez.') + ' ' + reaction.macroProductsText);
+          prediction.setReason(S, item.key, 'Örnek tahmin: ' + (item.key === 'temp'
+            ? 'Son sıcaklık ' + { up:'artar.', down:'azalır.', flat:'belirgin değişmez.' }[choice]
+            : item.label + (actual[item.key] ? ' beklenir.' : ' beklenmez.')) + ' ' + reaction.macroProductsText);
         }
       });
       if (stage === 'observation') observation.setNote(S, 'Örnek gözlem: ' + reaction.macroProductsText);
@@ -398,7 +400,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=e28641984973)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=0be9f794c76e)"></span>';
   }
 
   function screenMenu() {
@@ -532,7 +534,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=e28641984973" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=0be9f794c76e" width="640" height="440" alt="" decoding="async" draggable="false">' +
         '</span><span class="reagent-card-caption">' + (slot ? '<span class="reagent-card-selection">✓ ' + slot + '. beher</span>' : '') + '<strong>' + esc(r.f) + '</strong>' + (completed ? '<span class="reagent-card-history">Daha önce denendi</span>' : '') + '<span>' + esc(r.name) +
         ' <small>' + (r.solid ? '(katı toz)' : '(suda)') + '</small></span></span></button>';
     }).join('');

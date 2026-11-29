@@ -1,4 +1,4 @@
-import {buildModel,template,COLORS,CHARGES,symbol,unique,isLattice,lattice,latticeAtoms,latticeSection,formulaRatio,ionicEquation,hydrationWater,complexInfo} from './particle-models.js?v=e28641984973';
+import {buildModel,template,COLORS,CHARGES,symbol,unique,isLattice,lattice,latticeAtoms,latticeSection,formulaRatio,ionicEquation,hydrationWater,complexInfo} from './particle-models.js?v=0be9f794c76e';
 
 /* One batched layer in the existing WebGL scene. No label is drawn inside a beaker. */
 export function createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature}){

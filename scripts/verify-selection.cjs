@@ -54,7 +54,7 @@ load('app.js');
 const app=context.TepkimeArenasi,data=context.MebiData;
 const prediction=context.MebiPrediction;
 function fillPrediction(choices) {
-  prediction.items.forEach(item=>{app.dispatch('setPredictionChoice',item.key+':'+(choices ? choices[item.key] : 'unsure'));prediction.setReason(app.state,item.key,'Bu belirtiyi önceki bilgilerime göre değerlendiriyorum.');});
+  prediction.questions.forEach(item=>{app.dispatch('setPredictionChoice',item.key+':'+(choices ? choices[item.key] : 'unsure'));prediction.setReason(app.state,item.key,'Bu belirtiyi önceki bilgilerime göre değerlendiriyorum.');});
   app.render(false);
 }
 const progressLabels=['Seç','Tahmin','Deney','Açıkla','Model'];
@@ -126,7 +126,7 @@ for(let i=0;i<data.REAGENTS.length;i++)for(let j=i+1;j<data.REAGENTS.length;j++)
     app.dispatch('savePrediction');assert.equal(app.state.labStep,'predict','Unanswered predictions cannot be saved');
     app.dispatch('beginExperiment');assert.equal(app.state.labStep,'predict');
     const actual=prediction.outcomes(app.state.activeReaction);
-    fillPrediction(Object.fromEntries(prediction.items.map(item=>[item.key,actual[item.key]?'yes':'no'])));
+    fillPrediction(Object.fromEntries(prediction.questions.map(item=>[item.key,item.key==='temp'?actual.temp:actual[item.key]?'yes':'no'])));
     app.dispatch('clickReagent','invalid');assert.equal(app.state.selectedSlot2,b.id);
     app.dispatch('savePrediction');assertProgress(1);assert.equal(app.state.labStep,'predictionSaved');
     assert.equal(app.state.poured,false);assert(prediction.matches(app.state));

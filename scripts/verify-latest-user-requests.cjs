@@ -56,25 +56,20 @@ async function run() {
     assert.equal(footerText.includes('karar ve gerekçe tamamlandı'), false, 'Tamamlandı sayısı metni kaldırılmış olmalı');
     assert.equal(footerText.includes('Deneye geçmek için tahminini kaydet'), false, 'Yeniden kaydet yönlendirme metni kaldırılmış olmalı');
 
-    // 1.3 Sıcaklık seçenekleri: yükselir seçilirse düşer kalkmalı, düşer seçilirse yükselir kalkmalı, hata mesajı olmamalı
-    await page.click('[data-prediction-control="tempRise-yes"]');
-    assert.equal(await page.locator('[data-prediction-control="tempRise-yes"]').getAttribute('aria-pressed'), 'true');
-
-    await page.click('[data-prediction-control="tempFall-yes"]');
-    assert.equal(await page.locator('[data-prediction-control="tempFall-yes"]').getAttribute('aria-pressed'), 'true');
-    assert.equal(await page.locator('[data-prediction-control="tempRise-yes"]').getAttribute('aria-pressed'), 'false', 'Düşer seçildiğinde yükselir seçimi kalkmalı');
-
-    await page.click('[data-prediction-control="tempRise-yes"]');
-    assert.equal(await page.locator('[data-prediction-control="tempRise-yes"]').getAttribute('aria-pressed'), 'true');
-    assert.equal(await page.locator('[data-prediction-control="tempFall-yes"]').getAttribute('aria-pressed'), 'false', 'Yükselir seçildiğinde düşer seçimi kalkmalı');
+    // 1.3 Sıcaklık tek soru: açılır listede tek seçim (Artar / Azalır / Belirgin değişmez / Kararsızım), hata mesajı yok
+    await page.locator('[data-prediction-select="temp"]').selectOption('up');
+    assert.equal(await page.locator('[data-prediction-select="temp"]').inputValue(), 'up');
+    await page.locator('[data-prediction-select="temp"]').selectOption('down');
+    assert.equal(await page.locator('[data-prediction-select="temp"]').inputValue(), 'down', 'Azalır seçilince Artar yerini almalı');
+    assert.equal(await page.locator('[data-prediction-control="tempRise-yes"]').count(), 0, 'Sıcaklık artışı/düşmesi ayrı satırları kaldırılmış olmalı');
 
     const predMsg = await page.locator('#predictionMessage').innerText();
     assert.equal(predMsg.includes('yüksek hem düşük olamaz'), false, 'Sıcaklık seçiminde hata mesajı verilmemeli');
-    passedChecks.push('1. Görsel: Sıcaklık seçimleri birbirini otomatik kaldırıyor ve hata mesajı vermiyor');
+    passedChecks.push('1. Görsel: Sıcaklık tek açılır listede, tek seçim ve hata mesajı yok');
 
     // 1.4 Deney aşamasına geç butonuna basıldığında kart üzerinde mesaj görünmeli ve 2 sn sonra deney aşamasına geçmeli
     await page.evaluate(() => {
-      MebiPrediction.items.forEach(i=>{MebiPrediction.setChoice(TepkimeArenasi.state,i.key+':unsure');MebiPrediction.setReason(TepkimeArenasi.state,i.key,'Bu belirtiyi deneyde gözlemleyeceğim.');});TepkimeArenasi.render(false);
+      MebiPrediction.questions.forEach(i=>{MebiPrediction.setChoice(TepkimeArenasi.state,i.key+':unsure');MebiPrediction.setReason(TepkimeArenasi.state,i.key,'Bu belirtiyi deneyde gözlemleyeceğim.');});TepkimeArenasi.render(false);
     });
     await page.waitForTimeout(200);
 
