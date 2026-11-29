@@ -92,7 +92,7 @@
       category: 'salt',
       solid: false,
       beakerColor: 'rgba(232, 244, 253, 0.45)',
-      desc: 'Berrak ve renksiz iyodür tuzu çözeltisi; kurşun iyonlarıyla parlak altın sarısı çökelti verir.'
+      desc: 'Berrak ve renksiz iyodür tuzu çözeltisi; kurşun iyonlarıyla sarı çökelti oluşturur.'
     },
     {
       id: 'Pb(NO3)2',
@@ -132,7 +132,7 @@
       category: 'salt',
       solid: false,
       beakerColor: 'rgba(232, 244, 253, 0.45)',
-      desc: 'Kalsiyum tuzu çözeltisi; renksiz ve berrak sıvı, karbonat iyonlarıyla beyaz tebeşir (CaCO₃) çökeltisi kurar.'
+      desc: 'Kalsiyum tuzu çözeltisi; renksiz ve berrak sıvı, karbonat iyonlarıyla beyaz CaCO₃ çökeltisi oluşturur.'
     },
     {
       id: 'NaOH',
@@ -152,7 +152,7 @@
       category: 'base',
       solid: false,
       beakerColor: 'rgba(232, 244, 253, 0.45)',
-      desc: 'Zayıf baz çözeltisi; renksiz berrak sıvı, bakır iyonlarıyla safir laciverti tetraamin koordinasyon kompleksi kurar.'
+      desc: 'Zayıf baz çözeltisi; renksiz berrak sıvı, bakır iyonlarıyla koyu mavi tetraamin kompleksi oluşturur.'
     },
     {
       id: 'AgNO3',
@@ -162,7 +162,7 @@
       category: 'salt',
       solid: false,
       beakerColor: 'rgba(232, 244, 253, 0.45)',
-      desc: 'Hassas gümüş tuzu çözeltisi; renksiz şeffaf sıvı, klorür iyonuyla temas edince anında süt beyazı AgCl çökeltisi verir.'
+      desc: 'Gümüş tuzu çözeltisi; renksiz şeffaf sıvı, klorür iyonuyla beyaz AgCl çökeltisi oluşturur.'
     },
     {
       id: 'Cu(NO3)2',
@@ -172,7 +172,7 @@
       category: 'salt',
       solid: false,
       beakerColor: '#0284c7',
-      desc: 'Karakteristik açık mavi bakır çözeltisi; bazla mavi jel çökelti, amonyakla koyu safir çözelti verir.'
+      desc: 'Açık mavi bakır çözeltisi; bazla mavi çökelti, fazla amonyakla koyu mavi çözelti oluşturur.'
     },
     {
       id: 'Na2CO3',
@@ -182,7 +182,7 @@
       category: 'salt',
       solid: true,
       beakerColor: '#ffffff',
-      desc: 'Çamaşır sodası tozu; beyaz kristal katı, asitlerle tepkimesinden şiddetli CO₂ gazı ve sofra tuzu üretir.'
+      desc: 'Çamaşır sodası tozu; beyaz kristal katı, asitlerle tepkimesinde CO₂ gazı açığa çıkar.'
     }
   ];
 
@@ -201,7 +201,7 @@
      Yönergedeki resmi şık formatı:
      A — Çökelme tepkimesi
      B — Asit–baz tepkimesi
-     C — Yükseltgenme–indirgenme (redoks) tepkimesi
+     C — Yükseltgenme–indirgenme tepkimesi
      D — Kompleksleşme tepkimesi
      E — Bu koşullarda belirgin bir tepkime gözlenmez
   ---------------------------------------------------------------------------- */
@@ -258,7 +258,7 @@
       obs: ['precipitate', 'gas'],
       precipColor: '#ffffff',
       macroReactantsText: 'Renksiz kalsiyum klorür çözeltisi ile beyaz katı bikarbonat tozu hazır bekler.',
-      macroProductsText: 'Karışım gerçekleştikten sonra beyaz tebeşir (CaCO₃) çökeltisi oluşur ve çözeltiden hafif CO₂ gazı çıkar.',
+      macroProductsText: 'Karışım gerçekleştikten sonra beyaz CaCO₃ çökeltisi oluşur ve çözeltiden hafif CO₂ gazı çıkar.',
     },
 
     // 4. NaHCO3 + NaOH
@@ -312,14 +312,14 @@
       obs: ['precipitate', 'gas', 'color'],
       precipColor: '#0d9488',
       toColor: '#0f766e',
-      macroReactantsText: 'Karakteristik berrak mavi bakır(II) nitrat çözeltisi ile beyaz bikarbonat tozu masadadır.',
-      macroProductsText: 'Karışım anında yoğun köpürerek CO₂ gazı çıkarır ve beher tabanında mavi-yeşil renkli katı tortu birikir.',
+      macroReactantsText: 'Berrak mavi bakır(II) nitrat çözeltisi ile beyaz bikarbonat tozu masadadır.',
+      macroProductsText: 'Karışımda köpürme ve gaz kabarcıkları gözlenir; beherin dibinde mavi-yeşil renkli katı birikir.',
     },
 
     // 7. H2O2 + KI
     'H2O2|KI': {
       title: 'Katalitik Bozunma ve Oksijen Gazı',
-      canonical: 'C — Yükseltgenme–indirgenme (redoks) tepkimesi',
+      canonical: 'C — Yükseltgenme–indirgenme tepkimesi',
       typeCategories: ["redox"],
       pedagogicalNote: "İyodür iyonlarının katalizörlüğünde hidrojen peroksit elektron aktarımıyla O₂ gazı ve suya bozunur. Net dönüşüm 2H₂O₂(suda) → 2H₂O(s) + O₂(g) şeklindedir. I⁻ katalizördür; tükenmez ve ürün değildir. Görülebilen sarımsı renk, koşullara bağlı olarak oluşan ara türlerden kaynaklanan geçici bir gözlemdir; iyot bu senaryoda son ürün değildir.",
       typeCategory: 'redox',
@@ -338,10 +338,10 @@
 
     // 8. H2O2 + HCl
     'H2O2|HCl': {
-      title: 'Hidrojen Peroksit - Hidroklorik Asit Redoks Dönüşümü',
-      canonical: 'C — Yükseltgenme–indirgenme (redoks) tepkimesi',
+      title: 'Hidrojen Peroksit - Hidroklorik Asit Yükseltgenme–İndirgenme Tepkimesi',
+      canonical: 'C — Yükseltgenme–indirgenme tepkimesi',
       typeCategories: ["redox"],
-      pedagogicalNote: "Peroksit ve asidik klorür iyonları arasındaki elektron aktarımı redoks mekanizmasıyla gerçekleşir.",
+      pedagogicalNote: "Peroksit ve asidik klorür iyonları arasındaki elektron aktarımı yükseltgenme–indirgenme yoluyla gerçekleşir.",
       typeCategory: 'redox',
       eq: 'H₂O₂(suda) + 2HCl(suda) → Cl₂(gaz)↑ + 2H₂O(sıvı)',
       netIonic: 'H₂O₂(suda) + 2H₃O⁺(suda) + 2Cl⁻(suda) → Cl₂(gaz)↑ + 4H₂O(sıvı)',
@@ -373,9 +373,9 @@
     // 10. AgNO3 + H2O2
     'AgNO3|H2O2': {
       title: 'Gümüş(I) İndirgenmesi ve Oksijen Gazı Çıkışı',
-      canonical: 'C — Yükseltgenme–indirgenme (redoks) tepkimesi ve A — Çökelme tepkimesi',
+      canonical: 'C — Yükseltgenme–indirgenme tepkimesi ve A — Çökelme tepkimesi',
       typeCategories: ["redox","ppt"],
-      pedagogicalNote: "H₂O₂, Ag⁺ iyonlarını metalik gümüş (Ag) katısına indirgeyerek çöktürür (Çökelme); kendisi O₂ gazına yükseltgenir (Redoks).",
+      pedagogicalNote: "H₂O₂, Ag⁺ iyonlarını metalik gümüş (Ag) katısına indirgeyerek çöktürür (Çökelme); kendisi O₂ gazına yükseltgenir (Yükseltgenme–indirgenme).",
       typeCategory: 'redox',
       eq: 'H₂O₂(suda) + 2AgNO₃(suda) → 2Ag(katı, gri-siyah)↓ + 2HNO₃(suda) + O₂(gaz)↑',
       netIonic: 'H₂O₂(suda) + 2Ag⁺(suda) + 2H₂O(sıvı) → 2Ag(katı)↓ + 2H₃O⁺(suda) + O₂(gaz)↑',
@@ -392,9 +392,9 @@
     // 11. Cu(NO3)2 + H2O2
     'Cu(NO3)2|H2O2': {
       title: 'Bakır(II) Katalizli Peroksit Bozunması',
-      canonical: 'C — Yükseltgenme–indirgenme (redoks) tepkimesi',
+      canonical: 'C — Yükseltgenme–indirgenme tepkimesi',
       typeCategories: ["redox"],
-      pedagogicalNote: "Cu²⁺ iyonları katalizörlüğünde hidrojen peroksit redoks basamaklarıyla oksijen gazı ve suya ayrışır. Cu²⁺ katalizördür; tepkime sonunda çözeltide korunur ve ürün olarak sayılmaz.",
+      pedagogicalNote: "Cu²⁺ iyonları katalizörlüğünde hidrojen peroksit yükseltgenme–indirgenme basamaklarıyla oksijen gazı ve suya ayrışır. Cu²⁺ katalizördür; tepkime sonunda çözeltide korunur ve ürün olarak sayılmaz.",
       typeCategory: 'redox',
       eq: '2H₂O₂(suda) —[Cu²⁺]→ 2H₂O(sıvı) + O₂(gaz)↑',
       netIonic: '2H₂O₂(suda) → 2H₂O(sıvı) + O₂(gaz)↑ (Cu²⁺ katalizör; tükenmez, korunan tür)',
@@ -412,18 +412,18 @@
       title: '"Altın Yağmuru" Kurşun(II) İyodür Çökelmesi',
       canonical: 'A — Çökelme tepkimesi',
       typeCategories: ["ppt"],
-      pedagogicalNote: "Pb²⁺ ve I⁻ iyonları birleşerek karakteristik altın sarısı kurşun(II) iyodür (PbI₂) katısını çöktürür.",
+      pedagogicalNote: "Pb²⁺ ve I⁻ iyonları birleşerek sarı kurşun(II) iyodür (PbI₂) katısını çöktürür.",
       typeCategory: 'ppt',
-      eq: 'Pb(NO₃)₂(suda) + 2KI(suda) → PbI₂(katı, parlak sarı)↓ + 2KNO₃(suda)',
+      eq: 'Pb(NO₃)₂(suda) + 2KI(suda) → PbI₂(katı, sarı)↓ + 2KNO₃(suda)',
       netIonic: 'Pb²⁺(suda) + 2I⁻(suda) → PbI₂(katı, sarı)↓',
       spectators: 'K⁺(suda) ve NO₃⁻(suda)',
-      products: 'PbI₂(katı, göz alıcı altın sarısı çökelti) + 2KNO₃(suda)',
+      products: 'PbI₂(katı, sarı çökelti) + 2KNO₃(suda)',
       mainProductSymbol: 'PbI₂(k)',
       obs: ['precipitate', 'color'],
       precipColor: '#f5c318',
       toColor: '#fef08a',
       macroReactantsText: 'İki beherde de tamamen şeffaf, berrak ve renksiz iki tuz çözeltisi yer alır.',
-      macroProductsText: 'İki berrak sıvı birleştiği mikrosaniyede çözelti göz alıcı parlak altın sarısı bir katı çökeltiye bürünür.',
+      macroProductsText: 'İki berrak sıvı karıştırıldığında sarı renkli katı çökelti oluşur.',
     },
 
     // 13. AgNO3 + KI
@@ -442,15 +442,15 @@
       precipColor: '#fde047',
       toColor: '#fef9c3',
       macroReactantsText: 'İki renksiz, berrak ve şeffaf çözelti deney için hazırlanmıştır.',
-      macroProductsText: 'Sıvılar karıştığında anında açık sarı renkte opak bir katı AgI çökeltisi meydana gelir.',
+      macroProductsText: 'Sıvılar karıştığında açık sarı renkli katı AgI çökeltisi oluşur.',
     },
 
     // 14. Cu(NO3)2 + KI
     'Cu(NO3)2|KI': {
-      title: 'Bakır(II) - İyodür Redoks ve Çökelme Tepkimesi',
-      canonical: 'C — Yükseltgenme–indirgenme (redoks) tepkimesi ve A — Çökelme tepkimesi',
+      title: 'Bakır(II) - İyodür Yükseltgenme–İndirgenme ve Çökelme Tepkimesi',
+      canonical: 'C — Yükseltgenme–indirgenme tepkimesi ve A — Çökelme tepkimesi',
       typeCategories: ["redox","ppt"],
-      pedagogicalNote: "Cu²⁺ iyonları Cu⁺ katyonuna indirgenirken I⁻ iyonları I₂ molekülüne yükseltgenir (Redoks); oluşan Cu⁺ ise iyodürle beyaz-krem CuI katısı olarak çöker (Çökelme).",
+      pedagogicalNote: "Cu²⁺ iyonları Cu⁺ katyonuna indirgenirken I⁻ iyonları I₂ molekülüne yükseltgenir (Yükseltgenme–indirgenme); oluşan Cu⁺ ise iyodürle beyaz-krem CuI katısı olarak çöker (Çökelme).",
       typeCategory: 'redox',
       eq: '2Cu(NO₃)₂(suda) + 4KI(suda) → 2CuI(katı, beyaz)↓ + I₂(suda, kahve) + 4KNO₃(suda)',
       netIonic: '2Cu²⁺(suda) + 4I⁻(suda) → 2CuI(katı)↓ + I₂(suda)',
@@ -461,7 +461,7 @@
       precipColor: '#e2e8f0',
       toColor: '#92400e',
       macroReactantsText: 'Açık mavi bakır çözeltisi ile renksiz iyodür çözeltisi masada bekler.',
-      macroProductsText: 'Maddeler temas ettiği anda çözelti koyu kahverengi renge bürünür ve dipte katı CuI çökeltisi birikir.',
+      macroProductsText: 'Maddeler karıştığında çözeltinin rengi koyu kahverengiye döner ve dipte katı CuI çökeltisi birikir.',
     },
 
     // 15. HCl + Pb(NO3)2
@@ -515,7 +515,7 @@
       obs: ['precipitate'],
       precipColor: '#ffffff',
       macroReactantsText: 'İki adet renksiz ve şeffaf çözelti deney için hazırdır.',
-      macroProductsText: 'Maddeler birleştiğinde anında beyaz bir Pb(OH)₂ katısı çöker.',
+      macroProductsText: 'Maddeler birleştiğinde beyaz bir Pb(OH)₂ katısı çöker.',
     },
 
     // 18. NH3 + Pb(NO3)2
@@ -533,7 +533,7 @@
       obs: ['precipitate'],
       precipColor: '#ffffff',
       macroReactantsText: 'Renksiz kurşun çözeltisi ile renksiz amonyak çözeltisi bulunur.',
-      macroProductsText: 'Karışım gerçekleştiğinde beyaz jel kıvamında Pb(OH)₂ çökeltisi oluşur.',
+      macroProductsText: 'Karışım gerçekleştiğinde beyaz Pb(OH)₂ çökeltisi oluşur.',
     },
 
     // 19. Na2CO3 + Pb(NO3)2
@@ -551,12 +551,12 @@
       obs: ['precipitate'],
       precipColor: '#ffffff',
       macroReactantsText: 'Renksiz kurşun nitrat çözeltisi ile beyaz katı çamaşır sodası tozu hazırlanmıştır.',
-      macroProductsText: 'Maddeler birleştiğinde anında yoğun beyaz PbCO₃ çökeltisi meydana gelir.',
+      macroProductsText: 'Maddeler birleştiğinde beyaz PbCO₃ çökeltisi oluşur.',
     },
 
     // 20. CaCO3 + HCl
     'CaCO3|HCl': {
-      title: 'Kireçtaşının Asitle Çözünmesi ve Gaz Çıkışı',
+      title: 'Kireç Taşının Asitle Tepkimeye Girerek Çözünmesi',
       canonical: 'B — Asit–baz tepkimesi',
       typeCategories: ["acidbase"],
       pedagogicalNote: "Katı kalsiyum karbonat, hidroklorik asidin protonlarıyla tepkimeye girerek CO₂ gazı, su ve çözünmüş Ca²⁺ verir. HCl sınırlayıcıdır: {start:HCl} mmol H⁺ yalnızca {reacted:CaCO3} mmol CaCO₃ ile tepkimeye girer. Asit bitince gaz çıkışı durur ve yaklaşık {solidLeft} mmol (≈ {solidLeftG} g) CaCO₃ beherde katı olarak kalır.",
@@ -567,13 +567,13 @@
       products: 'CaCl₂(suda) + CO₂(gaz) + H₂O(sıvı)',
       mainProductSymbol: 'CaCl₂ + CO₂ + H₂O',
       obs: ['gas'],
-      macroReactantsText: 'Beyaz katı kireçtaşı tozu ile berrak renksiz asit çözeltisi hazırlanmıştır.',
-      macroProductsText: 'Asit kireçtaşı tozuyla temas edince köpürme ve CO₂ kabarcıkları görülür. Asit tükenince gaz çıkışı durur; tozun büyük kısmı (≈ {solidLeftG} g) beherin dibinde çözünmeden kalır.',
+      macroReactantsText: 'Beyaz katı kireç taşı tozu ile berrak renksiz asit çözeltisi hazırlanmıştır.',
+      macroProductsText: 'Asit kireç taşı tozuyla temas edince köpürme ve CO₂ kabarcıkları görülür. Asit tükenince gaz çıkışı durur; tozun büyük kısmı (≈ {solidLeftG} g) beherin dibinde çözünmeden kalır.',
     },
 
     // 21. AgNO3 + CaCO3
     'AgNO3|CaCO3': {
-      title: 'Kireçtaşı Üzerinde Gümüş Karbonat Çökelmesi',
+      title: 'Kireç Taşı Üzerinde Gümüş Karbonat Çökelmesi',
       canonical: 'A — Çökelme tepkimesi',
       typeCategories: ["ppt"],
       pedagogicalNote: "Çözeltideki Ag⁺ katyonları katı yüzeyindeki karbonatla etkileşerek çözünmeyen Ag₂CO₃ katısını oluşturur.",
@@ -586,13 +586,13 @@
       obs: ['precipitate', 'color'],
       precipColor: '#fef08a',
       toColor: '#fef9c3',
-      macroReactantsText: 'Berrak gümüş çözeltisi ile katı beyaz kireçtaşı tozu birleştirilir.',
+      macroReactantsText: 'Berrak gümüş çözeltisi ile katı beyaz kireç taşı tozu birleştirilir.',
       macroProductsText: 'Katı taneciklerin yüzeyi soluk sarı-beyaz renkli Ag₂CO₃ tabakasıyla kaplanır.',
     },
 
     // 22. CaCO3 + Cu(NO3)2
     'CaCO3|Cu(NO3)2': {
-      title: 'Kireçtaşı - Bakır Yüzey Tepkimesi',
+      title: 'Kireç Taşı - Bakır Yüzey Tepkimesi',
       canonical: 'A — Çökelme tepkimesi ve B — Asit–baz tepkimesi',
       typeCategories: ["ppt","acidbase"],
       pedagogicalNote: "Cu²⁺ katyonları karbonat yüzeyinde çözünmeyen bazik bakır karbonat çökeleği oluşturur (Çökelme) ve hidroliz sonucu hafif CO₂ gazı çıkar (Asit–Baz).",
@@ -605,7 +605,7 @@
       obs: ['precipitate', 'color', 'gas'],
       precipColor: '#0d9488',
       toColor: '#0f766e',
-      macroReactantsText: 'Mavi bakır çözeltisi ile beyaz katı kireçtaşı tozu bulunur.',
+      macroReactantsText: 'Mavi bakır çözeltisi ile beyaz katı kireç taşı tozu bulunur.',
       macroProductsText: 'Zamanla katı yüzeyinde mavi-yeşil bazik bakır karbonat tabakası oluşur ve hafif kabarcıklar görülür.',
     },
 
@@ -645,20 +645,20 @@
 
     // 25. AgNO3 + HCl
     'AgNO3|HCl': {
-      title: 'Gümüş Klorür Süt Beyazı Çökelmesi',
+      title: 'Gümüş Klorür Çökelmesi',
       canonical: 'A — Çökelme tepkimesi',
       typeCategories: ["ppt"],
-      pedagogicalNote: "Ag⁺ ve Cl⁻ iyonları anında birleşerek suda tamamen çözünmez süt beyazı AgCl katısını çöktürür.",
+      pedagogicalNote: "Ag⁺ ve Cl⁻ iyonları birleşerek suda çözünmeyen beyaz AgCl katısını çöktürür.",
       typeCategory: 'ppt',
-      eq: 'AgNO₃(suda) + HCl(suda) → AgCl(katı, süt beyazı)↓ + HNO₃(suda)',
+      eq: 'AgNO₃(suda) + HCl(suda) → AgCl(katı, beyaz)↓ + HNO₃(suda)',
       netIonic: 'Ag⁺(suda) + Cl⁻(suda) → AgCl(katı, beyaz)↓',
       spectators: 'H⁺(suda) ve NO₃⁻(suda)',
-      products: 'AgCl(katı, süt beyazı çökelti) + HNO₃(suda)',
+      products: 'AgCl(katı, beyaz çökelti) + HNO₃(suda)',
       mainProductSymbol: 'AgCl(k)',
       obs: ['precipitate'],
       precipColor: '#ffffff',
       macroReactantsText: 'Berrak renksiz gümüş nitrat ile berrak hidroklorik asit çözeltisi masada hazırdır.',
-      macroProductsText: 'Sıvılar karıştığında anında süt beyazı, opak ve çöken bir katı AgCl tortusu meydana gelir.',
+      macroProductsText: 'Sıvılar karıştığında beyaz, bulanık bir AgCl çökeltisi oluşur.',
     },
 
     // 26. Cu(NO3)2 + HCl
@@ -719,7 +719,7 @@
       title: 'Kalsiyum Klorür ile Gümüş Klorür Çökelmesi',
       canonical: 'A — Çökelme tepkimesi',
       typeCategories: ["ppt"],
-      pedagogicalNote: "Gümüş ve klorür iyonları temas ettiği anda süt beyazı AgCl katısı çökelir.",
+      pedagogicalNote: "Gümüş ve klorür iyonları birleşince beyaz AgCl katısı çökelir.",
       typeCategory: 'ppt',
       eq: '2AgNO₃(suda) + CaCl₂(suda) → 2AgCl(katı, beyaz)↓ + Ca(NO₃)₂(suda)',
       netIonic: 'Ag⁺(suda) + Cl⁻(suda) → AgCl(katı, beyaz)↓',
@@ -729,25 +729,25 @@
       obs: ['precipitate'],
       precipColor: '#ffffff',
       macroReactantsText: 'İki renksiz, şeffaf tuz çözeltisi deney için hazırlanmıştır.',
-      macroProductsText: 'Çözeltiler birleştiğinde derhal yoğun beyaz AgCl çökelmesi gerçekleşir.',
+      macroProductsText: 'Çözeltiler birleştiğinde beyaz AgCl çökeltisi oluşur.',
     },
 
     // 30. CaCl2 + Na2CO3
     'CaCl2|Na2CO3': {
-      title: 'Kalsiyum Karbonat (Tebeşir) Çökelmesi',
+      title: 'Kalsiyum Karbonat Çökelmesi',
       canonical: 'A — Çökelme tepkimesi',
       typeCategories: ["ppt"],
-      pedagogicalNote: "Ca²⁺ ve CO₃²⁻ iyonları kenetlenerek beyaz tebeşir (CaCO₃) katısı halinde çöker.",
+      pedagogicalNote: "Ca²⁺ ve CO₃²⁻ iyonları birleşerek beyaz CaCO₃ katısı halinde çöker.",
       typeCategory: 'ppt',
-      eq: 'CaCl₂(suda) + Na₂CO₃(katı) → CaCO₃(katı, beyaz tebeşir)↓ + 2NaCl(suda)',
+      eq: 'CaCl₂(suda) + Na₂CO₃(katı) → CaCO₃(katı, beyaz)↓ + 2NaCl(suda)',
       netIonic: 'Ca²⁺(suda) + CO₃²⁻(suda) → CaCO₃(katı, beyaz)↓',
       spectators: 'Na⁺(suda) ve Cl⁻(suda)',
-      products: 'CaCO₃(katı, beyaz tebeşir çökeltisi) + 2NaCl(suda)',
+      products: 'CaCO₃(katı, beyaz çökelti) + 2NaCl(suda)',
       mainProductSymbol: 'CaCO₃(k)',
       obs: ['precipitate'],
       precipColor: '#ffffff',
       macroReactantsText: 'Berrak kalsiyum klorür çözeltisi ile beyaz sodyum karbonat tozu hazır bekler.',
-      macroProductsText: 'Maddeler birleştiğinde anında beyaz tebeşir çökeltisi (CaCO₃) oluşur ve dipte birikir.',
+      macroProductsText: 'Maddeler birleştiğinde beyaz CaCO₃ çökeltisi oluşur ve dipte birikir.',
     },
 
     // 31. AgNO3 + NaOH
@@ -755,7 +755,7 @@
       title: 'Gümüş(I) Oksit Kahverengi-Siyah Çökelmesi',
       canonical: 'A — Çökelme tepkimesi ve B — Asit–baz tepkimesi',
       typeCategories: ["ppt","acidbase"],
-      pedagogicalNote: "Ag⁺ katyonları hidroksit ile anında kahverengi Ag₂O katısı halinde çöker (Çökelme); süreç bazik hidroksit transferi içerir (Asit–Baz).",
+      pedagogicalNote: "Ag⁺ katyonları hidroksit ile kahverengi Ag₂O katısı halinde çöker (Çökelme); süreç bazik hidroksit transferi içerir (Asit–Baz).",
       typeCategory: 'ppt',
       eq: '2AgNO₃(suda) + 2NaOH(suda) → Ag₂O(katı, kahverengi-siyah)↓ + 2NaNO₃(suda) + H₂O(sıvı)',
       netIonic: '2Ag⁺(suda) + 2OH⁻(suda) → Ag₂O(katı)↓ + H₂O(sıvı)',
@@ -766,26 +766,26 @@
       precipColor: '#451a03',
       toColor: '#78350f',
       macroReactantsText: 'İki renksiz, berrak sıvı deney için hazırlanmıştır.',
-      macroProductsText: 'Maddeler karıştırıldığında derhal koyu kahverengi/siyah renkli Ag₂O çökeltisi oluşur.',
+      macroProductsText: 'Maddeler karıştırıldığında koyu kahverengi/siyah renkli Ag₂O çökeltisi oluşur.',
     },
 
     // 32. Cu(NO3)2 + NaOH
     'Cu(NO3)2|NaOH': {
-      title: 'Bakır(II) Hidroksit Mavi Jel Çökelmesi',
+      title: 'Bakır(II) Hidroksit Çökelmesi',
       canonical: 'A — Çökelme tepkimesi ve B — Asit–baz tepkimesi',
       typeCategories: ["ppt","acidbase"],
-      pedagogicalNote: "Cu²⁺ katyonları kuvvetli bazdan gelen OH⁻ ile mavi jel Cu(OH)₂ katısını oluşturarak çöker (Çökelme); süreç baz-katyon etkileşimidir (Asit–Baz).",
+      pedagogicalNote: "Cu²⁺ katyonları kuvvetli bazdan gelen OH⁻ ile mavi Cu(OH)₂ katısını oluşturarak çöker (Çökelme); süreç baz-katyon etkileşimidir (Asit–Baz).",
       typeCategory: 'ppt',
-      eq: 'Cu(NO₃)₂(suda) + 2NaOH(suda) → Cu(OH)₂(katı, koyu mavi jel)↓ + 2NaNO₃(suda)',
+      eq: 'Cu(NO₃)₂(suda) + 2NaOH(suda) → Cu(OH)₂(katı, mavi)↓ + 2NaNO₃(suda)',
       netIonic: 'Cu²⁺(suda) + 2OH⁻(suda) → Cu(OH)₂(katı, mavi)↓',
       spectators: 'Na⁺(suda) ve NO₃⁻(suda)',
-      products: 'Cu(OH)₂(katı, koyu mavi jel çökelti) + 2NaNO₃(suda)',
+      products: 'Cu(OH)₂(katı, mavi çökelti) + 2NaNO₃(suda)',
       mainProductSymbol: 'Cu(OH)₂(k)',
       obs: ['precipitate', 'color'],
       precipColor: '#1d78e3',
       toColor: '#1e40af',
       macroReactantsText: 'Açık mavi renkli bakır(II) nitrat çözeltisi ile renksiz kostik bazı bulunur.',
-      macroProductsText: 'Maddeler birleştiğinde açık mavi berrak sıvı derhal jel kıvamında koyu mavi bir katı çökeltiye dönüşür.',
+      macroProductsText: 'Maddeler birleştiğinde açık mavi berrak sıvıda mavi renkli katı çökelti oluşur.',
     },
 
     // 33. AgNO3 + NH3
@@ -810,17 +810,17 @@
       title: 'Tetraaminbakır(II) Kompleks İyon Oluşumu',
       canonical: 'D — Kompleksleşme tepkimesi ve A — Çökelme tepkimesi',
       typeCategories: ["complex","ppt"],
-      pedagogicalNote: "Amonyak eklendiğinde önce açık mavi Cu(OH)₂ katısı çöker (Çökelme); amonyak ilavesiyle çökelti çözünerek koyu safir mavisi [Cu(NH₃)₄]²⁺ kompleksine dönüşür (Kompleksleşme).",
+      pedagogicalNote: "Amonyak eklendiğinde önce açık mavi Cu(OH)₂ katısı çöker (Çökelme); amonyak ilavesiyle çökelti çözünerek koyu mavi [Cu(NH₃)₄]²⁺ kompleksine dönüşür (Kompleksleşme).",
       typeCategory: 'complex',
-      eq: 'Cu(NO₃)₂(suda) + 4NH₃(suda) → [Cu(NH₃)₄](NO₃)₂(suda, derin safir)',
-      netIonic: 'Cu²⁺(suda) + 4NH₃(suda) → [Cu(NH₃)₄]²⁺(suda, safir)',
+      eq: 'Cu(NO₃)₂(suda) + 4NH₃(suda) → [Cu(NH₃)₄](NO₃)₂(suda, koyu mavi)',
+      netIonic: 'Cu²⁺(suda) + 4NH₃(suda) → [Cu(NH₃)₄]²⁺(suda, koyu mavi)',
       spectators: 'NO₃⁻(suda)',
-      products: '[Cu(NH₃)₄]²⁺ (koyu safir lacivert çözelti)',
+      products: '[Cu(NH₃)₄]²⁺ (koyu mavi çözelti)',
       mainProductSymbol: '[Cu(NH₃)₄]²⁺',
       obs: ['color'],
       toColor: '#0a1d63',
       macroReactantsText: 'Açık gök mavisi bakır çözeltisi ile renksiz amonyak çözeltisi masada bekler.',
-      macroProductsText: 'Amonyak eklendiği anda çözelti aniden büyüleyici bir koyu safir lacivert renge bürünür; hiçbir çökelti oluşmaz.',
+      macroProductsText: 'Amonyak eklendiğinde çözeltinin rengi koyu maviye döner; çökelti oluşmaz.',
     },
 
     // 35. AgNO3 + Na2CO3
@@ -839,7 +839,7 @@
       precipColor: '#fef08a',
       toColor: '#fef9c3',
       macroReactantsText: 'Renksiz gümüş çözeltisi ile katı beyaz sodyum karbonat tozu hazırlanmıştır.',
-      macroProductsText: 'Maddeler birleştiğinde anında soluk sarı-krem renkli bir Ag₂CO₃ çökeltisi oluşur.',
+      macroProductsText: 'Maddeler birleştiğinde soluk sarı-krem renkli bir Ag₂CO₃ çökeltisi oluşur.',
     },
 
     // 36. Cu(NO3)2 + Na2CO3
@@ -858,7 +858,7 @@
       precipColor: '#0d9488',
       toColor: '#0f766e',
       macroReactantsText: 'Berrak mavi bakır(II) nitrat çözeltisi ile beyaz sodyum karbonat tozu masadadır.',
-      macroProductsText: 'Karışım anında mavi-yeşil renkli katı çökelti oluşturur ve hafif CO₂ gaz kabarcıkları açığa çıkar.',
+      macroProductsText: 'Karışımda mavi-yeşil renkli katı çökelti oluşur ve az miktarda gaz kabarcığı gözlenir.',
     }
   };
 
@@ -882,7 +882,7 @@
         products: 'Cu(OH)₂(katı, açık mavi) + NH₄⁺(suda); artan Cu²⁺(suda)',
         mainProductSymbol: 'Cu(OH)₂',
         obs: ['precipitate'], precipColor: '#8fcdea', toColor: null,
-        macroProductsText: 'Amonyak eklendikçe açık mavi, jel kıvamlı Cu(OH)₂ çökeltisi oluşur. NH₃ yetersiz olduğu için çökelti çözünmez ve koyu mavi renk oluşmaz; üstteki çözelti artan Cu²⁺ nedeniyle soluk mavi kalır.',
+        macroProductsText: 'Amonyak eklendikçe açık mavi Cu(OH)₂ çökeltisi oluşur. NH₃ yetersiz olduğu için çökelti çözünmez ve koyu mavi renk oluşmaz; üstteki çözelti artan Cu²⁺ nedeniyle soluk mavi kalır.',
         scenarioExtra: 'Sınırlı NH₃ koşulu: iki çözelti de 50 mL × 0,10 M (Cu²⁺ : NH₃ = 1 : 1).'
       },
       excess: {

@@ -150,6 +150,16 @@
       (reviewOnly ? '' : '<div class="comparison-reflection"><label class="observation-label" for="observationReflection">' + window.MebiSVG.icon('helpCircle') + 'Tahminimde Ne Değişti? <span>(İsteğe bağlı)</span></label><textarea id="observationReflection" class="observation-textarea" rows="3" maxlength="400" data-observation-control="reflection" placeholder="Hangi tahmininle gözlemin farklıydı? Hangi bulguya dayandın?">' + esc(o.reflection) + '</textarea>' +
       '<p class="observation-saved" id="observationReflectionStatus" role="status">' + (o.reflectionSaved ? 'Karşılaştırma notun kaydedildi.' : '') + '</p></div>') + '</div></div>';
   }
+  var notePlaceholder = 'Yalnızca gördüğünü yaz (renk, katı, kabarcık, sıcaklık). Nedenini Açıkla adımında yazacaksın.';
+  var noteHelp = 'Gördüğün bulguyu kendi cümlenle yaz.';
+  // Gentle, non-blocking: formulas, ions or causal phrases belong to the explanation step.
+  function interpretationWarning(note) {
+    var text = String(note || '');
+    if (!text.trim()) return '';
+    var formula = /\b(?:[A-Z][a-z]?\d*){2,}\b|[A-Z][a-z]?\d*[+\-⁺⁻](?=\s|$|[.,;)])|[₀-₉⁺⁻]|\biyon/.test(text);
+    var interpretation = /çünkü|nedeniyle|yüzünden|bu yüzden|tepkime(?:si)? (?:oldu|gerçekleşti)|oluştu çünkü|kimyasal değişim|fiziksel değişim|tanecik|molekül/i.test(text);
+    return formula || interpretation ? 'Bu notta yorum veya formül var gibi görünüyor. Gözlem notunda yalnızca gördüklerini yaz; nedenini Açıkla adımında anlatacaksın.' : '';
+  }
   function formHTML(state) {
     var o = get(state);
     var errRows = (o.errors && o.errors.rows) || {};
@@ -159,13 +169,13 @@
       return '<tr class="observation-row' + (rowError ? ' has-error' : '') + '"><th scope="row">' + item.label + '</th>' + choices.map(function(choice) {
         return '<td class="observation-options"><button type="button" class="learning-mark" data-action="setObservationChoice" data-arg="' + item.key + ':' + choice.value + '" data-observation-control="' + item.key + '-' + choice.value + '" aria-label="' + item.label + ': ' + choice.label + '" title="' + choice.label + '" aria-pressed="' + (o.answers[item.key] === choice.value) + '"><span class="learning-tick" aria-hidden="true">' + window.MebiSVG.icon('check') + '</span></button></td>';
       }).join('') + '</tr>';
-    }).join('') + '</tbody></table></div><div class="observation-notes">' + temperatureHTML(state) + '<label class="observation-label" for="observationNote">Gözlem Notum</label><textarea class="observation-textarea' + (errNote ? ' has-error' : '') + '" id="observationNote" data-observation-control="note" rows="4" maxlength="400" placeholder="Karışımın görünüşünde, sıcaklığında veya kabarcıklarda ne gözledin?">' + esc(o.note) + '</textarea>' +
-      '<div class="observation-note-meta"><span>Gördüğün bulguyu kendi cümlenle yaz.</span><span id="observationNoteCount">' + o.note.length + ' / 400</span></div></div></div>';
+    }).join('') + '</tbody></table></div><div class="observation-notes">' + temperatureHTML(state) + '<label class="observation-label" for="observationNote">Gözlem Notum</label><textarea class="observation-textarea' + (errNote ? ' has-error' : '') + '" id="observationNote" data-observation-control="note" rows="4" maxlength="400" placeholder="' + esc(notePlaceholder) + '" aria-describedby="observationNoteHint">' + esc(o.note) + '</textarea>' +
+      '<div class="observation-note-meta"><span id="observationNoteHint" class="' + (interpretationWarning(o.note) ? 'is-warning' : '') + '" role="status" aria-live="polite">' + esc(interpretationWarning(o.note) || noteHelp) + '</span><span id="observationNoteCount">' + o.note.length + ' / 400</span></div></div></div>';
   }
   function pairHTML(state) {
     return '<div class="prediction-pair" aria-label="Deneyde karıştırılan maddeler">' + [state.selectedSlot1,state.selectedSlot2].map(function(id, index) {
       var reagent = window.MebiData.getReagent(id), kind = reagent.solid ? 'powder' : reagent.id === 'Cu(NO3)2' ? 'blue' : 'clear';
-      return (index ? '<span aria-hidden="true">+</span>' : '') + '<div class="prediction-material"><span class="prediction-material-image is-' + kind + '"><img src="image/reagents/' + kind + '.webp?v=0be9f794c76e" width="640" height="440" alt=""></span><span><strong>' + esc(reagent.f) + '</strong><small>' + esc(reagent.name) + ' · ' + (reagent.solid ? 'katı toz · ' + window.MebiExperiment.initialAmount(reagent).solidGrams.toLocaleString('tr-TR',{minimumFractionDigits:3,maximumFractionDigits:3}) + ' g' : 'suda · ' + window.MebiExperiment.defaults.solutionMl + ' mL') + '</small></span></div>';
+      return (index ? '<span aria-hidden="true">+</span>' : '') + '<div class="prediction-material"><span class="prediction-material-image is-' + kind + '"><img src="image/reagents/' + kind + '.webp?v=e805376f4d2a" width="640" height="440" alt=""></span><span><strong>' + esc(reagent.f) + '</strong><small>' + esc(reagent.name) + ' · ' + (reagent.solid ? 'katı toz · ' + window.MebiExperiment.initialAmount(reagent).solidGrams.toLocaleString('tr-TR',{minimumFractionDigits:3,maximumFractionDigits:3}) + ' g' : 'suda · ' + window.MebiExperiment.defaults.solutionMl + ' mL') + '</small></span></div>';
     }).join('') + '</div>';
   }
   function deskHTML(state) {
@@ -211,7 +221,7 @@
 
     return '<section class="prediction-card observation-card' + (comparing ? ' is-comparing' : '') + (o.record ? ' is-recorded' : '') + '" id="observationCard" aria-labelledby="observationTitle"><header class="learning-card-header"><div class="learning-header-copy"><div class="prediction-heading arena-stage-heading"><span class="prediction-eyebrow">' + window.MebiSVG.icon('beakerIc') + ' 3. Deney</span><h1 id="observationTitle">' + (comparing ? 'Tahminim ve Gözlemim' : 'Gözlemini Kaydet') + '</h1></div><p class="prediction-intro">' + (comparing ? 'İlk tahminin ile kendi gözlem kaydını karşılaştır.' : 'Karıştırma sonrası gördüklerini işaretle ve kısa bir not ekle.') + '</p></div>' + pairHTML(state) + '</header>' +
       '<div id="observationPanel" class="prediction-content" role="region" aria-labelledby="observationTitle">' + (comparing ? comparisonHTML(state) : formHTML(state)) + '</div>' +
-      '<p class="observation-message' + (o.message === 'Gözlem kaydedildi.' ? ' is-success' : '') + '" id="observationMessage" role="alert">' + (comparing ? '' : esc(o.message)) + '</p>' +
+      '<p class="observation-message" id="observationMessage" role="alert">' + (comparing ? '' : esc(o.message)) + '</p>' +
       '<footer class="prediction-footer observation-footer">' + leftActions + centerInfo + rightActions + '</footer></section>';
   }
   function wireInputs(state) {
@@ -221,6 +231,8 @@
         note.classList.remove('has-error');
         var cnt = document.getElementById('observationNoteCount');
         if (cnt) cnt.textContent = get(state).note.length + ' / 400';
+        var hint = document.getElementById('observationNoteHint'), warning = interpretationWarning(get(state).note);
+        if (hint) { hint.textContent = warning || noteHelp; hint.classList.toggle('is-warning', !!warning); }
         var msg = document.getElementById('observationMessage');
         if (msg) msg.textContent = '';
       }

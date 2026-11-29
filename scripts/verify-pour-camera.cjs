@@ -53,22 +53,23 @@ const near = (a, b, tol) => a.every((v, i) => Math.abs(v - b[i]) <= tol);
     const manual = await cam();
     if (!near(auto.position, manual.position, 0.01) || !near(auto.target, manual.target, 0.01)) problems.push('after the pour the camera is not the "Beherleri Merkeze Al" framing');
 
-    // Observation card: wide on desktop, may cover the emptied beaker but not the first one.
+    // Observation card: opens centred over the lab like the prediction card; the live data card is hidden.
     await page.waitForFunction(() => TepkimeArenasi.state.labStep === 'observed', null, { timeout: 15000 });
     await dispatch('openObservationCard');
     await page.waitForTimeout(1500);
     const card = await page.evaluate(() => {
-      const c = document.querySelector('#app .observation-card.is-side'); if (!c) return null;
-      const r = c.getBoundingClientRect(), f = LabScene.getCameraFraming();
-      return { width: Math.round(r.width), left: Math.round(r.left), firstRight: Math.round(f.beakers[0].right), firstLeft: Math.round(f.beakers[0].left), secondLeft: Math.round(f.beakers[1].left) };
+      const c = document.querySelector('#app #observationCard:not(.is-collapsed)'); if (!c) return null;
+      const r = c.getBoundingClientRect(), live = document.querySelector('.experiment-live-data');
+      const liveShown = !!live && getComputedStyle(live).display !== 'none' && getComputedStyle(live).visibility !== 'hidden' && live.getBoundingClientRect().width > 0;
+      return { side: c.classList.contains('is-side'), width: Math.round(r.width), centre: Math.round(r.left + r.width / 2 - innerWidth / 2), liveShown };
     });
     await page.screenshot({ path: path.join(output, 'observation-card.png') });
     console.log(JSON.stringify({ during: during.view, card }));
-    if (!card) problems.push('side observation card did not open');
+    if (!card) problems.push('observation card did not open');
     else {
-      if (card.width <= 470) problems.push('observation card is not wider on desktop: ' + card.width);
-      if (card.left < card.firstRight) problems.push('observation card covers the first beaker');
-      if (card.firstLeft < 0) problems.push('first beaker is out of view');
+      if (card.side) problems.push('observation card still docks at the side');
+      if (Math.abs(card.centre) > 40) problems.push('observation card is not centred: ' + card.centre);
+      if (card.liveShown) problems.push('live data card stays visible behind the observation card');
     }
     if (errors.length) problems.push('page errors: ' + errors.join(' | '));
   } finally { await browser.close(); server.close(); }

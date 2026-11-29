@@ -68,9 +68,27 @@
 .reagent-card-visual img { display:block; position:absolute; width:200%; height:100%; object-fit:contain; inset:0 auto 0 -50%; transform:scale(.84); }
 .reagent-card-caption { display:flex; flex-direction:column; justify-content:center; gap:5px; min-width:0; padding:12px; box-sizing:border-box; }
 .reagent-card-caption strong { color:#1c1917 !important; font-size:17px; line-height:1.35; font-weight:400; white-space:nowrap; }
-.reagent-card-caption > span:not(.reagent-card-selection) { color:#6b635b !important; font-size:11px; line-height:1.4; }
-.reagent-card-caption small { display:block; color:#78716c !important; font-size:10px; line-height:1.4; }
-.reagent-card-selection { align-self:flex-start; padding:2px 7px; border-radius:999px; color:white; background:#0284c7 !important; font-size:9px; line-height:1.4; font-weight:800; }
+.reagent-card-caption > span:not(.reagent-card-tags) { color:#6b635b !important; font-size:11px; line-height:1.4; }
+/* Selection order sits on the beaker tile; category and state read as colored tags. */
+.reagent-card-slot {
+  position:absolute; z-index:1; top:6px; left:6px; display:grid; place-items:center;
+  width:22px; height:22px; border-radius:50%; color:#fff; background:#2563eb;
+  font-size:12px; font-weight:800; line-height:1; box-shadow:0 0 0 2px rgba(255,255,255,.9),0 2px 6px rgba(15,23,42,.3);
+}
+.reagent-card-tags { display:flex; gap:4px; min-width:0; overflow:hidden; margin-top:2px; }
+.reagent-chip {
+  display:inline-flex; align-items:center; gap:4px; flex:none; padding:2px 7px; border-radius:999px;
+  font-size:10px; font-weight:700; line-height:1.35; white-space:nowrap;
+}
+.reagent-chip.is-acid,.reagent-chip.is-base,.reagent-chip.is-salt { background:var(--tag-bg); color:var(--tag-fg); }
+.reagent-chip.is-acid:before,.reagent-chip.is-base:before,.reagent-chip.is-salt:before { content:""; width:6px; height:6px; border-radius:50%; background:currentColor; }
+.reagent-chip.is-acid,.gallery-filter-dot.is-acid { --tag-bg:#fef2f2; --tag-fg:#dc2626; }
+.reagent-chip.is-base,.gallery-filter-dot.is-base { --tag-bg:#f5f3ff; --tag-fg:#7c3aed; }
+.reagent-chip.is-salt,.gallery-filter-dot.is-salt { --tag-bg:#f0fdfa; --tag-fg:#0d9488; }
+.reagent-chip.is-state { background:#efebe4; color:#6b635b; font-weight:600; }
+.gallery-filters button { display:inline-flex; align-items:center; gap:6px; }
+.gallery-filter-dot { width:7px; height:7px; border-radius:50%; background:var(--tag-fg); flex:none; }
+.gallery-filters button[aria-pressed="true"] .gallery-filter-dot { box-shadow:0 0 0 1.5px #fff; }
 .reagent-gallery-footer {
   display:flex; flex:none; align-items:center; gap:10px;
   margin:10px -14px -14px -14px; padding:12px 18px !important;
@@ -127,7 +145,8 @@
   .reagent-card-visual { flex-basis:80px; }
   .reagent-card-caption { padding:7px; }
   .reagent-card-caption strong { font-size:14px; }
-  .reagent-card-caption > span:not(.reagent-card-selection) { font-size:10px; }
+  .reagent-card-caption > span:not(.reagent-card-tags) { font-size:10px; }
+  .reagent-chip { padding:1px 6px; font-size:9px; }
   .gallery-actions { gap:5px; }
   .gallery-actions button { padding:7px 10px; font-size:9px; }
   .gallery-selected-slot { min-width:75px; padding:5px 8px; }
@@ -142,7 +161,6 @@
   .reagent-card-visual img { object-fit:contain; }
   .reagent-card-caption { flex:1; padding:5px 7px; gap:2px; }
   .reagent-card-caption strong { font-size:14px; }
-  .reagent-card-selection { position:absolute; top:7px; right:7px; }
   .gallery-selected-slot { min-width:0; }
   .gallery-selected-slot:not(.is-filled) > span { display:none; }
 }

@@ -3,9 +3,26 @@
   'use strict';
   var KEY = 'tepkime_arenasi_explanations_v1';
   var writingPrompt='“... gözledim. Bunun, taneciklerin ... değişimiyle ilişkili olduğunu düşünüyorum; çünkü ... .” Gözlemini ve bu gözlemin nedenine ilişkin düşünceni birlikte yaz.';
-  var changeTypes = [['chemical','Kimyasal değişim','Yeni madde oluştuğunu düşünüyorum.'],['physical','Fiziksel değişim','Yeni madde oluşmadığını düşünüyorum.']];
+  var unsurePrompt='Kararını vermek için hangi gözlemi yeniden incelemen gerekiyor? Neden emin değilsin?';
+  var changeTypes = [['chemical','Kimyasal değişim','Yeni madde oluştuğunu düşünüyorum.'],['physical','Fiziksel değişim','Yeni madde oluşmadığını düşünüyorum.'],['unsure','Henüz karar veremedim','Gözlemimi yeniden incelemem gerekiyor.']];
   function isNonReaction(state) { return !!(window.MebiNonReaction && window.MebiNonReaction.scenario(state)); }
-  function hasDecision(draft,state) { return changeTypes.some(function(item){return item[0]===draft.changeType;}) || (draft.changeType==='unsure' && isNonReaction(state)); }
+  function hasDecision(draft) { return changeTypes.some(function(item){return item[0]===draft.changeType;}); }
+  // Observable signs that point to a new substance (temperature alone is not decisive).
+  var chemicalSigns=['gas','precipitate','color'];
+  var signWords={gas:/gaz|kabarc|köpür|fokur/i,precipitate:/çökel|katı|bulan|tortu|dibe/i,color:/renk|mavi|yeşil|sarı|kırmızı|beyaz|siyah|turuncu|mor|kahverengi|berrak|saydam|bulanık/i,temp:/sıcakl|ısın|soğu|°|derece|ılı/i};
+  var particleWords=/tanecik|iyon|atom|molekül|bağ|madde|katyon|anyon|elektron|[A-Z][a-z]?\d*[+\-⁺⁻]|[A-Z][a-z]?[₀-₉\d]|H2O|su\b|suyun/;
+  // Content feedback; never blocks saving.
+  function hints(state,text) {
+    var answers=state.observation.record.answers||{}, out=[], change=get(state).changeType;
+    var seen=chemicalSigns.filter(function(k){return answers[k]==='yes';});
+    if(change==='physical'&&seen.length)out.push('Fiziksel değişim seçtin ama '+seen.map(function(k){return signName(k);}).join(', ')+' gözlemledin. Bu gözlem kararınla nasıl uyuşuyor?');
+    if(change==='chemical'&&!seen.length&&answers.tempRise!=='yes'&&answers.tempFall!=='yes')out.push('Kimyasal değişim seçtin ama gaz, çökelti, renk ya da sıcaklık değişimi işaretlemedin. Kararını hangi kanıta dayandırıyorsun?');
+    if(change==='unsure')return out;
+    if(!Object.keys(signWords).some(function(k){return signWords[k].test(text);}))out.push('Açıklamanı hangi gözlemine dayandırıyorsun?');
+    if(!particleWords.test(text))out.push('Hangi taneciklerin değiştiğini de yaz.');
+    return out;
+  }
+  function signName(key){return {gas:'gaz çıkışı',precipitate:'çökelti oluşumu',color:'renk değişimi'}[key]||key;}
   function esc(value) { return String(value == null ? '' : value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function eligible(state) { return !!(state.predictionRecord && state.observation && state.observation.record && state.poured && state.labStep === 'observed'); }
   function entries() { var data = JSON.parse(window.localStorage.getItem(KEY) || '{}'); return data && typeof data === 'object' && !Array.isArray(data) ? data : {}; }
@@ -62,12 +79,20 @@
   }
   function status(state) {
     var draft=get(state), el=document.getElementById('explanationStatus'), nonReaction=isNonReaction(state);
+    // Live, non-blocking evidence feedback once the student has written a sentence.
+    var text=nonReaction?'':plain(draft.html);
+    draft.info=false;
+    if (!nonReaction && !draft.error && !draft.storageError && hasDecision(draft) && text.length>=20) {
+      var found=hints(state,text);
+      if (found.length) { draft.info=true; draft.message=found.join(' '); }
+      else if (!draft.error) draft.message='';
+    }
     if (el) {
       el.setAttribute('role',draft.error?'alert':'status');
       el.setAttribute('aria-live',draft.error?'assertive':'polite');
       el.textContent=nonReaction ? '' : draft.storageError ? 'Bu oturumda korunuyor; tarayıcıya kaydedilemedi.' : (draft.message && draft.message.indexOf('Açıklaman kaydedildi') < 0 ? draft.message : '');
     }
-    var feedback=document.getElementById('explanationFeedback');if(feedback)feedback.classList.toggle('is-error',!nonReaction&&!!draft.error);
+    var feedback=document.getElementById('explanationFeedback');if(feedback){feedback.classList.toggle('is-error',!nonReaction&&!!draft.error);feedback.classList.toggle('is-info',!nonReaction&&!draft.error&&!!draft.info&&!draft.storageError);}
     var attempted=nonReaction ? !!draft.validationAttempted : !!draft.error;
     var group=document.getElementById('explanationDecisionGroup');if(group){var invalid=attempted&&!hasDecision(draft,state);group.classList.toggle('is-invalid',invalid);group.setAttribute('aria-invalid',String(invalid));}
     if(nonReaction){var editor=document.getElementById('explanationEditor');if(editor){var empty=attempted&&!plain(draft.html);editor.classList.toggle('is-invalid',empty);editor.setAttribute('aria-invalid',String(empty));}}
@@ -76,8 +101,9 @@
     if (!eligible(state)) return false;
     var draft=get(state);draft.error=true;
     if(isNonReaction(state))draft.validationAttempted=true;
-    if (!hasDecision(draft,state)) draft.message=isNonReaction(state)?'Yeni madde oluşumuna ilişkin yorumunu veya henüz karar veremediğini seç.':'Değişime ilişkin ilk yorumunu seç (Kimyasal veya Fiziksel değişim).';
-    else if (!plain(draft.html)) draft.message='Taneciklerin değişimini ve gözleminle ilişkisini kendi cümlelerinle açıkla.';
+    var text=plain(draft.html);
+    if (!hasDecision(draft,state)) draft.message=isNonReaction(state)?'Yeni madde oluşumuna ilişkin yorumunu veya henüz karar veremediğini seç.':'Değişime ilişkin ilk yorumunu seç (Kimyasal değişim, Fiziksel değişim veya Henüz karar veremedim).';
+    else if (!text) draft.message=draft.changeType==='unsure'?'Neden emin olmadığını ve hangi gözlemi yeniden inceleyeceğini yaz.':'Taneciklerin değişimini ve gözleminle ilişkisini kendi cümlelerinle açıkla.';
     else {
       var record={html:cleanHTML(draft.html),evidence:draft.evidence.slice(),changeType:draft.changeType,createdAt:new Date().toISOString(),visits:draft.visits};
       var last=draft.revisions[draft.revisions.length-1];
@@ -87,9 +113,18 @@
     status(state);return false;
   }
   function decide(state,value) {
-    if (!eligible(state) || !(changeTypes.some(function(item){return item[0]===value;}) || (value==='unsure' && isNonReaction(state)))) return;
+    if (!eligible(state) || !changeTypes.some(function(item){return item[0]===value;})) return;
     var draft=get(state);draft.changeType=value;
-    draft.message='';draft.error=false;persist(state);
+    draft.message='';draft.error=false;draft.info=false;persist(state);
+    paintDecision(draft);
+  }
+  function promptFor(draft){return draft.changeType==='unsure'?unsurePrompt:writingPrompt;}
+  // Unsure changes the writing prompt and highlights "Deneyi Tekrar Gözle" without re-rendering the editor.
+  function paintDecision(draft) {
+    if (typeof document==='undefined' || !document.getElementById('explanationCard')) return;
+    document.querySelectorAll('.explanation-change-option').forEach(function(label){var input=label.querySelector('input');label.classList.toggle('is-selected',!!input&&input.value===draft.changeType);});
+    var editor=document.getElementById('explanationEditor');if(editor){editor.dataset.placeholder=promptFor(draft);editor.setAttribute('aria-placeholder',promptFor(draft));}
+    var replay=document.querySelector('.explanation-replay-link');if(replay)replay.classList.toggle('is-emphasized',draft.changeType==='unsure');
   }
   function changeIconSVG(type) {
     if (type === 'chemical') {
@@ -111,7 +146,7 @@
   function evidenceHTML(state) {
     var draft=get(state);
     var actionButtons = '<div class="explanation-decision-actions">' +
-      '<button type="button" class="explanation-writing-btn explanation-replay-link" data-action="reviewExplanationExperiment">' +
+      '<button type="button" class="explanation-writing-btn explanation-replay-link'+(draft.changeType==='unsure'?' is-emphasized':'')+'" data-action="reviewExplanationExperiment">' +
         window.MebiSVG.icon('eye') + '<span>Deneyi Tekrar Gözle</span>' +
       '</button>' +
       '<button type="button" class="explanation-writing-btn explanation-prediction-trigger" data-action="openPredictionDialog">' +
@@ -124,7 +159,7 @@
 
     var decision='<fieldset class="explanation-decision is-horizontal" id="explanationDecisionGroup" aria-describedby="explanationStatus">' +
       '<legend><span class="explanation-legend-icon" aria-hidden="true">' + window.MebiSVG.icon('atom') + '</span>Bu değişim kimyasal mı, fiziksel mi?</legend>' +
-      '<div class="explanation-change-options is-horizontal">' + changeTypes.map(function(item){
+      '<div class="explanation-change-options is-horizontal is-three">' + changeTypes.map(function(item){
         var isChecked = draft.changeType === item[0];
         return '<label class="explanation-change-option is-horizontal' + (isChecked ? ' is-selected' : '') + '">' +
           '<input type="radio" name="explanationChangeType" data-explanation-change value="'+item[0]+'"'+(isChecked ? ' checked' : '')+'>' +
@@ -142,12 +177,12 @@
     return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7 9 11M13 7 4 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><text x="16" y="'+(kind==='subscript'?'22':'9')+'" fill="currentColor" font-size="9" font-family="inherit" font-weight="550">2</text></svg>';
   }
   function writingHTML(state) {
-    var draft=get(state), record=state.observation.record;
+    var draft=get(state), prompt=promptFor(draft);
     return '<section class="explanation-writing" aria-labelledby="explanationWritingTitle">' +
       '<div class="explanation-writing-header">' +
-        '<h2 id="explanationWritingTitle">Açıklamam</h2>' +
+        '<h2 id="explanationWritingTitle">2. Kanıta dayalı açıklamam</h2>' +
       '</div>' +
-      '<div id="explanationEditor" class="explanation-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="explanationWritingTitle" aria-describedby="explanationEditorHelp" data-placeholder="'+esc(writingPrompt)+'" aria-placeholder="'+esc(writingPrompt)+'" data-empty="'+!plain(draft.html)+'" spellcheck="false">'+cleanHTML(draft.html)+'</div>' +
+      '<div id="explanationEditor" class="explanation-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="explanationWritingTitle" aria-describedby="explanationEditorHelp" data-placeholder="'+esc(prompt)+'" aria-placeholder="'+esc(prompt)+'" data-empty="'+!plain(draft.html)+'" spellcheck="false">'+cleanHTML(draft.html)+'</div>' +
       '<div class="explanation-writing-tools" role="group" aria-label="Kimyasal yazım araçları">' +
         '<div class="explanation-format-buttons">' +
           [['subscript','Alt simge','Ctrl+='],['superscript','Üst simge','Ctrl+Shift+='],['normal','Normal yazı','Ctrl+Boşluk']].map(function(item){return '<button type="button" data-explanation-format="'+item[0]+'" aria-label="'+item[1]+'" aria-pressed="'+(item[0]==='normal')+'" title="'+item[1]+' ('+item[2]+')">'+formatIcon(item[0])+'</button>';}).join('') +
@@ -157,6 +192,15 @@
           '<span class="explanation-format-hint" id="explanationEditorHelp">(Seçili metni biçimlendir veya simgeyi açıp yazmaya devam et.)</span>' +
         '</span>' +
       '</div>' +
+    '</section>';
+  }
+  // Read-only copy of the student's own observation record, the evidence for the explanation.
+  function observationRecordHTML(state) {
+    // Only the student's written note; the ticked signs are not repeated here.
+    var record=state.observation.record;
+    return '<section class="explanation-observation-record" aria-labelledby="explanationRecordTitle">' +
+      '<h2 id="explanationRecordTitle">'+window.MebiSVG.icon('eye')+'1. Gözlem kaydım</h2>' +
+      '<blockquote class="explanation-record-note">'+esc(record.note)+'</blockquote>' +
     '</section>';
   }
   function render(state) {
@@ -176,7 +220,7 @@
       '<div class="prediction-content explanation-content">' +
         '<section class="explanation-combined">' +
           evidenceHTML(state) +
-          writingHTML(state) +
+          '<div class="explanation-evidence-pair">' + observationRecordHTML(state) + writingHTML(state) + '</div>' +
         '</section>' +
       '</div>' +
       '<footer class="prediction-footer explanation-footer">' +
@@ -213,7 +257,7 @@
         var label=document.getElementById('explanationFormatState');if(label)label.textContent=sub?'Alt simge açık':sup?'Üst simge açık':'Normal yazı';
       }
       function remember(){var selection=window.getSelection();if(inside(selection)){range=selection.getRangeAt(0).cloneRange();paintFormat();}}
-      function update(){editor.dataset.empty=String(!plain(editor.innerHTML));draft.html=cleanHTML(editor.innerHTML);draft.message='';draft.error=false;persist(state);status(state);remember();}
+      function update(){editor.dataset.empty=String(!plain(editor.innerHTML));draft.html=cleanHTML(editor.innerHTML);draft.message='';draft.error=false;draft.info=false;persist(state);status(state);remember();}
       function restore(){
         editor.focus({preventScroll:true});var selection=window.getSelection();
         if(!range || !editor.contains(range.commonAncestorContainer)){range=document.createRange();range.selectNodeContents(editor);range.collapse(false);}

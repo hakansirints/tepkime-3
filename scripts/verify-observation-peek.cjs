@@ -61,9 +61,9 @@ assert(classes.has('is-attention-pulse'),'Glow once the mixture rests');assert.e
 advance(60000);assert(api.isCollapsed());api.wire(s);assert(!classes.has('is-attention-pulse'),'Glow is short-lived');
 // The wording never reveals the reaction type.
 assert(!/Tepkime/.test(chip.innerHTML));
-// 4. Opening on a wide screen docks the card at the side and keeps the live data card.
+// 4. Wide screens open the card centred too (no side panel, no live data dock), like the prediction card.
 clickPeek();assert.equal(stopped,1,'One click must not bubble into the app reopen action');
-assert(!api.isCollapsed());assert(classes.has('is-side'));assert(api.isSide());assert(dock,'Live data card stays beside the side panel');
+assert(!api.isCollapsed());assert(!classes.has('is-side'));assert(!api.isSide());assert(!dock,'Live data card is hidden behind the opened card');
 assert(!chip,'Status chip belongs to the strip only');assert(refreshes>0);
 content.scrollTop=27;clickPeek();assert(api.isCollapsed());assert(!classes.has('is-side'));assert(dock);
 content.scrollTop=0;clickPeek();assert.equal(content.scrollTop,27,'Scroll restored on reopening');clickPeek();
@@ -75,4 +75,4 @@ settled=false;s.observation.attemptId='second';button=null;api.wire(s);assert(ap
 s.screen='pool';api.wire(s);assert.equal(timers.size,0);
 // 7. Without a 3D scene the mixture counts as resting at once.
 s.screen='lab';s.observation.attemptId='third';c.LabScene.available=false;button=null;api.wire(s);assert.equal(chip.phase,'ready');
-console.log(JSON.stringify({passed:true,checks:['never auto-opens','running → slow → ready status','glow only after the mixture rests and briefly','neutral wording','click handled once','side panel on wide screens keeps the live data card','scroll restored','full card on narrow screens','new attempt restarts status','no 3D scene counts as resting']}));
+console.log(JSON.stringify({passed:true,checks:['never auto-opens','running → slow → ready status','glow only after the mixture rests and briefly','neutral wording','click handled once','centred card on wide screens hides the live data card','scroll restored','full card on narrow screens','new attempt restarts status','no 3D scene counts as resting']}));

@@ -179,7 +179,7 @@ reaction('H2O2','NaOH',{H2O2:1,OH:1},[['HO2',1,aq],['H2O',1,aq]],{fraction:.75,e
 reaction('H2O2','AgNO3',{H2O2:1,Ag:2,H2O:2},[['AgMetal',2,solid],['H3O',2,aq],['O2',1,gas]]);
 reaction('KI','Pb(NO3)2',{Pb:1,I:2},[['PbI2',1,solid]]);
 reaction('KI','AgNO3',{Ag:1,I:1},[['AgI',1,solid]]);
-reaction('KI','Cu(NO3)2',{Cu:2,I:4},[['CuI',2,solid],['I2',1,aq]],{condition:'Bakır(II)-iyodür redoks tepkimesinde Cu²⁺ iyonları Cu⁺ katyonuna indirgenir; çöken beyaz-krem CuI katısında bakırın yükseltgenme basamağı +1\'dir (Cu⁺ : I⁻ = 1:1).'});
+reaction('KI','Cu(NO3)2',{Cu:2,I:4},[['CuI',2,solid],['I2',1,aq]],{condition:'Bakır(II)-iyodür yükseltgenme–indirgenme tepkimesinde Cu²⁺ iyonları Cu⁺ katyonuna indirgenir; çöken beyaz-krem CuI katısında bakırın yükseltgenme basamağı +1\'dir (Cu⁺ : I⁻ = 1:1).'});
 reaction('Pb(NO3)2','HCl',{Pb:1,Cl:2},[['PbCl2',1,solid]],{fraction:.65});
 reaction('Pb(NO3)2','CaCl2',{Pb:1,Cl:2},[['PbCl2',1,solid]],{fraction:.65});
 reaction('Pb(NO3)2','NaOH',{Pb:1,OH:2},[['Pb(OH)2',1,solid]]);
@@ -199,13 +199,13 @@ reaction('CaCl2','Na2CO3',{Ca:1,CO3:1},[['CaCO3',1,solid]]);
 reaction('NaOH','AgNO3',{Ag:2,OH:2},[['Ag2O',1,solid],['H2O',1,aq]]);
 reaction('NaOH','Cu(NO3)2',{Cu:1,OH:2},[['Cu(OH)2',1,solid]]);
 reaction('NH3','AgNO3',{Ag:1,NH3:2},[['AgNH3',1,aq]],{equilibrium:true});
-reaction('NH3','Cu(NO3)2',{Cu:1,NH3:4,H2O:2},[['CuNH3',1,aq]],{equilibrium:true,condition:'Fazla NH₃ varlığında [Cu(NH₃)₄(H₂O)₂]²⁺ kompleksi oluşur (az NH₃ ortamında geçici Cu(OH)₂ çökeleği oluşabilir). Lise düzeyinde [Cu(NH₃)₄]²⁺ şeklinde kısaltılır; 3B gerçek yapıda Cu²⁺ çevresinde 4 ekvatoryal NH₃ ve 2 eksenel H₂O içeren uzamış oktahedral geometri sergilenir.'});
+reaction('NH3','Cu(NO3)2',{Cu:1,NH3:4,H2O:2},[['CuNH3',1,aq]],{equilibrium:true,condition:'Fazla NH₃ varlığında [Cu(NH₃)₄(H₂O)₂]²⁺ kompleksi oluşur (az NH₃ ortamında geçici Cu(OH)₂ çökeleği oluşabilir). Lise düzeyinde [Cu(NH₃)₄]²⁺ şeklinde kısaltılır; Bu model, taneciklerin yapısını ve değişimini temsil eder; ölçekli değildir.'});
 // Virtual conditions (stoichiometry.js): a recipe keyed "pair#condition" replaces the pair recipe;
 // null means no reaction under that condition. Amounts come from the caller (initialAmount).
 const conditionRecipes={};
 function conditional(a,b,condition,consume,produce,options={}){conditionRecipes[key(a,b)+'#'+condition]=consume?{consume,produce,...options}:null}
 conditional('NH3','Cu(NO3)2','limited',{Cu:1,NH3:2,H2O:2},[['Cu(OH)2',1,solid],['NH4',2,aq]],{condition:'Sınırlı NH₃ (1 : 1): amonyak kompleks için yetmez; açık mavi Cu(OH)₂ çöker ve Cu²⁺ iyonlarının bir kısmı çözeltide kalır.'});
-conditional('NH3','Cu(NO3)2','excess',{Cu:1,NH3:4,H2O:2},[['CuNH3',1,aq]],{equilibrium:true,condition:'Fazla NH₃ (0,50 M): önce oluşan Cu(OH)₂ çözünür ve [Cu(NH₃)₄(H₂O)₂]²⁺ kompleksi oluşur. Lise düzeyinde [Cu(NH₃)₄]²⁺ şeklinde kısaltılır; 3B gerçek yapıda Cu²⁺ çevresinde 4 ekvatoryal NH₃ ve 2 eksenel H₂O içeren uzamış oktahedral geometri sergilenir. Artan NH₃ molekülleri çözeltide kalır.'});
+conditional('NH3','Cu(NO3)2','excess',{Cu:1,NH3:4,H2O:2},[['CuNH3',1,aq]],{equilibrium:true,condition:'Fazla NH₃ (0,50 M): önce oluşan Cu(OH)₂ çözünür ve [Cu(NH₃)₄(H₂O)₂]²⁺ kompleksi oluşur. Lise düzeyinde [Cu(NH₃)₄]²⁺ şeklinde kısaltılır; Bu model, taneciklerin yapısını ve değişimini temsil eder; ölçekli değildir. Artan NH₃ molekülleri çözeltide kalır.'});
 conditional('NH3','AgNO3','limited',{Ag:2,NH3:2,H2O:1},[['Ag2O',1,solid],['NH4',2,aq]],{condition:'Sınırlı NH₃ (1 : 1): amonyak kompleks için yetmez; kahverengi Ag₂O çöker ve çökelti çözünmez.'});
 conditional('NH3','AgNO3','excess',{Ag:1,NH3:2},[['AgNH3',1,aq]],{equilibrium:true,condition:'Fazla NH₃ (0,50 M): önce oluşan Ag₂O çözünür ve berrak [Ag(NH₃)₂]⁺ kompleksi oluşur; artan NH₃ molekülleri çözeltide kalır.'});
 conditional('HCl','Cu(NO3)2','dilute',null);

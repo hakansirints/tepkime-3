@@ -2792,3 +2792,45 @@
 .is-reaction-row td{text-align:center}
 .is-reaction-row .equation-el-symbol{color:#0f766e}
 [data-theme="dark"] .is-reaction-row .equation-el-symbol{color:#5eead4}
+
+/* Observation and explanation side by side (teacher's Görsel 5); "Henüz karar veremedim" for every pair. */
+#explanationCard .explanation-change-options.is-horizontal.is-three { grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+#explanationCard .explanation-evidence-pair { display:grid; grid-template-columns:minmax(220px,0.85fr) minmax(0,1.6fr); gap:14px; align-items:start; }
+#explanationCard .explanation-observation-record { display:flex; flex-direction:column; gap:7px; padding:10px 12px; border:1px solid #e2e8f0; border-radius:12px; background:#f8fafc; min-width:0; }
+#explanationCard .explanation-observation-record h2 { display:flex; align-items:center; gap:6px; margin:0; font-size:13px; font-weight:700; color:var(--mebi-text-main); }
+#explanationCard .explanation-observation-record h2 svg { width:15px; height:15px; color:#64748b; }
+#explanationCard .explanation-record-notice { margin:0; font-size:10.5px; line-height:1.4; color:#475569; }
+#explanationCard .explanation-record-signs { list-style:none; margin:0; padding:0; display:grid; gap:3px; }
+#explanationCard .explanation-record-signs li { display:flex; justify-content:space-between; gap:8px; font-size:11px; color:#475569; padding:3px 0; border-bottom:1px dashed #e2e8f0; }
+#explanationCard .explanation-record-signs li strong { font-weight:650; color:#334155; white-space:nowrap; }
+#explanationCard .explanation-record-signs li.is-yes strong { color:#0369a1; }
+#explanationCard .explanation-record-signs li.is-unsure strong { color:#a16207; }
+#explanationCard .explanation-record-temp { margin:0; font-size:11px; color:#475569; }
+#explanationCard .explanation-record-note { margin:0; padding:6px 9px; border-left:3px solid #cbd5e1; background:#fff; border-radius:0 8px 8px 0; font-size:11px; line-height:1.45; color:#334155; overflow-wrap:anywhere; }
+#explanationCard .explanation-replay-link.is-emphasized { border-color:#ca8a04 !important; background:#fefce8 !important; color:#854d0e !important; box-shadow:0 0 0 3px rgba(202,138,4,.18) !important; }
+#explanationCard .explanation-feedback.is-info { background:#f1f5f9; border:1px solid #cbd5e1; border-radius:10px; padding:6px 10px; }
+#explanationCard .explanation-feedback.is-info p { color:#334155 !important; }
+#explanationCard .explanation-feedback.is-info .explanation-error-icon { display:inline-flex !important; background:#64748b !important; color:#fff !important; }
+[data-theme="dark"] #explanationCard .explanation-observation-record { background:#1e293b; border-color:#334155; }
+[data-theme="dark"] #explanationCard :is(.explanation-record-notice,.explanation-record-signs li,.explanation-record-temp) { color:#cbd5e1; border-color:#334155; }
+[data-theme="dark"] #explanationCard .explanation-record-signs li strong { color:#e2e8f0; }
+[data-theme="dark"] #explanationCard .explanation-record-signs li.is-yes strong { color:#7dd3fc; }
+[data-theme="dark"] #explanationCard .explanation-record-note { background:#0f172a; color:#e2e8f0; border-color:#475569; }
+[data-theme="dark"] #explanationCard .explanation-replay-link.is-emphasized { background:#422006 !important; color:#fde68a !important; }
+[data-theme="dark"] #explanationCard .explanation-feedback.is-info { background:#1e293b; border-color:#475569; }
+[data-theme="dark"] #explanationCard .explanation-feedback.is-info p { color:#e2e8f0 !important; }
+@media (max-height:650px) and (orientation:landscape) {
+  #explanationCard .explanation-evidence-pair { grid-template-columns:minmax(170px,0.8fr) minmax(0,1.6fr); gap:8px; }
+  #explanationCard .explanation-observation-record { padding:7px 9px; gap:4px; }
+  #explanationCard .explanation-observation-record h2 { font-size:11px; }
+  #explanationCard :is(.explanation-record-signs li,.explanation-record-temp,.explanation-record-note,.explanation-record-notice) { font-size:9.5px; }
+  #explanationCard .explanation-record-signs li { padding:1px 0; }
+  #explanationCard .explanation-change-options.is-horizontal.is-three .explanation-change-content small { display:none !important; }
+}
+@media (max-width:700px) and (orientation:portrait) {
+  #explanationCard .explanation-evidence-pair { grid-template-columns:1fr; }
+  #explanationCard .explanation-change-options.is-horizontal.is-three { grid-template-columns:1fr !important; }
+}@media (max-height:650px) and (orientation:landscape) {
+  #explanationCard .explanation-change-options.is-horizontal.is-three .explanation-change-option.is-horizontal { min-height:38px!important; padding:5px 9px!important; }
+  #explanationCard .explanation-change-options.is-horizontal.is-three .explanation-change-icon-badge { width:26px!important; height:26px!important; }
+}

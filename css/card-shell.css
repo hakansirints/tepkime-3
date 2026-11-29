@@ -1982,7 +1982,14 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 [data-theme="dark"] #app .reagent-gallery .reagent-gallery-card {background:#292b35!important;border-color:#505362!important;color:#f1f5f9!important;}
 [data-theme="dark"] #app .reagent-gallery .reagent-gallery-card.is-selected {background:#123b52!important;border-color:#38bdf8!important;box-shadow:inset 0 0 0 2px #38bdf8,0 4px 12px #0004!important;}
 [data-theme="dark"] #app .reagent-gallery .reagent-card-caption strong {color:#f1f5f9!important;}
-[data-theme="dark"] #app .reagent-gallery .reagent-card-caption > span:not(.reagent-card-selection):not(.reagent-card-history),
+[data-theme="dark"] #app .reagent-gallery .reagent-chip.is-acid { --tag-bg:#4a1d1f; --tag-fg:#fca5a5; }
+[data-theme="dark"] #app .reagent-gallery .reagent-chip.is-base { --tag-bg:#33245a; --tag-fg:#c4b5fd; }
+[data-theme="dark"] #app .reagent-gallery .reagent-chip.is-salt { --tag-bg:#123c3a; --tag-fg:#5eead4; }
+[data-theme="dark"] #app .reagent-gallery .reagent-chip.is-state { background:#3a3c48; color:#d3d8e3; }
+[data-theme="dark"] #app .reagent-gallery .gallery-filter-dot.is-acid { --tag-fg:#f87171; }
+[data-theme="dark"] #app .reagent-gallery .gallery-filter-dot.is-base { --tag-fg:#a78bfa; }
+[data-theme="dark"] #app .reagent-gallery .gallery-filter-dot.is-salt { --tag-fg:#2dd4bf; }
+[data-theme="dark"] #app .reagent-gallery .reagent-card-caption > span:not(.reagent-card-tags):not(.reagent-card-history),
 [data-theme="dark"] #app .reagent-gallery .reagent-card-caption small {color:#c4c8d4!important;}
 [data-theme="dark"] #app .reagent-gallery :is(.gallery-search input,.gallery-selected-slot,.gallery-clear,.gallery-test) {background:#30323d!important;color:#e2e8f0!important;border-color:#505362!important;}
 [data-theme="dark"] #app .reagent-gallery .gallery-search input::placeholder {color:#b4b9c8;}
@@ -1992,3 +1999,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 [data-theme="dark"] #app .reagent-gallery .gallery-filters button {color:#d3d8e3!important;}
 [data-theme="dark"] #app .reagent-gallery .gallery-filters button:hover:not([aria-pressed="true"]) {background:#404454!important;color:#fff!important;}
 [data-theme="dark"] #app .reagent-gallery .gallery-filters button[aria-pressed="true"] {background:#0369a1!important;color:#fff!important;}
+
+/* Longer Turkish filter label (Yükseltgenme–indirgenme): keep the close button on the heading row; the filters wrap under the title badge. */
+#app .collection-shell .collection-heading { flex-wrap:nowrap !important; }

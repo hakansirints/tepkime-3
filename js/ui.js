@@ -268,12 +268,13 @@
 
   /* ----------------- 6.6. MİNİMALİST SEKMELİ REHBER KARTI (ÖNERİ 3) ----------------- */
   var currentWelcomeStep = 1;
-  var welcomeStepData = {
-    1: { pillText: '👁️ 1. Makroskobik Gözlem Seviyesi', pillClass: 'pill-makro' },
-    2: { pillText: '⚗️ 2. Sembolik & Hipotez Seviyesi', pillClass: 'pill-sembolik' },
-    3: { pillText: '👁️ 1. Makroskobik Gözlem Seviyesi', pillClass: 'pill-cyan' },
-    4: { pillText: '⚗️ 2. Sembolik Analiz Seviyesi', pillClass: 'pill-emerald' },
-    5: { pillText: '🔬 3. Alt-Mikroskobik Tanecik Boyutu', pillClass: 'pill-purple' }
+  // Johnstone's three levels are equal corners, never a ranking: each step marks the levels it uses.
+  var welcomeStepLevels = {
+    1: ['makro', 'sembolik'],
+    2: ['makro', 'tanecik'],
+    3: ['makro'],
+    4: ['makro', 'tanecik'],
+    5: ['makro', 'tanecik', 'sembolik']
   };
 
   function setWelcomeStep(stepNum) {
@@ -310,10 +311,12 @@
       }
     }
 
-    var jPill = document.getElementById('welcomeJohnstonePill');
-    if (jPill && welcomeStepData[currentWelcomeStep]) {
-      jPill.textContent = welcomeStepData[currentWelcomeStep].pillText;
-      jPill.className = 'welcome-johnstone-pill ' + welcomeStepData[currentWelcomeStep].pillClass;
+    var used = welcomeStepLevels[currentWelcomeStep] || [];
+    var chips = document.querySelectorAll('#welcomeLevelChips .welcome-level-chip');
+    for (var c = 0; c < chips.length; c++) {
+      var on = used.indexOf(chips[c].getAttribute('data-level')) >= 0;
+      chips[c].classList.toggle('is-used', on);
+      chips[c].setAttribute('aria-label', chips[c].textContent + (on ? ': bu adımda kullanılıyor' : ': bu adımda kullanılmıyor'));
     }
 
     var counter = document.getElementById('welcomeStepCounter');

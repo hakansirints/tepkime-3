@@ -87,3 +87,7 @@
   min-height: 140px !important;
   height: 145px !important;
 }
+
+/* Observation note: gentle interpretation warning (not an error). */
+#app .observation-note-meta #observationNoteHint.is-warning { color:#92400e; font-weight:600; }
+[data-theme="dark"] #app .observation-note-meta #observationNoteHint.is-warning { color:#fcd34d; }

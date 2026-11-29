@@ -17,6 +17,7 @@
   // "Son sıcaklık ilk sıcaklığa göre nasıl değişir?" Artar / Azalır / Belirgin değişmez / Kararsızım.
   // `items` stays the five observable signs used by observation and comparison; a saved record
   // also carries tempRise / tempFall derived from this one answer.
+  var SAVED_TEXT = 'Tahminin kaydedildi. Doğruluğu deneyden sonra karşılaştırılacak.';
   var tempOptions = [{value:'up',label:'Artar'},{value:'down',label:'Azalır'},{value:'flat',label:'Belirgin değişmez'},{value:'unsure',label:'Kararsızım'}];
   var tempQuestion = { key:'temp', label:'Sıcaklık değişimi', detail:'Son sıcaklık ilk sıcaklığa göre nasıl değişir?', icon:'temp', prompt:'Sıcaklığın nasıl değişeceğini neden böyle düşünüyorsun?' };
   var questions = items.slice(0, 3).concat([tempQuestion]);
@@ -172,7 +173,7 @@
   function materialHTML(id) {
     var reagent = window.MebiData.getReagent(id);
     var kind = reagent.solid ? 'powder' : reagent.id === 'Cu(NO3)2' ? 'blue' : 'clear';
-    return '<div class="prediction-material"><span class="prediction-material-image is-' + kind + '"><img src="image/reagents/' + kind + '.webp?v=0be9f794c76e" width="640" height="440" alt=""></span><span><strong>' + esc(reagent.f) + '</strong><small>' + esc(reagent.name) + ' · ' + (reagent.solid ? 'katı toz' : 'suda') + '</small></span></div>';
+    return '<div class="prediction-material"><span class="prediction-material-image is-' + kind + '"><img src="image/reagents/' + kind + '.webp?v=e805376f4d2a" width="640" height="440" alt=""></span><span><strong>' + esc(reagent.f) + '</strong><small>' + esc(reagent.name) + ' · ' + (reagent.solid ? 'katı toz' : 'suda') + '</small></span></div>';
   }
   // A record answered with the single temperature question shows it once; older records keep two rows.
   function shownAnswers(answers) {
@@ -234,7 +235,7 @@
       '<div class="prediction-content">' + content + '</div><p id="predictionMessage" class="prediction-message" role="alert">' + esc(state.predictionMessage) + '</p>' +
       '<footer class="prediction-footer"><div class="prediction-actions prediction-actions-full">' +
       '<div class="prediction-save-group">' +
-      '<span id="predictionSavedStatus" class="prediction-saved-status" role="status" aria-live="polite">' + (saved ? window.MebiSVG.icon('check') + ' Tahmininiz kaydedildi' : '') + '</span>' +
+      '<span id="predictionSavedStatus" class="prediction-saved-status" role="status" aria-live="polite">' + (saved ? window.MebiSVG.icon('helpCircle') + ' ' + SAVED_TEXT : '') + '</span>' +
       '<button type="button" id="beginExperimentButton" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="beginExperiment" title="' + (complete(state) === questions.length || saved ? 'Deney aşamasına geç' : 'Önce ' + questions.length + ' belirti kararını tamamla') + '"' + (complete(state) !== questions.length && !saved ? ' disabled' : '') + '>' + window.MebiSVG.icon('save') + ' Kaydet ve Deney Aşamasına Geç</button></div></div></footer></section>';
   }
   function reviewHTML(state) {
@@ -253,7 +254,7 @@
     if (count) count.textContent = complete(state) + ' / ' + total + ' karar ve gerekçe tamamlandı';
     if (button) { button.disabled = !isComplete || saved; button.title = saved ? 'Tahmininiz kaydedildi. Bir yanıtı değiştirirsen yeniden kaydedebilirsin.' : 'Kararlarını ve gerekçeni tamamlayıp kaydet'; }
     if (beginButton) { beginButton.disabled = !isComplete && !saved; beginButton.title = (isComplete || saved) ? 'Deney aşamasına geç' : 'Önce ' + total + ' belirti kararını tamamla'; }
-    if (savedStatus) savedStatus.innerHTML = saved ? window.MebiSVG.icon('check') + ' Tahmininiz kaydedildi' : '';
+    if (savedStatus) savedStatus.innerHTML = saved ? window.MebiSVG.icon('helpCircle') + ' ' + SAVED_TEXT : '';
     if (message) message.textContent = state.predictionMessage;
   }
   function wireInputs(state) {

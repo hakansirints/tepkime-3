@@ -176,8 +176,8 @@ async function run() {
     assert.equal(await decisionGroup.evaluate(el => el.classList.contains('is-horizontal')), true);
 
     const changeOptionsCount = await page.locator('.explanation-change-option').count();
-    // Reacting pairs offer only chemical/physical; 'unsure' remains for non-reactions (js/explanation.js:6-8).
-    assert.equal(changeOptionsCount, 2, '2 seçenek bulunmalı');
+    // Every pair offers chemical / physical / 'Henüz karar veremedim'.
+    assert.equal(changeOptionsCount, 3, '3 seçenek bulunmalı');
 
     // İkon kontrolü: kimyasal, fiziksel ve kararsızlık ikonları
     const chemIcon = await page.locator('.explanation-change-icon-badge.is-chemical svg').count();

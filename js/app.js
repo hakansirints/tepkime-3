@@ -400,7 +400,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=0be9f794c76e)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=e805376f4d2a)"></span>';
   }
 
   function screenMenu() {
@@ -534,9 +534,11 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=0be9f794c76e" width="640" height="440" alt="" decoding="async" draggable="false">' +
-        '</span><span class="reagent-card-caption">' + (slot ? '<span class="reagent-card-selection">✓ ' + slot + '. beher</span>' : '') + '<strong>' + esc(r.f) + '</strong>' + (completed ? '<span class="reagent-card-history">Daha önce denendi</span>' : '') + '<span>' + esc(r.name) +
-        ' <small>' + (r.solid ? '(katı toz)' : '(suda)') + '</small></span></span></button>';
+          '<img src="image/reagents/' + appearance + '.webp?v=e805376f4d2a" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
+        '</span><span class="reagent-card-caption"><strong>' + esc(r.f) + '</strong>' + (completed ? '<span class="reagent-card-history">Daha önce denendi</span>' : '') + '<span>' + esc(r.name) + '</span>' +
+        '<span class="reagent-card-tags" aria-hidden="true"><span class="reagent-chip is-' + esc(r.category) + '">' + ({ acid: 'Asit', base: 'Baz', salt: 'Tuz' }[r.category] || '') + '</span>' +
+        '<span class="reagent-chip is-state">' + (r.solid ? 'katı toz' : 'suda') + '</span></span></span></button>';
     }).join('');
     var count = (S.selectedSlot1 ? 1 : 0) + (S.selectedSlot2 ? 1 : 0);
     var slots = [S.selectedSlot1, S.selectedSlot2].map(function(id, index) {
@@ -552,7 +554,8 @@
       '<input id="poolSearchInput" type="search" placeholder="Ad veya formül ara" value="' + esc(S.searchQuery).replace(/"/g, '&quot;') + '"></label>' +
       '<div class="gallery-filters" role="group" aria-label="Madde kategorisi">' +
       [['all','Tümü'],['acid','Asit'],['base','Baz'],['salt','Tuz']].map(function(f) {
-        return '<button type="button" data-action="setFilter" data-arg="' + f[0] + '" aria-pressed="' + (S.categoryFilter === f[0]) + '">' + f[1] + '</button>';
+        return '<button type="button" data-action="setFilter" data-arg="' + f[0] + '" aria-pressed="' + (S.categoryFilter === f[0]) + '">' +
+          (f[0] !== 'all' ? '<span class="gallery-filter-dot is-' + f[0] + '" aria-hidden="true"></span>' : '') + f[1] + '</button>';
       }).join('') + '</div></div></div>' +
       '<div class="reagent-gallery-grid" aria-label="Madde kartları">' + (cards || '<p class="gallery-empty">Bu aramada madde bulunamadı.</p>') + '</div>' +
       '<footer class="reagent-gallery-footer"><div class="gallery-selected-slots" aria-label="Seçilen maddeler">' + slots + '</div>' +
@@ -827,7 +830,7 @@
       ['all', 'Tümü'],
       ['ppt', 'Çökelme'],
       ['acidbase', 'Asit-Baz'],
-      ['redox', 'Redoks'],
+      ['redox', 'Yükseltgenme–indirgenme'],
       ['complex', 'Kompleksleşme'],
       ['none', 'Tepkimesiz']
     ];

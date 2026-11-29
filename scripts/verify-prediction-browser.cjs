@@ -115,7 +115,7 @@ const output=path.join(os.tmpdir(),'tepkime-prediction-qa');fs.mkdirSync(output,
   assert.equal(await page.locator('#savePredictionButton').count(),0);
   await page.evaluate(()=>TepkimeArenasi.dispatch('savePrediction'));
   assert.equal(await page.locator('.prediction-row').count(),4);
-  assert.equal(await page.locator('#predictionSavedStatus').textContent(),' Tahmininiz kaydedildi');
+  assert.equal(await page.locator('#predictionSavedStatus').textContent(),' Tahminin kaydedildi. Doğruluğu deneyden sonra karşılaştırılacak.');
   assert(await page.locator('#beginExperimentButton').isEnabled());
   assert.deepEqual(await page.locator('.prediction-reason').evaluateAll(inputs=>inputs.map(input=>input.value)),before);
   await page.locator('[data-reason-key="gas"]').fill(before[0]+' ');
@@ -147,7 +147,7 @@ const output=path.join(os.tmpdir(),'tepkime-prediction-qa');fs.mkdirSync(output,
    assert.equal(await page.locator('#welcomeStep'+i+' .welcome-step-title').textContent(),guideTitles[i-1]);
    assert(await page.locator('#welcomeStep'+i).isVisible());
   }
-  assert.match(await page.locator('#welcomeStep5 .welcome-step-desc').textContent(),/tanecik rollerini kontrol et ve modelini kaydet/);
+  assert.match(await page.locator('#welcomeStep5 .welcome-step-desc').textContent(),/tanecikleri belirle; modelini kaydet/);
   await page.screenshot({path:path.join(output,'guide-667-dark.png')});
   await page.locator('#welcomeTab5').focus();await page.keyboard.press('ArrowLeft');assert(await page.locator('#welcomeStep4').isVisible());
   await page.keyboard.press('Home');assert(await page.locator('#welcomeStep1').isVisible());
@@ -208,7 +208,7 @@ const output=path.join(os.tmpdir(),'tepkime-prediction-qa');fs.mkdirSync(output,
     await page.screenshot({path:path.join(output,`observation-peek-${width}-${theme}.png`)});
     await card.locator('.observation-peek-toggle').click();await page.waitForTimeout(410);
     // Wide screens reopen the card as a side panel beside the live data card.
-    const side=width>=1100&&height>=600;
+    const side=false; // every screen reopens the card centred, like the prediction card
     assert.equal(await card.evaluate(element=>element.classList.contains('is-side')),side);
     assert.equal(await page.locator('.observation-live-dock').count(),side?1:0);
     assert(await panel.isVisible());assert.equal(await panel.evaluate(element=>element.scrollTop),scroll);

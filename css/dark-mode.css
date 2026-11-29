@@ -157,7 +157,7 @@
 [data-theme="dark"] #app .collection-shell .collection-card :is(.collection-card-num,.collection-card-type) { color: var(--journal-accent,#e2e8f0) !important; }
 [data-theme="dark"] #app .collection-shell .collection-card :is(.collection-card-formula,.collection-card-eq) { color: #f1f5f9 !important; }
 [data-theme="dark"] #app .collection-shell [data-action="clearCollection"] { color: #fecdd3 !important; }
-[data-theme="dark"] #app .reagent-gallery :is(.reagent-card-selection,.gallery-continue) { background: #0369a1 !important; color: #fff !important; }
+[data-theme="dark"] #app .reagent-gallery .gallery-continue { background: #0369a1 !important; color: #fff !important; }
 
 /* Shared guide and confirmation surfaces live outside #app. */
 [data-theme="dark"] #resetModalCard { background: #202630 !important; color: #f1f5f9 !important; border-color: #607391 !important; }

@@ -16,8 +16,11 @@
   function inLab(labState) {
     return !!labState && labState.screen === 'lab' && labState.labStep === 'observed' && !labState.stageReview && !labState.particleInspection && !labState.explanationReview;
   }
+  // The opened card is centred over the lab on every screen, like the prediction card (teacher
+  // request); the docked side panel is kept behind this switch should it be wanted again.
+  var SIDE_PANEL = false;
   function sideMode(labState) {
-    return inLab(labState) && !!window.matchMedia && window.matchMedia(SIDE_QUERY).matches;
+    return SIDE_PANEL && inLab(labState) && !!window.matchMedia && window.matchMedia(SIDE_QUERY).matches;
   }
   function stopPoll() {
     if (pollTimer !== null) window.clearTimeout(pollTimer);

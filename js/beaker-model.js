@@ -1,4 +1,4 @@
-import * as THREE from './vendor/three/three.module.js?v=0be9f794c76e';
+import * as THREE from './vendor/three/three.module.js?v=e805376f4d2a';
 
 // One glassware model for the laboratory and the rendered reagent cards.
 export const BEAKER_HEIGHT = 1.1;

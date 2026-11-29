@@ -2,10 +2,10 @@
 <html lang="tr" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="app-version" content="0be9f794c76e">
+  <meta name="app-version" content="e805376f4d2a">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="description" content="MEBİ Tepkime Arenası - İnteraktif Kimya Laboratuvarı ve Deney Simülasyonu">
-  <title>Tepkime Arenası - MEBİ İnteraktif Kimya Laboratuvarı</title>
+  <meta name="description" content="MEBİ Tepkime Arenası - Etkileşimli Kimya Laboratuvarı ve Deney Simülasyonu">
+  <title>Tepkime Arenası - MEBİ Etkileşimli Kimya Laboratuvarı</title>
 
   <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,30 +15,30 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>">
 
   <!-- MEBİ Tasarım Sistemi ve Proje CSS Dosyaları -->
-  <link rel="stylesheet" href="css/mebi-theme.css?v=0be9f794c76e">
-  <link rel="stylesheet" href="css/mebi-components.css?v=0be9f794c76e">
-  <link rel="stylesheet" href="css/arena.css?v=0be9f794c76e">
-  <link rel="stylesheet" href="css/lab-world.css?v=0be9f794c76e">
-  <link rel="stylesheet" href="css/mebi-liquid-glass.css?v=0be9f794c76e">
-  <link rel="stylesheet" href="css/reagent-gallery.css?v=0be9f794c76e">
-  <link rel="stylesheet" href="css/prediction.css?v=0be9f794c76e">
-  <link rel="stylesheet" href="css/experiment.css?v=0be9f794c76e">
-  <link rel="stylesheet" href="css/observation.css?v=0be9f794c76e">
-  <link rel="stylesheet" href="css/floating-cards.css?v=0be9f794c76e">
-  <link rel="stylesheet" href="css/stage-controls.css?v=0be9f794c76e">
-  <link rel="stylesheet" href="css/experiment-card.css?v=0be9f794c76e">
-  <link rel="stylesheet" href="css/beaker-particles.css?v=0be9f794c76e">
-  <link rel="stylesheet" href="css/learning-cards.css?v=0be9f794c76e">
-  <link rel="stylesheet" href="css/explanation.css?v=0be9f794c76e">
-  <link rel="stylesheet" href="css/card-shell.css?v=0be9f794c76e">
-  <link rel="stylesheet" href="css/entrance.css?v=0be9f794c76e">
-  <link rel="stylesheet" href="css/nonreaction.css?v=0be9f794c76e">
-  <link rel="stylesheet" href="css/dark-mode.css?v=0be9f794c76e">
-  <link rel="stylesheet" href="css/mobile.css?v=0be9f794c76e">
-  <link rel="stylesheet" href="css/capsule-scrollbars.css?v=0be9f794c76e">
-  <link rel="stylesheet" href="css/header-shell.css?v=0be9f794c76e">
+  <link rel="stylesheet" href="css/mebi-theme.css?v=e805376f4d2a">
+  <link rel="stylesheet" href="css/mebi-components.css?v=e805376f4d2a">
+  <link rel="stylesheet" href="css/arena.css?v=e805376f4d2a">
+  <link rel="stylesheet" href="css/lab-world.css?v=e805376f4d2a">
+  <link rel="stylesheet" href="css/mebi-liquid-glass.css?v=e805376f4d2a">
+  <link rel="stylesheet" href="css/reagent-gallery.css?v=e805376f4d2a">
+  <link rel="stylesheet" href="css/prediction.css?v=e805376f4d2a">
+  <link rel="stylesheet" href="css/experiment.css?v=e805376f4d2a">
+  <link rel="stylesheet" href="css/observation.css?v=e805376f4d2a">
+  <link rel="stylesheet" href="css/floating-cards.css?v=e805376f4d2a">
+  <link rel="stylesheet" href="css/stage-controls.css?v=e805376f4d2a">
+  <link rel="stylesheet" href="css/experiment-card.css?v=e805376f4d2a">
+  <link rel="stylesheet" href="css/beaker-particles.css?v=e805376f4d2a">
+  <link rel="stylesheet" href="css/learning-cards.css?v=e805376f4d2a">
+  <link rel="stylesheet" href="css/explanation.css?v=e805376f4d2a">
+  <link rel="stylesheet" href="css/card-shell.css?v=e805376f4d2a">
+  <link rel="stylesheet" href="css/entrance.css?v=e805376f4d2a">
+  <link rel="stylesheet" href="css/nonreaction.css?v=e805376f4d2a">
+  <link rel="stylesheet" href="css/dark-mode.css?v=e805376f4d2a">
+  <link rel="stylesheet" href="css/mobile.css?v=e805376f4d2a">
+  <link rel="stylesheet" href="css/capsule-scrollbars.css?v=e805376f4d2a">
+  <link rel="stylesheet" href="css/header-shell.css?v=e805376f4d2a">
   <script type="importmap">
-    { "imports": { "three": "./js/vendor/three/three.module.js?v=0be9f794c76e" } }
+    { "imports": { "three": "./js/vendor/three/three.module.js?v=e805376f4d2a" } }
   </script>
   <script type="module">
     import * as THREE from 'three';
@@ -196,117 +196,82 @@
         <!-- Adım 1 Paneli -->
         <div class="welcome-step-card is-active" id="welcomeStep1" role="tabpanel">
           <div class="welcome-step-illus">
-            <svg viewBox="0 0 100 80" class="welcome-illus-svg" aria-hidden="true">
-              <rect x="15" y="25" width="28" height="42" rx="4" fill="none" stroke="#0284c7" stroke-width="2.5"/>
-              <path d="M16 48 Q29 45 42 48 L42 63 Q29 65 16 63 Z" fill="#0284c7" opacity="0.35"/>
-              <rect x="57" y="25" width="28" height="42" rx="4" fill="none" stroke="#f59e0b" stroke-width="2.5"/>
-              <path d="M58 52 Q71 50 84 52 L84 63 Q71 65 58 63 Z" fill="#f59e0b" opacity="0.35"/>
-              <text x="29" y="38" font-size="7.5" font-weight="bold" text-anchor="middle" fill="#0284c7">1. Beher</text>
-              <text x="71" y="38" font-size="7.5" font-weight="bold" text-anchor="middle" fill="#d97706">2. Beher</text>
-            </svg>
+            <span class="welcome-step-icon" aria-hidden="true"><span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/flask.svg?v=e805376f4d2a)"></span></span>
           </div>
           <div class="welcome-step-text">
             <div class="welcome-step-heading">
               <span class="welcome-step-badge bg-sky">1</span>
               <h4 class="welcome-step-title">Maddeleri seç</h4>
             </div>
-            <p class="welcome-step-desc">İncelemek istediğin iki maddeyi seç. Adlarını, formüllerini ve fiziksel hâllerini kontrol et.</p>
+            <p class="welcome-step-desc">İki madde seç; adlarını, formüllerini ve fiziksel hâllerini incele.</p>
           </div>
         </div>
 
         <!-- Adım 2 Paneli -->
         <div class="welcome-step-card" id="welcomeStep2" role="tabpanel">
           <div class="welcome-step-illus">
-            <svg viewBox="0 0 100 80" class="welcome-illus-svg" aria-hidden="true">
-              <rect x="15" y="15" width="70" height="50" rx="8" fill="none" stroke="#f59e0b" stroke-width="2"/>
-              <circle cx="32" cy="35" r="8" fill="#f59e0b" opacity="0.2"/>
-              <text x="32" y="38" font-size="10" text-anchor="middle">💨</text>
-              <circle cx="50" cy="35" r="8" fill="#10b981" opacity="0.2"/>
-              <text x="50" y="38" font-size="10" text-anchor="middle">🧱</text>
-              <circle cx="68" cy="35" r="8" fill="#8b5cf6" opacity="0.2"/>
-              <text x="68" y="38" font-size="10" text-anchor="middle">🎨</text>
-              <text x="50" y="55" font-size="7" font-weight="bold" text-anchor="middle" fill="#d97706">Tahmin Seçim Kutuları</text>
-            </svg>
+            <span class="welcome-step-icon" aria-hidden="true"><span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/chats-circle.svg?v=e805376f4d2a)"></span></span>
           </div>
           <div class="welcome-step-text">
             <div class="welcome-step-heading">
               <span class="welcome-step-badge bg-amber">2</span>
               <h4 class="welcome-step-title">Tahmin et ve gerekçelendir</h4>
             </div>
-            <p class="welcome-step-desc">Maddeler karıştırıldığında ne gözlenebileceğini tahmin et. Gerekçeni yaz. Her karışımda kimyasal tepkime oluşmayabileceğini unutma.</p>
+            <p class="welcome-step-desc">Karıştırınca ne gözleneceğini tahmin et ve gerekçeni yaz; her karışımda tepkime olmayabilir.</p>
           </div>
         </div>
 
         <!-- Adım 3 Paneli -->
         <div class="welcome-step-card" id="welcomeStep3" role="tabpanel">
           <div class="welcome-step-illus">
-            <svg viewBox="0 0 100 80" class="welcome-illus-svg" aria-hidden="true">
-              <rect x="20" y="30" width="30" height="42" rx="4" fill="none" stroke="#0284c7" stroke-width="2"/>
-              <path d="M60 20 L78 35 L68 45 L50 30 Z" fill="none" stroke="#f59e0b" stroke-width="2"/>
-              <path d="M50 30 Q40 40 35 55" stroke="#f59e0b" stroke-width="3" stroke-dasharray="3 2" fill="none"/>
-              <circle cx="35" cy="62" r="3" fill="#0284c7"/>
-              <text x="75" y="65" font-size="7" font-weight="bold" fill="#0284c7">Sürükle / Dök</text>
-            </svg>
+            <span class="welcome-step-icon" aria-hidden="true"><span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/test-tube.svg?v=e805376f4d2a)"></span></span>
           </div>
           <div class="welcome-step-text">
             <div class="welcome-step-heading">
               <span class="welcome-step-badge bg-cyan">3</span>
               <h4 class="welcome-step-title">Karıştır</h4>
             </div>
-            <p class="welcome-step-desc">İkinci beherdeki maddeyi birinci behere aktar. Karışımı ve sıcaklık göstergesini izle.</p>
+            <p class="welcome-step-desc">İkinci beherdeki maddeyi birinci behere aktar; karışımı ve sıcaklığı izle.</p>
           </div>
         </div>
 
         <!-- Adım 4 Paneli -->
         <div class="welcome-step-card" id="welcomeStep4" role="tabpanel">
           <div class="welcome-step-illus">
-            <svg viewBox="0 0 100 80" class="welcome-illus-svg" aria-hidden="true">
-              <rect x="25" y="15" width="50" height="52" rx="6" fill="none" stroke="#10b981" stroke-width="2"/>
-              <rect x="32" y="22" width="36" height="12" rx="3" fill="#10b981" opacity="0.15"/>
-              <text x="50" y="31" font-size="7.5" font-weight="bold" fill="#059669" text-anchor="middle">24.5°C ➔ 38.2°C</text>
-              <line x1="32" y1="42" x2="68" y2="42" stroke="#10b981" stroke-width="1.5"/>
-              <line x1="32" y1="50" x2="58" y2="50" stroke="#10b981" stroke-width="1.5"/>
-              <text x="50" y="62" font-size="6" font-weight="bold" fill="#059669" text-anchor="middle">Gözlem Kaydım</text>
-            </svg>
+            <span class="welcome-step-icon" aria-hidden="true"><span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/eye.svg?v=e805376f4d2a)"></span></span>
           </div>
           <div class="welcome-step-text">
             <div class="welcome-step-heading">
               <span class="welcome-step-badge bg-emerald">4</span>
               <h4 class="welcome-step-title">Gözle ve açıkla</h4>
             </div>
-            <p class="welcome-step-desc">Renk, kabarcık, çökelti ve sıcaklık değişimiyle ilgili verilerini kaydet. Gözlem ve yorumlarını ayır. Tahminini kanıtlara göre yeniden değerlendir.</p>
+            <p class="welcome-step-desc">Gördüklerini kaydet, sonra gözlemini kanıt olarak kullanarak açıkla.</p>
           </div>
         </div>
 
         <!-- Adım 5 Paneli -->
         <div class="welcome-step-card" id="welcomeStep5" role="tabpanel">
           <div class="welcome-step-illus">
-            <svg viewBox="0 0 100 80" class="welcome-illus-svg" aria-hidden="true">
-              <circle cx="50" cy="40" r="14" fill="#8b5cf6" opacity="0.2" stroke="#8b5cf6" stroke-width="1.5"/>
-              <circle cx="50" cy="40" r="7" fill="#8b5cf6"/>
-              <circle cx="30" cy="30" r="4" fill="#06b6d4"/>
-              <circle cx="70" cy="50" r="4" fill="#06b6d4"/>
-              <circle cx="68" cy="28" r="3" fill="#10b981"/>
-              <circle cx="32" cy="52" r="3" fill="#10b981"/>
-              <text x="50" y="68" font-size="6.5" font-weight="bold" fill="#6d28d9" text-anchor="middle">Hidratlanma / Kristal</text>
-            </svg>
+            <span class="welcome-step-icon" aria-hidden="true"><span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/graph.svg?v=e805376f4d2a)"></span></span>
           </div>
           <div class="welcome-step-text">
             <div class="welcome-step-heading">
               <span class="welcome-step-badge bg-purple">5</span>
               <h4 class="welcome-step-title">Tanecikleri ilişkilendir</h4>
             </div>
-            <p class="welcome-step-desc">Tepkimeye katılan tanecikleri, oluşan ürünleri ve değişmeden kalanları ilişkilendir. Gerekirse 3B beherleri yeniden incele, tanecik rollerini kontrol et ve modelini kaydet.</p>
+            <p class="welcome-step-desc">Tepkimeye giren, oluşan ve değişmeden kalan tanecikleri belirle; modelini kaydet.</p>
           </div>
         </div>
 
-        <!-- Alt Kontrol Hattı: Johnstone Boyutu Rozeti & İleri/Geri Navigasyon -->
+        <!-- Alt Kontrol Hattı: Johnstone düzeyleri (eş değer) & İleri/Geri Navigasyon -->
         <div class="welcome-stepper-ctrl-bar">
           <div class="welcome-johnstone-tag-wrap">
-            <span class="welcome-johnstone-label">JOHNSTONE BOYUTU:</span>
-            <div class="welcome-johnstone-pill pill-makro" id="welcomeJohnstonePill">
-              👁️ 1. Makroskobik Gözlem Seviyesi
-            </div>
+            <span class="welcome-johnstone-label" id="welcomeLevelsLabel">Bu adımda kullanılan düzeyler:</span>
+            <ul class="welcome-level-chips" id="welcomeLevelChips" aria-labelledby="welcomeLevelsLabel">
+              <li class="welcome-level-chip is-used" data-level="makro">Makroskobik</li>
+              <li class="welcome-level-chip" data-level="tanecik">Tanecik</li>
+              <li class="welcome-level-chip is-used" data-level="sembolik">Sembolik</li>
+            </ul>
           </div>
           <div class="welcome-step-nav-wrap">
             <button type="button" class="welcome-nav-btn welcome-nav-prev" id="btnWelcomePrev" disabled>
@@ -366,26 +331,26 @@
   </div>
 
   <!-- Modüler JavaScript Dosyaları -->
-  <script src="js/audio.js?v=0be9f794c76e"></script>
-  <script src="js/data.js?v=0be9f794c76e"></script>
-  <script src="js/svg-models.js?v=0be9f794c76e"></script>
-  <script src="js/ui.js?v=0be9f794c76e"></script>
-  <script src="js/chemistry-visuals.js?v=0be9f794c76e"></script>
-  <script src="js/stoichiometry.js?v=0be9f794c76e"></script>
-  <script src="js/prediction.js?v=0be9f794c76e"></script>
-  <script src="js/experiment.js?v=0be9f794c76e"></script>
-  <script src="js/observation.js?v=0be9f794c76e"></script>
-  <script src="js/particle-inspection.js?v=0be9f794c76e"></script>
-  <script src="js/floating-cards.js?v=0be9f794c76e"></script>
-  <script src="js/chemical-writing.js?v=0be9f794c76e"></script>
-  <script src="js/explanation.js?v=0be9f794c76e"></script>
-  <script src="js/model.js?v=0be9f794c76e"></script>
-  <script src="js/nonreaction.js?v=0be9f794c76e"></script>
-  <script src="js/learning-inputs.js?v=0be9f794c76e"></script>
-  <script src="js/app.js?v=0be9f794c76e"></script>
-  <script src="js/capsule-scrollbars.js?v=0be9f794c76e"></script>
-  <script type="module" src="js/lab-scene.js?v=0be9f794c76e"></script>
-  <script type="module" src="js/explanation-model.js?v=0be9f794c76e"></script>
+  <script src="js/audio.js?v=e805376f4d2a"></script>
+  <script src="js/data.js?v=e805376f4d2a"></script>
+  <script src="js/svg-models.js?v=e805376f4d2a"></script>
+  <script src="js/ui.js?v=e805376f4d2a"></script>
+  <script src="js/chemistry-visuals.js?v=e805376f4d2a"></script>
+  <script src="js/stoichiometry.js?v=e805376f4d2a"></script>
+  <script src="js/prediction.js?v=e805376f4d2a"></script>
+  <script src="js/experiment.js?v=e805376f4d2a"></script>
+  <script src="js/observation.js?v=e805376f4d2a"></script>
+  <script src="js/particle-inspection.js?v=e805376f4d2a"></script>
+  <script src="js/floating-cards.js?v=e805376f4d2a"></script>
+  <script src="js/chemical-writing.js?v=e805376f4d2a"></script>
+  <script src="js/explanation.js?v=e805376f4d2a"></script>
+  <script src="js/model.js?v=e805376f4d2a"></script>
+  <script src="js/nonreaction.js?v=e805376f4d2a"></script>
+  <script src="js/learning-inputs.js?v=e805376f4d2a"></script>
+  <script src="js/app.js?v=e805376f4d2a"></script>
+  <script src="js/capsule-scrollbars.js?v=e805376f4d2a"></script>
+  <script type="module" src="js/lab-scene.js?v=e805376f4d2a"></script>
+  <script type="module" src="js/explanation-model.js?v=e805376f4d2a"></script>
   <script>
     setTimeout(function() {
       var loader = document.getElementById('mebiLabLoader');
