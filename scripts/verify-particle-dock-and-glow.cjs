@@ -81,9 +81,9 @@ async function run() {
     assert.equal(liveExists, false, 'Canlı görünüm ve Normal görünüm butonu kaldırılmış olmalı');
     passedChecks.push('2. Görsel: "Beherlerin İçini İncele", "Canlı görünüm" ve "Normal görünüm" butonu kaldırıldı');
 
-    // Butonların yazı boyutları ve text-transform kontrolleri
-    const beforeBtn = page.locator('.beaker-particle-modes button[data-arg="before"]');
-    const reactionBtn = page.locator('.beaker-particle-modes button[data-arg="reaction"]');
+    // Segmented Önce / Tepkime toggle and the return link: casing and text-transform
+    const beforeBtn = page.locator('.beaker-particle-panel .pp-seg button[data-arg="before"]');
+    const reactionBtn = page.locator('.beaker-particle-panel .pp-seg button[data-arg="reaction"]');
     const dockReturnBtn = page.locator('.beaker-particle-panel > [data-action="closeParticleInspection"]');
 
     const beforeText = await beforeBtn.innerText();
@@ -91,12 +91,15 @@ async function run() {
     const dockReturnText = await dockReturnBtn.innerText();
 
     console.log('Button texts:', { beforeText, reactionText, dockReturnText });
-    assert(beforeText.includes('Dökülmeden önce'), 'Dökülmeden önce ilk harfi büyük olmalı');
-    assert(reactionText.includes('Tepkimeyi izle'), 'Tepkimeyi izle ilk harfi büyük olmalı');
+    assert.equal(beforeText.trim(), 'Önce', 'Seçicide "Önce" yazmalı');
+    assert.equal(await beforeBtn.getAttribute('aria-label'), 'Dökülmeden önce', '"Önce" düğmesinin tam adı "Dökülmeden önce" olmalı');
+    assert.equal(await beforeBtn.getAttribute('aria-pressed'), 'true', 'Modelden açılınca "Önce" seçili olmalı');
+    assert.equal(reactionText.trim(), 'Tepkime', 'Seçicide "Tepkime" yazmalı');
+    assert.equal(await reactionBtn.getAttribute('aria-label'), 'Tepkimeyi izle', '"Tepkime" düğmesinin tam adı "Tepkimeyi izle" olmalı');
     assert(dockReturnText.includes('Model kartına dön'), 'Model kartına dön ilk harfi büyük olmalı');
 
     const btnStyles = await page.evaluate(() => {
-      const b1 = document.querySelector('.beaker-particle-modes button[data-arg="before"]');
+      const b1 = document.querySelector('.beaker-particle-panel .pp-seg button[data-arg="before"]');
       const b2 = document.querySelector('.beaker-particle-panel > [data-action="closeParticleInspection"]');
       const s1 = window.getComputedStyle(b1);
       const s2 = window.getComputedStyle(b2);
@@ -110,7 +113,7 @@ async function run() {
     console.log('Button computed styles:', btnStyles);
     assert.equal(btnStyles.b1Transform, 'none', 'Buton text-transform: none olmalı');
     assert.equal(btnStyles.b2Transform, 'none', 'Model kartına dön butonu text-transform: none olmalı');
-    passedChecks.push('2. Görsel: Butonların yazı boyutları küçültüldü ve sadece ilk harfleri büyük yapıldı');
+    passedChecks.push('2. Görsel: Önce / Tepkime seçicisi ve dönüş bağlantısı büyük harfe çevrilmeden gösteriliyor');
 
     // --- KONTROL 3: Tanecik kartları beherlere yaklaştırıldı mı? ---
     const legendCoords = await page.evaluate(() => {
@@ -141,8 +144,8 @@ async function run() {
     await page.screenshot({ path: screenshotPath, fullPage: true });
     console.log('Screenshot saved to', screenshotPath);
 
-    // Test dockHeaderReturnLink functionality
-    await dockHeaderReturnLink.click();
+    // The panel's return link brings the student back to the Model card
+    await dockReturnBtn.click();
     await page.waitForSelector('#modelCard');
     assert.equal(await page.locator('#modelCard').isVisible(), true, 'Model kartına başarıyla dönüldü');
     passedChecks.push('Model kartına dön bağlantısı başarıyla Model kartına yönlendiriyor');

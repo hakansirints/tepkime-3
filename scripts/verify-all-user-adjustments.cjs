@@ -103,24 +103,28 @@ async function run() {
     assert.equal(thermoState, false, 'Model aşamasından gelindiğinde termometre gizlenmiş olmalı');
     passedChecks.push('Model aşamasından gelindiğinde 1. beherdeki termometre gizlendi');
 
-    // Check Tanecik Görünümü card texts & structure
-    const dockSubtext = await page.locator('.beaker-particle-panel .dock-subtext').innerText();
-    console.log('Dock subtext:', dockSubtext);
-    assert(dockSubtext.includes('Tanecik ve su sayıları temsilidir. Boyutlar ve süreler ölçekli değildir; hareketler yavaşlatılmıştır.'), 'Model hakkında metni dock-subtext devamına eklenmiş olmalı');
+    // Tanecik görünümü card: the model note sits in a folded "i" note under the kicker
+    const note = page.locator('.beaker-particle-panel details.pp-head');
+    assert.equal(await note.evaluate(el => el.open), false, 'Model notu kapalı başlamalı');
+    const noteText = await note.locator('.pp-note').textContent();
+    assert(noteText.includes('Tanecik ve su sayıları temsilidir. Boyutlar ve süreler ölçekli değildir; hareketler yavaşlatılmıştır.'), 'Model notu katlanır "i" notunda yer almalı');
+    await note.locator('summary').click();
+    assert.equal(await note.locator('.pp-note').isVisible(), true, '"i" notuna dokununca model notu açılmalı');
+    await note.locator('summary').click();
 
     const modelAboutCount = await page.locator('.beaker-particle-panel .beaker-particle-help').count();
     assert.equal(modelAboutCount, 0, '"Model hakkında" bağlantısı/bloğu kaldırılmış olmalı');
-    passedChecks.push('Model hakkında yazısı subtext devamına alındı ve eski bağlantı kaldırıldı');
+    passedChecks.push('Model notu katlanır "i" notunda; eski "Model hakkında" bağlantısı yok');
 
-    // Check phase text is placed ABOVE buttons
-    const phaseAbove = await page.evaluate(() => {
+    // The segmented Önce / Tepkime toggle comes first, the two-line phase right under it
+    const phaseBelow = await page.evaluate(() => {
       const panel = document.querySelector('.beaker-particle-panel');
       const phase = panel.querySelector('#particleInspectionPhase');
-      const modes = panel.querySelector('.beaker-particle-modes');
-      return phase && modes && (phase.compareDocumentPosition(modes) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+      const seg = panel.querySelector('.pp-seg');
+      return !!(phase && seg && (seg.compareDocumentPosition(phase) & Node.DOCUMENT_POSITION_FOLLOWING));
     });
-    assert.equal(phaseAbove, true, '"Dökülmeden önce · İki ayrı beher" yazısı butonların üstünde olmalı');
-    passedChecks.push('"Dökülmeden önce · İki ayrı beher" yazısı butonların üstüne çıkarıldı');
+    assert.equal(phaseBelow, true, 'Evre yazısı Önce / Tepkime seçicisinin altında olmalı');
+    passedChecks.push('Önce / Tepkime seçicisi üstte, evre yazısı altında');
 
     // The 3D view from the Model card is for looking only: no draggable role dock over the beakers
     assert.equal(await page.locator('#particleInspectionModelDock').count(), 0, '3B görünümde rol belirleme kartı açılmamalı');
