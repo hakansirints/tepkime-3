@@ -1,0 +1,40 @@
+/* Tanecik görünümü kartı: segmentli seçici, iki satırlık evre, katlanır model notu. */
+#app .beaker-particle-panel{gap:14px!important;padding:16px!important}
+#app .beaker-particle-panel .pp-head{margin:0}
+#app .beaker-particle-panel .pp-head summary{display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;user-select:none}
+#app .beaker-particle-panel .pp-head summary::-webkit-details-marker{display:none}
+#app .beaker-particle-panel .pp-kicker{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8}
+#app .beaker-particle-panel .pp-info{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1.5px solid #cbd5e1;color:#94a3b8;font:italic 700 10px/1 Georgia,serif;transition:border-color .15s,color .15s}
+#app .beaker-particle-panel .pp-head summary:hover .pp-info,#app .beaker-particle-panel .pp-head[open] .pp-info{border-color:#0284c7;color:#0284c7}
+#app .beaker-particle-panel .pp-head summary:focus-visible{outline:2px solid #0284c7;outline-offset:3px;border-radius:6px}
+#app .beaker-particle-panel .pp-note{margin:10px 0 0;padding:10px 11px;border-radius:10px;background:#f1f5f9;font-size:11px;line-height:1.55;color:#64748b}
+#app .beaker-particle-panel .pp-seg{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;border-radius:11px;background:#f1f5f9}
+#app .beaker-particle-panel .pp-seg button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 6px;border:0;border-radius:9px;background:transparent;color:#64748b;font-family:inherit;font-size:12px;font-weight:600;line-height:1;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
+#app .beaker-particle-panel .pp-seg button:hover:not(.is-on){color:#0f172a}
+#app .beaker-particle-panel .pp-seg button.is-on{background:#fff;color:#0f172a;box-shadow:0 1px 2px rgba(15,23,42,.08),0 0 0 1px rgba(15,23,42,.05)}
+#app .beaker-particle-panel .pp-seg button.is-on svg{color:#0284c7}
+#app .beaker-particle-panel .pp-seg button:focus-visible{outline:2px solid #0284c7;outline-offset:1px}
+#app .beaker-particle-panel .pp-seg svg{width:15px;height:15px;flex-shrink:0}
+#app .beaker-particle-panel .pp-phase{display:flex;flex-direction:column;gap:3px;min-height:0;margin:0;color:#0f172a;font-size:12px;font-weight:500}
+#app .beaker-particle-panel .pp-phase strong{font-size:15px;font-weight:700;line-height:1.3;color:#0f172a}
+#app .beaker-particle-panel .pp-phase span{font-size:12px;line-height:1.45;color:#64748b}
+#app .beaker-particle-panel .pp-timeline{display:flex;flex-direction:column;gap:2px}
+#app .beaker-particle-panel .pp-timeline[hidden]{display:none}
+#app .beaker-particle-panel .pp-timeline input{width:100%;height:22px;margin:0;accent-color:#0284c7}
+#app .beaker-particle-panel .pp-ticks{display:flex;justify-content:space-between;font-size:10.5px;color:#94a3b8}
+#app .beaker-particle-panel>.pp-return{position:static;display:flex;align-items:center;gap:6px;width:100%;margin:0;padding:12px 2px 0;border:0;border-top:1px solid #e2e8f0;border-radius:0;background:transparent;color:#64748b;font-family:inherit;font-size:12px;font-weight:600;line-height:1.2;text-align:left;cursor:pointer;box-shadow:none;transition:color .15s}
+#app .beaker-particle-panel>.pp-return:hover{color:#0284c7}
+#app .beaker-particle-panel>.pp-return span{transition:transform .15s}
+#app .beaker-particle-panel>.pp-return:hover span{transform:translateX(-2px)}
+#app .beaker-particle-panel>.pp-return:focus-visible{outline:2px solid #0284c7;outline-offset:2px;border-radius:4px}
+@media(max-height:650px){#app .beaker-particle-panel{gap:9px!important;padding:11px!important}#app .beaker-particle-panel .pp-phase strong{font-size:13px}#app .beaker-particle-panel .pp-seg button{min-height:30px;font-size:11px}#app .beaker-particle-panel>.pp-return{padding-top:9px}}
+[data-theme="dark"] #app .beaker-particle-panel .pp-kicker,[data-theme="dark"] #app .beaker-particle-panel .pp-ticks{color:#64748b}
+[data-theme="dark"] #app .beaker-particle-panel .pp-info{border-color:#475569;color:#94a3b8}
+[data-theme="dark"] #app .beaker-particle-panel .pp-note,[data-theme="dark"] #app .beaker-particle-panel .pp-seg{background:#1e293b;color:#94a3b8}
+[data-theme="dark"] #app .beaker-particle-panel .pp-seg button{color:#94a3b8}
+[data-theme="dark"] #app .beaker-particle-panel .pp-seg button.is-on{background:#334155;color:#f1f5f9;box-shadow:none}
+[data-theme="dark"] #app .beaker-particle-panel .pp-seg button.is-on svg{color:#38bdf8}
+[data-theme="dark"] #app .beaker-particle-panel .pp-phase strong{color:#f1f5f9}
+[data-theme="dark"] #app .beaker-particle-panel .pp-phase span,[data-theme="dark"] #app .beaker-particle-panel>.pp-return{color:#94a3b8}
+[data-theme="dark"] #app .beaker-particle-panel>.pp-return{border-top-color:#334155}
+[data-theme="dark"] #app .beaker-particle-panel>.pp-return:hover{color:#38bdf8}
