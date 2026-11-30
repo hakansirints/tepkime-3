@@ -3,6 +3,7 @@ const path = require('node:path');
 const os = require('node:os');
 const http = require('node:http');
 const enterStudentInputs = require('./student-inputs.cjs');
+const { assignModelRole } = enterStudentInputs;
 
 let pw;
 try {
@@ -157,12 +158,12 @@ const OUT_DIR = path.resolve('C:/Users/hakan/.gemini/antigravity/brain/5a4a6705-
     console.log('Footer action button:', footerBtnText);
 
     // Auto-fill roles matching reference:
-    await page.selectOption('select[data-model-species="H3O"]', 'reactant');
-    await page.selectOption('select[data-model-species="Cl"]', 'spectator');
-    await page.selectOption('select[data-model-species="NH3"]', 'reactant');
-    await page.selectOption('select[data-model-species="NH4"]', 'other');
-    await page.selectOption('select[data-model-species="H2O"]', 'water');
-    await page.selectOption('select[data-model-species="H2O_solvent"]', 'solvent');
+    await assignModelRole(page, 'H3O', 'reactant');
+    await assignModelRole(page, 'Cl', 'spectator');
+    await assignModelRole(page, 'NH3', 'reactant');
+    await assignModelRole(page, 'NH4', 'other');
+    await assignModelRole(page, 'H2O', 'water');
+    await assignModelRole(page, 'H2O_solvent', 'solvent');
     await page.waitForTimeout(300);
 
     // Check S.collection before equation: should be 0!

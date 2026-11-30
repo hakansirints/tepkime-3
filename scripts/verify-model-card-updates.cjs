@@ -101,8 +101,8 @@ async function run() {
     const particle3DBtn = page.locator('#modelCard .model-desk-action-wrap [data-action="openParticleInspection"]');
     assert(await particle3DBtn.isVisible(), '3B inceleme butonu tanecik kartlarının altında olmalı');
     const particle3DText = await particle3DBtn.evaluate(el => el.textContent);
-    assert(particle3DText.includes('Tanecik İlişkilendirmeni Deney Masasında Yap'), `Buton metni "Tanecik İlişkilendirmeni Deney Masasında Yap" olmalı, mevcut: "${particle3DText}"`);
-    passedChecks.push('3B inceleme butonu "Tanecik İlişkilendirmeni Deney Masasında Yap" olarak kartta yer alıyor');
+    assert(particle3DText.includes('3B masada ilişkilendir'), `Buton metni "3B masada ilişkilendir" olmalı, mevcut: "${particle3DText}"`);
+    passedChecks.push('3B inceleme butonu "3B masada ilişkilendir" olarak kartta yer alıyor');
 
     assert.equal(await page.getByText('Test İçin Doldur', {exact:true}).count(), 0);
     passedChecks.push('Model kartında test doldurma düğmesi bulunmuyor');

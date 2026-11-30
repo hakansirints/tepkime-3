@@ -1,0 +1,152 @@
+/* 5. Model "Tanecikleri ilişkilendiriyorum", option A: source rows (dissolution / ionisation steps
+   feed the particles) and a board of role zones (Katılanlar → Ürünler; Seyirci · Çözücü · Korunan).
+   Pick a particle, then tap or drop it on a zone. Loaded last. */
+#app #modelCard .model-content > section { max-width:none; }
+#app #modelCard #modelMap.mra-host { border:0 !important; padding:0 !important; background:transparent !important; box-shadow:none !important; }
+#app #modelCard .mra { --mra-line:#ece8f6; --mra-ink:#0f172a; --mra-mute:#94a3b8; --mra-paper:#fff;
+  --mra-reactant:#0284c7; --mra-reactant-bg:#e0f2fe; --mra-product:#7c3aed; --mra-product-bg:#ede9fe;
+  --mra-spectator:#2563eb; --mra-spectator-bg:#dbeafe; --mra-solvent:#0d9488; --mra-solvent-bg:#ccfbf1; --mra-kept:#a16207; --mra-kept-bg:#fef3c7;
+  display:flex; flex-direction:column; gap:0; color:var(--mra-ink); padding-right:10px; min-width:0; }
+#app #modelCard .mra .is-reactant { --c:var(--mra-reactant); --bg:var(--mra-reactant-bg); }
+#app #modelCard .mra .is-product { --c:var(--mra-product); --bg:var(--mra-product-bg); }
+#app #modelCard .mra .is-spectator { --c:var(--mra-spectator); --bg:var(--mra-spectator-bg); }
+#app #modelCard .mra .is-solvent { --c:var(--mra-solvent); --bg:var(--mra-solvent-bg); }
+#app #modelCard .mra .is-kept { --c:var(--mra-kept); --bg:var(--mra-kept-bg); }
+#app #modelCard .mra-label { margin:0; font-size:10px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--mra-mute); }
+#app #modelCard .mra.is-armed #mraHint { color:var(--mra-product); }
+#app #modelCard .mra-toolbar { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+#app #modelCard .mra-toolbar .mra-label { flex:1; min-width:0; }
+#app #modelCard .mra-toolbar .model-desk-action-wrap { display:inline-flex !important; width:auto !important; margin:0 !important; flex:none; }
+#app #modelCard .mra-desk-link { display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 12px; border-radius:999px; border:1px solid #bae6fd; background:#fff; color:#0369a1; font:inherit; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; box-shadow:none; }
+#app #modelCard .mra-desk-link svg { width:15px; height:15px; }
+#app #modelCard .mra-desk-link:hover { background:#f0f9ff; }
+
+/* Source rows */
+#app #modelCard .mra-sources { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+#app #modelCard .mra-src { display:flex; align-items:center; flex-wrap:wrap; gap:8px 10px; min-height:52px; padding:7px 12px; border-radius:14px; background:var(--mra-paper); box-shadow:inset 0 0 0 1px var(--mra-line); min-width:0; }
+#app #modelCard .mra-src.is-diss { background:#f0fdf6; box-shadow:inset 0 0 0 1px #bbf7d0; }
+#app #modelCard .mra-src.is-ion { background:#f0f9ff; box-shadow:inset 0 0 0 1px #bae6fd; }
+#app #modelCard .mra-src.is-sol, #app #modelCard .mra-src.is-solid { background:#f8fafc; box-shadow:inset 0 0 0 1px #e2e8f0; }
+#app #modelCard .mra-src-lead { display:inline-flex; align-items:baseline; gap:5px; white-space:nowrap; }
+#app #modelCard .mra-src-formula { font-size:14px; font-weight:800; }
+#app #modelCard .mra-src-formula .equation-phase { font-size:10.5px; font-weight:500; color:var(--mra-mute); margin-left:2px; }
+#app #modelCard .mra-src-word { font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#64748b; }
+#app #modelCard .mra-src-plus { color:var(--mra-mute); font-weight:800; }
+#app #modelCard .mra-src-arrow { display:inline-flex; flex-direction:column; align-items:center; line-height:1; flex:none; color:#64748b; }
+#app #modelCard .mra-src-arrow small { font-size:9.5px; font-weight:700; white-space:nowrap; margin-bottom:1px; }
+#app #modelCard .mra-src-arrow b { font-size:18px; font-weight:700; }
+#app #modelCard .mra-src.is-diss .mra-src-arrow { color:#047857; }
+#app #modelCard .mra-src.is-ion .mra-src-arrow { color:#0369a1; }
+#app #modelCard .mra-src-items { display:flex; align-items:center; flex-wrap:wrap; gap:6px; min-width:0; }
+
+/* Particle chips */
+#app #modelCard .mra-chip-wrap { display:inline-flex; align-items:center; gap:4px; max-width:100%; border-radius:13px; }
+#app #modelCard .mra-chip { position:relative; display:inline-flex; align-items:center; gap:7px; min-height:38px; max-width:100%; padding:3px 11px 3px 5px; border-radius:12px; border:1px solid #e2e8f0; background:#fff; color:var(--mra-ink); font:inherit; text-align:left; cursor:grab; box-shadow:none; transition:transform .15s, box-shadow .15s, border-color .15s; }
+#app #modelCard .mra-chip:hover { border-color:#cbd5e1; }
+#app #modelCard .mra-chip:focus-visible { outline:2px solid #7c3aed; outline-offset:2px; }
+#app #modelCard .mra-chip.is-selected { border-color:#7c3aed; box-shadow:0 0 0 3px rgba(124,58,237,.2); transform:translateY(-1px); }
+#app #modelCard .mra-thumb { display:block; flex:none; width:44px; height:28px; }
+#app #modelCard .mra-thumb svg { display:block; width:100% !important; height:100% !important; max-width:none !important; }
+#app #modelCard .mra-chip-text { display:flex; flex-direction:column; line-height:1.15; min-width:0; }
+#app #modelCard .mra-chip-text strong { font-size:14px; font-weight:800; white-space:nowrap; }
+#app #modelCard .mra-chip-text small { font-size:9.5px; font-weight:600; color:#64748b; white-space:nowrap; }
+#app #modelCard .mra-mark { display:none; }
+#app #modelCard .mra-chip-wrap.is-placed .mra-chip { background:var(--bg, #fff); border-color:transparent; }
+#app #modelCard .mra-zone .mra-chip-wrap.is-placed .mra-chip { background:color-mix(in srgb, var(--c) 10%, #fff); }
+/* Live role feedback (same rule as before: right zone ✓, wrong zone !) */
+#app #modelCard .mra-chip-wrap.is-correct .mra-mark,
+#app #modelCard .mra-chip-wrap.is-incorrect .mra-mark { display:grid; place-items:center; width:16px; height:16px; border-radius:50%; font-size:10px; font-weight:800; color:#fff; flex:none; }
+#app #modelCard .mra-chip-wrap.is-correct .mra-mark { background:#059669; }
+#app #modelCard .mra-chip-wrap.is-correct .mra-mark::before { content:"✓"; }
+#app #modelCard .mra-chip-wrap.is-incorrect .mra-mark { background:#e11d48; }
+#app #modelCard .mra-chip-wrap.is-incorrect .mra-mark::before { content:"!"; }
+#app #modelCard .mra-chip-wrap.is-incorrect .mra-chip { box-shadow:inset 0 0 0 1.5px #fda4af; }
+#app #modelCard .mra-chip-wrap.is-pending .mra-subs { box-shadow:0 0 0 2px rgba(124,58,237,.25); }
+#app #modelCard .mra-subs { display:inline-flex; gap:2px; padding:2px; border-radius:9px; background:rgba(255,255,255,.85); box-shadow:inset 0 0 0 1px #ddd6fe; }
+#app #modelCard .mra-sub { border:0; background:transparent; border-radius:7px; height:26px; padding:0 7px; font:inherit; font-size:11px; font-weight:700; color:#6d28d9; cursor:pointer; box-shadow:none; }
+#app #modelCard .mra-sub:hover { background:#f5f3ff; }
+#app #modelCard .mra-sub.is-on { background:#7c3aed; color:#fff; }
+#app #modelCard .mra-zone.is-kept .mra-sub { color:#92400e; }
+#app #modelCard .mra-zone.is-kept .mra-sub.is-on { background:#a16207; color:#fff; }
+#app #modelCard .mra-sub:focus-visible { outline:2px solid #7c3aed; outline-offset:1px; }
+/* Ghost: the particle has been placed; its source slot keeps a dashed trace with the role colour */
+#app #modelCard .mra-ghost { display:inline-flex; align-items:center; gap:6px; height:34px; padding:0 10px; border-radius:12px; border:1.5px dashed #d6d3e8; background:transparent; color:var(--mra-mute); font:inherit; font-size:13px; font-weight:700; cursor:pointer; box-shadow:none; }
+#app #modelCard .mra-ghost:hover { border-color:#a78bfa; color:#64748b; }
+#app #modelCard .mra-dot { width:8px; height:8px; border-radius:50%; background:var(--c, #94a3b8); flex:none; display:inline-block; }
+
+/* Board and shelf */
+#app #modelCard .mra-board { display:grid; grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr); gap:8px; margin-top:12px; align-items:stretch; }
+#app #modelCard .mra-board-arrow { display:grid; place-items:center; color:#a78bfa; font-size:20px; font-weight:800; }
+#app #modelCard .mra-shelf-label { margin:12px 0 7px; }
+#app #modelCard .mra-shelf { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+#app #modelCard .mra-zone { display:flex; flex-direction:column; gap:7px; min-width:0; min-height:92px; padding:9px 10px; border-radius:16px; background:var(--mra-paper); box-shadow:inset 0 0 0 1.5px var(--mra-line); transition:box-shadow .15s, background .15s; }
+#app #modelCard .mra-shelf .mra-zone { min-height:70px; }
+#app #modelCard .mra-zone-target { display:inline-flex; align-items:center; gap:6px; align-self:flex-start; padding:0; border:0; background:transparent; font:inherit; font-size:10.5px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:var(--c); cursor:default; box-shadow:none; border-radius:6px; }
+#app #modelCard .mra-zone-target:focus-visible { outline:2px solid var(--c); outline-offset:2px; }
+#app #modelCard .mra-zone-items { display:flex; flex-wrap:wrap; align-items:center; gap:6px; min-width:0; }
+#app #modelCard .mra-zone-empty { font-size:11.5px; color:#cbd5e1; }
+#app #modelCard .mra.is-armed .mra-zone { cursor:pointer; box-shadow:inset 0 0 0 1.5px #c4b5fd; background:#fdfcff; }
+#app #modelCard .mra.is-armed .mra-zone-target { cursor:pointer; }
+#app #modelCard .mra.is-armed .mra-zone:hover,
+#app #modelCard .mra-zone.is-drop { box-shadow:inset 0 0 0 2px var(--c); background:color-mix(in srgb, var(--c) 7%, #fff); }
+
+/* Target net reaction: folded hint */
+#app #modelCard .mra-target { margin-top:12px; align-self:flex-end; text-align:right; max-width:100%; }
+#app #modelCard .mra-target > summary { display:inline-flex; align-items:center; gap:6px; list-style:none; cursor:pointer; font-size:12px; font-weight:700; color:#0369a1; border-radius:6px; }
+#app #modelCard .mra-target > summary::-webkit-details-marker { display:none; }
+#app #modelCard .mra-target > summary svg { width:14px; height:14px; }
+#app #modelCard .mra-target > summary:focus-visible { outline:2px solid #0284c7; outline-offset:2px; }
+#app #modelCard .mra-target .model-net-reaction { margin:6px 0 0 !important; text-align:left; }
+
+/* Narrow cards and short landscape phones */
+@media (max-width:860px) {
+  #app #modelCard .mra-sources { grid-template-columns:minmax(0,1fr); }
+  #app #modelCard .mra-shelf { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media (max-width:560px) {
+  #app #modelCard .mra-board { grid-template-columns:minmax(0,1fr); }
+  #app #modelCard .mra-board-arrow { transform:rotate(90deg); height:14px; }
+  #app #modelCard .mra-shelf { grid-template-columns:minmax(0,1fr); }
+  #app #modelCard .mra-toolbar { flex-wrap:wrap; }
+}
+@media (max-height:500px) and (orientation:landscape) {
+  #app #modelCard .mra-sources { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+  #app #modelCard .mra-src { min-height:42px; padding:4px 9px; gap:5px 7px; }
+  #app #modelCard .mra-src-formula { font-size:12.5px; }
+  #app #modelCard .mra-src-arrow small { font-size:8.5px; }
+  #app #modelCard .mra-src-arrow b { font-size:15px; }
+  #app #modelCard .mra-chip { min-height:32px; padding:2px 8px 2px 4px; gap:5px; }
+  #app #modelCard .mra-thumb { width:30px; height:19px; }
+  #app #modelCard .mra-chip-text strong { font-size:13px; }
+  #app #modelCard .mra-ghost { height:30px; font-size:12px; padding:0 8px; }
+  #app #modelCard .mra-board { margin-top:8px; grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr); }
+  #app #modelCard .mra-zone { min-height:62px; padding:6px 8px; gap:5px; }
+  #app #modelCard .mra-shelf .mra-zone { min-height:52px; }
+  #app #modelCard .mra-shelf-label { margin:8px 0 5px; }
+  #app #modelCard .mra-toolbar { margin-bottom:6px; }
+  #app #modelCard .mra-desk-link span { display:none; }
+  #app #modelCard .mra-desk-link { width:30px; padding:0; justify-content:center; }
+}
+
+/* Dark theme */
+[data-theme="dark"] #app #modelCard .mra { --mra-line:#343947; --mra-ink:#f1f5f9; --mra-paper:#1e2430;
+  --mra-reactant:#38bdf8; --mra-reactant-bg:#0c2a3d; --mra-product:#a78bfa; --mra-product-bg:#2a2347; --mra-spectator:#60a5fa; --mra-spectator-bg:#172554;
+  --mra-solvent:#2dd4bf; --mra-solvent-bg:#0f2f2c; --mra-kept:#fbbf24; --mra-kept-bg:#3b2f14; }
+[data-theme="dark"] #app #modelCard .mra-src.is-diss { background:#10291f; box-shadow:inset 0 0 0 1px #14532d; }
+[data-theme="dark"] #app #modelCard .mra-src.is-ion { background:#0c2333; box-shadow:inset 0 0 0 1px #0c4a6e; }
+[data-theme="dark"] #app #modelCard :is(.mra-src.is-sol, .mra-src.is-solid) { background:#1e2430; box-shadow:inset 0 0 0 1px #343947; }
+[data-theme="dark"] #app #modelCard .mra-src.is-diss .mra-src-arrow { color:#4ade80; }
+[data-theme="dark"] #app #modelCard .mra-src.is-ion .mra-src-arrow { color:#7dd3fc; }
+[data-theme="dark"] #app #modelCard :is(.mra-src-word, .mra-src-arrow, .mra-chip-text small) { color:#94a3b8; }
+[data-theme="dark"] #app #modelCard .mra-chip { background:#262c39; border-color:#3a4252; color:#f1f5f9; }
+[data-theme="dark"] #app #modelCard .mra-zone .mra-chip-wrap.is-placed .mra-chip { background:color-mix(in srgb, var(--c) 18%, #1e2430); }
+[data-theme="dark"] #app #modelCard .mra-subs { background:#1e2430; box-shadow:inset 0 0 0 1px #4c3d84; }
+[data-theme="dark"] #app #modelCard .mra-sub { color:#c4b5fd; }
+[data-theme="dark"] #app #modelCard .mra-zone.is-kept .mra-sub { color:#fcd34d; }
+[data-theme="dark"] #app #modelCard .mra-ghost { border-color:#3a4252; color:#64748b; }
+[data-theme="dark"] #app #modelCard .mra-zone-empty { color:#55657f; }
+[data-theme="dark"] #app #modelCard .mra.is-armed .mra-zone { background:#222838; box-shadow:inset 0 0 0 1.5px #4c3d84; }
+[data-theme="dark"] #app #modelCard .mra.is-armed .mra-zone:hover,
+[data-theme="dark"] #app #modelCard .mra-zone.is-drop { background:color-mix(in srgb, var(--c) 14%, #1e2430); }
+[data-theme="dark"] #app #modelCard .mra-desk-link { background:#1e2430; border-color:#0c4a6e; color:#7dd3fc; }
+[data-theme="dark"] #app #modelCard .mra-target > summary { color:#7dd3fc; }

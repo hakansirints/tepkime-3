@@ -95,8 +95,9 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       const card = document.getElementById('modelCard');
       out.net = card?.querySelector('.model-net-reaction')?.textContent || '';
       out.equation = MebiExplanationModel.build(TepkimeArenasi.state).equation.equation;
-      out.solventCard = !!card?.querySelector('[data-species-card="H2O_solvent"] .species-card-caption');
-      out.options = [...(card?.querySelector('select[data-model-species]')?.options || [])].map(o => o.value);
+      out.solventCard = !!card?.querySelector('[data-species-card="H2O_solvent"] .mra-chip small');
+      out.options = [...(card?.querySelectorAll('[data-mra-zone], [data-mra-sub]') || [])].map(el => el.dataset.mraZone || el.dataset.mraSub.split('|')[1]);
+      out.keptLabel = card?.querySelector('[data-mra-zone-target="kept"]')?.textContent || '';
       out.unchangedNeeded = MebiExplanationModel.build(TepkimeArenasi.state).species.some(p => p.role === 'unchanged');
       const draft = MebiModel && MebiModel.get ? MebiModel.get(TepkimeArenasi.state) : TepkimeArenasi.state.particleModel;
       out.condition = draft && draft.condition;
@@ -105,7 +106,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     if (!ui.net.includes(ui.equation)) result.problems.push('role screen net reaction "' + ui.net + '" ≠ "' + ui.equation + '"');
     if (!ui.solventCard) result.problems.push('role screen: solvent water card caption missing');
     if (!ui.unchangedNeeded && ui.options.includes('unchanged')) result.problems.push('role screen: "Diğer değişmeden kalan" offered without need');
-    if (!/Tepkimeye katılan \(bir bölümü artabilir\)/.test(await page.locator('#modelCard select[data-model-species]').first().innerHTML())) result.problems.push('role screen: reactant label not updated');
+    if (ui.unchangedNeeded !== /değişmeden kalan/.test(ui.keptLabel)) result.problems.push('role screen: kept zone label "' + ui.keptLabel + '" does not match need');
     if (!ui.condition) result.problems.push('role draft has no condition');
     // Per-condition storage: switching the condition starts a fresh draft.
     const keyed = await page.evaluate(() => {

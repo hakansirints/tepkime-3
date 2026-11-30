@@ -147,30 +147,28 @@ async function run() {
     console.log('Model map text:\n', modelMapText);
 
     // Check that reactant group contains HCO3- and Ca2+
-    const reactantText = await modelMap.locator('.model-map-side.is-reactants').innerText();
+    const reactantText = await modelMap.locator('.mra-zone.is-reactant').innerText();
     assert(reactantText.includes('HCO3') || reactantText.includes('HCO₃'), 'Tepkimeye katılanlarda HCO3- olmalı');
     assert(reactantText.includes('Ca'), 'Tepkimeye katılanlarda Ca2+ olmalı');
 
     // Check that products group contains CaCO3, CO2, H2O
-    const productsText = await modelMap.locator('.model-map-side.is-products').innerText();
+    const productsText = await modelMap.locator('.mra-zone.is-product').innerText();
     assert(productsText.includes('CaCO3') || productsText.includes('CaCO₃'), 'Ürünlerde CaCO3 olmalı');
     assert(productsText.includes('CO2') || productsText.includes('CO₂'), 'Ürünlerde CO2 olmalı');
 
     // Check that spectator group contains Na+ and Cl-
-    const spectatorText = await modelMap.locator('.model-map-group').filter({ hasText: 'Seyirci iyonlar' }).innerText();
+    const spectatorText = await modelMap.locator('.mra-zone.is-spectator').innerText();
     assert(spectatorText.includes('Na'), 'Seyirci iyonlarda Na+ olmalı');
     assert(spectatorText.includes('Cl'), 'Seyirci iyonlarda Cl- olmalı');
     passedChecks.push('Benim tanecik ilişkim şemasında seçilen tüm roller doğru gruplarda gösterildi');
 
-    // Verify the dropdowns in Model Card also reflect the assigned roles
+    // The relationship board on the Model card shows each particle in the zone of its role
+    const zoneOf = {reactant:'reactant', solid:'product', gas:'product', water:'product', other:'product', spectator:'spectator', solvent:'solvent', catalyst:'kept', unchanged:'kept'};
     for (const [speciesKind, role] of Object.entries(speciesAssignments)) {
-      const select = page.locator(`#modelCard select[data-model-species="${speciesKind}"]`);
-      if (await select.count() > 0) {
-        const val = await select.inputValue();
-        assert.equal(val, role, `${speciesKind} için seçili rol ${role} olmalı`);
-      }
+      const chip = page.locator(`#modelCard .mra-zone.is-${zoneOf[role]} [data-mra-chip="${speciesKind}"]`);
+      assert.equal(await chip.count(), 1, `${speciesKind} ${zoneOf[role]} kutusunda olmalı`);
     }
-    passedChecks.push('Model kartındaki seçim kutuları da seçilen rolleri korudu');
+    passedChecks.push('Model kartındaki rol kutuları da seçilen rolleri korudu');
 
     // Capture screenshot of the Model Card with the populated schema
     const screenshot2Path = path.join(artifactDir, 'model-card-with-roles.png');

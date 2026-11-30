@@ -14,6 +14,17 @@
     ['unchanged','Diğer değişmeden kalan']
   ];
 
+  // Board zones of the relationship view. A species dropped on "Ürünler" (or on "Korunan" when two
+  // kept roles exist) waits as a pending value until the learner picks its kind.
+  var PENDING = ['product', 'kept'];
+  var PRODUCT_SUBS = [['gas','gaz'],['solid','katı'],['water','su'],['other','diğer']];
+  var KEPT_SUBS = [['catalyst','katalizör'],['unchanged','değişmeyen']];
+  function isRoleValue(v){ return roles.some(function(r){ return r[0] === v; }) || PENDING.indexOf(v) >= 0; }
+  function zoneOf(v){
+    return v === 'reactant' ? 'reactant' : ['product','solid','gas','water','other'].indexOf(v) >= 0 ? 'product' :
+      v === 'spectator' ? 'spectator' : v === 'solvent' ? 'solvent' : ['kept','catalyst','unchanged'].indexOf(v) >= 0 ? 'kept' : '';
+  }
+
   // "Diğer değişmeden kalan" is offered only where the selected net reaction has such a species.
   function roleOptions(model){
     var needed = !!(model && model.species && model.species.some(function(p){ return p.role === 'unchanged'; }));
@@ -74,7 +85,7 @@
       var assignments = source ? source.assignments : saved && saved.pair === pair ? {} : legacy;
       if (assignments && typeof assignments === 'object') {
         Object.keys(assignments).forEach(function(kind){
-          if (roles.some(function(r){ return r[0] === assignments[kind]; })) {
+          if (isRoleValue(assignments[kind])) {
             draft.assignments[kind] = assignments[kind];
           }
         });
@@ -128,7 +139,8 @@
     return {
       ready: !!model,
       missing: model ? model.species.filter(function(p){ return !roles.some(function(r){ return r[0] === draft.assignments[p.key||p.kind]; }); }) : [],
-      different: model ? model.species.filter(function(p){ return draft.assignments[p.key||p.kind] && draft.assignments[p.key||p.kind] !== p.role; }) : []
+      pending: model ? model.species.filter(function(p){ return PENDING.indexOf(draft.assignments[p.key||p.kind]) >= 0; }) : [],
+      different: model ? model.species.filter(function(p){ var v = draft.assignments[p.key||p.kind]; return v && PENDING.indexOf(v) < 0 && v !== p.role; }) : []
     };
   }
 
@@ -186,6 +198,8 @@
     draft.error = !result.ready || !!(result.missing.length || result.different.length);
     draft.message = !result.ready
       ? 'Tanecik modeli hazırlanıyor…'
+      : result.pending.length && result.pending.length === result.missing.length
+        ? result.pending.map(speciesName).join(', ') + ' için türü de seç (ürünse gaz / katı / su / diğer).'
       : result.missing.length
         ? 'Henüz rol vermediğin ' + result.missing.length + ' tanecik var.'
         : result.different.length
@@ -214,7 +228,7 @@
 
   function assign(state, kind, value){
     var model = data(state);
-    if (!canEnter(state) || !model || !model.species.some(function(p){ return (p.key||p.kind) === kind; }) || (value && !roles.some(function(r){ return r[0] === value; }))) return false;
+    if (!canEnter(state) || !model || !model.species.some(function(p){ return (p.key||p.kind) === kind; }) || (value && !isRoleValue(value))) return false;
     var draft = get(state);
     draft.assignments[kind] = value;
     draft.message = '';
@@ -755,116 +769,89 @@
     return true;
   }
 
-  /* ----------------- DISSOLUTION STEP OF A SOLID SALT -----------------
-     A soluble solid salt (NaHCO₃, Na₂CO₃) first separates into hydrated ions;
-     only then do those ions take part in the net ionic reaction. */
-  function dissolutionSteps(model) {
-    var pm = model && model.model;
-    if (!pm || !pm.dissolved || !pm.initial) return [];
-    var symbolOf = (window.MebiExplanationModel && window.MebiExplanationModel.symbol) || function(k){ return k; };
-    var byParent = {};
-    pm.dissolved.forEach(function(p){
-      if (!p.dissolving) return;
-      var salt = pm.initial[p.parent];
-      if (!salt) return;
-      var entry = byParent[salt.kind] || (byParent[salt.kind] = {salt: salt.kind, parent: p.parent, ions: {}});
-      if (entry.parent !== p.parent) return; // one formula unit is enough
-      entry.ions[p.kind] = (entry.ions[p.kind] || 0) + 1;
+  /* ----------------- RELATIONSHIP BOARD (sources → role zones) -----------------
+     Particles sit in rows that say where they come from: a solid salt dissolves, an acid ionises in
+     water, a solution already holds its ions; products appear after mixing; solvent water was there
+     from the start. The learner picks a particle and taps (or drops it on) a zone. A placed particle
+     leaves a ghost in its source row, so "this ion came from the dissolved solid" stays visible. */
+  function sourceGroups(model){
+    var pm = model && model.model, groups = [], index = {};
+    if (!pm) return groups;
+    function group(id, meta){ if (!index[id]) { index[id] = meta; meta.id = id; meta.items = []; groups.push(meta); } return index[id]; }
+    var producedWater = (pm.products || []).some(function(p){ return p.kind === 'H2O'; });
+    model.species.forEach(function(p){
+      var key = p.key || p.kind;
+      if (key === 'H2O_solvent' || (p.kind === 'H2O' && !producedWater)) { group('env', {kind:'env'}).items.push(p); return; }
+      if (p.kind === 'H2O') { group('after', {kind:'after'}).items.push(p); return; }
+      var d = (pm.dissolved || []).find(function(q){ return q.kind === p.kind && !q.solvent; });
+      if (!d) { group('after', {kind:'after'}).items.push(p); return; }
+      var reagent = window.MebiData && window.MebiData.getReagent ? window.MebiData.getReagent(pm.pair && pm.pair[d.source]) : null;
+      group('src' + d.source, {kind:'source', source:d.source, formula:reagent ? reagent.f : '', items:[]}).items.push(Object.assign({}, p, {_dissolving:!!d.dissolving, _solid:d.phase === 'solid'}));
     });
-    return Object.keys(byParent).map(function(k){
-      var entry = byParent[k];
-      return {
-        salt: symbolOf(entry.salt),
-        ions: Object.keys(entry.ions).map(function(ion){ return {label: symbolOf(ion), coeff: entry.ions[ion]}; })
-      };
+    groups.forEach(function(g){
+      if (g.kind !== 'source') return;
+      var items = g.items;
+      if (items.some(function(p){ return p._dissolving; })) { g.verb = 'suda çözünür'; g.tone = 'diss'; g.solid = true; }
+      else if (items.length === 1 && items[0]._solid) { g.verb = 'katı hâlde'; g.tone = 'solid'; g.solid = true; }
+      else if (items.some(function(p){ return p.kind === 'H3O'; })) { g.verb = 'suda iyonlaşır'; g.tone = 'ion'; g.water = true; }
+      else if (items.every(function(p){ return getSpeciesCharge(p.kind) !== 0; })) { g.verb = 'sulu çözeltide'; g.tone = 'sol'; }
+      else { g.verb = 'suda çözünmüş'; g.tone = 'sol'; }
     });
+    var order = {src0:0, src1:1, after:2, env:3};
+    return groups.sort(function(a, b){ return order[a.id] - order[b.id]; });
   }
-
-  function dissolutionHTML(model) {
-    var steps = dissolutionSteps(model);
-    if (!steps.length) return '';
-    return '<div class="model-map-dissolution">' +
-      '<span class="model-map-strip-badge">Çözünme basamağı</span>' +
-      steps.map(function(step){
-        return '<div class="model-map-dissolution-eq">' +
-          '<span class="model-map-formula">' + formatFormula(step.salt) + '<sub class="equation-phase">(k)</sub></span>' +
-          '<span class="model-map-plus">→</span>' +
-          step.ions.map(function(ion){
-            return '<span class="model-map-formula">' + (ion.coeff > 1 ? ion.coeff : '') + formatFormula(ion.label) + '<sub class="equation-phase">(suda)</sub></span>';
-          }).join('<span class="model-map-plus">+</span>') +
-        '</div>';
-      }).join('') +
-      '<p class="model-map-dissolution-note">Katı tuz önce iyonlarına ayrışarak çözünür. Net iyon tepkimesi bu çözünmüş iyonlarla yazılır; iyonlar tek başına katı olarak gösterilmez.</p>' +
-    '</div>';
+  function sourceLead(g){
+    if (g.kind === 'after') return '<span class="mra-src-word">Karışımdan sonra</span>';
+    if (g.kind === 'env') return '<span class="mra-src-word">Başlangıçtan beri ortamda</span>';
+    return '<span class="mra-src-formula">' + esc(formatFormula(g.formula)) + (g.solid ? '<sub class="equation-phase">(k)</sub>' : '') + '</span>' +
+      (g.water ? '<span class="mra-src-plus">+</span><span class="mra-src-formula">H₂O</span>' : '');
   }
-
-  /* ----------------- RELATIONSHIP MAP (SCHEMA) HTML ----------------- */
-  function mapHTML(state, model){
+  function particleThumb(p){
+    if (isSpeciesFormulaTooLong(p) || !window.MebiExplanationModel || !window.MebiExplanationModel.thumbnail) return '';
+    return '<span class="mra-thumb" aria-hidden="true">' + window.MebiExplanationModel.thumbnail(p.kind) + '</span>';
+  }
+  function chipHTML(state, model, p, placed){
+    var draft = get(state), key = p.key || p.kind, value = draft.assignments[key], selected = draft.selected === key;
+    var subs = '', zone = zoneOf(value);
+    if (placed && zone === 'product') subs = PRODUCT_SUBS;
+    if (placed && zone === 'kept' && roleOptions(model).some(function(r){ return r[0] === 'unchanged'; })) subs = KEPT_SUBS;
+    var subHTML = subs ? '<span class="mra-subs" role="group" aria-label="' + esc(speciesName(p)) + ' türü">' + subs.map(function(s){
+      return '<button type="button" class="mra-sub' + (value === s[0] ? ' is-on' : '') + '" data-mra-sub="' + esc(key) + '|' + s[0] + '" aria-pressed="' + (value === s[0]) + '">' + s[1] + '</button>';
+    }).join('') + '</span>' : '';
+    return '<span class="mra-chip-wrap' + (placed ? ' is-placed' : '') + '" data-species-card="' + esc(key) + '">' +
+      '<button type="button" class="mra-chip' + (selected ? ' is-selected' : '') + '" data-mra-chip="' + esc(key) + '" draggable="true" aria-pressed="' + selected + '" ' +
+        'aria-label="' + esc(speciesName(p)) + (placed ? ' · yerini değiştirmek için seç' : ' · seç, sonra bir kutuya yerleştir') + '">' +
+        particleThumb(p) + '<span class="mra-chip-text"><strong>' + esc(p.label) + '</strong>' + (p.caption ? '<small>' + esc(p.caption) + '</small>' : '') + '</span>' +
+        '<span class="mra-mark" aria-hidden="true"></span>' +
+      '</button>' + subHTML + '</span>';
+  }
+  function relationsHTML(state, model){
     var draft = get(state);
-    function getFormulas(roleKeys, isPlus, side){
-      var list = model.species.filter(function(p){ return roleKeys.indexOf(draft.assignments[p.key||p.kind]) >= 0; });
-      if (!list.length) return '<span class="model-map-empty">—</span>';
-      if (side) {
-        list = list.slice().sort(function(a, b){ return sortSpeciesOrder(a, b, state, side); });
-      }
-      if (isPlus) {
-        return list.map(function(p){
-          var phaseTag = getSpeciesPhaseTag(p, model, state);
-          var phaseHTML = phaseTag ? '<sub class="equation-phase">' + phaseTag + '</sub>' : '';
-          return '<span class="model-map-formula">' + formatFormula(p.label) + phaseHTML + '</span>';
-        }).join('<span class="model-map-plus">+</span>');
-      }
-      return list.map(function(p, i){
-        return '<span class="model-map-formula">' + formatFormula(p.label) + (i < list.length - 1 ? '<span class="model-map-comma">,</span>' : '') + '</span>';
-      }).join('');
+    var zones = [['reactant','Tepkimeye katılanlar','Buraya yerleştir'],['product','Oluşan ürünler','Buraya yerleştir · sonra gaz / katı / su / diğer'],
+      ['spectator','Seyirci iyonlar','—'],['solvent','Çözücü','—'],['kept', roleOptions(model).some(function(r){ return r[0] === 'unchanged'; }) ? 'Katalizör / değişmeden kalan' : 'Katalizör (korunan)','—']];
+    function zoneHTML(z){
+      var items = model.species.filter(function(p){ return zoneOf(draft.assignments[p.key||p.kind]) === z[0]; });
+      return '<div class="mra-zone is-' + z[0] + '" data-mra-zone="' + z[0] + '" role="group" aria-label="' + z[1] + '">' +
+        '<button type="button" class="mra-zone-target" data-mra-zone-target="' + z[0] + '"' + (draft.selected ? '' : ' tabindex="-1"') + '><span class="mra-dot" aria-hidden="true"></span>' + z[1] + '</button>' +
+        '<div class="mra-zone-items">' + (items.length ? items.map(function(p){ return chipHTML(state, model, p, true); }).join('') : '<span class="mra-zone-empty">' + z[2] + '</span>') + '</div></div>';
     }
-    var reactantsHTML = getFormulas(['reactant'], true, 'reactants');
-    var productsHTML = getFormulas(['solid','gas','water','other'], true, 'products');
-    var spectatorsHTML = getFormulas(['spectator'], false);
-    var solventsHTML = getFormulas(['solvent'], false);
-    var remainingsHTML = getFormulas(['catalyst','unchanged'], false);
-
-    return '<div class="model-relationship-panel">' + dissolutionHTML(model) +
-      '<div class="model-map-strip">' +
-        '<div class="model-map-side is-reactants">' +
-          '<span class="model-map-strip-badge">Tepkimeye katılanlar</span>' +
-          '<div class="model-map-items">' + reactantsHTML + '</div>' +
-        '</div>' +
-        '<div class="model-map-arrow-wrap" aria-label="oluşturur">' +
-          '<span class="model-map-arrow-circle">' +
-            '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-              '<path d="M5 12h14M12 5l7 7-7 7"/>' +
-            '</svg>' +
-          '</span>' +
-        '</div>' +
-        '<div class="model-map-side is-products">' +
-          '<span class="model-map-strip-badge">Oluştuğunu düşündüğüm ürünler</span>' +
-          '<div class="model-map-items">' + productsHTML + '</div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="model-map-bottom-row">' +
-        '<div class="model-map-group">' +
-          '<div class="model-map-group-title">' +
-            '<span class="model-map-dot is-blue" aria-hidden="true"></span>' +
-            '<span>Seyirci iyonlar</span>' +
-          '</div>' +
-          '<div class="model-map-group-content">' + spectatorsHTML + '</div>' +
-        '</div>' +
-        '<div class="model-map-group">' +
-          '<div class="model-map-group-title">' +
-            '<span class="model-map-dot is-teal" aria-hidden="true"></span>' +
-            '<span>Çözücü</span>' +
-          '</div>' +
-          '<div class="model-map-group-content">' + solventsHTML + '</div>' +
-        '</div>' +
-        '<div class="model-map-group">' +
-          '<div class="model-map-group-title">' +
-            '<span class="model-map-dot is-purple" aria-hidden="true"></span>' +
-            '<span>Değişmeden kalanlar / katalizör (ürün değil)</span>' +
-          '</div>' +
-          '<div class="model-map-group-content">' + remainingsHTML + '</div>' +
-        '</div>' +
-      '</div>' +
+    var sources = sourceGroups(model).map(function(g){
+      var items = g.items.map(function(p){
+        var key = p.key || p.kind, value = draft.assignments[key];
+        return value ? '<button type="button" class="mra-ghost is-' + zoneOf(value) + '" data-mra-unplace="' + esc(key) + '" title="Yerleştirildi · geri almak için dokun" aria-label="' + esc(speciesName(p)) + ' yerleştirildi; geri al"><span class="mra-dot" aria-hidden="true"></span>' + esc(p.label) + '</button>' : chipHTML(state, model, p, false);
+      });
+      return '<div class="mra-src is-' + (g.tone || g.kind) + '">' + '<span class="mra-src-lead">' + sourceLead(g) + '</span>' +
+        (g.verb ? '<span class="mra-src-arrow"><small>' + g.verb + '</small><b aria-hidden="true">⟶</b></span>' : '') +
+        '<span class="mra-src-items">' + items.join(g.kind === 'source' ? '<span class="mra-src-plus" aria-hidden="true">+</span>' : '') + '</span></div>';
+    }).join('');
+    return '<div class="mra' + (draft.selected ? ' is-armed' : '') + '">' +
+      '<div class="mra-toolbar"><p class="mra-label" id="mraHint">' + (draft.selected ? 'Şimdi bir kutuya dokun · vazgeçmek için taneciğe yeniden dokun' : 'Tanecikler nereden geliyor? · birini seç, sonra kutusuna dokun (veya sürükle)') + '</p>' +
+        '<span class="model-desk-action-wrap"><button type="button" class="mra-desk-link" data-action="openParticleInspection" data-arg="before">' + window.MebiSVG.icon('eye') + '<span>3B masada ilişkilendir</span></button></span></div>' +
+      '<div class="mra-sources">' + sources + '</div>' +
+      '<div class="mra-board">' + zoneHTML(zones[0]) + '<span class="mra-board-arrow" aria-hidden="true">→</span>' + zoneHTML(zones[1]) + '</div>' +
+      '<p class="mra-label mra-shelf-label">Denklemde yer almayanlar</p>' +
+      '<div class="mra-shelf">' + zoneHTML(zones[2]) + zoneHTML(zones[3]) + zoneHTML(zones[4]) + '</div>' +
+      (model.equation ? '<details class="mra-target"><summary>' + window.MebiSVG.icon('info') + '<span>Takıldın mı? Hedef net tepkimeyi göster</span></summary>' + netReactionHTML(model) + '</details>' : '') +
     '</div>';
   }
 
@@ -919,8 +906,11 @@
       var cards = container.querySelectorAll('[data-species-card="' + esc(p.key||p.kind) + '"]');
       cards.forEach(function(card){
         var userVal = draft.assignments[p.key||p.kind];
-        card.classList.remove('is-correct', 'is-incorrect');
-        if (userVal) {
+        card.classList.remove('is-correct', 'is-incorrect', 'is-pending');
+        // A particle on the right zone still waiting for its kind (gas / solid …) is neither right nor wrong yet.
+        if (PENDING.indexOf(userVal) >= 0 && zoneOf(userVal) === zoneOf(p.role)) {
+          card.classList.add('is-pending');
+        } else if (userVal) {
           if (userVal === p.role) {
             card.classList.add('is-correct');
           } else {
@@ -1376,27 +1366,7 @@
       '<div class="prediction-content model-content">' +
         '<section class="explanation-work">' +
           (model
-            ? netReactionHTML(model) + '<div class="explanation-species">' +
-                model.species.map(function(p){
-                  return '<label class="explanation-species-card" data-species-card="' + esc(p.key||p.kind) + '">' + badge(p) + caption(p) +
-                    '<select data-model-species="' + esc(p.key||p.kind) + '" aria-label="' + esc(speciesName(p)) + ' rolü">' +
-                      '<option value="">Rolünü seç…</option>' +
-                      roleOptions(model).map(function(r){
-                        return '<option value="' + r[0] + '"' + (draft.assignments[p.key||p.kind] === r[0] ? ' selected' : '') + '>' + r[1] + '</option>';
-                      }).join('') +
-                    '</select>' +
-                  '</label>';
-                }).join('') +
-              '</div>' +
-              '<div class="model-desk-action-wrap">' +
-                '<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm model-desk-action-btn is-attention-glowing" data-action="openParticleInspection" data-arg="before">' +
-                  window.MebiSVG.icon('eye') + '<span>Tanecik İlişkilendirmeni Deney Masasında Yap</span>' +
-                '</button>' +
-              '</div>' +
-              '<div class="model-relationship-caption-row">' +
-                '<span class="model-caption-title">Benim tanecik ilişkim</span>' +
-              '</div>' +
-              '<div class="explanation-map" id="modelMap">' + mapHTML(state, model) + '</div>'
+            ? '<div class="explanation-map mra-host" id="modelMap">' + relationsHTML(state, model) + '</div>'
             : '<p role="status">Tanecik modeli hazırlanıyor…</p>') +
         '</section>' +
       '</div>' +
@@ -1451,18 +1421,65 @@
       }, 5000);
     }
 
-    host.querySelectorAll('[data-model-species]').forEach(function(select){
-      select.addEventListener('change', function(){
-        if (assign(state, select.dataset.modelSpecies, select.value)) {
-          var mapEl = document.getElementById('modelMap');
-          if (mapEl) mapEl.innerHTML = mapHTML(state, data(state));
-          updateSpeciesFeedback(host, state);
-          var dock = document.getElementById('particleInspectionModelDock');
-          if (dock) updateSpeciesFeedback(dock, state);
-          status(state);
-        }
+    // Relationship board: pick a particle, then tap (or drop on) a zone. Delegated on #modelMap,
+    // whose contents are re-rendered in place after every change.
+    var board = host.querySelector('.mra-host');
+    if (board) {
+      var refreshBoard = function(focusSelector){
+        var model = data(state);
+        if (!model) return;
+        var target = board.querySelector('.mra-target');
+        if (target) draft.targetOpen = target.open;
+        board.innerHTML = relationsHTML(state, model);
+        var nextTarget = board.querySelector('.mra-target');
+        if (nextTarget && draft.targetOpen) nextTarget.open = true;
+        updateSpeciesFeedback(host, state);
+        var dock = document.getElementById('particleInspectionModelDock');
+        if (dock) updateSpeciesFeedback(dock, state);
+        status(state);
+        var next = focusSelector && board.querySelector(focusSelector);
+        if (next) next.focus({preventScroll:true});
+      };
+      var place = function(key, zone){
+        var model = data(state), value = zone === 'product' ? 'product' : zone === 'kept' ? (roleOptions(model).some(function(r){ return r[0] === 'unchanged'; }) ? 'kept' : 'catalyst') : zone;
+        var current = draft.assignments[key];
+        // Moving within the same zone keeps a chosen kind (e.g. gas stays gas).
+        if (zoneOf(current) === zone && PENDING.indexOf(current) < 0) value = current;
+        draft.selected = null;
+        if (assign(state, key, value)) refreshBoard('[data-mra-chip="' + key + '"]');
+      };
+      board.addEventListener('click', function(e){
+        var t = e.target;
+        var sub = t.closest('[data-mra-sub]');
+        if (sub) { var parts = sub.dataset.mraSub.split('|'); draft.selected = null; if (assign(state, parts[0], parts[1])) refreshBoard('[data-mra-sub="' + sub.dataset.mraSub + '"]'); return; }
+        var unplace = t.closest('[data-mra-unplace]');
+        if (unplace) { var k = unplace.dataset.mraUnplace; draft.selected = null; if (assign(state, k, '')) refreshBoard('[data-mra-chip="' + k + '"]'); return; }
+        var chip = t.closest('[data-mra-chip]');
+        if (chip) { var key = chip.dataset.mraChip; draft.selected = draft.selected === key ? null : key; refreshBoard(draft.selected ? '[data-mra-zone-target="reactant"]' : '[data-mra-chip="' + key + '"]'); return; }
+        var zone = t.closest('[data-mra-zone]');
+        if (zone && draft.selected) place(draft.selected, zone.dataset.mraZone);
       });
-    });
+      board.addEventListener('keydown', function(e){
+        if (e.key === 'Escape' && draft.selected) { var key = draft.selected; draft.selected = null; refreshBoard('[data-mra-chip="' + key + '"]'); }
+      });
+      board.addEventListener('dragstart', function(e){
+        var chip = e.target.closest && e.target.closest('[data-mra-chip]');
+        if (chip && e.dataTransfer) { e.dataTransfer.setData('application/x-tepkime-species', chip.dataset.mraChip); e.dataTransfer.effectAllowed = 'move'; board.classList.add('is-dragging'); }
+      });
+      board.addEventListener('dragend', function(){ board.classList.remove('is-dragging'); });
+      board.addEventListener('dragover', function(e){
+        var zone = e.target.closest && e.target.closest('[data-mra-zone]');
+        if (zone) { e.preventDefault(); board.querySelectorAll('.mra-zone.is-drop').forEach(function(z){ if (z !== zone) z.classList.remove('is-drop'); }); zone.classList.add('is-drop'); }
+      });
+      board.addEventListener('dragleave', function(e){ var zone = e.target.closest && e.target.closest('[data-mra-zone]'); if (zone && !zone.contains(e.relatedTarget)) zone.classList.remove('is-drop'); });
+      board.addEventListener('drop', function(e){
+        var zone = e.target.closest && e.target.closest('[data-mra-zone]');
+        var key = e.dataTransfer && e.dataTransfer.getData('application/x-tepkime-species');
+        board.classList.remove('is-dragging');
+        if (zone && key) { e.preventDefault(); place(key, zone.dataset.mraZone); }
+      });
+      board.addEventListener('toggle', function(e){ if (e.target.classList && e.target.classList.contains('mra-target')) draft.targetOpen = e.target.open; }, true);
+    }
 
     // 2. Drag and drop for equation view:
     host.querySelectorAll('.equation-source-chip[draggable="true"]').forEach(function(chip){

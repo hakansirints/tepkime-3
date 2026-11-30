@@ -2,6 +2,7 @@
 // balanced equation into the collection (NaHCO₃ + NaOH, solid reagent first).
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os'), http = require('node:http');
 const enterStudentInputs = require('./student-inputs.cjs');
+const { assignModelRole } = enterStudentInputs;
 let pw; try { pw = require('playwright'); } catch { pw = require(path.join(os.homedir(), '.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')); }
 const root = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
@@ -47,7 +48,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     await page.waitForTimeout(400);
 
     for (const [kind, role] of [['HCO3', 'reactant'], ['OH', 'reactant'], ['Na', 'spectator'], ['CO3', 'other'], ['H2O', 'water']]) {
-      await page.selectOption(`select[data-model-species="${kind}"]`, role);
+      await assignModelRole(page, kind, role);
     }
     await dispatch('setModelSubView', 'equation');
     await page.waitForTimeout(300);

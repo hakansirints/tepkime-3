@@ -3,6 +3,7 @@ const path = require('node:path');
 const os = require('node:os');
 const http = require('node:http');
 const enterStudentInputs = require('./student-inputs.cjs');
+const { assignModelRole } = enterStudentInputs;
 
 let pw;
 try {
@@ -98,19 +99,19 @@ const OUT_DIR = path.resolve('C:/Users/hakan/.gemini/antigravity/brain/5a4a6705-
     // Fill roles matching user screenshot:
     // H3O -> reactant, Cl -> spectator, NH3 -> reactant, NH4 -> other, H2O -> water
     console.log('3. Assigning roles matching reference...');
-    await page.selectOption('select[data-model-species="H3O"]', 'reactant');
-    await page.selectOption('select[data-model-species="Cl"]', 'spectator');
-    await page.selectOption('select[data-model-species="NH3"]', 'reactant');
-    await page.selectOption('select[data-model-species="NH4"]', 'other');
-    await page.selectOption('select[data-model-species="H2O"]', 'water');
+    await assignModelRole(page, 'H3O', 'reactant');
+    await assignModelRole(page, 'Cl', 'spectator');
+    await assignModelRole(page, 'NH3', 'reactant');
+    await assignModelRole(page, 'NH4', 'other');
+    await assignModelRole(page, 'H2O', 'water');
     await page.waitForTimeout(400);
 
     // Verify map content
-    const reactantsText = await page.locator('.model-map-side.is-reactants .model-map-items').textContent();
-    const productsText = await page.locator('.model-map-side.is-products .model-map-items').textContent();
-    const spectatorsText = await page.locator('.model-map-group:nth-child(1) .model-map-group-content').textContent();
-    const solventText = await page.locator('.model-map-group:nth-child(2) .model-map-group-content').textContent();
-    const remainText = await page.locator('.model-map-group:nth-child(3) .model-map-group-content').textContent();
+    const reactantsText = await page.locator('.mra-zone.is-reactant .mra-zone-items').textContent();
+    const productsText = await page.locator('.mra-zone.is-product .mra-zone-items').textContent();
+    const spectatorsText = await page.locator('.mra-zone.is-spectator .mra-zone-items').textContent();
+    const solventText = await page.locator('.mra-zone.is-solvent .mra-zone-items').textContent();
+    const remainText = await page.locator('.mra-zone.is-kept .mra-zone-items').textContent();
 
     console.log('Reactants:', reactantsText);
     console.log('Products:', productsText);
@@ -127,11 +128,11 @@ const OUT_DIR = path.resolve('C:/Users/hakan/.gemini/antigravity/brain/5a4a6705-
 
     // Step 4: Change H2O to solvent
     console.log('4. Changing H2O to "Çözücü" (solvent)...');
-    await page.selectOption('select[data-model-species="H2O"]', 'solvent');
+    await assignModelRole(page, 'H2O', 'solvent');
     await page.waitForTimeout(400);
 
-    const productsText2 = await page.locator('.model-map-side.is-products .model-map-items').textContent();
-    const solventText2 = await page.locator('.model-map-group:nth-child(2) .model-map-group-content').textContent();
+    const productsText2 = await page.locator('.mra-zone.is-product .mra-zone-items').textContent();
+    const solventText2 = await page.locator('.mra-zone.is-solvent .mra-zone-items').textContent();
     console.log('Products after change:', productsText2);
     console.log('Solvent after change:', solventText2);
 
@@ -179,9 +180,9 @@ const OUT_DIR = path.resolve('C:/Users/hakan/.gemini/antigravity/brain/5a4a6705-
     await enterStudentInputs(page, 'model');
     await page.waitForTimeout(400);
 
-    const kiPbReactants = await page.locator('.model-map-side.is-reactants .model-map-items').textContent();
-    const kiPbProducts = await page.locator('.model-map-side.is-products .model-map-items').textContent();
-    const kiPbSpectators = await page.locator('.model-map-group:nth-child(1) .model-map-group-content').textContent();
+    const kiPbReactants = await page.locator('.mra-zone.is-reactant .mra-zone-items').textContent();
+    const kiPbProducts = await page.locator('.mra-zone.is-product .mra-zone-items').textContent();
+    const kiPbSpectators = await page.locator('.mra-zone.is-spectator .mra-zone-items').textContent();
     console.log('KI + Pb(NO3)2 Reactants:', kiPbReactants);
     console.log('KI + Pb(NO3)2 Products:', kiPbProducts);
     console.log('KI + Pb(NO3)2 Spectators (should have comma):', kiPbSpectators);
