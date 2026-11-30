@@ -102,7 +102,8 @@
       category: 'salt',
       solid: false,
       beakerColor: 'rgba(232, 244, 253, 0.45)',
-      desc: 'Berrak ve renksiz kurşun tuzu çözeltisi; ağır metal çökelme tepkimelerinde kullanılır.'
+      desc: 'Berrak ve renksiz kurşun tuzu çözeltisi; ağır metal çökelme tepkimelerinde kullanılır.',
+      hazard: 'Toksik'
     },
     {
       id: 'CaCO3',
@@ -112,7 +113,7 @@
       category: 'salt',
       solid: true,
       beakerColor: '#ffffff',
-      desc: 'Doğal kireç taşı tozu; suda çözünmeyen beyaz toz, asitlerle köpürerek CO₂ gazı açığa çıkarır.'
+      desc: 'Doğal kireç taşı tozu; suda çok az çözünen beyaz toz, asitlerle köpürerek CO₂ gazı açığa çıkarır.'
     },
     {
       id: 'HCl',
@@ -122,7 +123,8 @@
       category: 'acid',
       solid: false,
       beakerColor: 'rgba(232, 244, 253, 0.45)',
-      desc: 'Kuvvetli mineral asit; renksiz ve şeffaf sıvı, bazlarla ekzotermik nötrleşir, karbonatlarla gaz açığa çıkarır.'
+      desc: 'Kuvvetli mineral asit; renksiz ve şeffaf sıvı, bazlarla ekzotermik nötrleşir, karbonatlarla gaz açığa çıkarır.',
+      hazard: 'Aşındırıcı'
     },
     {
       id: 'CaCl2',
@@ -142,7 +144,8 @@
       category: 'base',
       solid: false,
       beakerColor: 'rgba(232, 244, 253, 0.45)',
-      desc: 'Kuvvetli baz (kostik); renksiz ve şeffaf sıvı, ısı açığa çıkaran nötrleşmeler ve metal hidroksit çökelmeleri yapar.'
+      desc: 'Kuvvetli baz (kostik); renksiz ve şeffaf sıvı, ısı açığa çıkaran nötrleşmeler ve metal hidroksit çökelmeleri yapar.',
+      hazard: 'Aşındırıcı'
     },
     {
       id: 'NH3',
@@ -213,7 +216,7 @@
       title: 'Kurşun(II) Karbonat Çökelmesi ve Gaz Çıkışı',
       canonical: 'A — Çökelme tepkimesi ve B — Asit–baz tepkimesi',
       typeCategories: ["ppt","acidbase"],
-      pedagogicalNote: "Pb²⁺ iyonları suda çözünmeyen katı PbCO₃ oluşturarak çökelir (Çökelme); bikarbonatın proton aktarımıyla CO₂ gazı ve su açığa çıkar (Asit–Baz).",
+      pedagogicalNote: "Pb²⁺ iyonları suda çok az çözünen katı PbCO₃ oluşturarak çökelir (Çökelme); bikarbonatın proton aktarımıyla CO₂ gazı ve su açığa çıkar (Asit–Baz).",
       typeCategory: 'ppt',
       eq: 'Pb(NO₃)₂(suda) + 2NaHCO₃(katı) → PbCO₃(katı, beyaz)↓ + 2NaNO₃(suda) + CO₂(gaz)↑ + H₂O(sıvı)',
       netIonic: 'Pb²⁺(suda) + 2HCO₃⁻(suda) → PbCO₃(katı)↓ + CO₂(gaz)↑ + H₂O(sıvı)',
@@ -431,7 +434,7 @@
       title: 'Gümüş İyodür Sarı Çökelmesi',
       canonical: 'A — Çökelme tepkimesi',
       typeCategories: ["ppt"],
-      pedagogicalNote: "Ag⁺ ve I⁻ iyonları bir araya geldiğinde suda çözünmeyen açık sarı AgI katısı çökelir.",
+      pedagogicalNote: "Ag⁺ ve I⁻ iyonları bir araya geldiğinde suda çok az çözünen açık sarı AgI katısı çökelir.",
       typeCategory: 'ppt',
       eq: 'AgNO₃(suda) + KI(suda) → AgI(katı, soluk sarı)↓ + KNO₃(suda)',
       netIonic: 'Ag⁺(suda) + I⁻(suda) → AgI(katı, sarı)↓',
@@ -469,7 +472,7 @@
       title: 'Kurşun(II) Klorür Beyaz Çökelmesi',
       canonical: 'A — Çökelme tepkimesi',
       typeCategories: ["ppt"],
-      pedagogicalNote: "Klorür (Cl⁻) ve kurşun (Pb²⁺) iyonları suda çözünürlüğü düşük beyaz PbCl₂ katısını çöktürür.",
+      pedagogicalNote: "Klorür (Cl⁻) ve kurşun (Pb²⁺) iyonları suda az çözünen beyaz PbCl₂ katısını çöktürür. PbCl₂ soğuk suda az, sıcak suda belirgin biçimde çözünür; çökelti ancak Pb²⁺ ve Cl⁻ derişimleri yeterince yüksekse oluşur ve katının bir kısmı çözeltide kalır.",
       typeCategory: 'ppt',
       eq: 'Pb(NO₃)₂(suda) + 2HCl(suda) → PbCl₂(katı, beyaz)↓ + 2HNO₃(suda)',
       netIonic: 'Pb²⁺(suda) + 2Cl⁻(suda) → PbCl₂(katı, beyaz)↓',
@@ -487,7 +490,7 @@
       title: 'Kalsiyum Klorür ile Kurşun(II) Klorür Çökelmesi',
       canonical: 'A — Çökelme tepkimesi',
       typeCategories: ["ppt"],
-      pedagogicalNote: "Pb²⁺ ve Cl⁻ iyonları bir araya gelerek beyaz PbCl₂ kristallerini çöktürür.",
+      pedagogicalNote: "Pb²⁺ ve Cl⁻ iyonları bir araya gelerek beyaz PbCl₂ kristallerini çöktürür. PbCl₂ suda az çözünür ve çözünürlüğü sıcaklıkla artar; çökelme için iyon derişimlerinin yeterince yüksek olması gerekir.",
       typeCategory: 'ppt',
       eq: 'Pb(NO₃)₂(suda) + CaCl₂(suda) → PbCl₂(katı, beyaz)↓ + Ca(NO₃)₂(suda)',
       netIonic: 'Pb²⁺(suda) + 2Cl⁻(suda) → PbCl₂(katı, beyaz)↓',
@@ -503,9 +506,9 @@
     // 17. NaOH + Pb(NO3)2
     'NaOH|Pb(NO3)2': {
       title: 'Kurşun(II) Hidroksit Beyaz Çökelmesi',
-      canonical: 'A — Çökelme tepkimesi ve B — Asit–baz tepkimesi',
-      typeCategories: ["ppt","acidbase"],
-      pedagogicalNote: "Pb²⁺ katyonları kuvvetli bazdan gelen hidroksit (OH⁻) ile birleşerek beyaz Pb(OH)₂ katısını çöktürür (Çökelme); süreç hidroksit iyon transferidir (Asit–Baz).",
+      canonical: 'A — Çökelme tepkimesi',
+      typeCategories: ["ppt"],
+      pedagogicalNote: "Pb²⁺ iyonları NaOH çözeltisindeki hidroksit (OH⁻) iyonlarıyla birleşerek suda çok az çözünen beyaz Pb(OH)₂ katısını çöktürür (Çökelme). Bu adımda proton (H⁺) aktarımı olmadığı için tepkime asit–baz tepkimesi olarak sınıflandırılmaz.",
       typeCategory: 'ppt',
       eq: 'Pb(NO₃)₂(suda) + 2NaOH(suda) → Pb(OH)₂(katı, beyaz)↓ + 2NaNO₃(suda)',
       netIonic: 'Pb²⁺(suda) + 2OH⁻(suda) → Pb(OH)₂(katı, beyaz)↓',
@@ -521,9 +524,9 @@
     // 18. NH3 + Pb(NO3)2
     'NH3|Pb(NO3)2': {
       title: 'Amonyak ile Kurşun(II) Hidroksit Çökelmesi',
-      canonical: 'A — Çökelme tepkimesi ve B — Asit–baz tepkimesi',
-      typeCategories: ["ppt","acidbase"],
-      pedagogicalNote: "Zayıf baz amonyak (NH₃) suda oluşturduğu OH⁻ ile beyaz Pb(OH)₂ katısını çöktürür (Çökelme); süreç amonyağın bazik hidrolizine dayanır (Asit–Baz).",
+      canonical: 'A — Çökelme tepkimesi',
+      typeCategories: ["ppt"],
+      pedagogicalNote: "Süreç iki basamakta düşünülebilir. 1. basamak (asit–baz, proton aktarımı): NH₃ + H₂O ⇌ NH₄⁺ + OH⁻; zayıf baz amonyak sudan proton alarak az miktarda OH⁻ oluşturur. 2. basamak (çökelme): Pb²⁺ + 2OH⁻ → Pb(OH)₂(k); suda çok az çözünen beyaz katı çöker. Gözlenen ana değişim çökelme olduğu için deney çökelme tepkimesi olarak sınıflandırılır.",
       typeCategory: 'ppt',
       eq: 'Pb(NO₃)₂(suda) + 2NH₃(suda) + 2H₂O(sıvı) → Pb(OH)₂(katı, beyaz)↓ + 2NH₄NO₃(suda)',
       netIonic: 'Pb²⁺(suda) + 2NH₃(suda) + 2H₂O(sıvı) → Pb(OH)₂(katı, beyaz)↓ + 2NH₄⁺(suda)',
@@ -541,7 +544,7 @@
       title: 'Kurşun(II) Karbonat Beyaz Çökelmesi',
       canonical: 'A — Çökelme tepkimesi',
       typeCategories: ["ppt"],
-      pedagogicalNote: "Kurşun iyonları (Pb²⁺) karbonatla birleşerek suda çözünmeyen beyaz PbCO₃ katısını oluşturur.",
+      pedagogicalNote: "Kurşun iyonları (Pb²⁺) karbonatla birleşerek suda çok az çözünen beyaz PbCO₃ katısını oluşturur.",
       typeCategory: 'ppt',
       eq: 'Pb(NO₃)₂(suda) + Na₂CO₃(katı) → PbCO₃(katı, beyaz)↓ + 2NaNO₃(suda)',
       netIonic: 'Pb²⁺(suda) + CO₃²⁻(suda) → PbCO₃(katı, beyaz)↓',
@@ -576,7 +579,7 @@
       title: 'Kireç Taşı Üzerinde Gümüş Karbonat Çökelmesi',
       canonical: 'A — Çökelme tepkimesi',
       typeCategories: ["ppt"],
-      pedagogicalNote: "Çözeltideki Ag⁺ katyonları katı yüzeyindeki karbonatla etkileşerek çözünmeyen Ag₂CO₃ katısını oluşturur.",
+      pedagogicalNote: "Çözeltideki Ag⁺ katyonları katı yüzeyindeki karbonatla etkileşerek suda çok az çözünen Ag₂CO₃ katısını oluşturur.",
       typeCategory: 'ppt',
       eq: '2AgNO₃(suda) + CaCO₃(katı) → Ag₂CO₃(katı, soluk sarı)↓ + Ca(NO₃)₂(suda)',
       netIonic: '2Ag⁺(suda) + CaCO₃(katı) → Ag₂CO₃(katı)↓ + Ca²⁺(suda)',
@@ -595,7 +598,7 @@
       title: 'Kireç Taşı - Bakır Yüzey Tepkimesi',
       canonical: 'A — Çökelme tepkimesi ve B — Asit–baz tepkimesi',
       typeCategories: ["ppt","acidbase"],
-      pedagogicalNote: "Cu²⁺ katyonları karbonat yüzeyinde çözünmeyen bazik bakır karbonat çökeleği oluşturur (Çökelme) ve hidroliz sonucu hafif CO₂ gazı çıkar (Asit–Baz).",
+      pedagogicalNote: "Cu²⁺ katyonları karbonat yüzeyinde suda çok az çözünen bazik bakır karbonat çökeleği oluşturur (Çökelme) ve hidroliz sonucu hafif CO₂ gazı çıkar (Asit–Baz).",
       typeCategory: 'ppt',
       eq: '2Cu(NO₃)₂(suda) + 2CaCO₃(katı) + H₂O(sıvı) → Cu₂CO₃(OH)₂(katı, mavi-yeşil)↓ + 2Ca(NO₃)₂(suda) + CO₂(gaz)↑',
       netIonic: '2Cu²⁺(suda) + 2CaCO₃(katı) + H₂O(sıvı) → Cu₂CO₃(OH)₂(katı)↓ + 2Ca²⁺(suda) + CO₂(gaz)↑',
@@ -648,7 +651,7 @@
       title: 'Gümüş Klorür Çökelmesi',
       canonical: 'A — Çökelme tepkimesi',
       typeCategories: ["ppt"],
-      pedagogicalNote: "Ag⁺ ve Cl⁻ iyonları birleşerek suda çözünmeyen beyaz AgCl katısını çöktürür.",
+      pedagogicalNote: "Ag⁺ ve Cl⁻ iyonları birleşerek suda çok az çözünen beyaz AgCl katısını çöktürür. AgCl tamamen çözünmez değildir; çökelti, iyon derişimleri çözünürlük sınırını aştığında oluşur ve çok az miktarı çözeltide kalır.",
       typeCategory: 'ppt',
       eq: 'AgNO₃(suda) + HCl(suda) → AgCl(katı, beyaz)↓ + HNO₃(suda)',
       netIonic: 'Ag⁺(suda) + Cl⁻(suda) → AgCl(katı, beyaz)↓',
@@ -699,9 +702,9 @@
     // 28. CaCl2 + NaOH
     'CaCl2|NaOH': {
       title: 'Kalsiyum Hidroksit Çökelmesi',
-      canonical: 'A — Çökelme tepkimesi ve B — Asit–baz tepkimesi',
-      typeCategories: ["ppt","acidbase"],
-      pedagogicalNote: "Ca²⁺ katyonları hidroksit (OH⁻) ile birleşerek beyaz Ca(OH)₂ katısını çöktürür (Çökelme); süreç bazik iyon etkileşimidir (Asit–Baz).",
+      canonical: 'A — Çökelme tepkimesi',
+      typeCategories: ["ppt"],
+      pedagogicalNote: "Ca²⁺ iyonları hidroksit (OH⁻) iyonlarıyla birleşerek beyaz Ca(OH)₂ katısını çöktürür (Çökelme); proton aktarımı olmadığı için asit–baz tepkimesi sayılmaz. Ca(OH)₂ suda az çözünür: çökelti ancak Ca²⁺ ve OH⁻ derişimleri yeterince yüksekse oluşur ve katının bir kısmı çözeltide kalır. Çok seyreltik çözeltilerde bulanıklık görülmeyebilir.",
       typeCategory: 'ppt',
       eq: 'CaCl₂(suda) + 2NaOH(suda) → Ca(OH)₂(katı, beyaz)↓ + 2NaCl(suda)',
       netIonic: 'Ca²⁺(suda) + 2OH⁻(suda) → Ca(OH)₂(katı, beyaz)↓',
@@ -719,7 +722,7 @@
       title: 'Kalsiyum Klorür ile Gümüş Klorür Çökelmesi',
       canonical: 'A — Çökelme tepkimesi',
       typeCategories: ["ppt"],
-      pedagogicalNote: "Gümüş ve klorür iyonları birleşince beyaz AgCl katısı çökelir.",
+      pedagogicalNote: "Gümüş ve klorür iyonları birleşince suda çok az çözünen beyaz AgCl katısı çökelir; çökelme, iyon derişimleri çözünürlük sınırını aştığında gerçekleşir.",
       typeCategory: 'ppt',
       eq: '2AgNO₃(suda) + CaCl₂(suda) → 2AgCl(katı, beyaz)↓ + Ca(NO₃)₂(suda)',
       netIonic: 'Ag⁺(suda) + Cl⁻(suda) → AgCl(katı, beyaz)↓',
@@ -753,9 +756,9 @@
     // 31. AgNO3 + NaOH
     'AgNO3|NaOH': {
       title: 'Gümüş(I) Oksit Kahverengi-Siyah Çökelmesi',
-      canonical: 'A — Çökelme tepkimesi ve B — Asit–baz tepkimesi',
-      typeCategories: ["ppt","acidbase"],
-      pedagogicalNote: "Ag⁺ katyonları hidroksit ile kahverengi Ag₂O katısı halinde çöker (Çökelme); süreç bazik hidroksit transferi içerir (Asit–Baz).",
+      canonical: 'A — Çökelme tepkimesi',
+      typeCategories: ["ppt"],
+      pedagogicalNote: "Ag⁺ iyonları hidroksit (OH⁻) iyonlarıyla birleşir ve suda çok az çözünen kahverengi Ag₂O katısı hâlinde çöker (Çökelme). Proton aktarımı olmadığı için asit–baz tepkimesi olarak sınıflandırılmaz.",
       typeCategory: 'ppt',
       eq: '2AgNO₃(suda) + 2NaOH(suda) → Ag₂O(katı, kahverengi-siyah)↓ + 2NaNO₃(suda) + H₂O(sıvı)',
       netIonic: '2Ag⁺(suda) + 2OH⁻(suda) → Ag₂O(katı)↓ + H₂O(sıvı)',
@@ -772,9 +775,9 @@
     // 32. Cu(NO3)2 + NaOH
     'Cu(NO3)2|NaOH': {
       title: 'Bakır(II) Hidroksit Çökelmesi',
-      canonical: 'A — Çökelme tepkimesi ve B — Asit–baz tepkimesi',
-      typeCategories: ["ppt","acidbase"],
-      pedagogicalNote: "Cu²⁺ katyonları kuvvetli bazdan gelen OH⁻ ile mavi Cu(OH)₂ katısını oluşturarak çöker (Çökelme); süreç baz-katyon etkileşimidir (Asit–Baz).",
+      canonical: 'A — Çökelme tepkimesi',
+      typeCategories: ["ppt"],
+      pedagogicalNote: "Cu²⁺ iyonları NaOH çözeltisindeki OH⁻ iyonlarıyla birleşerek suda çok az çözünen mavi Cu(OH)₂ katısını çöktürür (Çökelme). Proton aktarımı olmadığı için asit–baz tepkimesi olarak sınıflandırılmaz.",
       typeCategory: 'ppt',
       eq: 'Cu(NO₃)₂(suda) + 2NaOH(suda) → Cu(OH)₂(katı, mavi)↓ + 2NaNO₃(suda)',
       netIonic: 'Cu²⁺(suda) + 2OH⁻(suda) → Cu(OH)₂(katı, mavi)↓',
@@ -828,7 +831,7 @@
       title: 'Gümüş Karbonat Soluk Sarı Çökelmesi',
       canonical: 'A — Çökelme tepkimesi',
       typeCategories: ["ppt"],
-      pedagogicalNote: "Ag⁺ katyonları karbonat ile birleşerek suda çözünmeyen sarımsı-beyaz Ag₂CO₃ katısını çöktürür.",
+      pedagogicalNote: "Ag⁺ katyonları karbonat ile birleşerek suda çok az çözünen sarımsı-beyaz Ag₂CO₃ katısını çöktürür.",
       typeCategory: 'ppt',
       eq: '2AgNO₃(suda) + Na₂CO₃(katı) → Ag₂CO₃(katı, soluk sarı)↓ + 2NaNO₃(suda)',
       netIonic: '2Ag⁺(suda) + CO₃²⁻(suda) → Ag₂CO₃(katı, soluk sarı)↓',
@@ -954,11 +957,12 @@
         canonical: 'E — Bu koşullarda belirgin bir tepkime gözlenmez',
         typeCategories: ['none'], typeCategory: 'none',
         pedagogicalNote: 'Karışımda Cl⁻ derişimi yalnızca 0,05 M’dir. [CuCl₄]²⁻ klorokompleksi ancak çok yüksek klorür derişiminde (birkaç mol/L) belirgin miktarda oluşur. Bu koşulda Cu²⁺(suda) ve Cl⁻(suda) iyonları ayrı ayrı kalır ve mavi renk korunur. Kompleksleşmenin derişime bağlı bir denge olduğunu görmek için Derişik HCl koşulunu dene.',
-        eq: 'Cu(NO₃)₂(suda) + HCl(suda) → belirgin tepkime yok (iyonlar ayrı kalır)',
+        eq: 'Cu(NO₃)₂ ve HCl karıştırıldı; bu koşulda belirgin bir değişim gözlenmez, iyonlar ayrı kalır (denklem yazılmaz).',
+        conditionNote: 'Cu²⁺ ile Cl⁻ arasındaki klorokompleks dengesi derişime bağlıdır; bu seyreltik koşulda denge büyük ölçüde Cu²⁺(suda) tarafındadır. Derişik HCl koşulunda renk yeşile kayar.',
         netIonic: 'Bu koşulda net iyon denklemi yazılmaz; Cu²⁺(suda), NO₃⁻(suda), H₃O⁺(suda) ve Cl⁻(suda) serbest kalır.',
         spectators: 'Tüm iyonlar: Cu²⁺, NO₃⁻, H⁺ ve Cl⁻ (suda)',
         products: 'Cu²⁺(suda), NO₃⁻(suda), H⁺(suda) ve Cl⁻(suda) iyonlarının karışımı',
-        mainProductSymbol: 'Fiziksel Karışım',
+        mainProductSymbol: 'Belirgin değişim yok',
         obs: ['none'], toColor: null,
         macroProductsText: 'Çözeltiler karışır; renk mavi kalır (seyrelme nedeniyle biraz açılır). Gaz, çökelti veya yeşil renk gözlenmez.',
         scenarioExtra: 'Seyreltik koşul: iki çözelti de 50 mL × 0,10 M; karışımda [Cl⁻] = 0,05 M.'
@@ -967,7 +971,7 @@
         title: 'Klorokompleks Denge Oluşumu ve Renk Değişimi (Derişik HCl)',
         canonical: 'D — Kompleksleşme tepkimesi',
         typeCategories: ['complex'], typeCategory: 'complex',
-        pedagogicalNote: 'Bu sanal koşulda HCl 6,0 M’dir; karışımda Cl⁻ derişimi yaklaşık 3 M olur. Bu yüksek klorür derişiminde Cu²⁺ iyonlarının bir kısmı sarı-yeşil [CuCl₄]²⁻ klorokompleksine dönüşür (yaklaşık {complex} mmol). Kalan {free:Cu(NO3)2} mmol mavi Cu²⁺ ile karışınca renk yeşile kayar. Denge tersinirdir: çözelti suyla seyreltilirse renk yeniden maviye döner.',
+        pedagogicalNote: 'Bu sanal koşulda HCl 6,0 M’dir; karışımda Cl⁻ derişimi yaklaşık 3 M olur. Bu yüksek klorür derişiminde Cu²⁺ iyonlarının bir kısmı sarı-yeşil [CuCl₄]²⁻ klorokompleksine dönüşür (yaklaşık {complex} mmol). Kalan {free:Cu(NO3)2} mmol mavi Cu²⁺ ile karışınca renk yeşile kayar. Bu dönüşüm oranı öğretim modelinin bir varsayımıdır; ölçülmüş bir denge değeri ya da verim değildir. Denge tersinirdir: çözelti suyla seyreltilirse renk yeniden maviye döner.',
         eq: '[Cu(H₂O)₆]²⁺(suda, mavi) + 4Cl⁻(suda) ⇌ [CuCl₄]²⁻(suda, sarı-yeşil) + 6H₂O(sıvı)',
         netIonic: 'Cu²⁺(suda) + 4Cl⁻(suda) ⇌ [CuCl₄]²⁻(suda)',
         spectators: 'NO₃⁻(suda) ve H⁺(suda)',
@@ -1011,6 +1015,39 @@
     return null;
   }
 
+  /* Pairs with no defined reaction card. A missing visible sign is not proof that nothing
+     changes: each pair was checked for acid–base equilibria, solubility and slow processes,
+     and the ones that depend on conditions carry a short note for the learner. */
+  var NO_VISIBLE_CHANGE_GENERAL = 'Görünür bir belirti olmaması, hiçbir kimyasal değişim olmadığını kanıtlamaz; küçük denge kaymaları veya çok yavaş süreçler gözle fark edilmeyebilir.';
+  var NO_VISIBLE_CHANGE_NOTES = {
+    'NH3|NaHCO3': 'NH₃ ile HCO₃⁻ arasında koşula bağlı bir proton aktarımı dengesi vardır: NH₃ + HCO₃⁻ ⇌ NH₄⁺ + CO₃²⁻. Denge tamamlanmaz ve konumu derişime bağlıdır; tepkenlerin yalnızca bir kısmı dönüşür. Bu değişim gaz, çökelti veya renk oluşturmadığı için gözle fark edilmez.',
+    'CaCl2|NH3': 'Amonyak suda az miktarda OH⁻ oluşturur (NH₃ + H₂O ⇌ NH₄⁺ + OH⁻). Bu derişimde OH⁻ miktarı Ca(OH)₂ çökmesine yetmez; çökelme için iyon derişimlerinin yeterince yüksek olması gerekir. Çok derişik çözeltilerde hafif bulanıklık görülebilir.',
+    'NH3|NaOH': 'NaOH’ten gelen OH⁻ iyonları NH₃ + H₂O ⇌ NH₄⁺ + OH⁻ dengesini sola kaydırır. Gözle görülür bir belirti oluşmaz; yalnızca amonyak kokusu belirginleşebilir.',
+    'CaCO3|Pb(NO3)2': 'PbCO₃, CaCO₃’ten çok daha az çözündüğü için katı yüzeyinde Pb²⁺ iyonları yavaşça PbCO₃’e dönüşebilir (Pb²⁺ + CaCO₃(k) ⇌ PbCO₃(k) + Ca²⁺). İki katı da beyaz olduğundan bu değişim gözle ayırt edilemez.',
+    'HCl|KI': 'Asidik iyodür çözeltisi havadaki O₂ ile çok yavaş yükseltgenebilir ve saatler içinde hafifçe sararabilir. Deney süresinde belirgin bir değişim gözlenmez.',
+    'H2O2|NH3': 'Bazik ortam H₂O₂’nin O₂ ve suya bozunmasını yavaşça hızlandırabilir. Bu senaryonun süresinde belirgin kabarcık oluşmaz.',
+    'H2O2|Na2CO3': 'Bazik karbonat çözeltisi H₂O₂’nin O₂ ve suya bozunmasını yavaşça hızlandırabilir. Bu senaryonun süresinde belirgin kabarcık oluşmaz.',
+    'H2O2|NaHCO3': 'Hafif bazik bikarbonat çözeltisinde H₂O₂ çok yavaş bozunabilir. Bu senaryonun süresinde belirgin kabarcık oluşmaz.',
+    'NH3|Na2CO3': 'İki madde de bazdır; aralarında belirgin proton aktarımı olmaz. CO₃²⁻ ve NH₃’ün suyla kurduğu dengeler birbirini bir miktar bastırır, ancak gözle görülür bir belirti oluşmaz.',
+    'CaCO3|CaCl2': 'Çözeltideki Ca²⁺ iyonları (ortak iyon) CaCO₃’ün zaten çok düşük olan çözünürlüğünü daha da azaltır; katı karışımda kalır.'
+  };
+
+  // Pair-specific safety notice shown at selection and on the safety card.
+  // The chlorine pair is for virtual observation only; any lead salt needs the toxicity and waste warning.
+  var SAFETY_NOTICES = {
+    chlorine: { kind: 'chlorine', title: 'Yalnızca sanal gözlem: klor gazı',
+      text: 'Bu karışım zehirli klor gazı (Cl₂) oluşturur. Gerçek laboratuvarda öğrenci deneyi olarak yapılmaz, evde asla denenmez; burada yalnızca sanal olarak gözlenir.' },
+    lead: { kind: 'lead', title: 'Kurşun bileşiği: toksik',
+      text: 'Kurşun bileşikleri zehirlidir. Gerçek laboratuvarda yalnızca öğretmen gözetiminde, eldivenle çalışılır; atıklar lavaboya dökülmez, tehlikeli atık kabında toplanır. Evde denenmez.' }
+  };
+  function safetyNotice(r1Id, r2Id) {
+    if (!r1Id || !r2Id) return null;
+    var key = [r1Id, r2Id].sort().join('|');
+    if (key === 'H2O2|HCl') return SAFETY_NOTICES.chlorine;
+    if (r1Id === 'Pb(NO3)2' || r2Id === 'Pb(NO3)2') return SAFETY_NOTICES.lead;
+    return null;
+  }
+
   // `condition` (optional) picks a virtual condition; otherwise the pair's chosen one applies.
   function getReaction(r1Id, r2Id, condition) {
     if (!r1Id || !r2Id) return null;
@@ -1032,17 +1069,21 @@
     var dry = r1 && r2 && r1.solid && r2.solid;
     var hasSolid = (r1 && r1.solid) || (r2 && r2.solid);
     var order = defaultOrder(key);
+    var note = NO_VISIBLE_CHANGE_NOTES[key] || '';
+    var f1 = r1 ? r1.f : 'Madde 1', f2 = r2 ? r2.f : 'Madde 2';
+    // No arrow: an equation-shaped line would imply a reaction that the scenario does not show.
     return applyTemperature({
-      title: 'Fiziksel Karışım (Kimyasal Tepkime Yok)',
+      title: dry ? 'Kuru Katı Karışımı (Belirgin Tepkime Gözlenmez)' : 'Belirgin Tepkime Gözlenmeyen Karışım',
       canonical: 'E — Bu koşullarda belirgin bir tepkime gözlenmez',
       typeCategory: 'none',
       typeCategories: ['none'],
-      pedagogicalNote: dry ? 'İki kuru katı fiziksel olarak karışır. Sulu ortam bulunmadığı için tanecikler hidratlanmış değildir; başlangıçtaki katı yeni oluşan çökelti sayılmaz.' : 'Bu senaryo koşullarında belirgin kimyasal değişim gözlenmez. Çözünme veya mevcut katının dağılması, yeni çökelti oluşmasıyla aynı şey değildir.',
-      eq: (r1 ? r1.f : 'Madde 1') + ' + ' + (r2 ? r2.f : 'Madde 2') + ' → Fiziksel Karışım (Belirgin Tepkime Yok)',
+      pedagogicalNote: (dry ? 'İki kuru katı fiziksel olarak karışır. Sulu ortam bulunmadığı için tanecikler hidratlanmış değildir; başlangıçtaki katı yeni oluşan çökelti sayılmaz.' : 'Bu senaryo koşullarında belirgin kimyasal değişim gözlenmez. Çözünme veya mevcut katının dağılması, yeni çökelti oluşmasıyla aynı şey değildir.') + ' ' + NO_VISIBLE_CHANGE_GENERAL + (note ? ' ' + note : ''),
+      conditionNote: note,
+      eq: f1 + ' ve ' + f2 + ' karıştırıldı; bu koşullarda belirgin bir değişim gözlenmez (denklem yazılmaz).',
       netIonic: dry ? 'Bu kuru katı karışımı için net iyon denklemi yazılmaz.' : 'Bu koşullarda belirgin tepkime gözlenmez; net iyon denklemi yazılmaz.',
-      spectators: 'Tüm tanecikler bağımsızdır (Fiziksel Karışım)',
-      products: 'Fiziksel Karışım: ' + (r1 ? r1.f : '') + ' ve ' + (r2 ? r2.f : '') + ' serbest tanecikleri',
-      mainProductSymbol: 'Fiziksel Karışım',
+      spectators: 'Bu koşullarda belirgin bir değişim gözlenmez; tanecikler karışımda ayrı ayrı bulunur.',
+      products: 'Karışım: ' + f1 + ' ve ' + f2 + ' tanecikleri (belirgin yeni ürün gözlenmez)',
+      mainProductSymbol: 'Belirgin değişim yok',
       obs: ['none'],
       macroReactantsText: (r1 ? r1.name : '1. Madde') + ' ile ' + (r2 ? r2.name : '2. Madde') + ' deney masasında ayrı ayrı hazır bulunur.',
       macroProductsText: dry ? 'Beyaz katı tanecikler kuru bir karışım oluşturur. Beherde sıvı, gaz kabarcığı veya yeni çökelti oluşmaz.' : (hasSolid ? 'Başlangıçtaki katı çözünür veya sulu ortamda dağılır. Bu senaryoda gaz çıkışı veya yeni çökelti gözlenmez.' : 'Çözeltiler karışır; gaz veya yeni çökelti gözlenmez. Başlangıçtaki madde rengi karışımda korunabilir.'),
@@ -1164,6 +1205,7 @@
     REACTION_PAIRS: REACTION_PAIRS,
     getReagent: getReagent,
     getReaction: getReaction,
+    safetyNotice: safetyNotice,
     temperature: TEMPERATURE,
     setTemperatureModel: setTemperatureModel,
     setAmountModel: setAmountModel,

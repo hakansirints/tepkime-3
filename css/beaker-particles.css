@@ -235,3 +235,5 @@ body:not(.lab-3d-active) .beaker-particle-legends{display:none}
 .beaker-particle-bond-key span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .beaker-particle-bond-key i{display:inline-block;width:14px;height:3px;border-radius:2px}
 
+
+.beaker-particle-model-note { display:block; margin-top:4px; opacity:.8; font-style:italic; }

@@ -18,22 +18,27 @@
     return state.experiment;
   }
   function get(state) { return state.experiment || reset(state, false); }
+  // Four general reminders, plus one for this pair when it has a specific hazard (lead, chlorine).
+  function safetyNotice(state) { return window.MebiData.safetyNotice(state.selectedSlot1, state.selectedSlot2); }
+  function safetyCount(state) { return safetyNotice(state) ? 5 : 4; }
+  function safetyChecks(state) {
+    var e = get(state), n = safetyCount(state);
+    if (!Array.isArray(e.safetyChecks) || e.safetyChecks.length !== n) e.safetyChecks = new Array(n).fill(false);
+    return e.safetyChecks;
+  }
   function allSafetyChecked(state) {
-    var e = get(state), c = e.safetyChecks;
-    return Array.isArray(c) && c.length === 4 && !!(c[0] && c[1] && c[2] && c[3]);
+    return safetyChecks(state).every(Boolean);
   }
   function toggleSafetyItem(state, index) {
-    var e = get(state), idx = Number(index);
-    if (!e.safetyOpen || isNaN(idx) || idx < 0 || idx > 3) return false;
-    if (!Array.isArray(e.safetyChecks) || e.safetyChecks.length !== 4) e.safetyChecks = [false, false, false, false];
-    e.safetyChecks[idx] = !e.safetyChecks[idx];
+    var e = get(state), idx = Number(index), checks = safetyChecks(state);
+    if (!e.safetyOpen || isNaN(idx) || idx < 0 || idx >= checks.length) return false;
+    checks[idx] = !checks[idx];
     return true;
   }
   function toggleAllSafetyItems(state) {
     var e = get(state);
     if (!e.safetyOpen) return false;
-    var next = !allSafetyChecked(state);
-    e.safetyChecks = [next, next, next, next];
+    e.safetyChecks = new Array(safetyCount(state)).fill(!allSafetyChecked(state));
     return true;
   }
   // These are the original laboratory's approach, tilt and return keyframes.
@@ -53,7 +58,7 @@
     if (e.mode !== 'idle' || e.transfer >= 1) return false;
     if (e.safetyAccepted) return true;
     e.safetyOpen = true; e.pending = kind;
-    if (!Array.isArray(e.safetyChecks) || e.safetyChecks.length !== 4) e.safetyChecks = [false, false, false, false];
+    safetyChecks(state);
     return false;
   }
   function accept(state) {
@@ -236,6 +241,124 @@
   function actionsHTML() {
     return '<div class="experiment-live-actions"><button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="restartExperiment">' + window.MebiSVG.icon('reset') + '<span>Deneyi Yeniden Başlat</span></button><button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="changeReactants">' + window.MebiSVG.icon('undo') + '<span>Tepkenleri Değiştir</span></button></div>';
   }
+  /* Ready-to-pour card: the mixture line (reactants with state symbols and amounts, products
+   * unknown), the student's own locked prediction as four "watch while pouring" signs, one
+   * primary action and small secondary actions. It never reveals the expected result. */
+  var POUR_SIGNS = [['gas','Gaz','gas'],['precipitate','Çökelti','precipitate'],['color','Renk','color'],['temp','Sıcaklık','temp']];
+  function amountText(reagent, partner) {
+    var amount = initialAmount(reagent, partner);
+    return reagent.solid ? number(amount.solidGrams,1) + ' g' : number(amount.solutionMl,0) + ' mL · ' + number(amount.molarity,2) + ' M';
+  }
+  function signValue(key, choice) {
+    if (key === 'temp') return { up:['artar',true], down:['düşer',true], flat:['değişmez',false], unsure:['kararsız',false] }[choice] || ['—',false];
+    return { yes:['evet',true], no:['hayır',false], unsure:['kararsız',false] }[choice] || ['—',false];
+  }
+  function signsHTML(state, title, label) {
+    var record = state.predictionRecord, answers = (record && record.answers) || state.predictionAnswers || {};
+    var signs = POUR_SIGNS.map(function(s) {
+      var v = signValue(s[0], answers[s[0]] && answers[s[0]].choice);
+      return '<li class="pour-sign' + (v[1] ? ' is-predicted' : '') + '"><span class="pour-sign-icon" aria-hidden="true">' + window.MebiSVG.icon(s[2]) + '</span><strong>' + s[1] + '</strong><small>' + v[0] + '</small></li>';
+    }).join('');
+    return '<div class="pour-watch"><div class="pour-watch-head"><span>' + title + '</span><span class="pour-watch-key"><i aria-hidden="true"></i>senin tahminin</span></div>' +
+      '<ul class="pour-signs" aria-label="' + label + '">' + signs + '</ul></div>';
+  }
+  function linksHTML() {
+    return '<div class="pour-card-links"><button type="button" data-action="restartExperiment" data-short="Baştan" aria-label="Deneyi Yeniden Başlat">' + window.MebiSVG.icon('reset') + '<span>Yeniden başlat</span></button><span class="pour-card-sep" aria-hidden="true"></span><button type="button" data-action="changeReactants" data-short="Değiştir" aria-label="Tepkenleri Değiştir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg><span>Tepkenleri değiştir</span></button></div>';
+  }
+  /* While the mixture is poured and reacts: live status, elapsed time, the same four signs
+   * (the student's own prediction, never the result) and a progress bar. The bar follows the
+   * transfer while pouring, then fills over the watch period before the observation card. */
+  var WATCH_MS = 4200;
+  function elapsedText(ms) { var s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+  function liveProgress(state) {
+    var e = get(state);
+    if (state.labStep === 'pouring') return { label:'Dökülüyor', percent:clamp(e.transfer,0,1) * 100 };
+    return { label:'Değişimleri izle', percent:e.watchSince ? clamp((Date.now() - e.watchSince) / WATCH_MS,0,1) * 100 : 0 };
+  }
+  function liveCardHTML(state) {
+    var e = get(state), now = Date.now();
+    if (!e.liveSince) e.liveSince = now;
+    if (state.labStep === 'reacting' && !e.watchSince) e.watchSince = now;
+    var p = liveProgress(state);
+    return '<div class="bench-dock pour-card live-card" id="benchDock">' +
+      '<span class="live-card-badge"><span class="live-card-dot" aria-hidden="true"></span>Canlı</span>' +
+      '<div class="live-card-head"><h3 class="dock-title pour-card-title">Tepkime sürüyor</h3><span class="live-card-time" data-live-elapsed aria-label="Geçen süre">' + elapsedText(now - e.liveSince) + '</span></div>' +
+      signsHTML(state, 'Şimdi izle', 'Tahminin: şimdi izlenecek belirtiler') +
+      '<div class="live-card-progress"><div class="live-card-bar" aria-hidden="true"><i data-live-bar style="width:' + p.percent.toFixed(1) + '%"></i></div><span class="live-card-label" data-live-label role="status">' + p.label + '</span></div>' +
+      linksHTML() +
+    '</div>';
+  }
+  var liveTimer = null;
+  function tickLive(state) {
+    if (liveTimer) return;
+    liveTimer = window.setInterval(function() {
+      var time = document.querySelector('[data-live-elapsed]'), e = state.experiment;
+      if (!time || !e || !e.liveSince) { window.clearInterval(liveTimer); liveTimer = null; return; }
+      var text = elapsedText(Date.now() - e.liveSince); if (time.textContent !== text) time.textContent = text;
+      var p = liveProgress(state), bar = document.querySelector('[data-live-bar]'), label = document.querySelector('[data-live-label]');
+      if (bar) bar.style.width = p.percent.toFixed(1) + '%';
+      if (label && label.textContent !== p.label) label.textContent = p.label;
+    }, 200);
+  }
+  function pourCardHTML(state) {
+    var a = window.MebiData.getReagent(state.selectedSlot1), b = window.MebiData.getReagent(state.selectedSlot2);
+    var term = function(r) { return '<span class="pour-term"><strong>' + esc(r.f) + '</strong><sub>' + (r.solid ? '(k)' : '(suda)') + '</sub></span>'; };
+    var shield = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>';
+    var e = get(state);
+    return '<div class="bench-dock pour-card" id="benchDock">' +
+      '<h3 class="dock-title pour-card-title">Karıştırmaya hazır</h3>' +
+      '<div class="pour-mixture" role="group" aria-label="Karışım: ' + esc(a.f) + ' ve ' + esc(b.f) + ', ürünler gözlemle bulunacak">' +
+        '<div class="pour-equation">' + term(a) + '<span class="pour-op" aria-hidden="true">+</span>' + term(b) + '<span class="pour-op" aria-hidden="true">→</span><span class="pour-unknown" aria-hidden="true">?</span></div>' +
+        '<div class="pour-amounts"><span>' + amountText(a,b) + '</span><span>' + amountText(b,a) + '</span></div>' +
+      '</div>' +
+      signsHTML(state, 'Dökerken izle', 'Tahminin: dökerken izlenecek belirtiler') +
+      '<button class="mebi-btn mebi-btn-primary dock-btn-full pour-card-action" data-action="triggerPour">' + window.MebiSVG.icon('flaskIc') + '<span>Beheri Dök</span></button>' +
+      '<p class="experiment-transfer-status pour-card-status" id="experimentTransferStatus" role="status" aria-live="polite">' + (e.safetyAccepted ? '' : shield + 'Önce kısa bir güvenlik kontrolü açılır') + '</p>' +
+      linksHTML() +
+    '</div>';
+  }
+  /* "Deneyi Tekrar Gözle" (from the explanation card): the live card's skin while the recorded
+   * experiment replays — badge and elapsed time, the mixture, a progress bar, the student's own
+   * OBSERVATION record as four signs, one "what to look for" line and the way back. lab-scene.js
+   * updates time, bar, badge and status in place (updateReviewCard). */
+  var REPLAY_SECONDS = 9;
+  function reviewCardHTML(state) {
+    var a = window.MebiData.getReagent(state.selectedSlot1), b = window.MebiData.getReagent(state.selectedSlot2);
+    var term = function(r) { return '<span class="pour-term"><strong>' + esc(r.f) + '</strong><sub>' + (r.solid ? '(k)' : '(suda)') + '</sub></span>'; };
+    var O = window.MebiObservation, record = state.observation && state.observation.record;
+    var rows = O && O.answerSummary ? O.answerSummary(record) : [];
+    var replay = state.explanationReview || {}, done = replay.elapsed >= REPLAY_SECONDS;
+    var signs = rows.map(function(r) {
+      var seen = /^(yes|up|down)$/.test(r.value);
+      return '<li class="pour-sign review-sign' + (seen ? ' is-predicted' : '') + '" title="' + esc(r.label + ': ' + r.answer) + '"><span class="review-glyph" data-v="' + r.value + '" aria-hidden="true">' + r.glyph + '</span><strong>' + esc(r.short) + '</strong><small>' + esc(r.brief) + '</small></li>';
+    }).join('');
+    var back = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>';
+    var pause = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>';
+    return '<aside class="bench-dock pour-card live-card review-card explanation-review-dock' + (done ? ' is-done' : '') + '" id="benchDock" aria-labelledby="reviewCardTitle">' +
+      '<span class="live-card-badge" data-review-badge><span class="live-card-dot" aria-hidden="true"></span><span data-review-badge-text>' + (done ? 'İzleme tamamlandı' : 'Tekrar izleniyor') + '</span></span>' +
+      '<div class="live-card-head"><h3 class="dock-title pour-card-title" id="reviewCardTitle">Deneyi Tekrar Gözle</h3><span class="live-card-time" data-review-elapsed aria-label="Geçen süre">' + elapsedText((replay.elapsed || 0) * 1000) + '</span></div>' +
+      '<div class="pour-mixture" role="group" aria-label="Karışım: ' + esc(a.f) + ' ve ' + esc(b.f) + '"><div class="pour-equation">' + term(a) + '<span class="pour-op" aria-hidden="true">+</span>' + term(b) + '</div></div>' +
+      '<div class="live-card-progress"><div class="live-card-bar" aria-hidden="true"><i data-review-bar style="width:' + Math.min(100, (replay.elapsed || 0) / REPLAY_SECONDS * 100).toFixed(1) + '%"></i></div><span class="live-card-label" id="explanationReplayStatus" role="status">' + (done ? 'Tekrar tamamlandı' : 'Maddeler karıştırılıyor…') + '</span></div>' +
+      (rows.length ? '<div class="pour-watch"><div class="pour-watch-head"><span>Gözlem kaydım</span><span class="pour-watch-key"><i aria-hidden="true"></i>senin gözlemin</span></div><ul class="pour-signs" aria-label="Kaydettiğim gözlem">' + signs + '</ul></div>' : '') +
+      '<p class="review-card-look"><strong>Neye bak?</strong> Kabarcık, bulanıklık ya da renk değişimi görüyor musun? Kaydınla karşılaştır.</p>' +
+      '<button type="button" class="mebi-btn mebi-btn-primary dock-btn-full pour-card-action" data-action="closeExplanationExperiment">' + back + '<span>Yorum Kartına Dön</span></button>' +
+      '<div class="pour-card-links"><button type="button" data-action="toggleExplanationReplay" data-review-pause aria-pressed="' + (replay.paused ? 'true' : 'false') + '"' + (done ? ' disabled' : '') + '>' + pause + '<span>' + (replay.paused ? 'Devam et' : 'Duraklat') + '</span></button><span class="pour-card-sep" aria-hidden="true"></span><button type="button" data-action="restartExplanationReplay">' + window.MebiSVG.icon('reset') + '<span>Baştan izle</span></button></div>' +
+    '</aside>';
+  }
+  // Called every frame by the laboratory scene while the replay runs.
+  function updateReviewCard(replay, state) {
+    var card = document.querySelector('#benchDock.review-card');
+    if (!card || !replay) return;
+    var done = replay.elapsed >= REPLAY_SECONDS, set = function(el, text) { if (el && el.textContent !== text) el.textContent = text; };
+    set(card.querySelector('[data-review-elapsed]'), elapsedText(replay.elapsed * 1000));
+    var bar = card.querySelector('[data-review-bar]'); if (bar) bar.style.width = Math.min(100, replay.elapsed / REPLAY_SECONDS * 100).toFixed(1) + '%';
+    card.classList.toggle('is-done', done); card.classList.toggle('is-paused', !!replay.paused && !done);
+    set(card.querySelector('[data-review-badge-text]'), done ? 'İzleme tamamlandı' : replay.paused ? 'Duraklatıldı' : 'Tekrar izleniyor');
+    var t = state && isFinite(state.currentTemp) ? number(state.currentTemp,1) + ' °C' : '';
+    set(document.getElementById('explanationReplayStatus'), done ? 'Tekrar tamamlandı' + (t ? ' · Son sıcaklık ' + t : '') : replay.paused ? 'Duraklatıldı' : replay.elapsed < 5 ? 'Maddeler karıştırılıyor…' : 'Değişimleri gözle…');
+    var pause = card.querySelector('[data-review-pause]');
+    if (pause) { pause.disabled = done; pause.setAttribute('aria-pressed', replay.paused && !done ? 'true' : 'false'); set(pause.querySelector('span'), replay.paused && !done ? 'Devam et' : 'Duraklat'); }
+  }
   function safetyIconSVG(kind) {
     if (kind === 'headerWarn') {
       return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13.2"/><circle cx="12" cy="16.8" r="0.6" fill="currentColor"/></svg>';
@@ -260,18 +383,19 @@
   function safetyHTML(state) {
     var e = get(state);
     if (!e.safetyOpen) return '';
-    var checks = Array.isArray(e.safetyChecks) && e.safetyChecks.length === 4 ? e.safetyChecks : [false, false, false, false];
+    var checks = safetyChecks(state), total = checks.length, notice = safetyNotice(state);
     var checkedCount = checks.filter(Boolean).length;
-    var allDone = checkedCount === 4;
+    var allDone = checkedCount === total;
     var rows = [
       ['chemicalWarn', 'Tehlikeyi tanı', 'Gerçek laboratuvarda kimyasal etiketlerini ve tehlike işaretlerini öğretmeninle incele. Maddelere doğrudan dokunma; onları tatma veya koklama.'],
       ['envWarn', 'Riski değerlendir', 'Yalnızca öğretmenin onayladığı madde ve miktarlarla çalış. Dökülme, sıçrama ve atıklarla ilgili önlemleri başlamadan öğren.'],
       ['ppeWarn', 'Önlemini al', 'Gerçek deneyde uygun gözlük, önlük ve gereken eldiveni öğretmeninin yönlendirmesiyle kullan. Çalışma alanını düzenli tut.'],
       ['emergencyWarn', 'Beklenmedik duruma hazırlan', 'Dökülme veya beklenmedik bir durumda işlemi durdur, öğretmenine haber ver. Kendi başına müdahale etme.']
     ];
+    if (notice) rows.push(['emergencyWarn', 'Bu deneye özel: ' + notice.title, notice.text, 'is-specific is-' + notice.kind]);
     var acceptTitle = allDone
       ? 'Tüm güvenlik kuralları onaylandı, deneye başlayabilirsiniz.'
-      : 'Devam etmek için lütfen 4 güvenlik uyarısının tamamını işaretleyerek onaylayın (' + checkedCount + '/4).';
+      : 'Devam etmek için lütfen ' + total + ' güvenlik uyarısının tamamını işaretleyerek onaylayın (' + checkedCount + '/' + total + ').';
     return '<div class="experiment-safety-backdrop">' +
       '<section class="experiment-safety-card' + (allDone ? ' is-all-approved' : '') + '" role="dialog" aria-modal="true" aria-labelledby="experimentSafetyTitle" aria-describedby="experimentSafetyNote">' +
         '<header class="experiment-safety-header">' +
@@ -280,9 +404,9 @@
             '<div class="experiment-safety-title-wrap">' +
               '<div class="experiment-safety-badges">' +
                 '<span class="mebi-badge-sunken mebi-badge-warning">' + safetyIconSVG('miniWarn') + '<span>LABORATUVAR GÜVENLİK PROTOKOLÜ</span></span>' +
-                '<span id="experimentSafetyProgress" role="status" class="experiment-safety-progress-pill' + (allDone ? ' is-complete' : '') + '">' + checkedCount + ' / 4 Okundu</span>' +
+                '<span id="experimentSafetyProgress" role="status" class="experiment-safety-progress-pill' + (allDone ? ' is-complete' : '') + '">' + checkedCount + ' / ' + total + ' Okundu</span>' +
               '</div>' +
-              '<h2 id="experimentSafetyTitle">Deneyden Önce Güvenlik</h2><p class="experiment-safety-intro">Dört hatırlatmayı oku ve okuduklarını işaretle. Bu simülasyon, gerçek laboratuvarda deney yapma izni yerine geçmez.</p>' +
+              '<h2 id="experimentSafetyTitle">Deneyden Önce Güvenlik</h2><p class="experiment-safety-intro">' + (total === 5 ? 'Beş' : 'Dört') + ' hatırlatmayı oku ve okuduklarını işaretle. Bu simülasyon, gerçek laboratuvarda deney yapma izni yerine geçmez.</p>' +
             '</div>' +
           '</div>' +
           '<button type="button" class="experiment-safety-check-all' + (allDone ? ' is-all-checked' : '') + '" data-action="toggleAllSafetyChecks" data-safety-control="check-all">' +
@@ -293,7 +417,7 @@
         '<div class="experiment-safety-content" role="group" aria-label="Güvenlik uyarıları onay listesi">' +
           rows.map(function(row, idx) {
             var isChecked = !!checks[idx];
-            return '<div class="experiment-safety-row' + (isChecked ? ' is-checked' : '') + '" role="checkbox" aria-checked="' + (isChecked ? 'true' : 'false') + '" tabindex="0" data-action="toggleSafetyCheck" data-arg="' + idx + '" data-safety-control="item-' + idx + '">' +
+            return '<div class="experiment-safety-row' + (row[3] ? ' ' + row[3] : '') + (isChecked ? ' is-checked' : '') + '" role="checkbox" aria-checked="' + (isChecked ? 'true' : 'false') + '" tabindex="0" data-action="toggleSafetyCheck" data-arg="' + idx + '" data-safety-control="item-' + idx + '">' +
               '<div class="experiment-safety-icon-badge" aria-hidden="true">' +
                 safetyIconSVG(row[0]) +
                 '<span class="experiment-safety-warn-corner">' + safetyIconSVG('miniWarn') + '</span>' +
@@ -342,21 +466,21 @@
       wire(state);
       return true;
     }
-    var checks = Array.isArray(e.safetyChecks) && e.safetyChecks.length === 4 ? e.safetyChecks : [false, false, false, false];
+    var checks = safetyChecks(state), total = checks.length;
     var checkedCount = checks.filter(Boolean).length;
-    var allDone = checkedCount === 4;
+    var allDone = checkedCount === total;
     var safetyCard = existing.querySelector('.experiment-safety-card');
     if (safetyCard) {
       safetyCard.classList.toggle('is-all-approved', allDone);
     }
     var acceptTitle = allDone
       ? 'Tüm güvenlik kuralları onaylandı, deneye başlayabilirsiniz.'
-      : 'Devam etmek için lütfen 4 güvenlik uyarısının tamamını işaretleyerek onaylayın (' + checkedCount + '/4).';
+      : 'Devam etmek için lütfen ' + total + ' güvenlik uyarısının tamamını işaretleyerek onaylayın (' + checkedCount + '/' + total + ').';
 
     var pill = existing.querySelector('.experiment-safety-progress-pill');
     if (pill) {
       pill.classList.toggle('is-complete', allDone);
-      pill.textContent = checkedCount + ' / 4 Okundu';
+      pill.textContent = checkedCount + ' / ' + total + ' Okundu';
     }
     var checkAllBtn = existing.querySelector('.experiment-safety-check-all');
     if (checkAllBtn) {
@@ -419,8 +543,10 @@
     if (button) button.disabled = e.mode !== 'idle' || e.transfer >= 1 || e.safetyOpen;
     var label = document.getElementById('experimentTransferStatus');
     if (label) {
-      var status = e.mode === 'returning' ? 'Beher masadaki yerine dönüyor.' : e.mode === 'manual' ? (e.transfer >= 1 ? 'Tamamı aktarıldı. Sağa sürükleyerek yerine getir veya bırak.' : 'Sola sürükle: dök · Sağa sürükle: akışı azalt ve geri al.') : e.transfer > 0 ? 'Kısmi aktarım korundu. Yeniden tutarak devam edebilirsin.' : 'Sağ beheri sola sürükle veya Beheri Dök düğmesine bas.';
-      if (label.textContent !== status) label.textContent = status;
+      var status = e.mode === 'returning' ? 'Beher masadaki yerine dönüyor.' : e.mode === 'manual' ? (e.transfer >= 1 ? 'Tamamı aktarıldı. Sağa sürükleyerek yerine getir veya bırak.' : 'Sola sürükle: dök · Sağa sürükle: akışı azalt ve geri al.') : e.transfer > 0 ? 'Kısmi aktarım korundu. Yeniden tutarak devam edebilirsin.' : null;
+      // Before the first drop the line keeps the safety reminder (or stays empty once accepted).
+      if (status === null) { if (e.safetyAccepted && label.querySelector('svg')) label.textContent = ''; }
+      else if (label.textContent !== status) label.textContent = status;
     }
   }
   function wire(state) {
@@ -452,5 +578,5 @@
   window.MebiExperiment = { defaults:DEFAULTS, initialAmount:initialAmount, reset:reset, get:get, sample:sample, request:request, accept:accept,
     allSafetyChecked:allSafetyChecked, toggleSafetyItem:toggleSafetyItem, toggleAllSafetyItems:toggleAllSafetyItems, syncSafetyDOM:syncSafetyDOM,
     startManual:startManual, scrub:scrub, release:release, startAuto:startAuto, park:park, advance:advance,
-    quantities:quantities, conditionEditable:conditionEditable, replayState:replayState, temperature:temperature, cardHTML:cardHTML, actionsHTML:actionsHTML, safetyHTML:safetyHTML, paint:paint, wire:wire };
+    quantities:quantities, conditionEditable:conditionEditable, replayState:replayState, temperature:temperature, cardHTML:cardHTML, actionsHTML:actionsHTML, pourCardHTML:pourCardHTML, liveCardHTML:liveCardHTML, tickLive:tickLive, reviewCardHTML:reviewCardHTML, updateReviewCard:updateReviewCard, REPLAY_SECONDS:REPLAY_SECONDS, safetyHTML:safetyHTML, paint:paint, wire:wire };
 })(window);

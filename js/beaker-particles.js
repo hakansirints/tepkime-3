@@ -1,4 +1,4 @@
-import {buildModel,template,COLORS,CHARGES,symbol,unique,isLattice,lattice,latticeAtoms,latticeSection,formulaRatio,ionicEquation,hydrationWater,complexInfo} from './particle-models.js?v=e805376f4d2a';
+import {buildModel,template,COLORS,CHARGES,symbol,unique,isLattice,lattice,latticeAtoms,latticeSection,formulaRatio,ionicEquation,hydrationWater,complexInfo} from './particle-models.js?v=505c24e0105a';
 
 /* One batched layer in the existing WebGL scene. No label is drawn inside a beaker. */
 export function createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature}){
@@ -213,7 +213,9 @@ export function createBeakerParticles({THREE,scene,renderer,camera,controls,main
  function complexLines(kind){const info=complexInfo(kind);if(!info)return '';return '<small class="beaker-particle-ratio">'+info.geometry+'</small>'+(info.full?'<small class="beaker-particle-abbr">'+info.abbreviation+' · ayrıntılı yapı '+info.full+'</small>':'')}
  const complexNote=items=>{const kinds=unique(items).map(p=>complexInfo(p.kind)).filter(Boolean);if(!kinds.length)return '';const metals=[...new Set(kinds.map(k=>k.metal))].join('/'),o=kinds.some(k=>k.bonds.includes('O'));return '<p class="beaker-particle-bond-key"><span><i style="background:#4f7cff"></i>'+metals+'–N (NH₃)</span>'+(o?'<span><i style="background:#ef5350"></i>Cu–O (eksenel su)</span>':'')+'</p>'};
  const latticeNote=items=>items.some(p=>p.phase==='solid'&&isLattice(p.kind))?'<p class="beaker-particle-scale-note">Temsili örgü kesiti; ölçekli değildir.</p>':'';
- function equationHTML(){const eq=ionicEquation(model);if(!eq)return '';return '<div class="beaker-particle-equation"><h4>Net iyon denklemi</h4><p>'+eq.equation+'</p>'+[eq.remain,eq.catalyst].filter(Boolean).map(t=>'<small>'+t+'</small>').join('')+'</div>'}
+ function equationHTML(){const eq=ionicEquation(model);if(!eq)return '';return '<div class="beaker-particle-equation"><h4>Net iyon denklemi</h4><p>'+eq.equation+'</p>'+[eq.remain,eq.catalyst].filter(Boolean).map(t=>'<small>'+t+'</small>').join('')+yieldNote()+'</div>'}
+ // Amounts are an idealised teaching model, not a measured yield or a solubility equilibrium.
+ function yieldNote(){const solid=model.products.some(p=>p.phase==='solid');return '<small class="beaker-particle-model-note">Öğretim modeli: sınırlayıcı tepkenin tamamen tükendiği varsayılır; gösterilen miktarlar ölçülmüş verim değildir.'+(solid?' Az çözünen katının bir kısmı gerçekte çözeltide kalır.':'')+'</small>'}
  function legends(fraction){
    const host=document.getElementById('beakerParticleLegends');if(!host)return;host.hidden=false;
    if(legendHost!==host){legendHost=host;legendKey='';legendLayoutValid=false}

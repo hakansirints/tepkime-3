@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 window.THREE = THREE;
 globalThis.THREE = THREE;
-import { OrbitControls } from './vendor/three/OrbitControls.js?v=e805376f4d2a';
-import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=e805376f4d2a';
-import { createPowderMotion } from './powder-motion.js?v=e805376f4d2a';
-import { createLiquidSurface } from './liquid-surface.js?v=e805376f4d2a';
-import { createPourStream } from './pour-stream.js?v=e805376f4d2a';
-import { createPowderPour } from './powder-pour.js?v=e805376f4d2a';
-import { createGasEmitter } from './gas-emitter.js?v=e805376f4d2a';
-import { createPrecipitate } from './precipitate.js?v=e805376f4d2a';
-import { createColorField } from './color-field.js?v=e805376f4d2a';
+import { OrbitControls } from './vendor/three/OrbitControls.js?v=505c24e0105a';
+import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=505c24e0105a';
+import { createPowderMotion } from './powder-motion.js?v=505c24e0105a';
+import { createLiquidSurface } from './liquid-surface.js?v=505c24e0105a';
+import { createPourStream } from './pour-stream.js?v=505c24e0105a';
+import { createPowderPour } from './powder-pour.js?v=505c24e0105a';
+import { createGasEmitter } from './gas-emitter.js?v=505c24e0105a';
+import { createPrecipitate } from './precipitate.js?v=505c24e0105a';
+import { createColorField } from './color-field.js?v=505c24e0105a';
 
 function dismissLabLoader() {
   const loader = document.getElementById('mebiLabLoader');
@@ -329,7 +329,7 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
   let particleLoadError = false;
   function ensureParticleLayer() {
     if (particleLayer || particleLoading || particleLoadError) return;
-    particleLoading = import('./beaker-particles.js?v=e805376f4d2a').then(module => {
+    particleLoading = import('./beaker-particles.js?v=505c24e0105a').then(module => {
       particleLayer = module.createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature});
       particleLayer.sync(state);resize();renderFrame();
     }).catch(error => {
@@ -754,6 +754,7 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
     renderer.shadowMap.needsUpdate = true;
     resize();
     renderFrame();
+    wake();
   }
 
   function pointerRay(event) {
@@ -1223,10 +1224,9 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
     if (recordedState?.explanationReview) {
       const replay=recordedState.explanationReview,now=performance.now();
       const delta=replay.frameAt==null?0:Math.min(.1,Math.max(0,(now-replay.frameAt)/1000));replay.frameAt=now;
-      state=window.MebiExperiment.replayState(recordedState,document.hidden?0:delta);
+      state=window.MebiExperiment.replayState(recordedState,document.hidden||replay.paused?0:delta);
       window.MebiExperiment.paint(state);setTemperature(state.currentTemp);
-      const label=document.getElementById('explanationReplayStatus');
-      if(label)label.textContent=replay.elapsed>=9?'Tekrar tamamlandı. Karışımın son durumunu inceleyebilirsin.':replay.elapsed<5?'Deney yeniden oynatılıyor · Maddeler karıştırılıyor…':'Deney yeniden oynatılıyor · Değişimleri gözle…';
+      window.MebiExperiment.updateReviewCard(replay,state);
     } else if (particleLayer) state = particleLayer.displayState(recordedState);
     const displayState = state;
     updateExperiment(time);
@@ -1236,10 +1236,34 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
     updateOverlays();
   }
 
+  // Render on demand. Screens and dialogs that cover the whole laboratory keep the
+  // last frame ('frozen'); while a card covers a resting scene, frames are drawn only
+  // for a short while after a change ('idle'); everything else draws every frame ('live').
+  const WAKE_MS = 1600;
+  let awakeUntil = 0, frameRequested = false;
+  function wake(ms = WAKE_MS) { awakeUntil = Math.max(awakeUntil, performance.now() + ms); }
+  function requestFrame() { frameRequested = true; wake(); }
+  function coveringCard() {
+    const card = document.querySelector('#app .prediction-card:not([data-floating-ghost]):not(dialog)');
+    return !!card && !card.classList.contains('is-minimized') && !card.classList.contains('is-collapsed');
+  }
+  function renderMode() {
+    if (!state) return 'live';
+    const experiment = window.MebiExperiment.get(state);
+    if (experiment.safetyOpen) return 'frozen';
+    if (state.particleInspection || state.explanationReview) return 'live';
+    if (state.screen !== 'lab' && state.screen !== 'pool') return 'frozen';
+    if (cameraTransition || zoomMotion || drag || state.isFilling || experiment.mode !== 'idle') return 'live';
+    if (state.screen === 'pool') return 'idle';
+    if (/^(pouring|reacting)$/.test(state.labStep) || (state.labStep === 'observed' && !reactionStatus().settled)) return 'live';
+    return coveringCard() ? 'idle' : 'live';
+  }
+
   function animate() {
     frame = requestAnimationFrame(animate);
-    const now = performance.now();
-    if (state && state.screen !== 'lab' && state.screen !== 'pool' && now - lastFrameAt < 100) return;
+    const now = performance.now(), mode = renderMode();
+    if (!frameRequested && (mode === 'frozen' || (mode === 'idle' && now > awakeUntil))) return;
+    frameRequested = false;
     lastFrameAt = now;
     renderFrame();
   }
@@ -1265,9 +1289,12 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
     if (window.TepkimeArenasi) window.TepkimeArenasi.render(false);
     resume();
   });
-  window.addEventListener('resize', () => requestAnimationFrame(resize));
+  // A resize clears the canvas, so it always draws a fresh frame, even when frozen.
+  window.addEventListener('resize', () => requestAnimationFrame(() => { resize(); requestFrame(); }));
   // User input takes priority over a preset-camera transition.
-  controls.addEventListener('start', () => { cameraTransition = null; zoomMotion = null; });
+  controls.addEventListener('start', () => { cameraTransition = null; zoomMotion = null; wake(); });
+  // Damped orbiting keeps reporting changes until the camera comes to rest.
+  controls.addEventListener('change', () => wake());
   document.addEventListener('visibilitychange', resume);
   window.LabScene = {
     available: true,
@@ -1275,7 +1302,7 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
     // Read-only scene values also allow the shared trajectory to be verified.
     getTransferPose: () => ({ path:state && state.experiment ? state.experiment.path : 0, angle:secondary.group.rotation.z, position:secondary.group.position.toArray(), home:secondaryHome.toArray(), screen:screenPoint(secondary.group.position.clone().add(new THREE.Vector3(0,.20,0))), powder:secondary.powderMotion.summary, powderFlow:powderPour.summary().flowing, powderGrains:powderPour.summary(), liquids:[main,secondary].map(v=>({visible:v.liquid.visible,opacity:v.liquid.material.opacity,surface:v.surface.visible,surfaceOpacity:v.surface.material.opacity,surfaceVertices:v.liquidSurface?.summary?.vertices||0})), stream:liquidPour.summary(), effects:effectSummary(), spout:secondary.group.localToWorld(secondary.spoutPoint.clone()).toArray() }),
     sync,
-    refreshLayout,
+    refreshLayout: () => { refreshLayout(); requestFrame(); },
     reactionStatus,
     getCameraState: () => ({position:camera.position.toArray(),target:controls.target.toArray(),projection:camera.projectionMatrix.toArray(),fov:camera.fov,view:activeView,near:camera.near,minDistance:controls.minDistance,zoomToCursor:controls.zoomToCursor,thermometerVisible:thermometer.visible}),
     getCameraFraming: () => ({...cameraFraming,beakers:[projectedBounds(vesselCorners(main)),projectedBounds(vesselCorners(secondary))]}),
@@ -1285,10 +1312,11 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
       const display=window.MebiExperiment.replayState(state,0);
       return {elapsed:state.explanationReview.elapsed,transfer:display.experiment.transfer,path:display.experiment.path,temperature:display.currentTemp,quantities:window.MebiExperiment.quantities(display),finished:state.explanationReview.elapsed>=9};
     },
-    setTemperature,
-    setView,
-    setLighting: setLaboratoryLighting,
-    setTableColor
+    setTemperature: value => { setTemperature(value); requestFrame(); },
+    setView: (view, duration) => { setView(view, duration); requestFrame(); },
+    setLighting: mode => { setLaboratoryLighting(mode); requestFrame(); },
+    setTableColor: color => { setTableColor(color); requestFrame(); },
+    getRenderMode: () => renderMode()
   };
   document.body.classList.add('lab-3d-active');
   resize();

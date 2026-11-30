@@ -65,7 +65,7 @@ for(const a of reagents)for(const b of reagents){
  assert.equal(manual.p.complete(s),4);assert.equal(s.predictionRecord,null);
  assert(!/id="beginExperimentButton"[^>]* disabled/.test(manual.p.render(s)));
  assert(manual.p.save(s));assert(!manual.p.matches(s));
- const html=manual.p.render(s);assert.equal((html.match(/class="prediction-row"/g)||[]).length,3);assert.equal((html.match(/data-prediction-select="temp"/g)||[]).length,1);assert(html.includes('Belirgin değişmez'));assert(!html.includes('Tahmin kaydın hazır'));
+ const html=manual.p.render(s);assert.equal((html.match(/class="prediction-row"/g)||[]).length,3);assert.equal((html.match(/data-arg="temp:/g)||[]).length,4);assert(html.includes('Belirgin değişmez'));assert(!html.includes('Tahmin kaydın hazır'));
  assert(html.includes('Tahminin kaydedildi. Doğruluğu deneyden sonra karşılaştırılacak.'));assert(!/id="beginExperimentButton"[^>]* disabled/.test(html));
  manual.p.setReason(s,'gas',s.predictionAnswers.gas.reason+' ');assert.equal(s.labStep,'predict');assert(!manual.p.begin(s));
  assert(manual.p.save(s));manual.p.setChoice(s,'gas:'+(actual.gas?'no':'yes'));assert.equal(s.labStep,'predict');assert(!manual.p.begin(s));

@@ -41,6 +41,13 @@
     var ionic = mode === 'mixture' && after.length > 0 && after.every(function(t) { return t.phase === 'aqueous' && charge(t.kind) !== 0; });
     return {mode:mode, ionic:ionic, wet:model.wet, before:before, after:after, model:model};
   }
+  // Rows of the species table: every starting species, then the ones that only appear after mixing.
+  // The learner sets a count for each one, so before-only species (an undissolved solid) are a real choice.
+  function species(s) {
+    var list = [];
+    s.before.concat(s.after).forEach(function(t) { if (!list.some(function(u) { return termKey(u) === termKey(t); })) list.push({kind:t.kind, phase:t.phase}); });
+    return list;
+  }
   function get(state) {
     var id = state.observation && state.observation.record && state.observation.record.id;
     var pair = [state.selectedSlot1, state.selectedSlot2].join('|');
@@ -52,7 +59,7 @@
       if (saved && saved.version === 1 && saved.pair === pair && s) {
         ['decision','reason','interpretation'].forEach(function(k) { if (typeof saved[k] === 'string') d[k] = saved[k].slice(0, 2000); });
         if (Array.isArray(saved.terms)) saved.terms.forEach(function(t) {
-          if (s.after.some(function(a) { return termKey(a) === termKey(t); }) && !d.terms.some(function(a) { return termKey(a) === termKey(t); })) {
+          if (species(s).some(function(a) { return termKey(a) === termKey(t); }) && !d.terms.some(function(a) { return termKey(a) === termKey(t); })) {
             d.terms.push({kind:t.kind, phase:t.phase, count:Math.max(1,Math.min(MAX_COUNT,parseInt(t.count,10)||1))});
           }
         });
@@ -136,16 +143,27 @@
   function action(state, type, value) {
     var s=scenario(state), d=get(state);
     if (!s || !window.MebiModel.canEnter(state) || state.screen !== 'model') return false;
-    if (type==='add') {
-      var t=s.after.find(function(t) { return termKey(t)===value; });
+    // Counts live in the species table: 0 means "not in my draft", so setting 0 removes the term.
+    function setCount(key, n) {
+      var t=species(s).find(function(u) { return termKey(u)===key; });
       if (!t) return false;
       invalidate(d);
-      var old=d.terms.find(function(u) { return termKey(t)===termKey(u); });
-      if(old) old.count=Math.min(MAX_COUNT,old.count+1); else d.terms.push({kind:t.kind,phase:t.phase,count:1});
+      n=Math.max(0,Math.min(MAX_COUNT,n));
+      var old=d.terms.find(function(u) { return termKey(u)===key; });
+      if(!n) d.terms=d.terms.filter(function(u){return termKey(u)!==key;});
+      else if(old) old.count=n;
+      else d.terms.push({kind:t.kind,phase:t.phase,count:n});
+      return true;
+    }
+    function current(key) { var t=d.terms.find(function(u){return termKey(u)===key;}); return t?t.count:0; }
+    if (type==='add') {
+      if (!setCount(value, current(value)+1)) return false;
     } else if(type==='count') {
-      var split=value.split('|'), existing=d.terms.find(function(t) { return termKey(t)===split[0]; });
-      if(!existing) return false;
-      invalidate(d);existing.count=Math.max(1,Math.min(MAX_COUNT,parseInt(split[1],10)||1));
+      var split=String(value).split('|'), n=parseInt(split[1],10);
+      if (!setCount(split[0], isNaN(n)?0:n)) return false;
+    } else if(type==='step') {
+      var parts=String(value).split('|');
+      if (!setCount(parts[0], current(parts[0])+(parseInt(parts[1],10)||0))) return false;
     } else if(type==='remove') { invalidate(d);d.terms=d.terms.filter(function(t){return termKey(t)!==value;}); }
     else if(type==='clear') { invalidate(d);d.terms=[]; }
     else if(type==='decision') { if(['yes','no','unsure'].indexOf(value)<0)return false;invalidate(d);d.decision=value;if(s.mode==='mixture'&&s.after.every(function(t){return t.phase==='aqueous';}))d.interpretation='mixed'; }
@@ -202,83 +220,143 @@
       });
       d.terms.forEach(function(t){if(!s.after.some(function(u){return termKey(u)===termKey(t);}))errors.push(label(t.kind)+' ('+phase(t.phase,t.kind)+') bu karışımın son durumuyla eşleşmiyor. Türü ve fiziksel hâlini kontrol et.');});
       if(!v.interpretation)errors.push('Karışmayı yorumlama seçimini başlangıç ve son durumdaki türlere göre yeniden değerlendir.');
-      if(!v.decision)errors.push(d.decision?'Bu koşullarda yeni kimyasal ürün oluşumu gösterilmiyor. Ürün oluşumuna ilişkin kararını yeniden değerlendir.':'Yeni kimyasal ürün oluşumuna ilişkin kararını seç.');
+      if(!v.decision)errors.push(d.decision?'Bu koşullarda belirgin yeni ürün oluşumu gözlenmiyor. Kararını gözlemine göre yeniden değerlendir.':'Belirgin yeni ürün oluşumuna ilişkin kararını seç.');
       if(!v.reason)errors.push('Gerekçe alanı boş. Gözlemini tanecik modeliyle ilişkilendirerek sonucunu açıkla.');
       if(d.view==='cancel'&&!v.allPairs)errors.push('Önce ve sonra aynı tür ve miktarda bulunan iyon çiftlerinin tamamını eşleştir.');
     }
     d.notice={type:saved?'success':'error', message:saved?'Modelin ve tepkimesiz sonucunun gerekçesi laboratuvar günlüğüne kaydedildi.':d.storageError?'Sonucun tarayıcıya kaydedilemedi. Yeniden kaydetmeyi dene.':'Kaydetmeden önce aşağıdaki eksik veya hataları düzelt.',errors:errors};
   }
+  // Slim atom and charge list: one line per element, a mark when the draft differs, and a one-line summary.
+  // The marks only compare totals; they never say which species is right.
   function ledger(state, s, d) {
-    var v=validate(state), rows=v.elements.map(function(el) {
-      var left=v.before.atoms[el]||0,right=v.after.atoms[el]||0;
-      return '<tr><th scope="row">'+esc(el)+'</th><td>'+left+'</td><td class="'+(left===right?'nr-equal':'nr-different')+'">'+right+'<span class="sr-only">'+(left===right?' · Eşit':' · Eşit değil')+'</span>'+icon(left===right?'check':'helpCircle')+'</td></tr>';
-    }).join('');
-    rows+='<tr class="nr-charge-row"><th scope="row">Yük</th><td>'+number(v.before.charge)+'</td><td class="'+(v.charge?'nr-equal':'nr-different')+'">'+number(v.after.charge)+'<span class="sr-only">'+(v.charge?' · Eşit':' · Eşit değil')+'</span>'+icon(v.charge?'check':'helpCircle')+'</td></tr>';
-    return '<aside class="nr-ledger"><h2>Atom ve yük envanteri</h2><div class="nr-table-scroll"><table><caption class="sr-only">Önce ve öğrenci taslağındaki atom sayıları ile toplam yük</caption><thead><tr><th scope="col">Tür</th><th scope="col">Önce</th><th scope="col">Taslak</th></tr></thead><tbody>'+rows+'</tbody></table></div></aside>';
+    var v=validate(state), empty=!d.terms.length, off=[];
+    function line(name, left, right, same, text) {
+      if(!same&&!empty)off.push(name);
+      var mark=empty?'':same?'✓':right<left?'↓':'↑';
+      return '<li class="nrt-ledger-row'+(empty?'':same?' is-same':' is-off')+'"><b>'+esc(name)+'</b><span class="nrt-ledger-before">'+text(left)+'</span><em>'+(empty?'—':text(right)+' <span aria-hidden="true">'+mark+'</span>')+'<span class="sr-only">'+(empty?' · taslak boş':same?' · eşit':' · eşit değil')+'</span></em></li>';
+    }
+    var rows=v.elements.map(function(el){var l=v.before.atoms[el]||0,r=v.after.atoms[el]||0;return line(el,l,r,l===r,String);}).join('')+line('Yük',v.before.charge,v.after.charge,v.charge,number);
+    var summary=empty?'Sayaçları doldur':off.length?off.join(', ')+' tutmuyor':'Atomlar ve yük korunuyor ✓';
+    return '<aside class="nr-ledger nrt-ledger" aria-labelledby="nrtLedgerTitle"><h2 id="nrtLedgerTitle" class="nrt-label">Atom ve yük</h2><div class="nrt-ledger-head" aria-hidden="true"><span></span><span>Önce</span><span>Taslak</span></div><ul>'+rows+'</ul><p class="nrt-ledger-sum'+(empty?' is-idle':off.length?' is-off':' is-same')+'" role="status">'+summary+'</p></aside>';
   }
-  function termsHTML(terms, editable) {
-    return terms.map(function(t) {
-      return '<div class="nr-term'+(editable?' is-editable':'')+'">'+(editable?'<input type="number" inputmode="numeric" min="1" max="'+MAX_COUNT+'" value="'+t.count+'" data-nr-count="'+esc(termKey(t))+'" aria-label="'+esc(label(t.kind))+' temsili sayısı">':'<span class="nr-count">'+t.count+'</span>')+'<span class="nr-formula">'+formula(t)+'</span>'+(editable?'<button type="button" class="nr-remove" data-nr-action="remove" data-nr-value="'+esc(termKey(t))+'" aria-label="'+esc(label(t.kind))+' türünü kaldır" title="Türü kaldır">×</button>':'')+'</div>';
+  // A descriptive mark per row (same as before / not in draft / new after mixing / different); never a grade.
+  function rowStatus(before, now) {
+    var st=!now?['idle','•','Taslakta yok']:!before?['new','+','Önce yoktu']:before===now?['same','✓','Önceyle aynı']:['diff','≠','Önceyle farklı'];
+    return '<span class="nrt-status is-'+st[0]+'" title="'+st[2]+'"><span aria-hidden="true">'+st[1]+'</span><span class="sr-only">'+st[2]+'</span></span>';
+  }
+  // Pool, starting inventory and draft in one table: rows only grow downwards, so more species or
+  // two-digit counts never push anything sideways.
+  function speciesTableHTML(s, d) {
+    var rows=species(s).map(function(t) {
+      var key=termKey(t), b=s.before.find(function(u){return termKey(u)===key;}), now=(d.terms.find(function(u){return termKey(u)===key;})||{}).count||0, name=esc(label(t.kind));
+      return '<tr data-nrt-row="'+esc(key)+'"><th scope="row"><span class="nr-formula">'+formula(t)+'</span></th><td class="nrt-before">'+(b?b.count:'<span aria-label="yok">—</span>')+'</td><td class="nrt-arrow" aria-hidden="true">→</td>'+
+        '<td><span class="nrt-stepper'+(now?'':' is-zero')+'"><button type="button" class="nrt-step" data-nr-action="step" data-nr-value="'+esc(key)+'|-1" aria-label="'+name+' bir azalt"'+(now?'':' disabled')+'>−</button>'+
+        '<input type="number" inputmode="numeric" min="0" max="'+MAX_COUNT+'" value="'+now+'" data-nr-count="'+esc(key)+'" aria-label="'+name+' karışım sonrası temsili sayısı">'+
+        '<button type="button" class="nrt-step" data-nr-action="step" data-nr-value="'+esc(key)+'|1" aria-label="'+name+' bir artır">+</button></span></td>'+
+        '<td class="nrt-status-cell">'+rowStatus(b?b.count:0,now)+'</td></tr>';
     }).join('');
+    return '<section class="nrt-species" aria-labelledby="nrtSpeciesTitle"><h2 id="nrtSpeciesTitle" class="nrt-label">Türler · temsili tanecik sayıları</h2><table class="nrt-table"><thead><tr><th scope="col">Tür</th><th scope="col">Önce</th><th aria-hidden="true"></th><th scope="col">Sonra · taslağım</th><th scope="col"><span class="sr-only">Durum</span></th></tr></thead><tbody>'+rows+'</tbody></table></section>';
   }
   function interpretationHTML(s,d) {
     var choices=s.mode==='dissolution' ? [['dissolved','Başlangıçtaki katı çözündü.'],['precipitate','Yeni bir katı çökelti oluştu.'],['dispersed','Katı yalnızca dağıldı; çözünmedi.']] : s.mode==='dry' ? [['dry','Katılar kimliklerini koruyarak karıştı.'],['dissolved','Katılar suda çözündü.'],['precipitate','Yeni bir katı çökelti oluştu.']] : s.after.some(function(t){return t.phase==='solid';}) ? [['dispersed','Başlangıçtaki katı karışımda kaldı / dağıldı.'],['precipitate','Yeni bir katı çökelti oluştu.'],['dissolved','Başlangıçtaki katı tamamen çözündü.']] : [['mixed','Başlangıçtaki çözünmüş türler karıştı.'],['precipitate','Yeni bir katı çökelti oluştu.']];
     return '<fieldset class="nr-radio-group"><legend>'+ (s.mode==='dissolution'?'Katıdaki değişimi nasıl yorumluyorum?':'Karışmayı nasıl yorumluyorum?')+'</legend>'+choices.map(function(c){return '<label><input type="radio" name="nrInterpretation" data-nr-choice="interpret" value="'+c[0]+'"'+(d.interpretation===c[0]?' checked':'')+'><span>'+c[1]+'</span></label>';}).join('')+'</fieldset>';
   }
   function decisionHTML(d) {
-    return '<fieldset class="nr-radio-group nr-inline"><legend>Yeni kimyasal ürün oluştuğunu düşünüyor musun?</legend>'+[['no','Hayır'],['yes','Evet'],['unsure','Henüz karar veremedim']].map(function(c){return '<label><input type="radio" name="nrDecision" data-nr-choice="decision" value="'+c[0]+'"'+(d.decision===c[0]?' checked':'')+'><span>'+c[1]+'</span></label>';}).join('')+'</fieldset>';
+    return '<fieldset class="nr-radio-group nr-inline"><legend>Bu koşullarda belirgin bir yeni ürün oluşumu gözlendi mi?</legend>'+[['no','Hayır'],['yes','Evet'],['unsure','Henüz karar veremedim']].map(function(c){return '<label><input type="radio" name="nrDecision" data-nr-choice="decision" value="'+c[0]+'"'+(d.decision===c[0]?' checked':'')+'><span>'+c[1]+'</span></label>';}).join('')+'</fieldset>';
   }
   function reasonHTML(d) {return '<label class="nr-reason" for="nrReason">Gerekçem<textarea id="nrReason" maxlength="2000" rows="2" placeholder="Gözleminle tanecik modelini ilişkilendirerek sonucunu açıkla.">'+esc(d.reason)+'</textarea></label>';}
   function auxiliary(s) {
-    return '<div class="nr-aux">Çözücü: <strong>'+(s.wet?'H₂O':'Yok · kuru karışım')+'</strong><span>·</span>Katalizör: <strong>—</strong></div>';
+    return '<div class="nr-aux">Çözücü <strong>'+(s.wet?'H₂O':'Yok · kuru karışım')+'</strong><span aria-hidden="true">·</span>Katalizör <strong>—</strong></div>';
   }
+  // Net change: one row per ion (before ↔ after) with a toggle; matched rows are struck through in purple,
+  // the same move as cancelling spectator ions in a textbook ionic equation.
   function cancelHTML(s,d) {
-    function row(title,terms){return '<section class="nr-inventory-row"><h3>'+title+'</h3><div class="nr-pair-terms">'+terms.map(function(t,i){var paired=d.pairs.indexOf(termKey(t))>=0;return (i?'<span class="nr-plus" aria-hidden="true">+</span>':'')+'<button type="button" class="nr-pair'+(paired?' is-paired':'')+'" data-nr-action="pair" data-nr-value="'+esc(termKey(t))+'" aria-pressed="'+paired+'" aria-label="'+esc(label(t.kind))+' iyon çiftini '+(paired?'geri al':'eşleştir')+'"><span class="nr-count">'+t.count+'</span><span class="nr-pair-formula">'+esc(label(t.kind))+'</span>'+icon(paired?'check':'helpCircle')+'</button>';}).join('')+'</div></section>';}
     var done=validateFrom(s,d)&&sameInventory(s.after,d.terms);
-    return '<div class="nr-work"><div class="nr-section-heading"><h2>İyon envanterinin gösterimi</h2>'+button('Eşleştirmeyi geri al','resetPairs')+'</div><p class="nr-caption">Aynı tür ve miktardaki çiftleri seç. Bu gösterim, ürün oluşumu değildir.</p><div class="nr-pair-workspace">'+row('Karıştırmadan önce',s.before)+row('Karıştırdıktan sonra',d.terms)+'</div><section class="nr-result"><h3>Net değişim</h3><p>'+(done?'Tüm iyonlar aynı kaldı.':'Eşleştirdiğin türler net gösterimden çıkarılır.')+'</p><small>'+(done?'Bu koşullarda net iyon denklemi yazılmaz.':d.pairs.length+' / '+s.before.length+' iyon çifti eşleştirildi.')+'</small></section>'+auxiliary(s)+'</div>';
+    function side(t){return '<span class="nrt-net-side"><b>'+t.count+'</b><span class="nr-formula">'+formula(t)+'</span></span>';}
+    function eq(list){return list.map(function(t){return '<span class="'+(d.pairs.indexOf(termKey(t))>=0?'is-struck':'')+'">'+t.count+'&thinsp;'+esc(label(t.kind))+'</span>';}).join(' + ');}
+    var after=s.before.map(function(t){return d.terms.find(function(u){return termKey(u)===termKey(t);})||t;});
+    var rows=s.before.map(function(t,i){
+      var paired=d.pairs.indexOf(termKey(t))>=0, name=esc(label(t.kind));
+      return '<li class="nrt-net-row'+(paired?' is-paired':'')+'">'+side(t)+'<span class="nrt-net-eq" aria-hidden="true">'+(paired?'=':'↔')+'</span>'+side(after[i])+
+        '<button type="button" class="nr-pair nrt-net-toggle'+(paired?' is-paired':'')+'" data-nr-action="pair" data-nr-value="'+esc(termKey(t))+'" aria-pressed="'+paired+'" aria-label="'+name+' iyon çiftini '+(paired?'geri al':'eşleştir')+'">'+(paired?'✓ Eşleşti':'Eşleştir')+'</button></li>';
+    }).join('');
+    return '<div class="nr-work nrt-net"><div class="nrt-net-head" aria-hidden="true"><span>Karıştırmadan önce</span><span></span><span>Karıştırdıktan sonra</span><span></span></div><ul class="nrt-net-rows">'+rows+'</ul>'+
+      '<section class="nr-result nrt-net-result'+(done?' is-done':'')+'" aria-live="polite"><div><h3 class="nrt-label">Net değişim</h3><p><strong>'+(done?'Tüm iyonlar aynı kaldı (seyirci).':'Eşleştirdiğin iyonlar net gösterimden çıkarılır.')+'</strong>'+(done?' <small>Bu koşullarda net iyon denklemi yazılmaz.</small>':'')+'</p>'+
+      '<p class="nrt-eqline">'+eq(s.before)+' <span aria-hidden="true">→</span> '+eq(after)+'</p></div><span class="nrt-net-progress">'+d.pairs.length+' / '+s.before.length+' çift</span></section>'+
+      '<div class="nrt-net-tools">'+button('Eşleştirmeyi geri al','resetPairs',null,false,!d.pairs.length)+auxiliary(s)+'</div></div>';
+  }
+  // No visible sign is not proof of no change: say so, plus any condition-dependent equilibrium for this pair.
+  // Folded by default: a short "Unutma" link the learner opens when needed.
+  function conditionHTML(state) {
+    var rx=state.activeReaction&&state.activeReaction.typeCategory==='none'?state.activeReaction:window.MebiData.getReaction(state.selectedSlot1,state.selectedSlot2);
+    var note=rx&&rx.conditionNote;
+    return '<details class="nr-condition-note nrt-note"><summary>'+icon('info')+'<strong>Unutma</strong></summary><p>Görünür bir belirti olmaması, hiçbir kimyasal değişim olmadığını kanıtlamaz.'+(note?' '+esc(note)+' Bu temsili modelde bu küçük değişim ayrıca gösterilmez.':' Bu çiftte, bu koşullarda belirgin bir değişim beklenmez.')+'</p></details>';
   }
   function validateFrom(s,d){return d.pairs.length===s.before.length&&s.before.every(function(t){return d.pairs.indexOf(termKey(t))>=0;});}
   function renderModel(state) {
     var s=scenario(state), d=get(state), cancelling=s.ionic&&d.view==='cancel';
     var title=cancelling?'Net bir değişim kaldı mı?':s.mode==='dissolution'?'Katı çözüldü mü, yeni ürün mü oluştu?':s.mode==='dry'?'Kuru karışımda neler aynı kaldı?':'Karışımda hangi türler aynı kaldı?';
-    var subtitle=cancelling?'Önce ve sonra aynı tür ve miktarda bulunan iyonları eşleştir.':'Başlangıçtaki türleri karışım sonrasıyla karşılaştır; kararını gerekçelendir.';
-    var source=cancelling?'':'<section class="nr-source"><div><h2>'+(s.mode==='dissolution'?'Tür havuzum':'Başlangıç türlerim')+'</h2><p>Sürükle veya seçip ekle.</p></div><div class="nr-source-chips">'+s.after.map(function(t){return '<button type="button" class="nr-source-chip" draggable="true" data-nr-action="add" data-nr-value="'+esc(termKey(t))+'">'+icon('grid')+'<span class="nr-formula">'+formula(t)+'</span></button>';}).join('')+'</div></section>';
-    if(!cancelling&&s.mode==='dissolution')source='<details class="nr-source-fold"><summary>Tür havuzum · sürükle veya seçip ekle</summary>'+source+'</details>';
+    var subtitle=cancelling?'Önce ve sonra aynı tür ve miktarda bulunan iyonları eşleştir.':s.mode==='dissolution'?'Her türün karışım sonrası sayısını yaz; çözünen katı yerine hangi taneciklerin geldiğine bak.':'Her türün karıştırmadan önceki ve sonraki sayısını yaz; atomlar korunuyor mu bak.';
     var question=s.mode==='mixture'&&s.after.every(function(t){return t.phase==='aqueous';})?decisionHTML(d):interpretationHTML(s,d);
-    var slot=s.after.every(function(t){return d.terms.some(function(u){return termKey(t)===termKey(u);});})?'':'<button type="button" class="nr-add-slot" data-nr-focus-source>Tür seçip ekle</button>';
-    var workspace=cancelling?cancelHTML(s,d):'<div class="nr-work"><h2>Önce / sonra '+(s.mode==='dissolution'?'gösterimim':'eşleştirmem')+'</h2><div class="nr-comparison"><section class="nr-inventory-row"><h3>Başlangıç · temsili envanter</h3><div class="nr-terms">'+termsHTML(s.before,false)+'</div></section><div class="nr-process" aria-label="'+(s.mode==='dissolution'?'Suda çözünme ve karışma':'Karıştırma')+'"><span>'+(s.mode==='dissolution'?'Suda çözünme ve karışma':'Karıştırma')+'</span>'+icon('down')+'</div><section class="nr-inventory-row nr-dropzone" aria-label="Karışım sonrası tür ekleme alanı"><h3>Karışım sonrası · taslağım</h3><div class="nr-terms">'+termsHTML(d.terms,true)+slot+'</div></section></div>'+question+reasonHTML(d)+auxiliary(s)+'</div>';
+    var workspace=cancelling?cancelHTML(s,d).replace(/<\/div>$/,conditionHTML(state)+'</div>'):
+      '<div class="nr-work nrt-work">'+speciesTableHTML(s,d)+question+reasonHTML(d)+'<div class="nrt-foot-row">'+conditionHTML(state)+auxiliary(s)+'</div></div>';
     var v=validate(state);
-    return '<section class="prediction-card explanation-card model-card nr-card" id="modelCard" data-nr-root data-nr-mode="'+s.mode+'" data-nr-view="'+(cancelling?'cancel':'compare')+'" aria-labelledby="modelTitle">'+header(state,'5. Model',title,subtitle)+'<div class="prediction-content model-content nr-body">'+source+'<div class="nr-middle">'+workspace+ledger(state,s,d)+'</div></div><footer class="prediction-footer explanation-footer nr-footer"><div class="prediction-actions">'+(cancelling?button('← Eşleştirmeme dön','compareView'):'<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="backToExplanation">← Açıklamama dön</button>')+(s.ionic&&!cancelling?button('Net değişimi incele →','cancelView',null,false,!v.inventory):'')+'<button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="saveNonReaction">'+compactLabel('Modelimi ve sonucumu kaydet','Kaydet')+'</button></div></footer></section>'+noticeHTML(state);
+    return '<section class="prediction-card explanation-card model-card nr-card nrt-card" id="modelCard" data-nr-root data-nr-mode="'+s.mode+'" data-nr-view="'+(cancelling?'cancel':'compare')+'" aria-labelledby="modelTitle">'+header(state,'5. Model',title,subtitle)+'<div class="prediction-content model-content nr-body">'+'<div class="nr-middle'+(cancelling?' is-net':'')+'">'+workspace+(cancelling?'':ledger(state,s,d))+'</div></div><footer class="prediction-footer explanation-footer nr-footer"><div class="prediction-actions">'+(cancelling?button('← Eşleştirmeme dön','compareView'):'<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="backToExplanation">← Açıklamama dön</button>')+(s.ionic&&!cancelling?button('Net değişimi incele →','cancelView',null,false,!v.inventory):'')+'<button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="saveNonReaction">'+compactLabel('Modelimi ve sonucumu kaydet','Kaydet')+'</button></div></footer></section>'+noticeHTML(state);
   }
+  // The student's own observation record as four small glyphs (✓ ✕ ? / ↑ ↓ ≈ ?) inside the
+  // "Gözlem Kaydım" tool: a glance while writing; the tool itself opens the full record.
+  function recordSummaryHTML(record) {
+    var O=window.MebiObservation, rows=O && O.answerSummary ? O.answerSummary(record) : [];
+    if(!rows.length)return '';
+    var text=rows.map(function(r){return r.short+': '+r.answer;}).join(' · ');
+    return '<span class="nrx-record-sum" title="'+esc(text)+'">'+rows.map(function(r){
+      return '<span class="nrx-glyph" data-v="'+r.value+'">'+r.glyph+'</span>';
+    }).join('')+'</span>';
+  }
+  function recordSummaryText(record) {
+    var O=window.MebiObservation, rows=O && O.answerSummary ? O.answerSummary(record) : [];
+    return rows.map(function(r){return r.short+' '+r.answer.toLocaleLowerCase('tr-TR');}).join(', ');
+  }
+  // Coloured evidence tools (observation · experiment · particle model): tiles on desktop, one bar on small screens.
+  function evidenceToolsHTML(record) {
+    var summary=recordSummaryText(record);
+    var tools=[['obs','openPredictionDialog','','note','Gözlem Kaydım','Gözlem Kaydım','Not ve işaretlerin'],
+      ['lab','reviewExplanationExperiment','','eye','Deneyi Tekrar Gözle','Deneyi Tekrar Gözle','Beherlere geri dön'],
+      ['mod','openParticleInspection','before','cube','3 Boyutlu Tanecik Modelini İncele','3B Tanecik Modeli','Tanecik düzeyinde incele']];
+    return '<section class="nrx-tools" aria-labelledby="nrxToolsTitle"><h3 id="nrxToolsTitle" class="nrx-label">Kanıtına yeniden bak</h3><div class="nrx-tool-row">'+tools.map(function(t){
+      var obs=t[0]==='obs'&&summary, extra=obs?recordSummaryHTML(record):'<small aria-hidden="true">'+t[6]+'</small>';
+      return '<button type="button" class="nrx-tool is-'+t[0]+'" data-action="'+t[1]+'"'+(t[2]?' data-arg="'+t[2]+'"':'')+' aria-label="'+t[4]+'"'+(obs?' aria-description="'+esc(summary)+'"':'')+'><span class="nrx-tool-icon" aria-hidden="true">'+toolIcon(t[3])+'</span><strong aria-hidden="true">'+t[5]+'</strong>'+(obs?'<span aria-hidden="true" class="nrx-tool-extra">'+extra+'</span>':extra)+'</button>';
+    }).join('')+'</div></section>';
+  }
+  function toolIcon(name) {
+    var paths={note:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h5"/>',eye:'<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',cube:'<path d="m12 2 9 5v10l-9 5-9-5V7zM12 22V12M21 7l-9 5-9-5"/>'};
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+paths[name]+'</svg>';
+  }
+  // Sentence starters keep the observation (what I saw) apart from the interpretation (what it shows).
+  var explanationStarters=[['Gözlemimde … gördüm / görmedim.','Gözlemimde '],['Bu, … olduğunu gösteriyor.','Bu, '],['Tanecik düzeyinde …','Tanecik düzeyinde ']];
   function explanationHTML(state, html) {
     var record=state.observation.record, d=window.MebiExplanation.get(state);
-    var options=[['physical','Yeni madde oluşmadığını düşünüyorum.'],['chemical','Yeni madde oluştuğunu düşünüyorum.'],['unsure','Henüz karar veremiyorum.']];
+    var options=[['physical','Hayır, yeni madde oluşmadı'],['chemical','Evet, yeni madde oluştu'],['unsure','Henüz karar veremiyorum']];
     var reviewModal = (window.MebiObservation && window.MebiObservation.reviewModalHTML) ? window.MebiObservation.reviewModalHTML(state) : '';
 
-    return '<section class="prediction-card explanation-card explanation-unified nr-card" id="explanationCard" data-nr-root aria-labelledby="explanationTitle">' +
+    return '<section class="prediction-card explanation-card explanation-unified nr-card nrx-card'+(d.changeType==='unsure'?' needs-evidence':'')+'" id="explanationCard" data-nr-root aria-labelledby="explanationTitle">' +
       header(state,'4. Açıkla','Gözlemim neyi destekliyor?','Gözlediğin durumla yorumunu ayır; kararını gerekçelendir.') +
       '<div class="prediction-content explanation-content nr-body">' +
-        '<div class="nr-evidence-grid" style="grid-template-columns:1fr;">' +
-          '<section class="nr-explanation-writing" style="border-left:none;padding-left:0;width:100%;">' +
-            '<section class="nr-decision-card" id="explanationDecisionGroup" aria-labelledby="nrDecisionTitle">' +
-              '<h2 id="nrDecisionTitle">Kararım ve gerekçem</h2>' +
-              '<fieldset class="nr-radio-group nr-decision"><legend class="sr-only">Yeni madde oluşumuna ilişkin yorumum</legend>' +
+        '<div class="nrx-layout">' +
+          '<div class="nrx-left">' +
+            '<section class="nr-decision-card nrx-decision" id="explanationDecisionGroup" aria-labelledby="nrDecisionTitle">' +
+              '<h2 id="nrDecisionTitle">Karışımda yeni madde oluştu mu?</h2>' +
+              '<fieldset class="nr-radio-group nr-decision"><legend class="sr-only">Yeni madde oluşumuna ilişkin kararım</legend>' +
                 options.map(function(o){return '<label><input type="radio" name="explanationChangeType" data-explanation-change value="'+o[0]+'"'+(d.changeType===o[0]?' checked':'')+'><span>'+o[1]+'</span></label>';}).join('') +
               '</fieldset>' +
-              '<div class="nr-decision-tools">' +
-                '<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="openPredictionDialog">' +
-                  icon('helpCircle') + '<span>Gözlem Kaydım</span>' +
-                '</button>' +
-                '<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="reviewExplanationExperiment">' +
-                  icon('eye') + '<span>Deneyi Tekrar Gözle</span>' +
-                '</button>' +
-                '<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="openParticleInspection" data-arg="before">' +
-                  icon('eye') + '<span>3 Boyutlu Tanecik Modelini İncele</span>' +
-                '</button>' +
-              '</div>' +
+              '<p class="nrx-nudge" role="status">Kararını vermeden önce renkli araçlarla kanıtına yeniden bak.</p>' +
             '</section>' +
-            '<h3 id="explanationWritingTitle">Bu karara nasıl ulaştım?</h3>' +
+            evidenceToolsHTML(record) +
+          '</div>' +
+          '<section class="nr-explanation-writing nrx-writing">' +
+            '<h3 id="explanationWritingTitle" class="nrx-label">Bu karara nasıl ulaştım?</h3>' +
             '<div id="explanationEditor" class="explanation-editor nr-editor" role="textbox" aria-multiline="true" aria-labelledby="explanationWritingTitle" contenteditable="true" data-placeholder="Gözlemini ve tanecik düzeyinde araştırmak istediğin durumu açıkla." data-empty="'+(!html)+'">'+html+'</div>' +
+            '<div class="nrx-starters" role="group" aria-label="Cümle başlangıçları">'+explanationStarters.map(function(s){return '<button type="button" class="nrx-starter" data-explanation-starter="'+esc(s[1])+'" title="Açıklamana “'+esc(s[0])+'” ile başla">'+esc(s[0])+'</button>';}).join('')+'</div>' +
           '</section>' +
         '</div>' +
       '</div>' +
@@ -297,9 +375,10 @@
     var notice=document.getElementById('nrNotice');
     if(notice&&!notice.open){notice.showModal();notice.addEventListener('cancel',function(e){e.preventDefault();window.TepkimeArenasi.dispatch('dismissNonReactionNotice');});}
     function refresh(attribute,value,choice) {
-      var picker=host.querySelector('.nr-source-fold'),wasOpen=picker&&picker.open;
+      var note=host.querySelector('.nrt-note'),wasOpen=note&&note.open,scroll=host.querySelector('.nr-body'),top=scroll?scroll.scrollTop:0;
       window.TepkimeArenasi.render(false);
-      var nextPicker=document.querySelector('.nr-source-fold');if(nextPicker&&wasOpen)nextPicker.open=true;
+      var nextNote=document.querySelector('.nrt-note');if(nextNote&&wasOpen)nextNote.open=true;
+      var nextScroll=document.querySelector('[data-nr-root] .nr-body');if(nextScroll)nextScroll.scrollTop=top;
       var next=Array.from(document.querySelectorAll('['+attribute+']')).find(function(el){return el.getAttribute(attribute)===value&&(!choice||el.value===choice);});
       if(next)next.focus({preventScroll:true});
     }
@@ -309,7 +388,13 @@
       function updateCount(normalize){
         if(!input.value&&!normalize)return;
         action(state,'count',input.dataset.nrCount+'|'+input.value);
-        if(normalize){var term=get(state).terms.find(function(t){return termKey(t)===input.dataset.nrCount;});if(term)input.value=String(term.count);}
+        var term=get(state).terms.find(function(t){return termKey(t)===input.dataset.nrCount;}),now=term?term.count:0;
+        if(normalize)input.value=String(now);
+        // Update this row's stepper and status in place; the input itself stays mounted.
+        var stepper=input.closest&&input.closest('.nrt-stepper'),row=input.closest&&input.closest('tr');
+        if(stepper){stepper.classList.toggle('is-zero',!now);var minus=stepper.querySelector('.nrt-step');if(minus)minus.disabled=!now;}
+        var cell=row&&row.querySelector('.nrt-status-cell');
+        if(cell){var b=scenario(state).before.find(function(t){return termKey(t)===input.dataset.nrCount;});cell.innerHTML=rowStatus(b?b.count:0,now);}
         var oldLedger=host.querySelector('.nr-ledger');
         if(oldLedger)oldLedger.outerHTML=ledger(state,scenario(state),get(state));
         var next=host.querySelector('[data-nr-action="cancelView"]');if(next)next.disabled=!validate(state).inventory;
@@ -322,11 +407,6 @@
     });
     var reason=host.querySelector('#nrReason');
     if(reason)reason.addEventListener('input',function(){action(state,'reason',reason.value);var feedback=host.querySelector('#nrFeedback');if(feedback)feedback.textContent='';var saved=host.querySelector('.nr-saved');if(saved)saved.remove();});
-    var focusSource=host.querySelector('[data-nr-focus-source]');
-    if(focusSource)focusSource.addEventListener('click',function(){var picker=host.querySelector('.nr-source-fold');if(picker)picker.open=true;var chip=host.querySelector('.nr-source-chip');if(chip)chip.focus();});
-    host.querySelectorAll('.nr-source-chip').forEach(function(chip){chip.addEventListener('dragstart',function(e){if(e.dataTransfer){e.dataTransfer.setData('application/x-tepkime-inventory',chip.dataset.nrValue);e.dataTransfer.effectAllowed='copy';}});});
-    var drop=host.querySelector('.nr-dropzone');
-    if(drop){drop.addEventListener('dragover',function(e){e.preventDefault();drop.classList.add('is-drop-active');});drop.addEventListener('dragleave',function(){drop.classList.remove('is-drop-active');});drop.addEventListener('drop',function(e){e.preventDefault();drop.classList.remove('is-drop-active');var value=e.dataTransfer&&e.dataTransfer.getData('application/x-tepkime-inventory');if(value){action(state,'add',value);window.TepkimeArenasi.render(false);}});}
   }
   window.MebiNonReaction={scenario:scenario,get:get,persist:persist,fillExample:fillExample,totals:totals,validate:validate,check:check,save:save,showSaveNotice:showSaveNotice,action:action,renderModel:renderModel,explanationHTML:explanationHTML,wire:wire};
 })(window);

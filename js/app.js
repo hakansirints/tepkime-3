@@ -400,7 +400,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=e805376f4d2a)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=505c24e0105a)"></span>';
   }
 
   function screenMenu() {
@@ -519,6 +519,16 @@
       '<button type="button" class="mebi-btn mebi-btn-primary" data-action="confirmRepeatPair">Evet, yeniden deney yap</button></div></dialog>';
   }
 
+  var WARN_ICON = '<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M7.13 2.3a1 1 0 0 1 1.74 0l5.4 9.5A1 1 0 0 1 13.4 13.3H2.6a1 1 0 0 1-.87-1.5l5.4-9.5zM8 5.5a.65.65 0 0 0-.65.65v2.7a.65.65 0 0 0 1.3 0v-2.7A.65.65 0 0 0 8 5.5zm0 5.6a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5z"/></svg>';
+  // Pair-specific warning (lead salts, chlorine gas); icon + title + text, never colour alone.
+  function safetyNoticeHTML(first, second, className) {
+    var notice = window.MebiData.safetyNotice(first, second);
+    if (!notice) return '';
+    return '<div class="safety-notice ' + className + ' is-' + notice.kind + '" role="note">' +
+      '<span class="safety-notice-icon" aria-hidden="true">' + WARN_ICON + '</span>' +
+      '<span><b>Uyarı: ' + esc(notice.title) + '</b> ' + esc(notice.text) + '</span></div>';
+  }
+
   function reagentGalleryHTML() {
     var q = window.MebiData.foldTR(S.searchQuery);
     var anchor = S.selectedSlot1 || S.selectedSlot2;
@@ -532,13 +542,14 @@
       var completed = savedPairExists(anchor, r.id);
       return '<button type="button" class="reagent-gallery-card' + (slot ? ' is-selected' : '') + (completed ? ' is-previously-tested' : '') +
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
-        '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
+        '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=e805376f4d2a" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=505c24e0105a" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption"><strong>' + esc(r.f) + '</strong>' + (completed ? '<span class="reagent-card-history">Daha önce denendi</span>' : '') + '<span>' + esc(r.name) + '</span>' +
         '<span class="reagent-card-tags" aria-hidden="true"><span class="reagent-chip is-' + esc(r.category) + '">' + ({ acid: 'Asit', base: 'Baz', salt: 'Tuz' }[r.category] || '') + '</span>' +
-        '<span class="reagent-chip is-state">' + (r.solid ? 'katı toz' : 'suda') + '</span></span></span></button>';
+        '<span class="reagent-chip is-state">' + (r.solid ? 'katı toz' : 'suda') + '</span>' +
+        (r.hazard ? '<span class="reagent-chip is-hazard">' + WARN_ICON + esc(r.hazard) + '</span>' : '') + '</span></span></button>';
     }).join('');
     var count = (S.selectedSlot1 ? 1 : 0) + (S.selectedSlot2 ? 1 : 0);
     var slots = [S.selectedSlot1, S.selectedSlot2].map(function(id, index) {
@@ -556,7 +567,7 @@
       [['all','Tümü'],['acid','Asit'],['base','Baz'],['salt','Tuz']].map(function(f) {
         return '<button type="button" data-action="setFilter" data-arg="' + f[0] + '" aria-pressed="' + (S.categoryFilter === f[0]) + '">' +
           (f[0] !== 'all' ? '<span class="gallery-filter-dot is-' + f[0] + '" aria-hidden="true"></span>' : '') + f[1] + '</button>';
-      }).join('') + '</div></div></div>' +
+      }).join('') + '</div></div></div>' + safetyNoticeHTML(S.selectedSlot1, S.selectedSlot2, 'gallery-safety-notice') +
       '<div class="reagent-gallery-grid" aria-label="Madde kartları">' + (cards || '<p class="gallery-empty">Bu aramada madde bulunamadı.</p>') + '</div>' +
       '<footer class="reagent-gallery-footer"><div class="gallery-selected-slots" aria-label="Seçilen maddeler">' + slots + '</div>' +
       '<span class="gallery-selection-status" role="status" aria-live="polite">' + count + ' / 2 madde seçildi</span>' +
@@ -690,34 +701,13 @@
     var dockHTML = '';
 
     if (S.labStep === 'ready') {
-      dockHTML = '<div class="bench-dock" id="benchDock">' +
-        '<div class="dock-header">' +
-          '<h3 class="dock-title">Beheri Dökün veya Sürükleyin</h3>' +
-          '<p class="dock-subtext">Sağdaki beheri dökerek karışımı başlat. Aktarılan ve kalan miktarları mavi çubuklardan izle.</p>' +
-          '<p class="experiment-transfer-status" id="experimentTransferStatus" role="status" aria-live="polite"></p>' +
-        '</div>' +
-        '<div class="dock-actions">' +
-          '<button class="mebi-btn mebi-btn-primary dock-btn-full" data-action="triggerPour">' +
-            '<span class="mebi-btn-badge">' + window.MebiSVG.icon('flaskIc') + '</span>' +
-            '<span>Beheri Dök</span>' +
-          '</button>' +
-
-        '</div>' + window.MebiExperiment.actionsHTML() +
-      '</div>';
+      dockHTML = window.MebiExperiment.pourCardHTML(S);
     } else if (S.labStep === 'pouring' || S.labStep === 'reacting') {
-      dockHTML = '<div class="bench-dock" id="benchDock">' +
-        '<div class="dock-header">' +
-          '<span class="dock-badge mebi-badge-indigo">CANLI TEPKİME</span>' +
-          '<h3 class="dock-title">Maddeler Karıştırılıyor...</h3>' +
-          '<p class="dock-subtext">Kap içerisindeki renk, gaz, çökelti ve sıcaklık değişimlerini izleyiniz.</p>' +
-        '</div>' +
-        '<div class="dock-live-box" style="margin-top:4px;">' +
-          '<span class="sensor-pulse-dot dot-reacting"></span>' +
-          '<span>Tepkime devam ediyor...</span>' +
-        '</div>' + window.MebiExperiment.actionsHTML() +
-      '</div>';
+      dockHTML = window.MebiExperiment.liveCardHTML(S);
+      // Elapsed time and the progress bar update in place once the card is in the DOM.
+      setTimeout(function() { window.MebiExperiment.tickLive(S); }, 0);
     } else if (S.labStep === 'observed') {
-      dockHTML = S.explanationReview ? '<aside class="bench-dock explanation-review-dock" id="benchDock"><header class="dock-header"><span class="dock-badge">KANITLARIMI İNCELİYORUM</span><h3 class="dock-title">Deneyi Tekrar Gözle</h3><p class="dock-subtext">Maddelerin karışmasını ve oluşan değişimleri yeniden izle.</p><p id="explanationReplayStatus" class="explanation-replay-status" role="status">Deney yeniden başlıyor…</p></header><button type="button" class="mebi-btn mebi-btn-primary dock-btn-full" data-action="closeExplanationExperiment">Yorum Kartına Dön</button></aside>' : window.MebiObservation.deskHTML(S);
+      dockHTML = S.explanationReview ? window.MebiExperiment.reviewCardHTML(S) : window.MebiObservation.deskHTML(S);
     }
 
     var html = topbarHTML(true, S.explanationReview ? 'card' : S.labStep) +
@@ -776,7 +766,7 @@
               // Dökülecek Beher
               '<div class="vessel-drag-wrap' + (S.labStep === 'pouring' ? ' pouring' : '') + '" id="dragReagentWrap">' +
                 '<div class="drag-beaker' + (S.labStep === 'pouring' ? ' pouring' : '') + '" id="dragBeaker">' +
-                  (S.labStep === 'ready' ? '<div class="hand-guide-pill">' + window.MebiSVG.icon('handIc') + 'Sola Sürükle: Dök · Sağa Sürükle: Geri Al</div>' : '') +
+                  (S.labStep === 'ready' ? '<div class="hand-guide-pill">' + window.MebiSVG.icon('handIc') + 'Sola sürükle: dök</div>' : '') +
                   (isR2Solid
                     ? '<div class="drag-powder" style="height:' + (isPoured ? '0%' : '60%') + ';"></div>'
                     : '<div class="drag-liquid" style="background:' + (r2.id === 'Cu(NO3)2' ? '#0284c7' : 'rgba(232, 244, 253, 0.55)') + ';height:' + (isPoured ? '0%' : '65%') + ';"></div>'
@@ -832,7 +822,7 @@
       ['acidbase', 'Asit-Baz'],
       ['redox', 'Yükseltgenme–indirgenme'],
       ['complex', 'Kompleksleşme'],
-      ['none', 'Tepkimesiz']
+      ['none', 'Belirgin tepkime yok']
     ];
 
     var filterButtonsHTML = '<div class="gallery-filters collection-filter-bar" role="group" aria-label="Deney türü filtresi">' +
@@ -902,6 +892,8 @@
               '</button>'
           ) +
         '</div>' +
+        // Classification criterion: one main type per experiment; acid–base means proton (H⁺) transfer.
+        '<p class="collection-criterion">Sınıflandırma ölçütü: Her deney, gözlenen ana değişime göre tek bir türde listelenir. Asit–baz tepkimesi için proton (H⁺) aktarımı ölçütü kullanılır; metal iyonunun OH⁻ ile birleşip katı oluşturması çökelmedir. Bir sürecin ayrı bir asit–baz basamağı varsa (ör. NH₃ + H₂O ⇌ NH₄⁺ + OH⁻) açıklamada ayrıca belirtilir.</p>' +
         bodyHtml +
       '</div>';
 
@@ -1739,8 +1731,8 @@
       if (record) {
         var pair=[S.selectedSlot1,S.selectedSlot2].sort().join('|');
         var item={r1:window.MebiData.getReagent(S.selectedSlot1).f,r2:window.MebiData.getReagent(S.selectedSlot2).f,
-          pair:pair,condition:(S.activeReaction&&S.activeReaction.condition)||null,reaction:false,type:'Bu koşullarda net kimyasal tepkime yok',
-          eq:'Yeni kimyasal ürün oluşumu gösterilmiyor. '+record.reason,
+          pair:pair,condition:(S.activeReaction&&S.activeReaction.condition)||null,reaction:false,type:'Bu koşullarda belirgin tepkime gözlenmez',
+          eq:'Bu koşullarda belirgin ürün oluşumu gözlenmedi. '+record.reason,
           explanationId:S.observation.record?S.observation.record.id:null,model:{type:'nonreaction-inventory',record:record,equation:null}};
         storeCollectionItem(item,function(c){return c.pair===pair;});
         if (saveCollectionToStorage()) {
@@ -1763,6 +1755,18 @@
       if (S.screen !== 'card' || !window.MebiExplanation.eligible(S)) return;
       S.explanationReview = {elapsed:0,frameAt:null,observationId:S.observation.record.id,scroll:document.querySelector('.explanation-content')?.scrollTop || 0};
       S.screen = 'lab'; S.particleInspection = null; render(false);
+    },
+    toggleExplanationReplay: function() {
+      var replay = S.explanationReview;
+      if (!replay || replay.elapsed >= window.MebiExperiment.REPLAY_SECONDS) return;
+      replay.paused = !replay.paused; replay.frameAt = null;
+      window.MebiExperiment.updateReviewCard(replay, null);
+    },
+    restartExplanationReplay: function() {
+      var replay = S.explanationReview;
+      if (!replay) return;
+      replay.elapsed = 0; replay.frameAt = null; replay.paused = false;
+      window.MebiExperiment.updateReviewCard(replay, null);
     },
     closeExplanationExperiment: function() {
       if (!S.explanationReview) return;

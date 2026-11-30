@@ -1,0 +1,141 @@
+/* Ready-to-pour card (Deney step): mixture line + the student's prediction as "watch while
+ * pouring" signs + one primary action. Loaded last; scoped to #benchDock.pour-card. */
+#app #benchDock.pour-card {
+  --pc-t1:#0f172a; --pc-t2:#475569; --pc-t3:#94a3b8; --pc-box:#f6f8fb; --pc-chip:#fff; --pc-line:rgba(15,23,42,.09);
+  --pc-on-bg:#f0f9ff; --pc-on-bd:#bae6fd; --pc-on-t:#075985; --pc-on-ic:#0284c7; --pc-ic:#f1f5f9;
+  display:flex; flex-direction:column; gap:0; padding:14px !important; border-radius:18px !important;
+  background:rgba(255,255,255,.97) !important; border:1px solid rgba(15,23,42,.07) !important;
+  box-shadow:0 18px 40px -18px rgba(15,23,42,.35),0 2px 6px rgba(15,23,42,.06) !important;
+}
+.lab-3d-active #app[data-screen="lab"] #benchDock.pour-card:not(.observation-live-dock):not(.beaker-particle-panel) { width:min(272px,calc(100vw - 2 * var(--experiment-edge)))!important; }
+[data-theme="dark"] #app #benchDock.pour-card {
+  --pc-t1:#f1f5f9; --pc-t2:#c4c8d4; --pc-t3:#8b90a0; --pc-box:#30323d; --pc-chip:#30323d; --pc-line:#4a4d5c;
+  --pc-on-bg:#0f3a52; --pc-on-bd:#2f6f92; --pc-on-t:#bae6fd; --pc-on-ic:#38bdf8; --pc-ic:#3a3c48;
+  background:#26262c !important; border-color:#454550 !important; box-shadow:0 18px 40px -18px rgba(0,0,0,.6) !important;
+}
+#app #benchDock.pour-card .pour-card-title { margin:0 0 9px; font-size:16px !important; line-height:1.25; font-weight:800; letter-spacing:-.01em; color:var(--pc-t1) !important; }
+
+#app #benchDock.pour-card .pour-mixture { padding:10px 11px 8px; border-radius:12px; background:var(--pc-box); border:1px solid var(--pc-line); }
+#app #benchDock.pour-card .pour-equation { display:flex; align-items:center; justify-content:space-between; gap:5px; color:var(--pc-t1); font-size:14px; line-height:1.2; }
+#app #benchDock.pour-card .pour-term { display:inline-flex; align-items:baseline; min-width:0; white-space:nowrap; }
+#app #benchDock.pour-card .pour-term strong { font-weight:700; letter-spacing:-.01em; }
+#app #benchDock.pour-card .pour-term sub { margin-left:1px; font-size:9.5px; font-weight:600; color:var(--pc-t3); vertical-align:baseline; position:relative; top:.3em; }
+#app #benchDock.pour-card .pour-op { color:var(--pc-t3); font-weight:700; }
+#app #benchDock.pour-card .pour-unknown { flex:none; display:grid; place-items:center; width:27px; height:24px; border:1.5px dashed var(--pc-t3); border-radius:7px; color:var(--pc-t3); font-weight:800; font-size:13px; }
+#app #benchDock.pour-card .pour-amounts { display:flex; gap:22px; margin-top:4px; font-size:10.5px; font-weight:600; color:var(--pc-t3); }
+
+#app #benchDock.pour-card .pour-watch-head { display:flex; justify-content:space-between; align-items:center; margin:12px 0 6px; font-size:10.5px; font-weight:700; color:var(--pc-t3); letter-spacing:.04em; text-transform:uppercase; }
+#app #benchDock.pour-card .pour-watch-key { display:flex; align-items:center; gap:5px; text-transform:none; letter-spacing:0; font-weight:600; }
+#app #benchDock.pour-card .pour-watch-key i { width:7px; height:7px; border-radius:50%; background:var(--pc-on-ic); }
+#app #benchDock.pour-card .pour-signs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; margin:0; padding:0; list-style:none; }
+#app #benchDock.pour-card .pour-sign { display:flex; flex-direction:column; align-items:center; gap:2px; min-width:0; padding:7px 2px 6px; border-radius:10px; background:var(--pc-chip); border:1px solid var(--pc-line); color:var(--pc-t2); text-align:center; }
+#app #benchDock.pour-card .pour-sign-icon { display:grid; place-items:center; width:22px; height:22px; margin-bottom:1px; border-radius:7px; background:var(--pc-ic); color:var(--pc-t3); }
+#app #benchDock.pour-card .pour-sign-icon svg { width:13px; height:13px; }
+#app #benchDock.pour-card .pour-sign strong { font-size:10.5px; font-weight:700; line-height:1.2; }
+#app #benchDock.pour-card .pour-sign small { font-size:9.5px; font-weight:600; line-height:1.2; color:var(--pc-t3); }
+#app #benchDock.pour-card .pour-sign.is-predicted { background:var(--pc-on-bg); border-color:var(--pc-on-bd); color:var(--pc-on-t); }
+#app #benchDock.pour-card .pour-sign.is-predicted .pour-sign-icon { background:var(--pc-on-ic); color:#fff; }
+#app #benchDock.pour-card .pour-sign.is-predicted small { color:var(--pc-on-t); }
+
+#app #benchDock.pour-card .pour-card-action { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:44px; min-height:44px; margin:12px 0 0; padding:0 12px; border:0 !important; border-radius:12px !important; font-size:14px; text-transform:none; box-shadow:0 10px 22px -10px rgba(2,132,199,.75),inset 0 1px 0 rgba(255,255,255,.18) !important; }
+#app #benchDock.pour-card .pour-card-action svg { width:17px; height:17px; flex:none; }
+#app #benchDock.pour-card .pour-card-action:disabled { opacity:.55; box-shadow:none !important; }
+#app #benchDock.pour-card .pour-card-status { display:flex; align-items:center; justify-content:center; gap:5px; min-height:0; margin:7px 0 0; font-size:10.5px; font-weight:600; line-height:1.35; text-align:center; color:var(--pc-t3) !important; }
+#app #benchDock.pour-card .pour-card-status:empty { display:none; }
+#app #benchDock.pour-card .pour-card-status svg { width:12px; height:12px; flex:none; }
+#app #benchDock.pour-card .pour-card-links { display:flex; justify-content:center; margin-top:9px; padding-top:7px; border-top:1px solid var(--pc-line); }
+#app #benchDock.pour-card .pour-card-links button { display:inline-flex; align-items:center; gap:5px; min-height:32px; padding:4px 7px; border:0; border-radius:8px; background:transparent; color:var(--pc-t2); font-family:inherit; font-size:11px; font-weight:600; line-height:1.2; white-space:nowrap; cursor:pointer; }
+#app #benchDock.pour-card .pour-card-links button:hover { background:var(--pc-box); color:var(--pc-t1); }
+#app #benchDock.pour-card .pour-card-links button:focus-visible { outline:2px solid var(--mebi-primary,#0284c7); outline-offset:1px; }
+#app #benchDock.pour-card .pour-card-links svg { width:13px; height:13px; flex:none; }
+#app #benchDock.pour-card .pour-card-sep { width:1px; margin:7px 2px; background:var(--pc-line); }
+
+/* Live card (pouring / reacting): same skin, status line, elapsed time and progress. */
+#app #benchDock.live-card { --pc-live:#f59e0b; }
+#app #benchDock.live-card .live-card-badge { display:inline-flex; align-items:center; gap:7px; font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--pc-live); }
+#app #benchDock.live-card .live-card-dot { position:relative; width:8px; height:8px; border-radius:50%; background:var(--pc-live); }
+#app #benchDock.live-card .live-card-dot::after { content:""; position:absolute; inset:-4px; border-radius:50%; border:2px solid var(--pc-live); opacity:.35; animation:live-card-pulse 1.6s ease-out infinite; }
+@keyframes live-card-pulse { 0% { transform:scale(.6); opacity:.6; } 100% { transform:scale(1.5); opacity:0; } }
+#app #benchDock.live-card .live-card-head { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-top:5px; }
+#app #benchDock.live-card .live-card-head .pour-card-title { margin:0; }
+#app #benchDock.live-card .live-card-time { font:600 13px "JetBrains Mono",ui-monospace,monospace; color:var(--pc-t2); font-variant-numeric:tabular-nums; }
+#app #benchDock.live-card .pour-watch-head { margin-top:11px; }
+#app #benchDock.live-card .live-card-progress { margin-top:11px; }
+#app #benchDock.live-card .live-card-bar { height:5px; border-radius:999px; background:var(--pc-box); border:1px solid var(--pc-line); overflow:hidden; }
+#app #benchDock.live-card .live-card-bar i { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#fbbf24,#f59e0b); transition:width .2s linear; }
+#app #benchDock.live-card .live-card-label { display:block; margin-top:5px; font-size:10.5px; font-weight:600; color:var(--pc-t3); }
+@media(prefers-reduced-motion:reduce) { #app #benchDock.live-card .live-card-dot::after { animation:none; } }
+
+/* In-scene drag hint: a single dark pill above the movable beaker. */
+.lab-3d-active #app .lab-hand-guide { max-width:none; padding:9px 14px; border-radius:999px; border:0; background:#0f172a; color:#fff; font-size:12px; white-space:nowrap; box-shadow:0 10px 24px -10px rgba(15,23,42,.6); }
+.lab-3d-active #app .lab-hand-guide svg { color:#7dd3fc; }
+[data-theme="dark"] .lab-3d-active #app .lab-hand-guide { background:#1e2028 !important; border:1px solid #454550 !important; color:#f1f5f9 !important; }
+
+/* Short landscape (phones): amounts hide (the data card shows them), signs show icon + name,
+ * secondary actions become two icon buttons beside the primary one. */
+@media(max-height:650px) and (orientation:landscape) {
+  .lab-3d-active #app[data-screen="lab"] #benchDock.pour-card:not(.observation-live-dock):not(.beaker-particle-panel) { width:214px!important; display:grid; grid-template-columns:minmax(0,1fr) auto auto; column-gap:5px; padding:9px 10px !important; border-radius:14px !important; }
+  #app #benchDock.pour-card > :not(.pour-card-action):not(.pour-card-links) { grid-column:1 / -1; }
+  #app #benchDock.pour-card .pour-card-title { margin:0 0 6px; font-size:13px !important; }
+  #app #benchDock.pour-card .pour-mixture { padding:6px 8px; border-radius:9px; }
+  #app #benchDock.pour-card .pour-equation { font-size:12px; gap:3px; }
+  #app #benchDock.pour-card .pour-term sub { font-size:8.5px; }
+  #app #benchDock.pour-card .pour-unknown { width:21px; height:19px; font-size:11px; }
+  #app #benchDock.pour-card .pour-amounts,
+  #app #benchDock.pour-card .pour-watch-head,
+  #app #benchDock.pour-card .pour-sign small,
+  #app #benchDock.pour-card .pour-card-status,
+  #app #benchDock.pour-card .pour-card-sep,
+  #app #benchDock.pour-card .pour-card-links span { display:none; }
+  #app #benchDock.pour-card .pour-signs { gap:4px; margin-top:7px; }
+  #app #benchDock.pour-card .pour-sign { padding:4px 1px; border-radius:8px; }
+  #app #benchDock.pour-card .pour-sign-icon { width:19px; height:19px; border-radius:6px; }
+  #app #benchDock.pour-card .pour-sign strong { font-size:9px; }
+  #app #benchDock.pour-card .pour-card-action { height:36px; min-height:36px; margin-top:7px; padding:0 8px; border-radius:10px !important; font-size:12.5px; gap:6px; white-space:nowrap; }
+  #app #benchDock.pour-card .pour-card-links { display:contents; }
+  #app #benchDock.pour-card .pour-card-links button { width:36px; height:36px; min-height:36px; margin-top:7px; padding:0; justify-content:center; border:1px solid var(--pc-line); border-radius:10px; background:var(--pc-chip); }
+  #app #benchDock.pour-card .pour-card-links svg { width:15px; height:15px; }
+  .lab-3d-active #app .lab-hand-guide { padding:8px 12px; font-size:11px; }
+  #app #benchDock.live-card .live-card-head { margin-top:2px; }
+  #app #benchDock.live-card .live-card-time { font-size:11.5px; }
+  #app #benchDock.live-card .live-card-progress { margin-top:7px; }
+  #app #benchDock.live-card .live-card-label { display:none; }
+  #app #benchDock.live-card .pour-card-links { display:flex; gap:6px; grid-column:1 / -1; margin-top:7px; padding:0; border:0; }
+  #app #benchDock.live-card .pour-card-links button { flex:1; width:auto; margin:0; height:34px; min-height:34px; gap:5px; }
+  #app #benchDock.live-card .pour-card-links button::after { content:attr(data-short); font-size:11px; }
+}
+@media(prefers-reduced-motion:reduce) { #app #benchDock.pour-card * { transition:none !important; } }
+
+/* "Deneyi Tekrar Gözle" (explanation card → lab): the live card skin with the student's observation record.
+ * Amber while replaying, green when done, grey when paused. */
+#app #benchDock.review-card.is-done { --pc-live:#10b981; }
+#app #benchDock.review-card.is-done .live-card-dot::after { animation:none; opacity:0; }
+#app #benchDock.review-card.is-done .live-card-bar i { background:linear-gradient(90deg,#34d399,#10b981); }
+#app #benchDock.review-card.is-paused { --pc-live:#64748b; }
+#app #benchDock.review-card.is-paused .live-card-dot::after { animation:none; opacity:0; }
+#app #benchDock.review-card .live-card-head { margin-bottom:9px; }
+#app #benchDock.review-card .pour-mixture { padding:7px 10px; }
+#app #benchDock.review-card .pour-equation { justify-content:center; gap:10px; }
+#app #benchDock.review-card .review-glyph { display:grid; place-items:center; width:22px; height:22px; margin-bottom:2px; border-radius:50%; background:#0f172a; color:#fff; font-size:11px; font-weight:800; line-height:1; }
+#app #benchDock.review-card .review-glyph[data-v="yes"] { background:#059669; }
+#app #benchDock.review-card .review-glyph[data-v="unsure"] { background:#d97706; }
+#app #benchDock.review-card .review-glyph[data-v="up"] { background:#e11d48; }
+#app #benchDock.review-card .review-glyph[data-v="down"] { background:#2563eb; }
+#app #benchDock.review-card .review-glyph[data-v="flat"] { background:#fff; color:#0f172a; box-shadow:inset 0 0 0 1.5px #0f172a; }
+#app #benchDock.review-card .review-glyph[data-v="none"] { background:#cbd5e1; }
+#app #benchDock.review-card .review-card-look { margin:10px 0 0; padding:8px 10px; border-radius:11px; background:var(--pc-on-bg); border:1px solid var(--pc-on-bd); color:var(--pc-t2); font-size:11.5px; line-height:1.45; }
+#app #benchDock.review-card .review-card-look strong { color:var(--pc-on-t); }
+#app #benchDock.review-card .pour-card-links button:disabled { opacity:.45; cursor:default; background:transparent; }
+[data-theme="dark"] #app #benchDock.review-card .review-glyph[data-v="no"] { background:#e2e8f0; color:#0f172a; }
+[data-theme="dark"] #app #benchDock.review-card .review-glyph[data-v="flat"] { background:transparent; color:#e2e8f0; box-shadow:inset 0 0 0 1.5px #e2e8f0; }
+@media(max-height:650px) and (orientation:landscape) {
+  /* Phones: progress, the four signs with tiny names, and the way back; the mixture, the hint and the links hide. */
+  #app #benchDock.review-card .pour-mixture,
+  #app #benchDock.review-card .review-card-look,
+  #app #benchDock.review-card .pour-card-links { display:none !important; }
+  #app #benchDock.review-card .live-card-head { margin-bottom:0; }
+  #app #benchDock.review-card .pour-watch-head { display:none; }
+  #app #benchDock.review-card .pour-signs { margin-top:7px; }
+  #app #benchDock.review-card .review-glyph { width:19px; height:19px; font-size:10px; margin-bottom:1px; }
+  #app #benchDock.review-card .pour-card-action { grid-column:1 / -1; height:40px; min-height:40px; }
+}

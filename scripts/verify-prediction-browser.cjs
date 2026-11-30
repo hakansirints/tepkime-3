@@ -108,7 +108,7 @@ const output=path.join(os.tmpdir(),'tepkime-prediction-qa');fs.mkdirSync(output,
   assert(await page.locator('#beginExperimentButton').isDisabled());
   assert.equal(await page.getByText('Bu tarayıcıdaki tahmin kayıtları',{exact:false}).count(),0);
   await enterStudentInputs(page, 'prediction');
-  assert.equal(await page.locator('.prediction-choices [aria-pressed="true"]').count(),3);assert.equal(await page.locator('[data-prediction-select="temp"]').inputValue(),'unsure');
+  assert.equal(await page.locator('.prediction-matrix .sign-choice[aria-pressed="true"]').count(),4);assert.equal(await page.locator('[data-prediction-control="temp-unsure"]').getAttribute('aria-pressed'),'true');
   const before=await page.locator('.prediction-reason').evaluateAll(inputs=>inputs.map(input=>input.value));
   assert(before.every(reason=>reason&&!/test/i.test(reason)));
   // The separate save button was merged into "Kaydet ve Deney Aşamasına Geç"; the save-only step is still the savePrediction action.
@@ -175,7 +175,7 @@ const output=path.join(os.tmpdir(),'tepkime-prediction-qa');fs.mkdirSync(output,
    }
   }
   await enterStudentInputs(page, 'observation');
-  assert.equal(await page.locator('.observation-options [aria-pressed="true"]').count(),5);
+  assert.equal(await page.locator('.observation-matrix .sign-choice[aria-pressed="true"]').count(),4);
   assert(!/test/i.test(await page.locator('#observationNote').inputValue()));
   assert.equal(await page.evaluate(()=>TepkimeArenasi.state.observation.record),null);
   await page.locator('#observationNote').fill('Karışımın görünüşünü ve termometredeki son sıcaklığı kaydettim.');

@@ -44,7 +44,7 @@ async function main(){
     fill(s);
     let v=nr.validate(s);assert(v.inventory&&v.atoms&&v.charge&&v.valid,a+' + '+b);
     const html=c.MebiModel.render(s);assert(html.includes('data-nr-root'));assert(!html.includes('Denklemimi Kur'));assert(!html.includes('Ürün ekle'));
-    assert(html.includes('class="nr-remove"'));assert(!html.includes('>Sil</button>'));
+    assert(html.includes('data-nr-action="step"')&&html.includes('class="nrt-table"'));assert(!html.includes('>Sil</button>'));
     assert(!html.includes('gerçek tanecik sayısı değildir'));assert(!html.includes('Korunum sağlanması tek başına'));assert(!html.includes('Önceki açıklamamı gör'));
     if(x.mode==='dry'){assert(!x.wet);assert(x.after.every(t=>t.phase==='solid'));assert(html.includes('Yok · kuru karışım'));}
     if(x.mode==='dissolution')assert(x.model.dissolved.some(t=>t.dissolving));

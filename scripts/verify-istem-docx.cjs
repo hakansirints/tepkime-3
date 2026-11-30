@@ -113,15 +113,14 @@ async function run() {
     assert.equal(unsureStyle, 'nowrap', 'Emin değilim başlığı tek satırda (nowrap) olmalı');
     passedChecks.push('İstem 1: "Emin değilim" başlığı tek satıra yerleştirildi');
 
-    // İstem 1 & Güncel İstek Kontrol: Sıcaklık artışı seçilirse sıcaklık azalışı seçimi kalkmalı (pasif olmadan)
-    await page.click('[data-observation-control="tempRise-yes"]');
+    // İstem 1 & Güncel İstek Kontrol: Sıcaklık tek soru; Arttı seçiliyken Azaldı seçilirse Arttı kalkmalı (pasif olmadan)
+    await page.click('[data-observation-control="temp-up"]');
     await page.waitForTimeout(50);
-    const tempFallYesBtn = page.locator('[data-observation-control="tempFall-yes"]');
-    await page.click('[data-observation-control="tempFall-yes"]');
+    await page.click('[data-observation-control="temp-down"]');
     await page.waitForTimeout(50);
-    assert.equal(await page.locator('[data-observation-control="tempRise-yes"]').getAttribute('aria-pressed'), 'false', 'Düşer seçilince yükselir seçimi kalkmalı');
-    assert.equal(await page.locator('[data-observation-control="tempFall-yes"]').getAttribute('aria-pressed'), 'true', 'Düşer seçili olmalı');
-    passedChecks.push('İstem 1: Sıcaklık artışı ve azalışı karşılıklı seçimi kaldırır');
+    assert.equal(await page.locator('[data-observation-control="temp-up"]').getAttribute('aria-pressed'), 'false', 'Azaldı seçilince Arttı seçimi kalkmalı');
+    assert.equal(await page.locator('[data-observation-control="temp-down"]').getAttribute('aria-pressed'), 'true', 'Azaldı seçili olmalı');
+    passedChecks.push('İstem 1: Sıcaklık artışı ve azalışı tek soruda karşılıklı seçimi kaldırır');
 
     // İstem 1 Kontrol: Hata bildiriminde boş bırakılan yerlerin soft kırmızı vurgulanması
     await page.click('#saveAndProceedButton'); // renamed from #compareObservationButton in 4a9b924

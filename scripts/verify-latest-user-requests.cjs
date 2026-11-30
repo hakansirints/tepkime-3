@@ -56,16 +56,17 @@ async function run() {
     assert.equal(footerText.includes('karar ve gerekçe tamamlandı'), false, 'Tamamlandı sayısı metni kaldırılmış olmalı');
     assert.equal(footerText.includes('Deneye geçmek için tahminini kaydet'), false, 'Yeniden kaydet yönlendirme metni kaldırılmış olmalı');
 
-    // 1.3 Sıcaklık tek soru: açılır listede tek seçim (Artar / Azalır / Belirgin değişmez / Kararsızım), hata mesajı yok
-    await page.locator('[data-prediction-select="temp"]').selectOption('up');
-    assert.equal(await page.locator('[data-prediction-select="temp"]').inputValue(), 'up');
-    await page.locator('[data-prediction-select="temp"]').selectOption('down');
-    assert.equal(await page.locator('[data-prediction-select="temp"]').inputValue(), 'down', 'Azalır seçilince Artar yerini almalı');
+    // 1.3 Sıcaklık tek soru: dört yuvarlak seçenekte tek seçim (Artar / Azalır / Belirgin değişmez / Kararsızım), hata mesajı yok
+    await page.locator('[data-prediction-control="temp-up"]').click();
+    assert.equal(await page.locator('[data-prediction-control="temp-up"]').getAttribute('aria-pressed'), 'true');
+    await page.locator('[data-prediction-control="temp-down"]').click();
+    assert.equal(await page.locator('[data-prediction-control="temp-down"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('[data-prediction-control="temp-up"]').getAttribute('aria-pressed'), 'false', 'Azalır seçilince Artar yerini almalı');
     assert.equal(await page.locator('[data-prediction-control="tempRise-yes"]').count(), 0, 'Sıcaklık artışı/düşmesi ayrı satırları kaldırılmış olmalı');
 
     const predMsg = await page.locator('#predictionMessage').innerText();
     assert.equal(predMsg.includes('yüksek hem düşük olamaz'), false, 'Sıcaklık seçiminde hata mesajı verilmemeli');
-    passedChecks.push('1. Görsel: Sıcaklık tek açılır listede, tek seçim ve hata mesajı yok');
+    passedChecks.push('1. Görsel: Sıcaklık tek soruda dört seçenekle, tek seçim ve hata mesajı yok');
 
     // 1.4 Deney aşamasına geç butonuna basıldığında kart üzerinde mesaj görünmeli ve 2 sn sonra deney aşamasına geçmeli
     await page.evaluate(() => {
@@ -139,23 +140,28 @@ async function run() {
     const noteBg = await page.locator('#observationNote').evaluate(el => window.getComputedStyle(el).backgroundColor);
     assert.equal(noteBg, 'rgb(254, 242, 242)', 'Gözlem notu soft kırmızı (#fef2f2) arka plana sahip olmalı');
 
-    // 2.4 Sıcaklık onay kutuları birbirini kaldırmalı ve butonlar disabled olmamalı
-    await page.click('[data-observation-control="tempRise-yes"]');
-    assert.equal(await page.locator('[data-observation-control="tempRise-yes"]').getAttribute('aria-pressed'), 'true');
+    // 2.4 Gözlemde sıcaklık, tahmindeki gibi tek soru: Arttı / Azaldı tek seçim, butonlar disabled değil
+    assert.equal(await page.locator('[data-observation-control="tempRise-yes"]').count(), 0, 'Gözlemde ayrı sıcaklık satırları kalmamalı');
+    await page.click('[data-observation-control="temp-up"]');
+    assert.equal(await page.locator('[data-observation-control="temp-up"]').getAttribute('aria-pressed'), 'true');
 
-    await page.click('[data-observation-control="tempFall-yes"]');
-    assert.equal(await page.locator('[data-observation-control="tempFall-yes"]').getAttribute('aria-pressed'), 'true');
-    assert.equal(await page.locator('[data-observation-control="tempRise-yes"]').getAttribute('aria-pressed'), 'false', 'Gözlemde düşer seçilince yükselir seçimi kalkmalı');
+    await page.click('[data-observation-control="temp-down"]');
+    assert.equal(await page.locator('[data-observation-control="temp-down"]').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.locator('[data-observation-control="temp-up"]').getAttribute('aria-pressed'), 'false', 'Gözlemde Azaldı seçilince Arttı seçimi kalkmalı');
+    assert.deepEqual(await page.evaluate(() => { const a = TepkimeArenasi.state.observation.answers; return [a.tempRise, a.tempFall]; }), ['no', 'yes'], 'Tek yanıt artış/düşüş alanlarına türetilmeli');
 
-    await page.click('[data-observation-control="tempRise-yes"]');
-    assert.equal(await page.locator('[data-observation-control="tempRise-yes"]').getAttribute('aria-pressed'), 'true');
-    assert.equal(await page.locator('[data-observation-control="tempFall-yes"]').getAttribute('aria-pressed'), 'false', 'Gözlemde yükselir seçilince düşer seçimi kalkmalı');
-
-    const tempRiseDisabled = await page.locator('[data-observation-control="tempRise-yes"]').isDisabled();
-    const tempFallDisabled = await page.locator('[data-observation-control="tempFall-yes"]').isDisabled();
-    assert.equal(tempRiseDisabled, false, 'Sıcaklık kutusu pasif/disabled olmamalı');
-    assert.equal(tempFallDisabled, false, 'Sıcaklık kutusu pasif/disabled olmamalı');
-    passedChecks.push('2. Görsel: Sıcaklık onay kutuları pasif olmadan birbirini kaldırıyor ve gözlem notuna soft kırmızı uygulanıyor');
+    assert.equal(await page.locator('[data-observation-control="temp-up"]').isDisabled(), false, 'Sıcaklık düğmesi pasif/disabled olmamalı');
+    assert.equal(await page.locator('[data-observation-control="temp-down"]').isDisabled(), false, 'Sıcaklık düğmesi pasif/disabled olmamalı');
+    assert.equal(await page.locator('.observation-temp-row small').first().innerText(), await page.evaluate(() => MebiPrediction.questions.find(q => q.key === 'temp').detail), 'Gözlemdeki sıcaklık açıklaması tahmin kartıyla aynı olmalı');
+    // 2.4b İpucu çipleri nota başlangıç ekler, kartı yeniden çizmeden imleç notta kalır
+    await page.locator('#observationNote').fill('');
+    await page.click('[data-observation-hint="Renk: "]');
+    await page.click('[data-observation-hint="Kabarcık: "]');
+    assert.equal(await page.locator('#observationNote').inputValue(), 'Renk: Kabarcık: ', 'İpucu çipleri nota eklenmeli');
+    assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.id), 'observationNote', 'Çipten sonra imleç notta kalmalı');
+    assert.equal(await page.evaluate(() => TepkimeArenasi.state.observation.note), 'Renk: Kabarcık: ');
+    assert.equal(await page.locator('#observationNoteCount').innerText(), '16 / 400');
+    passedChecks.push('2. Görsel: Gözlemde sıcaklık tek soru, seçimler birbirini kaldırıyor ve gözlem notuna soft kırmızı uygulanıyor');
 
     // 2.5 Since 4a9b924 the observation footer button is "save and proceed": it shows the shared saving ring and then
     //     moves on to the explanation card (js/app.js saveObservationAndProceed). The comparison view is still reachable

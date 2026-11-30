@@ -1,0 +1,79 @@
+/* "Tahminim ve Gözlemim" (observation compare view and the explanation card's dialog), option A:
+   one quiet table with the same round signs as the prediction and observation cards, a status dot
+   per row, a "n / 4 uyumlu" score, and calm evidence on the side. Loaded last. */
+#app .observation-compare-layout { --cmp-line:#eef2f6; --cmp-mute:#94a3b8; --cmp-ink:#0f172a; --cmp-ok:#047857; --cmp-bad:#b91c1c; --cmp-q:#b45309; }
+#app .observation-compare-layout .comparison-title-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 8px; }
+#app .observation-compare-layout .comparison-title-row .comparison-section-title { margin:0 !important; font-size:15px !important; font-weight:800 !important; letter-spacing:-.01em; color:var(--cmp-ink) !important; }
+/* The card and dialog headers already say "Tahminim ve Gözlemim": keep only the score there */
+#app .observation-card.is-comparing .observation-compare-layout .comparison-title-row { justify-content:flex-end; margin-bottom:4px; }
+#app .observation-card.is-comparing .observation-compare-layout .comparison-title-row .comparison-section-title { position:absolute !important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+#app .observation-compare-layout .comparison-score { display:inline-flex; align-items:center; gap:5px; flex:none; padding:4px 10px; border-radius:999px; background:#fff7ed; color:var(--cmp-q); font-size:12px; font-weight:700; white-space:nowrap; }
+#app .observation-compare-layout .comparison-score.is-all { background:#ecfdf5; color:var(--cmp-ok); }
+#app .observation-compare-layout .comparison-score svg { width:13px; height:13px; }
+
+/* The table: no cell frames, thin row lines, centred signs */
+#app .observation-compare-layout .observation-comparison-table { border:0 !important; border-collapse:collapse !important; background:transparent !important; box-shadow:none !important; width:100%; }
+#app .observation-compare-layout .observation-comparison-table :is(th,td) { background:transparent !important; border:0 !important; border-top:1px solid var(--cmp-line) !important; padding:9px 6px !important; vertical-align:middle; }
+#app .observation-compare-layout .observation-comparison-table thead th { border-top:0 !important; padding-top:0 !important; padding-bottom:6px !important; font-size:10px !important; font-weight:700 !important; letter-spacing:.06em; text-transform:uppercase; color:var(--cmp-mute) !important; text-align:center; }
+#app .observation-compare-layout .observation-comparison-table thead th:first-child { text-align:left; padding-left:0 !important; }
+#app .observation-compare-layout .observation-comparison-table tbody th { text-align:left; padding-left:0 !important; font-size:13px; font-weight:600; color:var(--cmp-ink) !important; }
+#app .observation-compare-layout .observation-comparison-table tbody td { text-align:center; }
+#app .observation-compare-layout .observation-comparison-table tbody td:last-child { text-align:right; padding-right:0 !important; white-space:nowrap; }
+#app .observation-compare-layout .cmp-name { display:block; }
+#app .observation-compare-layout .cmp-delta { display:block; font-size:11px; font-weight:500; color:var(--cmp-mute); }
+/* First reason: one quiet italic quoted line, always visible; focus/tap opens the whole text */
+#app .observation-compare-layout .cmp-reason {
+  display:block; max-width:clamp(150px,24vw,280px); margin-top:3px; font-size:11.5px; font-weight:400; font-style:italic; line-height:1.4;
+  color:#64748b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; border-radius:4px; outline:none;
+}
+#app .observation-compare-layout .cmp-reason:not(.is-empty)::before { content:"“"; font-style:normal; font-weight:800; color:#cbd5e1; margin-right:1px; }
+#app .observation-compare-layout .cmp-reason:not(.is-empty)::after { content:"”"; font-style:normal; font-weight:800; color:#cbd5e1; }
+#app .observation-compare-layout .cmp-reason:focus { white-space:normal; overflow:visible; color:#334155; }
+#app .observation-compare-layout .cmp-reason:focus-visible { box-shadow:0 0 0 2px #bae6fd; }
+#app .observation-compare-layout .cmp-reason.is-empty { font-style:normal; color:#cbd5e1; cursor:default; }
+[data-theme="dark"] #app .observation-compare-layout .cmp-reason { color:#94a3b8; }
+[data-theme="dark"] #app .observation-compare-layout .cmp-reason:focus { color:#e2e8f0; }
+[data-theme="dark"] #app .observation-compare-layout .cmp-reason.is-empty,
+[data-theme="dark"] #app .observation-compare-layout .cmp-reason:not(.is-empty)::before,
+[data-theme="dark"] #app .observation-compare-layout .cmp-reason:not(.is-empty)::after { color:#55657f; }
+
+/* Round signs */
+#app .observation-compare-layout .cmp-sign { display:inline-flex; flex-direction:column; align-items:center; gap:3px; }
+#app .observation-compare-layout .cmp-glyph { width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:800; line-height:1; color:#fff; background:var(--cmp-ink); }
+#app .observation-compare-layout .cmp-glyph[data-v="yes"] { background:#059669; }
+#app .observation-compare-layout .cmp-glyph[data-v="unsure"] { background:#d97706; }
+#app .observation-compare-layout .cmp-glyph[data-v="up"] { background:#e11d48; }
+#app .observation-compare-layout .cmp-glyph[data-v="down"] { background:#2563eb; }
+#app .observation-compare-layout .cmp-glyph[data-v="flat"] { background:#fff; color:var(--cmp-ink); box-shadow:inset 0 0 0 1.5px var(--cmp-ink); }
+#app .observation-compare-layout .cmp-sign small { font-size:10.5px; color:#64748b; white-space:nowrap; }
+
+/* Status: a coloured dot and a word, no pill */
+#app .observation-compare-layout .comparison-result { display:inline-flex !important; align-items:center; gap:6px; padding:0 !important; background:transparent !important; border:0 !important; font-size:12px; font-weight:700; }
+#app .observation-compare-layout .comparison-result svg { display:none; }
+#app .observation-compare-layout .comparison-result::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; }
+#app .observation-compare-layout .comparison-result.is-match { color:var(--cmp-ok) !important; }
+#app .observation-compare-layout .comparison-result.is-different { color:var(--cmp-bad) !important; }
+#app .observation-compare-layout .comparison-result.is-uncertain { color:var(--cmp-q) !important; }
+#app .observation-compare-layout tr[data-comparison="different"] :is(th,td) { background:#fff7ed !important; }
+#app .observation-compare-layout tr[data-comparison="different"] th { box-shadow:inset 3px 0 0 #fdba74; padding-left:8px !important; }
+
+/* Evidence side: temperature as a line, the note as a soft grey box, the reflection in the shared field style */
+#app .observation-compare-layout .comparison-evidence .observation-temperature { background:transparent !important; border:0 !important; border-bottom:1px solid var(--cmp-line) !important; border-radius:0 !important; padding:0 0 10px !important; }
+#app .observation-compare-layout .comparison-evidence .observation-saved-note { background:#f6f8fb !important; border:0 !important; border-radius:12px !important; padding:10px 12px !important; }
+#app .observation-compare-layout .comparison-evidence .observation-saved-note strong { font-size:10px !important; font-weight:700 !important; letter-spacing:.06em; text-transform:uppercase; color:var(--cmp-mute) !important; }
+#app .observation-compare-layout .comparison-evidence .observation-saved-note blockquote { margin:4px 0 0 !important; padding:0 !important; border:0 !important; font-size:12.5px !important; color:#334155 !important; }
+#app .observation-compare-layout .comparison-reflection { background:transparent !important; border:1.5px dashed #cbd5e1 !important; border-radius:14px !important; }
+#app .observation-compare-layout .comparison-reflection > .observation-label { color:var(--cmp-ink) !important; }
+#app .observation-compare-layout .comparison-reflection > .observation-label svg { color:#0284c7 !important; }
+
+/* Dark theme */
+[data-theme="dark"] #app .observation-compare-layout { --cmp-line:#343947; --cmp-ink:#f1f5f9; --cmp-ok:#34d399; --cmp-bad:#f87171; --cmp-q:#fbbf24; }
+[data-theme="dark"] #app .observation-compare-layout .cmp-glyph[data-v="no"] { background:#e2e8f0; color:#0f172a; }
+[data-theme="dark"] #app .observation-compare-layout .cmp-glyph[data-v="flat"] { background:transparent; color:#e2e8f0; box-shadow:inset 0 0 0 1.5px #e2e8f0; }
+[data-theme="dark"] #app .observation-compare-layout .comparison-score { background:#3b2a12; }
+[data-theme="dark"] #app .observation-compare-layout .comparison-score.is-all { background:#123b2e; }
+[data-theme="dark"] #app .observation-compare-layout tr[data-comparison="different"] :is(th,td) { background:#3a2614 !important; }
+[data-theme="dark"] #app .observation-compare-layout .comparison-evidence .observation-saved-note { background:#2b3140 !important; }
+[data-theme="dark"] #app .observation-compare-layout .comparison-evidence .observation-saved-note blockquote { color:#cbd5e1 !important; }
+[data-theme="dark"] #app .observation-compare-layout .cmp-sign small { color:#94a3b8; }
+[data-theme="dark"] #app .observation-compare-layout .comparison-result { background:transparent !important; border:0 !important; box-shadow:none !important; }

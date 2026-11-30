@@ -12,9 +12,17 @@ state.labStep='observed';state.poured=true;state.experiment.transfer=1;
 assert.equal(o.get(state).labVisible,false,'The main observation card opens by default');assert(o.showLab(state,true));assert(o.showLab(state,false));assert(o.render(state).includes('id="observationCard"'));assert(!o.render(state).includes('id="benchDock"'));
 assert.equal(o.complete(state),0);assert(!o.render(state).includes('observation-comparison-head'));assert.equal(o.setTab(state,'compare'),false);assert.equal(o.save(state),false);assert(o.get(state).message.includes('Her belirti'));
 assert.equal(o.setChoice(state,'invalid:yes'),false);assert.equal(o.setChoice(state,'gas:invalid'),false);
-p.items.forEach(i=>assert(o.setChoice(state,i.key+':no')));assert.equal(o.complete(state),5);assert.equal(o.save(state),false,'A common evidence note is required');
+p.items.forEach(i=>assert(o.setChoice(state,i.key+':no')));assert.equal(o.complete(state),4,'Temperature is one observation row, as in the prediction');assert.equal(o.save(state),false,'A common evidence note is required');
 o.setNote(state,'   ');assert.equal(o.save(state),false);
-o.setChoice(state,'tempRise:yes');o.setChoice(state,'tempFall:yes');o.setNote(state,'Termometreyi izledim.');assert.equal(o.save(state),false,'Before/after temperature observations cannot both be yes');o.setChoice(state,'tempRise:no');o.setChoice(state,'tempFall:no');
+// One temperature answer (Arttı / Azaldı / Belirgin değişmedi / Emin değilim) derives the two stored fields.
+assert.equal(o.setChoice(state,'temp:yes'),false);assert.equal(o.setChoice(state,'temp:sideways'),false);
+for(const [choice,rise,fall] of [['up','yes','no'],['down','no','yes'],['unsure','unsure','unsure'],['flat','no','no']]){assert(o.setChoice(state,'temp:'+choice));const a=o.get(state).answers;assert.deepEqual([a.temp,a.tempRise,a.tempFall],[choice,rise,fall]);}
+assert(o.render(state).includes('data-observation-control="temp-flat"')&&!o.render(state).includes('data-observation-control="tempRise-yes"'),'The observation card shows one temperature row');
+assert(o.render(state).includes(p.questions.find(q=>q.key==='temp').detail),'Same temperature wording as the prediction card');
+assert.equal((o.render(state).match(/data-observation-hint="/g)||[]).length,4,'Four observation-language starters under the note');assert(!/koku/i.test(o.render(state)),'No smell starter: students do not smell laboratory chemicals');
+assert(o.render(state).includes('prediction-pair is-chips'),'Reagent chips in the observation header');
+// Older callers that set the two rows still cannot record both a rise and a fall.
+o.setChoice(state,'tempRise:yes');o.setChoice(state,'tempFall:yes');assert.equal(o.get(state).answers.tempRise,null);assert.equal(o.get(state).answers.temp,'down');o.setChoice(state,'temp:flat');
 o.setNote(state,'<script>unsafe</script> Kabarcık görmedim.');assert(o.render(state).includes('&lt;script&gt;unsafe&lt;/script&gt;'));
 assert(o.save(state));assert.equal(o.get(state).tab,'observe');assert(o.render(state).includes('id="saveAndProceedButton"'));assert(!o.render(state).includes('observation-tabs'));assert(o.setTab(state,'compare'));assert.equal(state.labStep,'observed');assert.equal(o.get(state).record.temperature.final,55.5,'Capture the observed thermometer, not the scenario target');
 assert.equal(o.get(state).record.answers.tempRise,'no','Never replace a student response with the model outcome');assert.equal(o.get(state).record.predictionId,state.predictionRecord.id);assert.equal(o.get(state).record.quantities.volume,100);

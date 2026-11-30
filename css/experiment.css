@@ -631,3 +631,9 @@
 .experiment-safety-row.is-checked .experiment-safety-icon-badge { background:var(--mebi-success-light,#dcfce7); color:var(--mebi-success-taban,#0f766e); }
 .experiment-safety-row.is-checked .experiment-safety-warn-corner { background:var(--mebi-success-light,#dcfce7); border-color:var(--mebi-success-border,#99f6e4); color:var(--mebi-success-taban,#0f766e); }
 [data-theme="dark"] .experiment-safety-row.is-checked :is(.experiment-safety-icon-badge,.experiment-safety-warn-corner) { color:#5eead4; background:#134e4a; }
+
+/* Pair-specific reminder (lead salts, chlorine gas): full width and outlined so it stands apart. */
+.experiment-safety-row.is-specific { grid-column:1 / -1; background:#fffbeb; box-shadow:inset 0 0 0 2px #f59e0b; }
+.experiment-safety-row.is-specific .experiment-safety-row-title strong { color:#92400e; }
+[data-theme="dark"] .experiment-safety-row.is-specific { background:#2b2414; box-shadow:inset 0 0 0 2px #b45309; }
+[data-theme="dark"] .experiment-safety-row.is-specific .experiment-safety-row-title strong { color:#fcd34d; }

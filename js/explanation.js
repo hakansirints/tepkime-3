@@ -243,7 +243,16 @@
     if(cleanupSelection){cleanupSelection();cleanupSelection=null;}
     if(!document.getElementById('explanationCard'))return;
     document.querySelectorAll('[data-explanation-observation]').forEach(function(input){input.indeterminate=state.observation.record.answers[input.dataset.explanationObservation]==='unsure';});
-    document.querySelectorAll('[data-explanation-change]').forEach(function(input){input.addEventListener('change',function(){if(input.checked){decide(state,input.value);status(state);}});});
+    document.querySelectorAll('[data-explanation-change]').forEach(function(input){input.addEventListener('change',function(){if(input.checked){decide(state,input.value);status(state);nudge(input.value);}});});
+    // "Henüz karar veremiyorum" turns indecision into a cue: the evidence tools pulse once and a short line points to them.
+    function nudge(value){var card=document.getElementById('explanationCard');if(!card||!card.classList.contains('nrx-card'))return;card.classList.toggle('needs-evidence',value==='unsure');card.classList.remove('is-nudging');if(value==='unsure'){void card.offsetWidth;card.classList.add('is-nudging');}}
+    // Sentence starters are typed into the editor like the student's own text, so the draft and undo stay consistent.
+    document.querySelectorAll('[data-explanation-starter]').forEach(function(button){button.addEventListener('click',function(){
+      var target=document.getElementById('explanationEditor');if(!target)return;
+      target.focus();var selection=window.getSelection(),end=document.createRange();end.selectNodeContents(target);end.collapse(false);selection.removeAllRanges();selection.addRange(end);
+      var text=target.textContent,lead=text&&!/\s$/.test(text)?' ':'';
+      if(!document.execCommand('insertText',false,lead+button.dataset.explanationStarter)){target.appendChild(document.createTextNode(lead+button.dataset.explanationStarter));target.dispatchEvent(new Event('input',{bubbles:true}));}
+    });});
     var predictionTrigger=document.querySelector('.explanation-prediction-trigger'),predictionDialog=document.getElementById('explanationPredictionDialog');
     if(predictionTrigger&&predictionDialog){predictionTrigger.addEventListener('click',function(){predictionDialog.showModal();});predictionDialog.addEventListener('click',function(event){var r=predictionDialog.getBoundingClientRect();if(event.target===predictionDialog&&(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom))predictionDialog.close();});}
     var editor=document.getElementById('explanationEditor');

@@ -2002,3 +2002,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 
 /* Longer Turkish filter label (Yükseltgenme–indirgenme): keep the close button on the heading row; the filters wrap under the title badge. */
 #app .collection-shell .collection-heading { flex-wrap:nowrap !important; }
+
+/* Classification criterion line in the laboratory log. */
+#app .collection-shell .collection-criterion { flex:none; margin:10px 0 0; padding:0 22px; font-size:11.5px; line-height:1.45; color:var(--mebi-text-secondary); }
+@media (max-height:650px) and (orientation:landscape) { #app .collection-shell .collection-criterion { margin:4px 0 0; padding:0 12px; font-size:10.5px; line-height:1.35; } }

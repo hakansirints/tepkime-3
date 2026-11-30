@@ -6,8 +6,8 @@ async function enterStudentInputs(page, stage) {
       await page.locator('[data-prediction-control="' + key + '-unsure"]').click();
       await page.locator('[data-reason-key="' + key + '"]').fill('Bu belirtiyi deneyde gözlemleyerek değerlendireceğim.');
     }
-    // Temperature is one question with a drop-down (Artar / Azalır / Belirgin değişmez / Kararsızım).
-    await page.locator('[data-prediction-select="temp"]').selectOption('unsure');
+    // Temperature is one question with four round choices (Artar / Azalır / Belirgin değişmez / Kararsızım).
+    await page.locator('[data-prediction-control="temp-unsure"]').click();
     await page.locator('[data-reason-key="temp"]').fill('Bu belirtiyi deneyde gözlemleyerek değerlendireceğim.');
   } else if (stage === 'observation') {
     // The observation card never opens by itself; the student opens it from the strip.
@@ -16,13 +16,13 @@ async function enterStudentInputs(page, stage) {
     const answers = await page.evaluate(() => {
       const s = window.TepkimeArenasi.state;
       const observed = window.MebiPrediction.outcomes(s.activeReaction);
-      observed.tempRise = s.currentTemp > s.activeReaction.tempInit;
-      observed.tempFall = s.currentTemp < s.activeReaction.tempInit;
-      delete observed.temp; // the single prediction answer; observation keeps its two rows
+      delete observed.tempRise; delete observed.tempFall;
+      // Temperature is one question, read from the thermometer as the student sees it.
+      observed.temp = s.currentTemp > s.activeReaction.tempInit ? 'up' : s.currentTemp < s.activeReaction.tempInit ? 'down' : 'flat';
       return observed;
     });
     for (const [key, value] of Object.entries(answers)) {
-      await page.locator('[data-observation-control="' + key + '-' + (value ? 'yes' : 'no') + '"]').click();
+      await page.locator('[data-observation-control="' + key + '-' + (key === 'temp' ? value : value ? 'yes' : 'no') + '"]').click();
     }
     await page.locator('#observationNote').fill('Karışımın görünüşünü ve termometredeki son sıcaklığı gözlemledim.');
   } else if (stage === 'explanation') {

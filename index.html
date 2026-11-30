@@ -2,7 +2,7 @@
 <html lang="tr" data-theme="light">
 <head>
   <meta charset="UTF-8">
-  <meta name="app-version" content="e805376f4d2a">
+  <meta name="app-version" content="505c24e0105a">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="description" content="MEBİ Tepkime Arenası - Etkileşimli Kimya Laboratuvarı ve Deney Simülasyonu">
   <title>Tepkime Arenası - MEBİ Etkileşimli Kimya Laboratuvarı</title>
@@ -15,30 +15,35 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>">
 
   <!-- MEBİ Tasarım Sistemi ve Proje CSS Dosyaları -->
-  <link rel="stylesheet" href="css/mebi-theme.css?v=e805376f4d2a">
-  <link rel="stylesheet" href="css/mebi-components.css?v=e805376f4d2a">
-  <link rel="stylesheet" href="css/arena.css?v=e805376f4d2a">
-  <link rel="stylesheet" href="css/lab-world.css?v=e805376f4d2a">
-  <link rel="stylesheet" href="css/mebi-liquid-glass.css?v=e805376f4d2a">
-  <link rel="stylesheet" href="css/reagent-gallery.css?v=e805376f4d2a">
-  <link rel="stylesheet" href="css/prediction.css?v=e805376f4d2a">
-  <link rel="stylesheet" href="css/experiment.css?v=e805376f4d2a">
-  <link rel="stylesheet" href="css/observation.css?v=e805376f4d2a">
-  <link rel="stylesheet" href="css/floating-cards.css?v=e805376f4d2a">
-  <link rel="stylesheet" href="css/stage-controls.css?v=e805376f4d2a">
-  <link rel="stylesheet" href="css/experiment-card.css?v=e805376f4d2a">
-  <link rel="stylesheet" href="css/beaker-particles.css?v=e805376f4d2a">
-  <link rel="stylesheet" href="css/learning-cards.css?v=e805376f4d2a">
-  <link rel="stylesheet" href="css/explanation.css?v=e805376f4d2a">
-  <link rel="stylesheet" href="css/card-shell.css?v=e805376f4d2a">
-  <link rel="stylesheet" href="css/entrance.css?v=e805376f4d2a">
-  <link rel="stylesheet" href="css/nonreaction.css?v=e805376f4d2a">
-  <link rel="stylesheet" href="css/dark-mode.css?v=e805376f4d2a">
-  <link rel="stylesheet" href="css/mobile.css?v=e805376f4d2a">
-  <link rel="stylesheet" href="css/capsule-scrollbars.css?v=e805376f4d2a">
-  <link rel="stylesheet" href="css/header-shell.css?v=e805376f4d2a">
+  <link rel="stylesheet" href="css/mebi-theme.css?v=505c24e0105a">
+  <link rel="stylesheet" href="css/mebi-components.css?v=505c24e0105a">
+  <link rel="stylesheet" href="css/arena.css?v=505c24e0105a">
+  <link rel="stylesheet" href="css/lab-world.css?v=505c24e0105a">
+  <link rel="stylesheet" href="css/mebi-liquid-glass.css?v=505c24e0105a">
+  <link rel="stylesheet" href="css/reagent-gallery.css?v=505c24e0105a">
+  <link rel="stylesheet" href="css/prediction.css?v=505c24e0105a">
+  <link rel="stylesheet" href="css/experiment.css?v=505c24e0105a">
+  <link rel="stylesheet" href="css/observation.css?v=505c24e0105a">
+  <link rel="stylesheet" href="css/floating-cards.css?v=505c24e0105a">
+  <link rel="stylesheet" href="css/stage-controls.css?v=505c24e0105a">
+  <link rel="stylesheet" href="css/experiment-card.css?v=505c24e0105a">
+  <link rel="stylesheet" href="css/beaker-particles.css?v=505c24e0105a">
+  <link rel="stylesheet" href="css/learning-cards.css?v=505c24e0105a">
+  <link rel="stylesheet" href="css/explanation.css?v=505c24e0105a">
+  <link rel="stylesheet" href="css/card-shell.css?v=505c24e0105a">
+  <link rel="stylesheet" href="css/entrance.css?v=505c24e0105a">
+  <link rel="stylesheet" href="css/nonreaction.css?v=505c24e0105a">
+  <link rel="stylesheet" href="css/dark-mode.css?v=505c24e0105a">
+  <link rel="stylesheet" href="css/mobile.css?v=505c24e0105a">
+  <link rel="stylesheet" href="css/capsule-scrollbars.css?v=505c24e0105a">
+  <link rel="stylesheet" href="css/header-shell.css?v=505c24e0105a">
+  <link rel="stylesheet" href="css/pour-card.css?v=505c24e0105a">
+  <link rel="stylesheet" href="css/sign-choices.css?v=505c24e0105a">
+  <link rel="stylesheet" href="css/explanation-notebook.css?v=505c24e0105a">
+  <link rel="stylesheet" href="css/comparison-table.css">
+<link rel="stylesheet" href="css/nonreaction-table.css">
   <script type="importmap">
-    { "imports": { "three": "./js/vendor/three/three.module.js?v=e805376f4d2a" } }
+    { "imports": { "three": "./js/vendor/three/three.module.js?v=505c24e0105a" } }
   </script>
   <script type="module">
     import * as THREE from 'three';
@@ -196,7 +201,7 @@
         <!-- Adım 1 Paneli -->
         <div class="welcome-step-card is-active" id="welcomeStep1" role="tabpanel">
           <div class="welcome-step-illus">
-            <span class="welcome-step-icon" aria-hidden="true"><span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/flask.svg?v=e805376f4d2a)"></span></span>
+            <span class="welcome-step-icon" aria-hidden="true"><span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/flask.svg?v=505c24e0105a)"></span></span>
           </div>
           <div class="welcome-step-text">
             <div class="welcome-step-heading">
@@ -210,7 +215,7 @@
         <!-- Adım 2 Paneli -->
         <div class="welcome-step-card" id="welcomeStep2" role="tabpanel">
           <div class="welcome-step-illus">
-            <span class="welcome-step-icon" aria-hidden="true"><span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/chats-circle.svg?v=e805376f4d2a)"></span></span>
+            <span class="welcome-step-icon" aria-hidden="true"><span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/chats-circle.svg?v=505c24e0105a)"></span></span>
           </div>
           <div class="welcome-step-text">
             <div class="welcome-step-heading">
@@ -224,7 +229,7 @@
         <!-- Adım 3 Paneli -->
         <div class="welcome-step-card" id="welcomeStep3" role="tabpanel">
           <div class="welcome-step-illus">
-            <span class="welcome-step-icon" aria-hidden="true"><span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/test-tube.svg?v=e805376f4d2a)"></span></span>
+            <span class="welcome-step-icon" aria-hidden="true"><span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/test-tube.svg?v=505c24e0105a)"></span></span>
           </div>
           <div class="welcome-step-text">
             <div class="welcome-step-heading">
@@ -238,7 +243,7 @@
         <!-- Adım 4 Paneli -->
         <div class="welcome-step-card" id="welcomeStep4" role="tabpanel">
           <div class="welcome-step-illus">
-            <span class="welcome-step-icon" aria-hidden="true"><span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/eye.svg?v=e805376f4d2a)"></span></span>
+            <span class="welcome-step-icon" aria-hidden="true"><span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/eye.svg?v=505c24e0105a)"></span></span>
           </div>
           <div class="welcome-step-text">
             <div class="welcome-step-heading">
@@ -252,7 +257,7 @@
         <!-- Adım 5 Paneli -->
         <div class="welcome-step-card" id="welcomeStep5" role="tabpanel">
           <div class="welcome-step-illus">
-            <span class="welcome-step-icon" aria-hidden="true"><span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/graph.svg?v=e805376f4d2a)"></span></span>
+            <span class="welcome-step-icon" aria-hidden="true"><span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/graph.svg?v=505c24e0105a)"></span></span>
           </div>
           <div class="welcome-step-text">
             <div class="welcome-step-heading">
@@ -331,26 +336,26 @@
   </div>
 
   <!-- Modüler JavaScript Dosyaları -->
-  <script src="js/audio.js?v=e805376f4d2a"></script>
-  <script src="js/data.js?v=e805376f4d2a"></script>
-  <script src="js/svg-models.js?v=e805376f4d2a"></script>
-  <script src="js/ui.js?v=e805376f4d2a"></script>
-  <script src="js/chemistry-visuals.js?v=e805376f4d2a"></script>
-  <script src="js/stoichiometry.js?v=e805376f4d2a"></script>
-  <script src="js/prediction.js?v=e805376f4d2a"></script>
-  <script src="js/experiment.js?v=e805376f4d2a"></script>
-  <script src="js/observation.js?v=e805376f4d2a"></script>
-  <script src="js/particle-inspection.js?v=e805376f4d2a"></script>
-  <script src="js/floating-cards.js?v=e805376f4d2a"></script>
-  <script src="js/chemical-writing.js?v=e805376f4d2a"></script>
-  <script src="js/explanation.js?v=e805376f4d2a"></script>
-  <script src="js/model.js?v=e805376f4d2a"></script>
-  <script src="js/nonreaction.js?v=e805376f4d2a"></script>
-  <script src="js/learning-inputs.js?v=e805376f4d2a"></script>
-  <script src="js/app.js?v=e805376f4d2a"></script>
-  <script src="js/capsule-scrollbars.js?v=e805376f4d2a"></script>
-  <script type="module" src="js/lab-scene.js?v=e805376f4d2a"></script>
-  <script type="module" src="js/explanation-model.js?v=e805376f4d2a"></script>
+  <script src="js/audio.js?v=505c24e0105a"></script>
+  <script src="js/data.js?v=505c24e0105a"></script>
+  <script src="js/svg-models.js?v=505c24e0105a"></script>
+  <script src="js/ui.js?v=505c24e0105a"></script>
+  <script src="js/chemistry-visuals.js?v=505c24e0105a"></script>
+  <script src="js/stoichiometry.js?v=505c24e0105a"></script>
+  <script src="js/prediction.js?v=505c24e0105a"></script>
+  <script src="js/experiment.js?v=505c24e0105a"></script>
+  <script src="js/observation.js?v=505c24e0105a"></script>
+  <script src="js/particle-inspection.js?v=505c24e0105a"></script>
+  <script src="js/floating-cards.js?v=505c24e0105a"></script>
+  <script src="js/chemical-writing.js?v=505c24e0105a"></script>
+  <script src="js/explanation.js?v=505c24e0105a"></script>
+  <script src="js/model.js?v=505c24e0105a"></script>
+  <script src="js/nonreaction.js?v=505c24e0105a"></script>
+  <script src="js/learning-inputs.js?v=505c24e0105a"></script>
+  <script src="js/app.js?v=505c24e0105a"></script>
+  <script src="js/capsule-scrollbars.js?v=505c24e0105a"></script>
+  <script type="module" src="js/lab-scene.js?v=505c24e0105a"></script>
+  <script type="module" src="js/explanation-model.js?v=505c24e0105a"></script>
   <script>
     setTimeout(function() {
       var loader = document.getElementById('mebiLabLoader');

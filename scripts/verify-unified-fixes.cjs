@@ -165,14 +165,16 @@ async function run() {
       const refStyles = window.getComputedStyle(reflection);
       return {
         noteBg: noteStyles.backgroundColor,
-        noteBorderLeft: noteStyles.borderLeftColor,
+        noteBorderLeft: noteStyles.borderLeftWidth,
+        refBorder: refStyles.borderTopStyle,
         refBg: refStyles.backgroundColor
       };
     });
 
-    assert.equal(obsStyles.noteBg, 'rgb(248, 250, 252)', 'Observation saved note has clean #f8fafc background');
-    assert.equal(obsStyles.noteBorderLeft, 'rgb(2, 132, 199)', 'Observation saved note has #0284c7 border-left');
-    assert.equal(obsStyles.refBg, 'rgb(248, 250, 252)', 'Reflection box has clean #f8fafc background');
+    // Comparison option A (comparison-table.css): the note is a soft grey box, the reflection a dashed frame.
+    assert.equal(obsStyles.noteBg, 'rgb(246, 248, 251)', 'Observation saved note has a soft #f6f8fb background');
+    assert.equal(obsStyles.noteBorderLeft, '0px', 'Observation saved note has no accent border');
+    assert.equal(obsStyles.refBg, 'rgba(0, 0, 0, 0)', 'Reflection box is an open dashed frame');assert.equal(obsStyles.refBorder, 'dashed');
 
     console.log(JSON.stringify({
       passed: true,

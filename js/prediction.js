@@ -12,14 +12,25 @@
     { key:'tempRise', label:'Sıcaklık artışı', detail:'Son sıcaklık en az ' + NOTICEABLE_TEXT + ' yüksek', icon:'temp', prompt:'Sıcaklığın artacağını neden düşünüyor veya düşünmüyorsun?' },
     { key:'tempFall', label:'Sıcaklık düşmesi', detail:'Son sıcaklık en az ' + NOTICEABLE_TEXT + ' düşük', icon:'temp', prompt:'Sıcaklığın düşeceğini neden düşünüyor veya düşünmüyorsun?' }
   ];
-  var options = [{value:'yes',label:'Evet'},{value:'no',label:'Hayır'},{value:'unsure',label:'Kararsızım'}];
+  var options = [{value:'yes',label:'Evet',glyph:'✓'},{value:'no',label:'Hayır',glyph:'✕'},{value:'unsure',label:'Kararsızım',glyph:'?'}];
   // The prediction asks temperature once (teacher review: one question, less cognitive load):
-  // "Son sıcaklık ilk sıcaklığa göre nasıl değişir?" Artar / Azalır / Belirgin değişmez / Kararsızım.
-  // `items` stays the five observable signs used by observation and comparison; a saved record
-  // also carries tempRise / tempFall derived from this one answer.
+  // "Son sıcaklık ilk sıcaklığa göre?" Artar / Azalır / Belirgin değişmez / Kararsızım.
+  // `items` stays the five observable signs; a saved record also carries tempRise / tempFall
+  // derived from this one answer. The observation card asks the same single question.
   var SAVED_TEXT = 'Tahminin kaydedildi. Doğruluğu deneyden sonra karşılaştırılacak.';
-  var tempOptions = [{value:'up',label:'Artar'},{value:'down',label:'Azalır'},{value:'flat',label:'Belirgin değişmez'},{value:'unsure',label:'Kararsızım'}];
-  var tempQuestion = { key:'temp', label:'Sıcaklık değişimi', detail:'Son sıcaklık ilk sıcaklığa göre nasıl değişir?', icon:'temp', prompt:'Sıcaklığın nasıl değişeceğini neden böyle düşünüyorsun?' };
+  var tempOptions = [{value:'up',label:'Artar',short:'Artar',glyph:'↑'},{value:'down',label:'Azalır',short:'Azalır',glyph:'↓'},{value:'flat',label:'Belirgin değişmez',short:'Değişmez',glyph:'≈'},{value:'unsure',label:'Kararsızım',short:'Kararsız',glyph:'?'}];
+  var tempQuestion = { key:'temp', label:'Sıcaklık değişimi', detail:'Son sıcaklık ilk sıcaklığa göre?', icon:'temp', prompt:'Sıcaklığın nasıl değişeceğini neden böyle düşünüyorsun?' };
+  // Round choice button shared by the prediction and observation cards (C style).
+  function choiceButtonHTML(o) {
+    return '<button type="button" class="sign-choice" data-v="' + o.value + '" data-action="' + o.action + '" data-arg="' + o.arg + '" ' + o.controlAttr + '="' + o.control + '" aria-label="' + esc(o.aria) + '" title="' + esc(o.title) + '" aria-pressed="' + !!o.pressed + '"><span class="sign-glyph" aria-hidden="true">' + o.glyph + '</span></button>';
+  }
+  // Four temperature choices with a caption under each, spanning the three choice columns.
+  function tempChoicesHTML(o) {
+    return '<td class="sign-cell sign-temp-cell" colspan="3"><div class="sign-temp" role="group" aria-label="' + esc(o.groupLabel) + '">' + o.options.map(function(option) {
+      return '<span class="sign-slot' + (o.current === option.value ? ' is-on' : '') + '">' + choiceButtonHTML({ value:option.value, action:o.action, arg:o.key + ':' + option.value, controlAttr:o.controlAttr, control:o.key + '-' + option.value,
+        aria:o.rowLabel + ': ' + option.label, title:option.title || option.label, glyph:option.glyph, pressed:o.current === option.value }) + '<small aria-hidden="true">' + option.short + '</small></span>';
+    }).join('') + '</div></td>';
+  }
   var questions = items.slice(0, 3).concat([tempQuestion]);
   var CHOICE = /^(yes|no|unsure)$/, TEMP_CHOICE = /^(up|down|flat|unsure)$/;
   function validChoice(key, choice) { return (key === 'temp' ? TEMP_CHOICE : CHOICE).test(choice); }
@@ -170,11 +181,23 @@
     var actual = outcomes(state.activeReaction);
     return !!answers && items.every(function(item) { return answers[item.key].choice === (actual[item.key] ? 'yes' : 'no'); });
   }
-  function materialHTML(id) {
+  // Compact reagent chip (C style): small round icon, formula and the amount that will be mixed.
+  // The full name and state stay available as the chip's accessible name and tooltip.
+  function amountText(reagent) {
+    var E = window.MebiExperiment;
+    if (!E) return reagent.solid ? 'katı' : 'suda';
+    return reagent.solid ? E.initialAmount(reagent).solidGrams.toLocaleString('tr-TR', { minimumFractionDigits:3, maximumFractionDigits:3 }) + ' g' : E.defaults.solutionMl + ' mL';
+  }
+  function reagentChipHTML(id) {
     var reagent = window.MebiData.getReagent(id);
     var kind = reagent.solid ? 'powder' : reagent.id === 'Cu(NO3)2' ? 'blue' : 'clear';
-    return '<div class="prediction-material"><span class="prediction-material-image is-' + kind + '"><img src="image/reagents/' + kind + '.webp?v=e805376f4d2a" width="640" height="440" alt=""></span><span><strong>' + esc(reagent.f) + '</strong><small>' + esc(reagent.name) + ' · ' + (reagent.solid ? 'katı toz' : 'suda') + '</small></span></div>';
+    var full = reagent.name + ' · ' + (reagent.solid ? 'katı toz' : 'sulu çözelti') + ' · ' + amountText(reagent);
+    return '<div class="prediction-material" title="' + esc(full) + '" aria-label="' + esc(reagent.f + ', ' + full) + '"><span class="reagent-chip-icon is-' + kind + '" aria-hidden="true">' + window.MebiSVG.icon('flaskIc') + '</span><span class="reagent-chip-text" aria-hidden="true"><strong>' + esc(reagent.f) + '</strong><small>' + esc(amountText(reagent)) + '</small></span></div>';
   }
+  function reagentPairHTML(ids, label) {
+    return '<div class="prediction-pair is-chips" role="group" aria-label="' + esc(label) + '">' + ids.map(function(id, index) { return (index ? '<span aria-hidden="true">+</span>' : '') + reagentChipHTML(id); }).join('') + '</div>';
+  }
+  function materialHTML(id) { return reagentChipHTML(id); }
   // A record answered with the single temperature question shows it once; older records keep two rows.
   function shownAnswers(answers) {
     var list = answers.temp ? questions : items;
@@ -221,17 +244,17 @@
         var labelHTML = '<th scope="row"><div class="prediction-label"><span class="prediction-icon">' + window.MebiSVG.icon(item.icon) + '</span><div><strong>' + item.label + '</strong><small>' + esc(item.detail) + '</small></div></div></th>';
         var reasonHTML = '<td><label class="prediction-reason-label"><span class="sr-only">' + item.label + ' için kısa gerekçem</span><textarea class="prediction-reason" data-prediction-control="reason-' + item.key + '" data-reason-key="' + item.key + '" rows="2" maxlength="240" placeholder="' + item.prompt + '">' + esc(answer.reason) + '</textarea></label></td>';
         if (item.key === 'temp') {
-          // One drop-down over the three choice columns: the row keeps the table's height.
-          return '<tr class="prediction-row prediction-temp-row">' + labelHTML + '<td class="prediction-select-cell" colspan="3"><label class="prediction-select-wrap"><span class="sr-only">' + item.detail + '</span><select class="prediction-select' + (answer.choice ? ' has-value' : '') + '" data-prediction-control="temp" data-prediction-select="temp" aria-label="' + item.label + ': ' + item.detail + '"><option value=""' + (answer.choice ? '' : ' selected') + ' disabled>Seç…</option>' + tempOptions.map(function(option) {
-            return '<option value="' + option.value + '"' + (answer.choice === option.value ? ' selected' : '') + (option.value === 'flat' ? ' title="Fark ' + NOTICEABLE_TEXT + '’den az"' : '') + '>' + option.label + '</option>';
-          }).join('') + '</select></label></td>' + reasonHTML + '</tr>';
+          // Four round choices (↑ ↓ ≈ ?) over the three choice columns, same height as the other rows.
+          return '<tr class="prediction-row prediction-temp-row">' + labelHTML + tempChoicesHTML({ key:'temp', rowLabel:item.label, groupLabel:item.label + ': ' + item.detail, current:answer.choice,
+            action:'setPredictionChoice', controlAttr:'data-prediction-control', options:tempOptions.map(function(option) { return option.value === 'flat' ? Object.assign({ title:'Belirgin değişmez (fark ' + NOTICEABLE_TEXT + '’den az)' }, option) : option; }) }) + reasonHTML + '</tr>';
         }
         return '<tr class="prediction-row">' + labelHTML + options.map(function(option) {
-          return '<td class="prediction-choices"><button type="button" class="learning-mark" data-prediction-control="' + item.key + '-' + option.value + '" data-action="setPredictionChoice" data-arg="' + item.key + ':' + option.value + '" aria-label="' + item.label + ': ' + option.label + '" title="' + option.label + '" aria-pressed="' + (answer.choice === option.value) + '"><span class="learning-tick" aria-hidden="true">' + window.MebiSVG.icon('check') + '</span></button></td>';
+          return '<td class="sign-cell">' + choiceButtonHTML({ value:option.value, action:'setPredictionChoice', arg:item.key + ':' + option.value, controlAttr:'data-prediction-control', control:item.key + '-' + option.value,
+            aria:item.label + ': ' + option.label, title:option.label, glyph:option.glyph, pressed:answer.choice === option.value }) + '</td>';
         }).join('') + reasonHTML + '</tr>';
-      }).join('') + '</tbody></table><div class="prediction-none"><label><input type="checkbox" data-prediction-control="none" data-action="togglePredictionNone"' + (allNo(state) ? ' checked' : '') + '>Hiçbiri: Belirgin bir değişim beklemiyorum</label></div>';
+      }).join('') + '</tbody></table><div class="prediction-none"><label><input type="checkbox" data-prediction-control="none" data-action="togglePredictionNone"' + (allNo(state) ? ' checked' : '') + '>Hiçbiri — belirgin bir değişim beklemiyorum</label></div>';
     return '<section class="prediction-card" aria-labelledby="predictionTitle"><header class="learning-card-header"><div class="learning-header-copy"><div class="prediction-heading arena-stage-heading"><span class="prediction-eyebrow">' + window.MebiSVG.icon('helpCircle') + ' 2. Tahmin</span><h1 id="predictionTitle">Tepkime Belirtilerini Tahmin Et</h1></div><p class="prediction-intro">Her belirti için kararını seç, düşünceni bir cümleyle açıkla.</p></div>' +
-      '<div class="prediction-pair" aria-label="Seçilen maddeler">' + materialHTML(state.selectedSlot1) + '<span aria-hidden="true">+</span>' + materialHTML(state.selectedSlot2) + '</div></header>' +
+      reagentPairHTML([state.selectedSlot1, state.selectedSlot2], 'Seçilen maddeler') + '</header>' +
       '<div class="prediction-content">' + content + '</div><p id="predictionMessage" class="prediction-message" role="alert">' + esc(state.predictionMessage) + '</p>' +
       '<footer class="prediction-footer"><div class="prediction-actions prediction-actions-full">' +
       '<div class="prediction-save-group">' +
@@ -241,7 +264,7 @@
   function reviewHTML(state) {
     var record = state.predictionRecord;
     return '<section class="prediction-card prediction-review" aria-labelledby="predictionReviewTitle"><header class="learning-card-header"><div class="learning-header-copy"><div class="prediction-heading arena-stage-heading"><span class="prediction-eyebrow">2. Tahmin</span><h1 id="predictionReviewTitle">Kaydettiğim İlk Tahmin</h1></div><p class="prediction-intro">Deneyden önceki tahminin korunur. Yeni değerlendirmeni gözlem kartındaki karşılaştırma alanına yazabilirsin.</p></div>' +
-      '<div class="prediction-pair">' + materialHTML(state.selectedSlot1) + '<span aria-hidden="true">+</span>' + materialHTML(state.selectedSlot2) + '</div></header><div class="prediction-content">' + (record ? answersHTML(record.answers) : '<p>Henüz tahmin kaydı yok.</p>') + '</div><footer class="prediction-footer"><button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="closeStageReview">Kaldığım Aşamaya Dön</button></footer></section>';
+      reagentPairHTML([state.selectedSlot1, state.selectedSlot2], 'Seçilen maddeler') + '</header><div class="prediction-content">' + (record ? answersHTML(record.answers) : '<p>Henüz tahmin kaydı yok.</p>') + '</div><footer class="prediction-footer"><button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="closeStageReview">Kaldığım Aşamaya Dön</button></footer></section>';
   }
   function updateStatus(state) {
     var count = document.getElementById('predictionCompletion');
@@ -261,14 +284,8 @@
     document.querySelectorAll('.prediction-reason').forEach(function(input) {
       input.addEventListener('input', function() { if (setReason(state,input.dataset.reasonKey,input.value)) updateStatus(state); });
     });
-    document.querySelectorAll('[data-prediction-select]').forEach(function(select) {
-      select.addEventListener('change', function() {
-        var value = select.dataset.predictionSelect + ':' + select.value;
-        if (window.TepkimeArenasi && window.TepkimeArenasi.dispatch) window.TepkimeArenasi.dispatch('setPredictionChoice', value);
-        else if (setChoice(state, value)) updateStatus(state);
-      });
-    });
     if (editable(state)) updateStatus(state);
-  }  window.MebiPrediction = { items:items, questions:questions, tempOptions:tempOptions, reset:reset, setChoice:setChoice, setReason:setReason, toggleNone:toggleNone, complete:complete, save:save, edit:edit, begin:begin,
+  }
+  window.MebiPrediction = { items:items, questions:questions, tempOptions:tempOptions, choiceButtonHTML:choiceButtonHTML, tempChoicesHTML:tempChoicesHTML, reagentPairHTML:reagentPairHTML, reset:reset, setChoice:setChoice, setReason:setReason, toggleNone:toggleNone, complete:complete, save:save, edit:edit, begin:begin,
     started:started, outcomes:outcomes, matches:matches, render:render, reviewHTML:reviewHTML, wireInputs:wireInputs, feedbackHTML:feedbackHTML, decisionListHTML:decisionListHTML };
 })(window);
