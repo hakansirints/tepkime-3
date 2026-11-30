@@ -16,10 +16,6 @@
 #app #modelCard .mra.is-armed #mraHint { color:var(--mra-product); }
 #app #modelCard .mra-toolbar { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
 #app #modelCard .mra-toolbar .mra-label { flex:1; min-width:0; }
-#app #modelCard .mra-toolbar .model-desk-action-wrap { display:inline-flex !important; width:auto !important; margin:0 !important; flex:none; }
-#app #modelCard .mra-desk-link { display:inline-flex; align-items:center; gap:6px; height:30px; padding:0 12px; border-radius:999px; border:1px solid #bae6fd; background:#fff; color:#0369a1; font:inherit; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; box-shadow:none; }
-#app #modelCard .mra-desk-link svg { width:15px; height:15px; }
-#app #modelCard .mra-desk-link:hover { background:#f0f9ff; }
 
 /* Source rows */
 #app #modelCard .mra-sources { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
@@ -124,8 +120,6 @@
   #app #modelCard .mra-shelf .mra-zone { min-height:52px; }
   #app #modelCard .mra-shelf-label { margin:8px 0 5px; }
   #app #modelCard .mra-toolbar { margin-bottom:6px; }
-  #app #modelCard .mra-desk-link span { display:none; }
-  #app #modelCard .mra-desk-link { width:30px; padding:0; justify-content:center; }
 }
 
 /* Dark theme */
@@ -148,5 +142,30 @@
 [data-theme="dark"] #app #modelCard .mra.is-armed .mra-zone { background:#222838; box-shadow:inset 0 0 0 1.5px #4c3d84; }
 [data-theme="dark"] #app #modelCard .mra.is-armed .mra-zone:hover,
 [data-theme="dark"] #app #modelCard .mra-zone.is-drop { background:color-mix(in srgb, var(--c) 14%, #1e2430); }
-[data-theme="dark"] #app #modelCard .mra-desk-link { background:#1e2430; border-color:#0c4a6e; color:#7dd3fc; }
 [data-theme="dark"] #app #modelCard .mra-target > summary { color:#7dd3fc; }
+
+/* 5. Model header: 3D particle inspection (both views). Pulses until first opened. */
+#app #modelCard .model-header-tools { gap:10px; }
+#app #modelCard .model-3d-btn { position:relative; display:inline-flex; align-items:center; gap:9px; min-height:42px; padding:5px 14px 5px 5px; border:0; border-radius:14px; cursor:pointer; font:inherit; text-align:left; color:#fff; background:linear-gradient(135deg,#7c3aed 0%,#6d28d9 55%,#4f46e5 100%); box-shadow:0 6px 16px -6px rgba(109,40,217,.65), inset 0 1px 0 rgba(255,255,255,.22); transition:transform .15s ease, box-shadow .15s ease; text-transform:none; }
+#app #modelCard .model-3d-btn:hover { transform:translateY(-1px); box-shadow:0 10px 22px -8px rgba(109,40,217,.75), inset 0 1px 0 rgba(255,255,255,.25); }
+#app #modelCard .model-3d-btn:focus-visible { outline:3px solid #c4b5fd; outline-offset:2px; }
+#app #modelCard .model-3d-icon { display:grid; place-items:center; width:32px; height:32px; border-radius:10px; background:rgba(255,255,255,.18); flex:none; }
+#app #modelCard .model-3d-icon svg { width:18px !important; height:18px !important; color:#fff; }
+#app #modelCard .model-3d-text { display:flex; flex-direction:column; line-height:1.15; min-width:0; }
+#app #modelCard .model-3d-text strong { font-size:13px; font-weight:800; white-space:nowrap; }
+#app #modelCard .model-3d-text small { font-size:11px; font-weight:600; opacity:.82; white-space:nowrap; }
+#app #modelCard .model-3d-btn.is-fresh { animation:model3dHalo 1.6s ease-out 0.6s 4; }
+#app #modelCard .model-3d-ping { position:absolute; top:-3px; right:-3px; width:11px; height:11px; border-radius:50%; background:#f59e0b; box-shadow:0 0 0 2px #fff; }
+#app #modelCard .model-3d-ping::after { content:''; position:absolute; inset:0; border-radius:50%; background:#f59e0b; animation:model3dPing 1.6s cubic-bezier(0,0,.2,1) infinite; }
+@keyframes model3dHalo { 0% { box-shadow:0 6px 16px -6px rgba(109,40,217,.65), 0 0 0 0 rgba(139,92,246,.55); } 70% { box-shadow:0 6px 16px -6px rgba(109,40,217,.65), 0 0 0 12px rgba(139,92,246,0); } 100% { box-shadow:0 6px 16px -6px rgba(109,40,217,.65), 0 0 0 0 rgba(139,92,246,0); } }
+@keyframes model3dPing { 75%,100% { transform:scale(2.2); opacity:0; } }
+@media (prefers-reduced-motion: reduce) { #app #modelCard .model-3d-btn.is-fresh, #app #modelCard .model-3d-ping::after { animation:none; } }
+@media (max-width: 1100px) { #app #modelCard .model-3d-text small { display:none; } }
+@media (max-width: 860px), (max-height: 520px) {
+  #app #modelCard .model-3d-btn { min-height:34px; padding:3px 10px 3px 3px; border-radius:11px; gap:7px; }
+  #app #modelCard .model-3d-icon { width:28px; height:28px; border-radius:8px; }
+  #app #modelCard .model-3d-text small { display:none; }
+  #app #modelCard .model-3d-text strong { font-size:12px; }
+}
+[data-theme="dark"] #app #modelCard .model-3d-btn { background:linear-gradient(135deg,#7c3aed 0%,#5b21b6 60%,#4338ca 100%); box-shadow:0 6px 18px -6px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.15); }
+[data-theme="dark"] #app #modelCard .model-3d-ping { box-shadow:0 0 0 2px #1e2430; }

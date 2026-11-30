@@ -1599,7 +1599,6 @@
       if(modal)modal.classList.add('is-hidden');
     },
     checkModel: function() { if(S.screen==='model')window.MebiModel.check(S); },
-    checkModelDock: function() { if(window.MebiAudio)window.MebiAudio.playClick(); if(window.MebiModel && window.MebiModel.checkDock)window.MebiModel.checkDock(S); },
     setModelSubView: function(arg, btn) {
       if (S.screen !== 'model') return;
       var view = arg || (btn && btn.dataset && btn.dataset.arg) || 'relationships';
@@ -1788,6 +1787,7 @@
       if (!window.MebiParticleInspection.eligible(S) || !window.LabScene || !window.LabScene.available || !/^(before|reaction)$/.test(view)) return;
       var previous = S.particleInspection;
       if (S.screen === 'card') { var draft = window.MebiExplanation.get(S); draft.visits++; window.MebiExplanation.persist(S); }
+      if (S.screen === 'model') { var modelDraft = window.MebiModel.get(S); modelDraft.inspected3D = true; window.MebiModel.persist(S); }
       S.particleInspection = {view:view,micro:true,time:0,revision:(previous ? previous.revision : 0)+1,returnScreen:previous ? previous.returnScreen : S.screen,cardScroll:previous ? previous.cardScroll : (document.querySelector('.explanation-content,.model-content')?.scrollTop || 0)};
       S.screen='lab'; S.labStep='observed'; render(false);
     },
@@ -1795,7 +1795,7 @@
       var inspection=S.particleInspection;if(!inspection)return;
       S.particleInspection=null;S.screen=['card','model'].includes(inspection.returnScreen)?inspection.returnScreen:'lab';
       if(S.screen==='lab')window.MebiObservation.showLab(S,false);render(false);
-      if(['card','model'].includes(S.screen)){var panel=document.querySelector('.explanation-content,.model-content');if(panel)panel.scrollTop=inspection.cardScroll||0;var target=document.getElementById('modelStepTitle')||document.getElementById('explanationEditor')||document.getElementById('explanationTitle');if(target)target.focus({preventScroll:true});}
+      if(['card','model'].includes(S.screen)){var panel=document.querySelector('.explanation-content,.model-content');if(panel)panel.scrollTop=inspection.cardScroll||0;var target=document.querySelector('#modelCard [data-model-3d]')||document.getElementById('modelStepTitle')||document.getElementById('explanationEditor')||document.getElementById('explanationTitle');if(target)target.focus({preventScroll:true});}
     },
     toggleParticleNormal: function() {var p=S.particleInspection;if(!p)return;p.micro=!p.micro;window.MebiParticleInspection.paint(S);},
     seekParticleInspection: function(value) {var p=S.particleInspection;if(!p||p.view!=='reaction')return;p.time=Math.max(0,Math.min(16,Number(value)||0));p.revision++;window.MebiParticleInspection.paint(S);},

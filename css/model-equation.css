@@ -1,0 +1,151 @@
+/* 5. Model — "Kimyasal denklemimi kuruyorum" (option A): one equation line is the workspace,
+   a balance strip of left | right pills sits under it, and a pill opens the atom count. */
+#app #modelCard.eqa { --eqa-ok:#047857; --eqa-ok-bg:#ecfdf5; --eqa-no:#be123c; --eqa-no-bg:#fff1f2; --eqa-line:#ece7f8; --eqa-violet:#7c3aed; }
+#app #modelCard.eqa .equation-page-content { display:flex; flex-direction:column; align-items:stretch; gap:12px; padding-top:12px; margin-top:0; }
+#app #modelCard.eqa .eqa-tray { width:100%; margin:0; }
+
+/* Species tray */
+#app #modelCard.eqa .eqa-label { margin:0 0 7px; font-size:10px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:#94a3b8; }
+#app #modelCard.eqa .eqa-tray-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+#app #modelCard.eqa .eqa-group-label { font-size:10px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:#94a3b8; }
+#app #modelCard.eqa .eqa-group-label + .equation-source-chips + .eqa-group-label { margin-left:12px; }
+#app #modelCard.eqa .equation-source-chips { display:flex; gap:6px; flex-wrap:wrap; margin:0; padding:0; border:0; background:none; }
+#app #modelCard.eqa .equation-source-chip { height:32px; padding:0 11px; border-radius:10px; background:#fff; border:1px solid #e2e8f0; font-size:13.5px; gap:5px; box-shadow:none; }
+#app #modelCard.eqa [data-source-group="reactants"] .equation-source-chip { box-shadow:inset 3px 0 0 #0284c7; }
+#app #modelCard.eqa [data-source-group="products"] .equation-source-chip { box-shadow:inset 3px 0 0 var(--eqa-violet); }
+#app #modelCard.eqa .equation-source-chip .equation-chip-drag { display:none; }
+#app #modelCard.eqa .equation-source-chip:hover { border-color:#c4b5fd; transform:translateY(-1px); }
+#app #modelCard.eqa .equation-source-chip.is-used { opacity:.6; }
+#app #modelCard.eqa .equation-source-chip.is-used::after { content:'✓'; font-size:11px; font-weight:900; color:#10b981; }
+
+/* Canvas: the equation itself */
+#app #modelCard.eqa .eqa-canvas { flex:1 0 auto; min-height:220px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:18px 16px; margin:0; border-radius:20px; background:#fff; border:1px solid var(--eqa-line); box-shadow:none; }
+#app #modelCard.eqa .eqa-canvas.is-balanced { border-color:#a7f3d0; box-shadow:0 0 0 4px #ecfdf5; }
+#app #modelCard.eqa .equation-draft-row { display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; width:100%; margin:0; padding:0; min-height:0; max-height:none; overflow:visible; }
+#app #modelCard.eqa .equation-side { display:flex; align-items:center; gap:6px; flex-wrap:wrap; min-height:60px; padding:4px; border-radius:16px; border:1.5px dashed transparent; background:none; min-width:0; flex:0 1 auto; justify-content:center; }
+#app #modelCard.eqa .equation-side.is-drop-active { border-color:#c4b5fd; background:#faf5ff; }
+#app #modelCard.eqa .eqa-arrow { font-size:28px; color:var(--eqa-violet); line-height:1; margin:0 4px; }
+#app #modelCard.eqa .equation-plus { font-size:20px; font-weight:700; color:#cbd5e1; margin:0; }
+#app #modelCard.eqa .equation-term-card { position:relative; display:inline-flex; align-items:center; gap:6px; padding:5px 10px 5px 5px; border-radius:14px; background:#faf9fe; border:1px solid #eee9fa; box-shadow:none; min-height:0; }
+#app #modelCard.eqa .equation-term-card:hover { border-color:#ddd6fe; }
+#app #modelCard.eqa .equation-coeff-spinner { display:flex; flex-direction:column; align-items:center; gap:1px; background:none; border:0; padding:0; box-shadow:none; }
+#app #modelCard.eqa .coeff-input { width:30px; height:24px; padding:0; border:0; background:none; text-align:center; font-size:20px; font-weight:800; color:var(--eqa-violet); -moz-appearance:textfield; box-shadow:none; order:2; }
+#app #modelCard.eqa .coeff-input:focus { outline:2px solid #c4b5fd; border-radius:6px; }
+#app #modelCard.eqa .coeff-arrows { display:contents; }
+#app #modelCard.eqa .coeff-arrow { width:24px; height:15px; padding:0; border:0; border-radius:6px; background:#ede9fe; color:#6d28d9; font-size:9px; line-height:1; box-shadow:none; }
+#app #modelCard.eqa .coeff-arrow.coeff-up { order:1; }
+#app #modelCard.eqa .coeff-arrow.coeff-down { order:3; }
+#app #modelCard.eqa .coeff-arrow:hover { background:#ddd6fe; }
+#app #modelCard.eqa .equation-term-formula { font-size:21px; white-space:nowrap; font-weight:800; color:#0f172a; letter-spacing:-.01em; }
+#app #modelCard.eqa .equation-term-remove { position:absolute; top:-8px; right:-8px; width:20px; height:20px; border-radius:50%; border:1px solid #e2e8f0; background:#fff; color:#94a3b8; display:grid; place-items:center; opacity:0; transition:opacity .15s; padding:0; }
+#app #modelCard.eqa .equation-term-card:hover .equation-term-remove,
+#app #modelCard.eqa .equation-term-remove:focus-visible { opacity:1; }
+@media (hover:none) { #app #modelCard.eqa .equation-term-remove { opacity:1; } }
+#app #modelCard.eqa .equation-add-placeholder { height:40px; min-width:40px; padding:0 12px; border-radius:14px; border:1.5px dashed #d8cff3; background:none; color:#8b5cf6; font-size:13px; font-weight:700; gap:6px; box-shadow:none; }
+#app #modelCard.eqa .equation-add-placeholder.is-compact { padding:0; width:36px; min-width:36px; justify-content:center; }
+#app #modelCard.eqa .equation-add-placeholder.is-compact > span:not(.equation-add-icon) { display:none; }
+#app #modelCard.eqa .equation-add-placeholder:hover { border-color:#a78bfa; background:#faf5ff; }
+#app #modelCard.eqa .equation-add-icon { font-size:18px; line-height:1; }
+#app #modelCard.eqa .equation-term-card .equation-phase { font-size:.58em !important; font-weight:600 !important; color:#94a3b8 !important; opacity:1 !important; margin-left:3px !important; }
+[data-theme="dark"] #app #modelCard.eqa .equation-term-card .equation-phase { color:#94a3b8 !important; }
+
+/* Balance strip */
+#app #modelCard.eqa .eqa-balance { display:flex; flex-direction:row; min-width:0; overflow-wrap:normal; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; }
+#app #modelCard.eqa .eqa-pill { display:inline-flex; align-items:center; gap:5px; height:30px; padding:0 11px; border-radius:999px; border:1px solid transparent; background:#f1f5f9; color:#334155; font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; white-space:nowrap; box-shadow:none; transition:transform .12s; text-transform:none; }
+#app #modelCard.eqa button.eqa-pill:hover { transform:translateY(-1px); }
+#app #modelCard.eqa .eqa-pill b { font-weight:800; }
+#app #modelCard.eqa .eqa-pill em { font-style:normal; font-weight:800; font-variant-numeric:tabular-nums; }
+#app #modelCard.eqa .eqa-pill i { font-style:normal; font-weight:600; opacity:.45; }
+#app #modelCard.eqa .eqa-pill.is-equal { background:var(--eqa-ok-bg); color:var(--eqa-ok); }
+#app #modelCard.eqa .eqa-pill.is-unequal { background:var(--eqa-no-bg); color:var(--eqa-no); }
+#app #modelCard.eqa .eqa-pill.is-open { border-color:currentColor; box-shadow:0 0 0 3px color-mix(in srgb, currentColor 14%, transparent); }
+#app #modelCard.eqa .eqa-pill.is-static { cursor:default; }
+#app #modelCard.eqa .eqa-pill.is-reaction.is-pending { background:#fff; border:1px dashed #cbd5e1; color:#64748b; font-weight:600; }
+#app #modelCard.eqa .eqa-sep { width:1px; height:18px; background:#e2e8f0; margin:0 4px; }
+#app #modelCard.eqa .eqa-tip { margin:0; font-size:12.5px; color:#64748b; text-align:center; max-width:640px; line-height:1.45; }
+#app #modelCard.eqa .eqa-tip.is-ok { color:var(--eqa-ok); font-weight:700; }
+#app #modelCard.eqa .equation-action-row { margin:0; }
+#app #modelCard.eqa .equation-inline-error { display:inline-flex; align-items:center; gap:7px; font-size:12.5px; font-weight:600; color:var(--eqa-no); background:var(--eqa-no-bg); border:1px solid #fecdd3; padding:6px 12px; border-radius:10px; text-align:left; }
+#app #modelCard.eqa .equation-inline-error > span:first-child { display:grid; place-items:center; width:16px; height:16px; border-radius:50%; background:var(--eqa-no); color:#fff; font-size:10px; font-weight:900; flex:none; }
+
+/* Atom count for the opened pill */
+#app #modelCard.eqa .eqa-count { width:min(100%, 720px); border-radius:14px; background:#fbfaff; border:1px solid var(--eqa-line); padding:10px 12px; display:flex; flex-direction:column; gap:7px; animation:eqaIn .18s ease-out; }
+@keyframes eqaIn { from { opacity:0; transform:translateY(-4px); } }
+#app #modelCard.eqa .eqa-count-head { display:flex; align-items:baseline; gap:8px; }
+#app #modelCard.eqa .eqa-count-head strong { font-size:13px; color:#0f172a; }
+#app #modelCard.eqa .eqa-count-head span { font-size:11.5px; color:#94a3b8; }
+#app #modelCard.eqa .eqa-close { margin-left:auto; width:24px; height:24px; border-radius:8px; border:0; background:none; color:#94a3b8; cursor:pointer; padding:0; }
+#app #modelCard.eqa .eqa-close:hover { background:#f1f5f9; color:#334155; }
+#app #modelCard.eqa .eqa-side { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px; }
+#app #modelCard.eqa .eqa-side-label { width:30px; font-size:10px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:#94a3b8; }
+#app #modelCard.eqa .eqa-group { display:inline-flex; align-items:center; gap:6px; padding:3px 8px 3px 6px; border-radius:10px; background:#fff; border:1px solid #eef2f7; }
+#app #modelCard.eqa .eqa-term { font-weight:800; color:#334155; white-space:nowrap; }
+#app #modelCard.eqa .eqa-term b { color:var(--eqa-violet); margin-right:2px; }
+#app #modelCard.eqa .eqa-dots { display:inline-flex; align-items:center; gap:5px; flex-wrap:wrap; }
+#app #modelCard.eqa .eqa-mol { display:inline-flex; gap:2px; padding:2px; border-radius:6px; background:#f8fafc; }
+#app #modelCard.eqa .eqa-mol i { width:10px; height:10px; border-radius:50%; background:var(--atom); box-shadow:inset 0 0 0 1px rgba(15,23,42,.18); display:block; }
+#app #modelCard.eqa .eqa-many { font-size:12px; font-weight:700; color:#64748b; }
+#app #modelCard.eqa .eqa-plus { color:#cbd5e1; font-weight:700; }
+#app #modelCard.eqa .eqa-none { color:#cbd5e1; }
+#app #modelCard.eqa .eqa-total { margin-left:auto; font-weight:800; font-variant-numeric:tabular-nums; color:#0f172a; }
+#app #modelCard.eqa .eqa-count-note { margin:0; font-size:12.5px; font-weight:700; }
+#app #modelCard.eqa .eqa-count-note.is-equal { color:var(--eqa-ok); }
+#app #modelCard.eqa .eqa-count-note.is-unequal { color:var(--eqa-no); }
+
+#app #modelCard.eqa .eqa-aux { margin:0; font-size:11.5px; color:#64748b; display:flex; gap:8px; flex-wrap:wrap; }
+#app #modelCard.eqa .eqa-aux strong { color:#334155; }
+#app #modelCard.eqa .eqa-aux > span { color:#cbd5e1; }
+
+/* Narrow and short screens */
+@media (max-width: 860px), (max-height: 520px) {
+  #app #modelCard.eqa .equation-page-content { gap:8px; padding-top:8px; }
+  #app #modelCard.eqa .eqa-label { display:none; }
+  #app #modelCard.eqa .equation-source-chip { height:28px; font-size:12.5px; padding:0 9px; }
+  #app #modelCard.eqa .eqa-canvas { min-height:0; padding:10px; gap:9px; border-radius:16px; }
+  #app #modelCard.eqa .equation-term-formula { font-size:17px; }
+  #app #modelCard.eqa .equation-draft-row, #app #modelCard.eqa .equation-side { gap:4px; }
+  #app #modelCard.eqa .equation-plus { font-size:15px; }
+  #app #modelCard.eqa .coeff-arrow { width:20px; height:13px; }
+  #app #modelCard.eqa .coeff-input { width:24px; }
+  #app #modelCard.eqa .equation-term-remove { width:16px; height:16px; top:-6px; right:-6px; }
+  #app #modelCard.eqa .equation-term-remove svg { width:9px; height:9px; }
+  #app #modelCard.eqa .coeff-input { font-size:15px; height:18px; }
+  #app #modelCard.eqa .equation-side { min-height:44px; }
+  #app #modelCard.eqa .equation-term-card { padding:3px 8px 3px 3px; border-radius:12px; }
+  #app #modelCard.eqa .equation-term-card .equation-phase { display:none; }
+  #app #modelCard.eqa .equation-add-placeholder { height:34px; min-width:34px; }
+  #app #modelCard.eqa .equation-add-placeholder.is-compact { width:28px; min-width:28px; }
+  #app #modelCard.eqa .eqa-arrow { font-size:22px; }
+  #app #modelCard.eqa .eqa-pill { height:26px; font-size:11.5px; padding:0 9px; }
+  #app #modelCard.eqa .eqa-aux { display:none; }
+}
+@media (prefers-reduced-motion: reduce) { #app #modelCard.eqa .eqa-count { animation:none; } }
+
+/* Dark theme */
+[data-theme="dark"] #app #modelCard.eqa { --eqa-ok:#6ee7b7; --eqa-ok-bg:#073b2e; --eqa-no:#fda4af; --eqa-no-bg:#47232f; --eqa-line:#2f3546; }
+[data-theme="dark"] #app #modelCard.eqa .equation-source-chip { background:#1e2430; border-color:#334155; color:#e2e8f0; }
+[data-theme="dark"] #app #modelCard.eqa .eqa-canvas { background:#1a1f2b; }
+[data-theme="dark"] #app #modelCard.eqa .eqa-canvas.is-balanced { border-color:#047857; box-shadow:0 0 0 4px #073b2e; }
+[data-theme="dark"] #app #modelCard.eqa .equation-term-card { background:#222838; border-color:#343b4f; }
+[data-theme="dark"] #app #modelCard.eqa .equation-term-formula { color:#f1f5f9; }
+[data-theme="dark"] #app #modelCard.eqa .coeff-input { color:#c4b5fd !important; background:transparent !important; border:0 !important; box-shadow:none !important; }
+[data-theme="dark"] #app #modelCard.eqa .equation-plus { color:#475569; }
+[data-theme="dark"] #app #modelCard.eqa .coeff-arrow { background:#35265d; color:#ddd6fe; }
+[data-theme="dark"] #app #modelCard.eqa .equation-term-remove { background:#1e2430; border-color:#334155; }
+[data-theme="dark"] #app #modelCard.eqa .equation-add-placeholder { border-color:#4c3d84; color:#a78bfa; }
+[data-theme="dark"] #app #modelCard.eqa .equation-side.is-drop-active { background:#2a2147; }
+[data-theme="dark"] #app #modelCard.eqa .eqa-pill { background:#252b3a; color:#cbd5e1; }
+[data-theme="dark"] #app #modelCard.eqa .eqa-pill.is-equal { background:var(--eqa-ok-bg); color:var(--eqa-ok); }
+[data-theme="dark"] #app #modelCard.eqa .eqa-pill.is-unequal { background:var(--eqa-no-bg); color:var(--eqa-no); }
+[data-theme="dark"] #app #modelCard.eqa .eqa-pill.is-reaction.is-pending { background:none; border-color:#475569; color:#94a3b8; }
+[data-theme="dark"] #app #modelCard.eqa .eqa-sep { background:#334155; }
+[data-theme="dark"] #app #modelCard.eqa .eqa-tip { color:#94a3b8; }
+[data-theme="dark"] #app #modelCard.eqa .eqa-tip.is-ok { color:var(--eqa-ok); }
+[data-theme="dark"] #app #modelCard.eqa .eqa-count { background:#1e2430; }
+[data-theme="dark"] #app #modelCard.eqa .eqa-count-head strong,
+[data-theme="dark"] #app #modelCard.eqa .eqa-total { color:#f1f5f9; }
+[data-theme="dark"] #app #modelCard.eqa .eqa-group { background:#222838; border-color:#343b4f; }
+[data-theme="dark"] #app #modelCard.eqa .eqa-term { color:#e2e8f0; }
+[data-theme="dark"] #app #modelCard.eqa .eqa-mol { background:#2a3142; }
+[data-theme="dark"] #app #modelCard.eqa .eqa-close:hover { background:#2a3142; color:#e2e8f0; }
+[data-theme="dark"] #app #modelCard.eqa .eqa-aux strong { color:#e2e8f0; }

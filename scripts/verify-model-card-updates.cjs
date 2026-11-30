@@ -97,12 +97,12 @@ async function run() {
     const footerActions = page.locator('#modelCard .explanation-footer .prediction-actions');
     assert(await footerActions.isVisible(), 'Footer prediction-actions görünür olmalı');
 
-    // 4.1 3B inceleme butonu tanecik kartlarının altında, deney masasına yönlendiriyor
-    const particle3DBtn = page.locator('#modelCard .model-desk-action-wrap [data-action="openParticleInspection"]');
-    assert(await particle3DBtn.isVisible(), '3B inceleme butonu tanecik kartlarının altında olmalı');
+    // 4.1 3B inceleme butonu kart başlığında; beherlere götürür
+    const particle3DBtn = page.locator('#modelCard .learning-card-header [data-model-3d][data-action="openParticleInspection"]');
+    assert(await particle3DBtn.isVisible(), '3B inceleme butonu kart başlığında olmalı');
     const particle3DText = await particle3DBtn.evaluate(el => el.textContent);
-    assert(particle3DText.includes('3B masada ilişkilendir'), `Buton metni "3B masada ilişkilendir" olmalı, mevcut: "${particle3DText}"`);
-    passedChecks.push('3B inceleme butonu "3B masada ilişkilendir" olarak kartta yer alıyor');
+    assert(particle3DText.includes('3 Boyutlu Tanecik Modellerini İncele'), `Buton metni "3 Boyutlu Tanecik Modellerini İncele" olmalı, mevcut: "${particle3DText}"`);
+    passedChecks.push('3B inceleme butonu "3 Boyutlu Tanecik Modellerini İncele" olarak kart başlığında yer alıyor');
 
     assert.equal(await page.getByText('Test İçin Doldur', {exact:true}).count(), 0);
     passedChecks.push('Model kartında test doldurma düğmesi bulunmuyor');

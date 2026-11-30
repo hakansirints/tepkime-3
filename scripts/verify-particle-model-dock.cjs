@@ -1,4 +1,5 @@
 const enterStudentInputs = require('./student-inputs.cjs');
+const { assignModelRole } = enterStudentInputs;
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -86,26 +87,23 @@ async function run() {
     assert.equal(state.particleInspection.returnScreen, 'model', 'returnScreen "model" olmalı');
     passedChecks.push('3B Tanecik görünümü deney öncesi (before) durumunda açıldı');
 
-    // Verify docked card appears at the bottom
-    const dock = page.locator('#particleInspectionModelDock');
-    assert.equal(await dock.count(), 1, '#particleInspectionModelDock bulunmalı');
-    assert.equal(await dock.isVisible(), true, '#particleInspectionModelDock görünür olmalı');
-    passedChecks.push('Sayfanın altında tanecik rol belirleme kartı göründü');
+    // The 3D view is for looking only: no role dock opens over the beakers
+    assert.equal(await page.locator('#particleInspectionModelDock').count(), 0, '3B görünümde rol belirleme kartı açılmamalı');
+    passedChecks.push('3B görünüm yalnızca inceleme için açıldı; rol kartı yok');
 
-    // Verify species cards inside the dock
-    const speciesCards = dock.locator('.explanation-species-card');
-    const count = await speciesCards.count();
-    console.log(`Docked species card count: ${count}`);
-    assert(count >= 4, 'En az 4 tanecik türü kartı olmalı');
-    passedChecks.push(`${count} adet tanecik kartı dock içinde listelendi`);
-
-    // Capture screenshot of the 3D particle view with the bottom dock
     const artifactDir = 'C:/Users/hakan/.gemini/antigravity/brain/6e3cd5d1-81b1-4f45-ad92-2c9cc6a52f4f';
     const screenshot1Path = path.join(artifactDir, '3d-particle-view-with-dock.png');
     await page.screenshot({ path: screenshot1Path, fullPage: true });
-    console.log(`Screenshot saved to ${screenshot1Path}`);
 
-    // Assign roles in the dock
+    // Click "Model Kartına Dön"
+    const returnBtn = page.locator('.beaker-particle-panel [data-action="closeParticleInspection"]');
+    assert((await returnBtn.innerText()).toUpperCase().includes('MODEL KARTINA DÖN'), 'Panelde "Model kartına dön" düğmesi olmalı');
+    await returnBtn.click();
+    await page.waitForSelector('#modelCard');
+    assert.equal(await page.locator('#modelCard [data-model-3d]:not(.is-fresh)').count(), 1, 'Bir kez açılan 3B butonu artık nabız atmamalı');
+    passedChecks.push('Model Kartına Dön butonu ile Model kartına geri dönüldü');
+
+    // Roles are set on the card's relationship board
     // For NaHCO3 + CaCl2: species are Na+, HCO3-, Ca2+, Cl-, CaCO3, CO2, H2O
     const speciesAssignments = {
       'Na': 'spectator',
@@ -116,31 +114,16 @@ async function run() {
       'CO2': 'gas',
       'H2O': 'water'
     };
-
+    const available = await page.evaluate(() => MebiModel.data(TepkimeArenasi.state).species.map(p => p.key || p.kind));
     for (const [speciesKind, role] of Object.entries(speciesAssignments)) {
-      const select = dock.locator(`select[data-model-species="${speciesKind}"]`);
-      if (await select.count() > 0) {
-        await select.selectOption(role);
-      }
+      if (available.includes(speciesKind)) await assignModelRole(page, speciesKind, role);
     }
-    await page.waitForTimeout(200);
-
-    // Verify assignments in state
     const currentAssignments = await page.evaluate(() => TepkimeArenasi.state.particleModel.assignments);
-    console.log('Current assignments after dock selection:', currentAssignments);
     assert.equal(currentAssignments['Na'], 'spectator');
     assert.equal(currentAssignments['HCO3'], 'reactant');
     assert.equal(currentAssignments['Ca'], 'reactant');
     assert.equal(currentAssignments['CaCO3'], 'solid');
-    passedChecks.push('Dock üzerinden seçilen roller başarıyla kaydedildi');
-
-    // Click "Model Kartına Dön"
-    const returnBtn = page.locator('.beaker-particle-panel [data-action="closeParticleInspection"]');
-    assert.equal((await returnBtn.innerText()).toUpperCase(), 'MODEL KARTINA DÖN');
-    await returnBtn.click();
-    await page.waitForSelector('#modelCard');
-    passedChecks.push('Model Kartına Dön butonu ile Model kartına geri dönüldü');
-
+    passedChecks.push('Karttaki ilişkilendirme panosunda seçilen roller kaydedildi');
     // Verify "Benim tanecik ilişkim" section reflects the chosen roles
     const modelMap = page.locator('#modelMap');
     const modelMapText = await modelMap.innerText();

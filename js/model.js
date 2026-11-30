@@ -97,6 +97,7 @@
       }
       if (source && source.equationFeedback) draft.equationFeedback = source.equationFeedback;
       if (source && source.equationSaved) draft.equationSaved = source.equationSaved;
+      if (source && source.inspected3D) draft.inspected3D = true;
       state.particleModel = draft;
     }
     return state.particleModel;
@@ -113,6 +114,7 @@
         pair: draft.pair,
         condition: draft.condition || null,
         subView: draft.subView || 'relationships',
+        inspected3D: !!draft.inspected3D,
         assignments: draft.assignments,
         revisions: draft.revisions,
         equationDraft: draft.equationDraft || { reactants: [], products: [] },
@@ -845,14 +847,26 @@
         '<span class="mra-src-items">' + items.join(g.kind === 'source' ? '<span class="mra-src-plus" aria-hidden="true">+</span>' : '') + '</span></div>';
     }).join('');
     return '<div class="mra' + (draft.selected ? ' is-armed' : '') + '">' +
-      '<div class="mra-toolbar"><p class="mra-label" id="mraHint">' + (draft.selected ? 'Şimdi bir kutuya dokun · vazgeçmek için taneciğe yeniden dokun' : 'Tanecikler nereden geliyor? · birini seç, sonra kutusuna dokun (veya sürükle)') + '</p>' +
-        '<span class="model-desk-action-wrap"><button type="button" class="mra-desk-link" data-action="openParticleInspection" data-arg="before">' + window.MebiSVG.icon('eye') + '<span>3B masada ilişkilendir</span></button></span></div>' +
+      '<div class="mra-toolbar"><p class="mra-label" id="mraHint">' + (draft.selected ? 'Şimdi bir kutuya dokun · vazgeçmek için taneciğe yeniden dokun' : 'Tanecikler nereden geliyor? · birini seç, sonra kutusuna dokun (veya sürükle)') + '</p></div>' +
       '<div class="mra-sources">' + sources + '</div>' +
       '<div class="mra-board">' + zoneHTML(zones[0]) + '<span class="mra-board-arrow" aria-hidden="true">→</span>' + zoneHTML(zones[1]) + '</div>' +
       '<p class="mra-label mra-shelf-label">Denklemde yer almayanlar</p>' +
       '<div class="mra-shelf">' + zoneHTML(zones[2]) + zoneHTML(zones[3]) + zoneHTML(zones[4]) + '</div>' +
       (model.equation ? '<details class="mra-target"><summary>' + window.MebiSVG.icon('info') + '<span>Takıldın mı? Hedef net tepkimeyi göster</span></summary>' + netReactionHTML(model) + '</details>' : '') +
     '</div>';
+  }
+
+  // Opens the experiment beakers at particle level; the inspection panel's "Model kartına dön" brings the
+  // student back here. It pulses until the student has opened it once.
+  function inspect3DHTML(state){
+    if (!window.MebiParticleInspection || !window.MebiParticleInspection.eligible(state)) return '';
+    var fresh = !get(state).inspected3D;
+    return '<button type="button" class="model-3d-btn' + (fresh ? ' is-fresh' : '') + '" data-action="openParticleInspection" data-arg="before" data-model-3d' +
+      ' title="Beherlerdeki tanecikleri 3 boyutlu incele; istediğinde bu karta geri dön">' +
+      '<span class="model-3d-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7zM12 22V12M21 7l-9 5-9-5"/></svg></span>' +
+      '<span class="model-3d-text"><strong>3 Boyutlu Tanecik Modellerini İncele</strong><small>Beherlere bak, sonra karta dön</small></span>' +
+      (fresh ? '<span class="model-3d-ping" aria-hidden="true"></span>' : '') +
+    '</button>';
   }
 
   function summary(state){
@@ -864,38 +878,6 @@
       }).map(function(p){ return p.label; });
       return labels.length ? role[1] + ': ' + labels.join(', ') : '';
     }).filter(Boolean).join(' · ');
-  }
-
-  function dockHTML(state){
-    if (!canEnter(state)) return '';
-    var model = data(state), draft = get(state);
-    if (!model || !model.species || !model.species.length) return '';
-    return '<aside class="particle-inspection-model-dock" id="particleInspectionModelDock" aria-label="Tanecik rolleri belirleme">' +
-      '<div class="model-dock-bar">' +
-        '<div class="model-dock-header">' +
-          '<div class="model-dock-title-group">' +
-            '<span class="model-dock-badge">5. Model</span>' +
-            '<strong class="model-dock-title">Taneciklerin Tepkime İçindeki Rollerini Belirle</strong>' +
-          '</div>' +
-          '<div class="model-dock-actions">' +
-            '<button type="button" class="model-dock-return-link" data-action="closeParticleInspection">Model kartına dön ↗</button>' +
-          '</div>' +
-        '</div>' +
-        netReactionHTML(model) +
-        '<div class="explanation-species model-dock-species">' +
-          model.species.map(function(p){
-            return '<label class="explanation-species-card" data-species-card="' + esc(p.key||p.kind) + '">' + badge(p) + caption(p) +
-              '<select data-model-species="' + esc(p.key||p.kind) + '" aria-label="' + esc(speciesName(p)) + ' rolü">' +
-                '<option value="">Rolünü seç…</option>' +
-                roleOptions(model).map(function(r){
-                  return '<option value="' + r[0] + '"' + (draft.assignments[p.key||p.kind] === r[0] ? ' selected' : '') + '>' + r[1] + '</option>';
-                }).join('') +
-              '</select>' +
-            '</label>';
-          }).join('') +
-        '</div>' +
-      '</div>' +
-    '</aside>';
   }
 
   function updateSpeciesFeedback(container, state){
@@ -936,11 +918,6 @@
         }
       }
     });
-  }
-
-  function checkDock(state){
-    var dock = document.getElementById('particleInspectionModelDock');
-    if (dock) updateSpeciesFeedback(dock, state);
   }
 
   /* ----------------- MODAL POPUPS (CELEBRATION & COMPLETION) ----------------- */
@@ -1026,8 +1003,9 @@
 
     function renderSourceChips(list, side){
       if (!list.length) return '<span class="equation-empty-chip">—</span>';
+      var inDraft = (eq.reactants || []).concat(eq.products || []).map(function(t){ return t.kind; });
       return list.map(function(p){
-        return '<button type="button" class="equation-source-chip" draggable="true" data-action="addEquationTerm" data-side="' + side + '" data-kind="' + esc(p.kind) + '" title="' + (side === 'reactants' ? 'Katılanlara ekle' : 'Ürünlere ekle') + '">' +
+        return '<button type="button" class="equation-source-chip' + (inDraft.indexOf(p.kind) >= 0 ? ' is-used' : '') + '" draggable="true" data-action="addEquationTerm" data-side="' + side + '" data-kind="' + esc(p.kind) + '" title="' + (side === 'reactants' ? 'Katılanlara ekle' : 'Ürünlere ekle') + '">' +
           '<span class="equation-chip-drag" aria-hidden="true">' +
             '<svg viewBox="0 0 16 16" width="11" height="11" fill="currentColor">' +
               '<circle cx="5" cy="4" r="1.3"/><circle cx="11" cy="4" r="1.3"/>' +
@@ -1096,231 +1074,109 @@
     var solventsStr = getAuxSpecies(['solvent']);
     var remainingsStr = getAuxSpecies(['catalyst', 'unchanged']);
 
-    // Guidance text
-    var guidanceText = !cons.isComplete
-      ? 'Önce denklemini tamamla, sonra katsayıları düzenle.'
-      : verdict.ok
-        ? VERDICT.ok
-        : cons.isBalanced
-        ? 'Atom ve yük korunuyor; denklemin seçilen tepkimeyi gösterip göstermediğini de kontrol et.'
-        : 'Türler eklendi; katsayıları düzenleyerek sol ve sağ toplamları eşitle.';
-
-    // Table rows
-    var tableRowsHTML = '';
-    if (cons.atomRows.length > 0) {
-      tableRowsHTML = cons.atomRows.map(function(row){
-        var isEq = row.isEqual;
-        var pillCls = isEq ? 'is-equal' : 'is-unequal';
-        var statusWord = isEq ? 'Eşit' : 'Eşit değil';
-        return '<tr>' +
-          '<th scope="row" class="equation-el-symbol">' + esc(row.element) + '</th>' +
-          '<td><span class="equation-stat-pill ' + pillCls + '" title="' + statusWord + '" aria-label="Sol ' + row.left + ' (' + statusWord + ')">' + row.left + '</span></td>' +
-          '<td><span class="equation-stat-pill ' + pillCls + '" title="' + statusWord + '" aria-label="Sağ ' + row.right + ' (' + statusWord + ')">' + row.right + '</span></td>' +
-        '</tr>';
-      }).join('');
-    } else {
-      tableRowsHTML = '<tr><td colspan="3" style="text-align:center;color:#64748b;padding:12px;">Henüz tür eklenmedi.</td></tr>';
-    }
-
-    // Charge row:
-    var chargeEqual = cons.chargeRow.isEqual;
-    var chargeCls = chargeEqual ? 'is-equal' : 'is-unequal';
-    var chargeStatusWord = chargeEqual ? 'Eşit' : 'Eşit değil';
-    var leftChargeStr = (cons.chargeRow.left > 0 ? '+' : '') + cons.chargeRow.left;
-    var rightChargeStr = (cons.chargeRow.right > 0 ? '+' : '') + cons.chargeRow.right;
-
-    var chargeRowHTML = '<tr class="is-charge-row">' +
-      '<th scope="row" class="equation-el-symbol">Yük</th>' +
-      '<td><span class="equation-stat-pill ' + chargeCls + '" title="' + chargeStatusWord + '" aria-label="Sol yük ' + leftChargeStr + ' (' + chargeStatusWord + ')">' + leftChargeStr + '</span></td>' +
-      '<td><span class="equation-stat-pill ' + chargeCls + '" title="' + chargeStatusWord + '" aria-label="Sağ yük ' + rightChargeStr + ' (' + chargeStatusWord + ')">' + rightChargeStr + '</span></td>' +
-    '</tr>';
-
-    // Conservation is necessary, not sufficient: does the draft show the selected net reaction?
-    var reactionState = !cons.isBalanced ? 'pending' : verdict.reaction ? 'equal' : 'unequal';
-    var reactionWord = reactionState === 'pending' ? 'Önce atom ve yük' : reactionState === 'equal' ? 'Gösteriyor' : 'Göstermiyor';
-    var reactionRowHTML = '<tr class="is-reaction-row" data-reaction-match="' + reactionState + '">' +
-      '<th scope="row" class="equation-el-symbol">Tepkime</th>' +
-      '<td colspan="2"><span class="equation-stat-pill ' + (reactionState === 'equal' ? 'is-equal' : reactionState === 'unequal' ? 'is-unequal' : 'is-pending') + '" title="Seçilen tepkimeyi gösteriyor mu?" aria-label="Seçilen tepkimeyi gösteriyor mu: ' + reactionWord + '">' + reactionWord + '</span></td>' +
-    '</tr>';
-
-    // Status message under table
-    var statusIconClass = 'is-warning';
-    var statusIconSymbol = '!';
-    var statusText = 'Denklem henüz tamamlanmadı.';
-
+    // Status line under the equation: the reason it is not done yet, in the learner's words.
+    var statusText = 'Türleri ekle: önce katılanlar, sonra ürünler.';
     if (draft.equationFeedback && draft.equationFeedback.message) {
       statusText = draft.equationFeedback.message;
-      statusIconClass = draft.equationFeedback.error ? 'is-warning' : 'is-success';
-      statusIconSymbol = draft.equationFeedback.error ? '!' : '✓';
     } else if (cons.isComplete) {
-      if (cons.isBalanced) {
-        statusIconClass = verdict.ok ? 'is-success' : 'is-warning';
-        statusIconSymbol = verdict.ok ? '✓' : '!';
-        statusText = verdict.message;
-      } else if (cons.chargeEqual && !cons.allAtomsEqual) {
-        statusIconClass = 'is-warning';
-        statusIconSymbol = '!';
-        statusText = 'Yük korunuyor ancak atom sayıları eşit değil.';
-      } else if (!cons.chargeEqual && cons.allAtomsEqual) {
-        statusIconClass = 'is-warning';
-        statusIconSymbol = '!';
-        statusText = 'Atomlar korunuyor ancak yükler eşit değil.';
-      } else {
-        statusIconClass = 'is-warning';
-        statusIconSymbol = '!';
-        statusText = 'Atom sayıları veya yükler eşit değil.';
-      }
+      var offRows = cons.atomRows.filter(function(row){ return !row.isEqual; }).map(function(row){ return row.element; });
+      if (cons.isBalanced) statusText = verdict.message;
+      else if (offRows.length) statusText = 'Sol | sağ: ' + offRows.join(', ') + ' eşit değil' + (cons.chargeEqual ? '' : ', yük de tutmuyor') + '. Bir etikete dokunup atomları say.';
+      else statusText = 'Atomlar korunuyor ancak toplam yük eşit değil. İyonların yüklerini kontrol et.';
     }
-
     var isReadyToSave = verdict.ok && !draft.equationFeedback.error;
+    var hasInlineError = !!(draft.error && draft.equationFeedback && draft.equationFeedback.error && draft.equationFeedback.message);
 
-    function buildLiveEquationSide(terms, side) {
-      if (!terms || !terms.length) {
-        return '<span class="equation-live-empty">—</span>';
-      }
-      var sortedTerms = terms.slice().sort(function(a, b){
-        return sortSpeciesOrder(a, b, state, side);
-      });
-      return sortedTerms.map(function(term){
+    // Balance strip: one pill per element (left | right), then charge and "shows the selected reaction".
+    var sgn = function(q){ return (q > 0 ? '+' : '') + q; };
+    var focus = draft.eqaFocus && cons.atomRows.some(function(row){ return row.element === draft.eqaFocus; }) ? draft.eqaFocus : '';
+    var pills = cons.atomRows.map(function(row){
+      var cls = !cons.isComplete ? 'is-pending' : row.isEqual ? 'is-equal' : 'is-unequal';
+      return '<button type="button" class="eqa-pill ' + cls + (focus === row.element ? ' is-open' : '') + '" data-eqa-el="' + esc(row.element) + '" aria-pressed="' + (focus === row.element) + '"' +
+        ' aria-label="' + esc(row.element) + ' atomu: solda ' + row.left + ', sağda ' + row.right + (row.isEqual ? ', eşit' : ', eşit değil') + '. Atomları saymak için dokun">' +
+        '<b>' + esc(row.element) + '</b><em>' + row.left + '</em><i aria-hidden="true">|</i><em>' + row.right + '</em></button>';
+    }).join('');
+    var chargeCls = !cons.isComplete ? 'is-pending' : cons.chargeRow.isEqual ? 'is-equal' : 'is-unequal';
+    var reactionState = !cons.isBalanced ? 'pending' : verdict.reaction ? 'equal' : 'unequal';
+    var reactionWord = reactionState === 'pending' ? 'Tepkime: önce atom ve yük' : reactionState === 'equal' ? '✓ Seçilen tepkime' : 'Seçilen tepkimeyi göstermiyor';
+    var balanceHTML = cons.atomRows.length
+      ? '<div class="eqa-balance equation-conservation-col" aria-label="Atom ve yük korunumu">' + pills +
+          '<span class="eqa-sep" aria-hidden="true"></span>' +
+          '<span class="eqa-pill is-static ' + chargeCls + '" aria-label="Toplam yük: solda ' + sgn(cons.chargeRow.left) + ', sağda ' + sgn(cons.chargeRow.right) + '"><b>Yük</b><em>' + sgn(cons.chargeRow.left) + '</em><i aria-hidden="true">|</i><em>' + sgn(cons.chargeRow.right) + '</em></span>' +
+          '<span class="eqa-pill is-static is-reaction is-reaction-row is-' + reactionState + '" data-reaction-match="' + reactionState + '" title="Denklem seçilen maddelerin tepkimesini gösteriyor mu?">' + reactionWord + '</span>' +
+        '</div>'
+      : '';
+
+    // Atom count for the focused element: each term's coefficient × atoms per particle, as dots.
+    var ATOM_COLORS = {H:'#e2e8f0',O:'#ef4444',N:'#3b82f6',C:'#334155',Cl:'#22c55e',Na:'#a855f7',K:'#8b5cf6',Ca:'#94a3b8',Mg:'#65a30d',Cu:'#c2410c',Ag:'#9ca3af',Fe:'#ea580c',Zn:'#64748b',S:'#eab308',Ba:'#10b981',Pb:'#475569',I:'#7c3aed',Br:'#b91c1c',Al:'#cbd5e1',Mn:'#db2777',Cr:'#0d9488',Co:'#be185d',Ni:'#16a34a'};
+    function countSideHTML(side, terms){
+      var total = 0;
+      var groups = (terms || []).map(function(term){
+        var per = getSpeciesAtoms(term.kind)[focus] || 0, n = Math.max(1, parseInt(term.coeff, 10) || 1);
+        if (!per) return '';
+        total += per * n;
         var found = model && model.species && model.species.find(function(p){ return p.kind === term.kind; });
         var sym = found ? found.label : ((window.MebiExplanationModel && window.MebiExplanationModel.symbol && window.MebiExplanationModel.symbol(term.kind)) || term.kind);
-        var coeff = term.coeff && term.coeff > 1 ? '<span class="equation-live-coeff">' + term.coeff + '</span>' : '';
-        var phaseTag = getSpeciesPhaseTag(found || term.kind, model, state);
-        var phaseHTML = phaseTag ? '<sub class="equation-phase">' + phaseTag + '</sub>' : '';
-        return '<span class="equation-live-term">' + coeff + '<span class="equation-live-formula">' + formatFormula(sym) + phaseHTML + '</span></span>';
-      }).join('<span class="equation-live-plus">+</span>');
+        var dots = per * n <= 24
+          ? Array.apply(null, Array(n)).map(function(){ return '<span class="eqa-mol">' + Array.apply(null, Array(per)).map(function(){ return '<i></i>'; }).join('') + '</span>'; }).join('')
+          : '<span class="eqa-many">' + n + ' × ' + per + '</span>';
+        return '<span class="eqa-group"><span class="eqa-term">' + (n > 1 ? '<b>' + n + '</b>' : '') + formatFormula(sym) + '</span><span class="eqa-dots">' + dots + '</span></span>';
+      }).filter(Boolean);
+      return '<div class="eqa-side"><span class="eqa-side-label">' + (side === 'reactants' ? 'Sol' : 'Sağ') + '</span>' + (groups.length ? groups.join('<span class="eqa-plus" aria-hidden="true">+</span>') : '<span class="eqa-none">—</span>') + '<span class="eqa-total">= ' + total + '</span></div>';
     }
+    var focusRow = focus && cons.atomRows.filter(function(row){ return row.element === focus; })[0];
+    var countHTML = focusRow
+      ? '<div class="eqa-count" style="--atom:' + (ATOM_COLORS[focus] || '#a78bfa') + '" role="region" aria-label="' + esc(focus) + ' atomlarını say">' +
+          '<div class="eqa-count-head"><strong>' + esc(focus) + ' atomlarını say</strong><span>katsayı × tanecikteki atom</span><button type="button" class="eqa-close" data-eqa-el="' + esc(focus) + '" aria-label="Kapat">✕</button></div>' +
+          countSideHTML('reactants', eq.reactants) + countSideHTML('products', eq.products) +
+          '<p class="eqa-count-note ' + (focusRow.isEqual ? 'is-equal' : 'is-unequal') + '">' + (focusRow.isEqual ? '✓ İki tarafta da ' + focusRow.left + ' ' + esc(focus) + ' atomu var.' : (focusRow.left < focusRow.right ? 'Solda ' : 'Sağda ') + Math.abs(focusRow.left - focusRow.right) + ' ' + esc(focus) + ' atomu eksik. Hangi türün katsayısı bunu değiştirir?') + '</p>' +
+        '</div>'
+      : '';
 
-    var liveReactantsHTML = buildLiveEquationSide(eq.reactants, 'reactants');
-    var liveProductsHTML = buildLiveEquationSide(eq.products, 'products');
-    var hasAnyTerms = (eq.reactants && eq.reactants.length > 0) || (eq.products && eq.products.length > 0);
-    var liveEquationCls = 'equation-live-display' + (verdict.ok ? ' is-balanced' : (hasAnyTerms ? ' is-active' : ' is-empty'));
-
-    var liveEquationHTML = '<div class="' + liveEquationCls + '" aria-label="Kimyasal denklem önizlemesi">' +
-      '<div class="equation-live-badge-label">Kimyasal Denklem:</div>' +
-      '<div class="equation-live-expression">' +
-        '<span class="equation-live-side is-reactants">' + liveReactantsHTML + '</span>' +
-        '<span class="equation-live-arrow" aria-label="oluşturur">→</span>' +
-        '<span class="equation-live-side is-products">' + liveProductsHTML + '</span>' +
-      '</div>' +
-    '</div>';
-
-    return '<section class="prediction-card explanation-card model-card is-equation-view" id="modelCard" aria-labelledby="modelTitle">' +
+    return '<section class="prediction-card explanation-card model-card is-equation-view eqa" id="modelCard" aria-labelledby="modelTitle">' +
       '<header class="learning-card-header model-unified-header">' +
         '<div class="learning-header-copy">' +
           '<div class="prediction-heading arena-stage-heading">' +
             '<span class="prediction-eyebrow">' + window.MebiSVG.icon('beakerIc') + ' 5. Model</span>' +
             '<h1 id="modelTitle">Kimyasal denklemimi kuruyorum</h1>' +
           '</div>' +
-          '<p class="prediction-intro">Türleri önceki modelinden seç, denklemini kur ve korunumu kontrol et.</p>' +
+          '<p class="prediction-intro">Türleri önceki modelinden seç, katsayıları ayarla, korunumu gör.</p>' +
         '</div>' +
         '<div class="model-header-tools">' +
           window.MebiObservation.pairHTML(state) +
+          inspect3DHTML(state) +
         '</div>' +
       '</header>' +
 
       '<div class="prediction-content model-content equation-page-content">' +
-        '<!-- 1. ÜST BÖLÜM: ÖNCEKİ MODELİMDEN TÜRLER -->' +
-        '<section class="equation-source-box" aria-labelledby="equationSourceTitle">' +
-          '<div class="equation-source-meta">' +
-            '<strong id="equationSourceTitle" class="equation-source-title">Önceki modelimden</strong>' +
-            '<span class="equation-source-hint">Sürükle veya seçip ekle.</span>' +
-          '</div>' +
-          '<div class="equation-source-divider" aria-hidden="true"></div>' +
-          '<div class="equation-source-group">' +
-            '<span class="equation-source-label">Katılanlar</span>' +
-            '<div class="equation-source-chips" data-source-group="reactants">' +
-              renderSourceChips(reactantsPool, 'reactants') +
-            '</div>' +
-          '</div>' +
-          '<div class="equation-source-divider" aria-hidden="true"></div>' +
-          '<div class="equation-source-group">' +
-            '<span class="equation-source-label">Ürünler</span>' +
-            '<div class="equation-source-chips" data-source-group="products">' +
-              renderSourceChips(productsPool, 'products') +
-            '</div>' +
+        '<section class="eqa-tray" aria-labelledby="equationSourceTitle">' +
+          '<p class="eqa-label" id="equationSourceTitle">Önceki modelimden · dokun ya da sürükle</p>' +
+          '<div class="eqa-tray-row">' +
+            '<span class="eqa-group-label">Katılanlar</span>' +
+            '<div class="equation-source-chips" data-source-group="reactants">' + renderSourceChips(reactantsPool, 'reactants') + '</div>' +
+            '<span class="eqa-group-label">Ürünler</span>' +
+            '<div class="equation-source-chips" data-source-group="products">' + renderSourceChips(productsPool, 'products') + '</div>' +
           '</div>' +
         '</section>' +
 
-        '<!-- 2. ORTA BÖLÜM: DENKLEM TASLAĞI (70%) VE KORUNUM KONTROLÜ (30%) -->' +
-        '<div class="equation-middle-split">' +
-          '<!-- SOL: DENKLEM TASLAĞIM -->' +
-          '<div class="equation-workspace-col">' +
-            '<div class="equation-section-header">' +
-              '<strong>Denklem taslağım</strong>' +
-            '</div>' +
-            '<div class="equation-draft-container" id="equationDraftDropzone">' +
-              '<div class="equation-draft-row">' +
-                '<div class="equation-side is-reactants" data-side="reactants" aria-label="Tepkimeye katılanlar tarafı">' +
-                  renderSideTerms('reactants', eq.reactants) +
-                '</div>' +
-                '<div class="equation-arrow-wrap" aria-label="oluşturur">' +
-                  '<span class="equation-arrow-circle">' +
-                    '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-                      '<path d="M5 12h14M13 6l6 6-6 6"/>' +
-                    '</svg>' +
-                  '</span>' +
-                '</div>' +
-                '<div class="equation-side is-products" data-side="products" aria-label="Oluşan ürünler tarafı">' +
-                  renderSideTerms('products', eq.products) +
-                '</div>' +
-              '</div>' +
-              liveEquationHTML +
-              '<div class="equation-action-row">' +
-                '<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm equation-check-button' + (isReadyToSave ? ' is-balanced' : '') + '" data-action="checkEquation">' +
-                  '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
-                    '<polyline points="20 6 9 17 4 12"></polyline>' +
-                  '</svg>' +
-                  '<span>Denklemi kontrol et</span>' +
-                '</button>' +
-                (draft.error && draft.equationFeedback && draft.equationFeedback.error && draft.equationFeedback.message
-                  ? '<span class="equation-inline-error" style="display:inline-flex;align-items:center;gap:6px;color:#dc2626;font-size:12.5px;font-weight:600;background:#fef2f2;border:1px solid #fecaca;padding:5px 12px;border-radius:8px;">' +
-                      '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>' +
-                      '<span>' + draft.equationFeedback.message + '</span>' +
-                    '</span>'
-                  : '') +
-              '</div>' +
-            '</div>' +
-            '<div class="equation-aux-summary">' +
-              '<span class="equation-aux-item">Seyirci: <strong>' + spectatorsStr + '</strong></span>' +
-              '<span class="equation-aux-sep">·</span>' +
-              '<span class="equation-aux-item">Çözücü: <strong>' + solventsStr + '</strong></span>' +
-              '<span class="equation-aux-sep">·</span>' +
-              '<span class="equation-aux-item">Değişmeden kalan: <strong>' + remainingsStr + '</strong></span>' +
-            '</div>' +
+        '<div class="equation-draft-container eqa-canvas' + (verdict.ok ? ' is-balanced' : '') + '" id="equationDraftDropzone">' +
+          '<div class="equation-draft-row">' +
+            '<div class="equation-side is-reactants" data-side="reactants" aria-label="Tepkimeye katılanlar tarafı">' + renderSideTerms('reactants', eq.reactants) + '</div>' +
+            '<span class="eqa-arrow" aria-label="oluşturur">⟶</span>' +
+            '<div class="equation-side is-products" data-side="products" aria-label="Oluşan ürünler tarafı">' + renderSideTerms('products', eq.products) + '</div>' +
           '</div>' +
-
-          '<div class="equation-split-divider" aria-hidden="true"></div>' +
-
-          '<!-- SAĞ: KORUNUM KONTROLÜ TABLOSU -->' +
-          '<div class="equation-conservation-col">' +
-            '<div class="equation-section-header">' +
-              '<strong>Korunum kontrolü</strong>' +
-            '</div>' +
-            '<div class="equation-conservation-table-card">' +
-              '<div class="equation-table-scroll">' +
-                '<table class="equation-conservation-table" aria-label="Atom ve yük korunum kontrolü tablosu">' +
-                  '<thead>' +
-                    '<tr>' +
-                      '<th scope="col">Tür</th>' +
-                      '<th scope="col">Sol</th>' +
-                      '<th scope="col">Sağ</th>' +
-                    '</tr>' +
-                  '</thead>' +
-                  '<tbody>' +
-                    tableRowsHTML +
-                    chargeRowHTML +
-                    reactionRowHTML +
-                  '</tbody>' +
-                '</table>' +
-              '</div>' +
-              (!verdict.ok && statusText ? ('<div class="equation-conservation-status">' +
-                '<span class="equation-status-icon ' + statusIconClass + '" aria-hidden="true">' + statusIconSymbol + '</span>' +
-                '<span class="equation-status-text">' + statusText + '</span>' +
-              '</div>') : '') +
-            '</div>' +
+          balanceHTML +
+          countHTML +
+          (!hasInlineError ? '<p class="eqa-tip' + (verdict.ok ? ' is-ok' : '') + '">' + (verdict.ok ? '✓ ' + statusText : '<span class="equation-status-text">' + statusText + '</span>') + '</p>' : '') +
+          '<div class="equation-action-row">' +
+            '<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm equation-check-button' + (isReadyToSave ? ' is-balanced' : '') + '" data-action="checkEquation">' +
+              '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>' +
+              '<span>Denklemi kontrol et</span>' +
+            '</button>' +
+            (hasInlineError ? '<span class="equation-inline-error"><span aria-hidden="true">!</span><span>' + draft.equationFeedback.message + '</span></span>' : '') +
           '</div>' +
         '</div>' +
+        '<p class="eqa-aux">Seyirci: <strong>' + spectatorsStr + '</strong><span aria-hidden="true">·</span>Çözücü: <strong>' + solventsStr + '</strong><span aria-hidden="true">·</span>Değişmeden kalan: <strong>' + remainingsStr + '</strong></p>' +
       '</div>' +
 
       '<footer class="prediction-footer explanation-footer">' +
@@ -1361,6 +1217,7 @@
         '</div>' +
         '<div class="model-header-tools">' +
           window.MebiObservation.pairHTML(state) +
+          inspect3DHTML(state) +
         '</div>' +
       '</header>' +
       '<div class="prediction-content model-content">' +
@@ -1411,16 +1268,6 @@
     // 1. Role dropdowns in relationship view:
     updateSpeciesFeedback(host, state);
 
-    var deskBtn = host.querySelector('.model-desk-action-btn');
-    if (deskBtn) {
-      deskBtn.classList.remove('is-attention-glowing');
-      void deskBtn.offsetWidth;
-      deskBtn.classList.add('is-attention-glowing');
-      setTimeout(function(){
-        if (deskBtn) deskBtn.classList.remove('is-attention-glowing');
-      }, 5000);
-    }
-
     // Relationship board: pick a particle, then tap (or drop on) a zone. Delegated on #modelMap,
     // whose contents are re-rendered in place after every change.
     var board = host.querySelector('.mra-host');
@@ -1434,8 +1281,6 @@
         var nextTarget = board.querySelector('.mra-target');
         if (nextTarget && draft.targetOpen) nextTarget.open = true;
         updateSpeciesFeedback(host, state);
-        var dock = document.getElementById('particleInspectionModelDock');
-        if (dock) updateSpeciesFeedback(dock, state);
         status(state);
         var next = focusSelector && board.querySelector(focusSelector);
         if (next) next.focus({preventScroll:true});
@@ -1525,6 +1370,17 @@
       });
     });
 
+    // Balance pills open (or close) the atom count for that element.
+    host.querySelectorAll('[data-eqa-el]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var el = btn.dataset.eqaEl;
+        draft.eqaFocus = draft.eqaFocus === el ? '' : el;
+        if (window.TepkimeArenasi && window.TepkimeArenasi.render) window.TepkimeArenasi.render(false);
+        var again = document.querySelector('#modelCard .eqa-pill[data-eqa-el="' + el + '"]');
+        if (again) again.focus({preventScroll:true});
+      });
+    });
+
     // 3. Numeric input change:
     host.querySelectorAll('.coeff-input').forEach(function(inp){
       inp.addEventListener('change', function(){
@@ -1558,14 +1414,12 @@
     render: render,
     wire: wire,
     check: check,
-    checkDock: checkDock,
     updateSpeciesFeedback: updateSpeciesFeedback,
     save: save,
     persist: persist,
     summary: summary,
     validate: validate,
     assign: assign,
-    dockHTML: dockHTML,
     setSubView: setSubView,
     fillExample: fillExample,
     addTerm: addTerm,

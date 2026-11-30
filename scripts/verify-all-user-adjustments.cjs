@@ -122,33 +122,9 @@ async function run() {
     assert.equal(phaseAbove, true, '"Dökülmeden önce · İki ayrı beher" yazısı butonların üstünde olmalı');
     passedChecks.push('"Dökülmeden önce · İki ayrı beher" yazısı butonların üstüne çıkarıldı');
 
-    // Check draggable dock
-    const dock = page.locator('#particleInspectionModelDock');
-    const header = dock.locator('.model-dock-header');
-    const headerCursor = await header.evaluate(el => window.getComputedStyle(el).cursor);
-    assert.equal(headerCursor, 'grab', 'Başlık cursor: grab olmalı');
-
-    const initialPos = await dock.evaluate(el => {
-      const r = el.getBoundingClientRect();
-      return { left: r.left, top: r.top };
-    });
-
-    // Drag header by 60px right, 40px up
-    const headerBox = await header.boundingBox();
-    await page.mouse.move(headerBox.x + 30, headerBox.y + 10);
-    await page.mouse.down();
-    await page.mouse.move(headerBox.x + 90, headerBox.y - 30, { steps: 5 });
-    await page.mouse.up();
-    await page.waitForTimeout(200);
-
-    const movedPos = await dock.evaluate(el => {
-      const r = el.getBoundingClientRect();
-      return { left: r.left, top: r.top };
-    });
-    console.log('Header box:', headerBox);
-    console.log('Dock positions:', { initialPos, movedPos });
-    assert(Math.abs(movedPos.left - initialPos.left) > 20, 'Kart başarıyla taşınabilmeli');
-    passedChecks.push('Taneciklerin rolünü belirle kartı başlığından tutularak sahnede sürüklenebiliyor');
+    // The 3D view from the Model card is for looking only: no draggable role dock over the beakers
+    assert.equal(await page.locator('#particleInspectionModelDock').count(), 0, '3B görünümde rol belirleme kartı açılmamalı');
+    passedChecks.push('Model kartından açılan 3B görünüm yalnızca inceleme için; rol kartı yok');
 
     // Check buttons casing across site
     const buttonsUppercaseCount = await page.evaluate(() => {

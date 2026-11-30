@@ -458,11 +458,6 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
     if (state?.particleInspection) {
       const legendWidth = innerHeight < 650 ? (innerWidth < 700 ? 78 : 92) : 130;
       rect.left += legendWidth + 12; rect.right -= legendWidth + 12;
-      if (state.particleInspection.returnScreen === 'model') {
-        const modelDock = document.getElementById('particleInspectionModelDock');
-        const dockTop = modelDock ? modelDock.getBoundingClientRect().top : (innerHeight - 130);
-        rect.bottom = Math.min(rect.bottom, dockTop + 14);
-      }
     }
     // With the wide desktop observation card open, the emptied second beaker may sit behind
     // the card: only the beaker holding the mixture has to stay in view.
@@ -563,9 +558,8 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
       const headerBottom = Math.max(shell ? shell.getBoundingClientRect().bottom : 0,stepper ? stepper.getBoundingClientRect().bottom : 0);
       app.style.setProperty('--lab-card-top', Math.ceil(headerBottom + (h < 650 ? 8 : 12)) + 'px');
       const pair = document.getElementById('beakerParticlePairBadge');
-      const roleDock = document.getElementById('particleInspectionModelDock');
       app.style.setProperty('--particle-summary-bottom', Math.ceil(pair ? pair.getBoundingClientRect().bottom : 46) + 'px');
-      app.style.setProperty('--particle-bottom-reserve', Math.ceil(roleDock ? roleDock.getBoundingClientRect().height + 16 : 16) + 'px');
+      app.style.setProperty('--particle-bottom-reserve', '16px');
     }
     if (left && !left.classList.contains('is-collapsed')) {
       const heading = left.querySelector('.lab-panel-heading');

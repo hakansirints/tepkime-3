@@ -70,11 +70,9 @@ async function run() {
     await page.waitForTimeout(500);
 
     // --- KONTROL 1: 1. Görsel Başlığın sağında "Model kartına dön" bağlantısı ---
-    const dockHeaderReturnLink = page.locator('#particleInspectionModelDock .model-dock-return-link');
-    assert.equal(await dockHeaderReturnLink.count(), 1, 'Alt kartın başlığında Model kartına dön bağlantısı bulunmalı');
-    const returnLinkText = await dockHeaderReturnLink.innerText();
-    assert(returnLinkText.includes('Model kartına dön'), 'Bağlantı metni "Model kartına dön" içermeli');
-    passedChecks.push('1. Görsel: Alt rol kartının başlığında sağa hizalı "Model kartına dön" bağlantısı eklendi');
+    // The 3D view is for looking only: no role dock, the panel's own link returns to the card.
+    assert.equal(await page.locator('#particleInspectionModelDock').count(), 0, '3B görünümde rol belirleme kartı açılmamalı');
+    passedChecks.push('1. Görsel: 3B görünümde rol kartı yok; dönüş paneldeki "Model kartına dön" ile');
 
     // --- KONTROL 2: 2. Görsel Beherlerin İçini İncele, Canlı görünüm ve Normal görünüm kaldırıldı ---
     const titleExists = await page.evaluate(() => !!document.querySelector('.beaker-particle-panel .dock-title'));

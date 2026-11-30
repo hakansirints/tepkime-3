@@ -1076,294 +1076,55 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   min-height: 60px !important;
   height: 65px !important;
 }
-
-/* 3D Tanecik Görünümü - 5. Model Rol Belirleme Kartı */
-#app .particle-inspection-model-dock {
-  position: fixed !important;
-  bottom: 12px !important;
-  left: calc((100vw - var(--right-panel, 260px)) / 2) !important;
-  transform: translateX(-50%) !important;
-  width: -moz-fit-content !important;
-  width: fit-content !important;
-  max-width: calc(100vw - var(--right-panel, 260px) - 48px) !important;
-  z-index: 50 !important;
-  padding: 8px 14px 10px !important;
-  background: rgba(255, 255, 255, 0.96) !important;
-  border: 1px solid #cbd5e1 !important;
-  border-radius: 16px !important;
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16) !important;
-  pointer-events: auto !important;
-  backdrop-filter: blur(10px) !important;
-  -webkit-backdrop-filter: blur(10px) !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 6px !important;
-}
-
-#app .model-dock-bar {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 6px !important;
-}
-
-#app .model-dock-header {
-  display: flex !important;
-  align-items: center !important;
-  gap: 8px !important;
-  font-size: 11.5px !important;
-}
-
-#app .model-dock-badge {
-  background: #0284c7 !important;
-  color: #ffffff !important;
-  font-size: 10px !important;
-  font-weight: 800 !important;
-  padding: 2px 7px !important;
-  border-radius: 6px !important;
-  letter-spacing: 0.02em !important;
-}
-
-#app .model-dock-title {
-  font-weight: 700 !important;
-  color: #0f172a !important;
-  font-size: 11.5px !important;
-}
-
-#app .particle-inspection-model-dock .model-dock-species {
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: nowrap !important;
-  justify-content: flex-start !important;
-  gap: 8px !important;
-  overflow-x: auto !important;
-  padding-bottom: 2px !important;
-  scrollbar-width: thin !important;
-}
-
-#app .particle-inspection-model-dock .explanation-species-card {
-  flex: 0 0 118px !important;
-  min-width: 110px !important;
-  max-width: 130px !important;
-  padding: 5px 6px 7px !important;
-  background: #ffffff !important;
-  border: 1px solid #cbd5e1 !important;
-  border-radius: 12px !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
-}
-
-#app .particle-inspection-model-dock .species-card-symbol strong {
-  font-size: 13px !important;
-  color: #0f172a !important;
-}
-
-#app .particle-inspection-model-dock .species-card-visual.is-formula-only {
-  justify-content: center !important;
-  text-align: center !important;
-  padding: 2px !important;
-}
-
-#app .particle-inspection-model-dock .species-card-visual.is-formula-only .species-card-arrow,
-#app .particle-inspection-model-dock .species-card-visual.is-formula-only .species-card-model {
-  display: none !important;
-}
-
-#app .particle-inspection-model-dock .species-card-visual.is-formula-only .species-card-symbol {
-  flex: 1 1 100% !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  justify-content: center !important;
-  text-align: center !important;
-  padding: 0 2px !important;
-}
-
-#app .particle-inspection-model-dock .species-card-visual.is-formula-only .species-card-symbol strong {
-  font-size: 12.5px !important;
-  line-height: 1.3 !important;
-  letter-spacing: -0.015em !important;
-  white-space: normal !important;
-  word-break: break-word !important;
-  text-align: center !important;
-  display: inline-block !important;
-}
-
-#app .particle-inspection-model-dock .species-card-arrow {
-  color: #0284c7 !important;
-}
-
-#app .particle-inspection-model-dock .species-card-model svg {
-  height: 32px !important;
-  max-width: 52px !important;
-}
-
-#app .particle-inspection-model-dock .explanation-species-card > .explanation-particle-badge svg {
-  height: 28px !important;
-}
-
-#app .particle-inspection-model-dock .explanation-species-card > .explanation-particle-badge strong {
-  margin-bottom: 4px !important;
-  font-size: 11px !important;
-  white-space: nowrap !important;
-}
-
-#app .particle-inspection-model-dock .explanation-species-card select {
-  font-size: 10.5px !important;
-  padding: 4px 2px !important;
-  min-height: 27px !important;
-  border: 1.5px solid #cbd5e1 !important;
-  border-radius: 8px !important;
-  background: #ffffff !important;
-  color: #0f172a !important;
-  cursor: pointer !important;
-}
-
-[data-theme="dark"] #app .particle-inspection-model-dock {
-  background: rgba(15, 23, 42, 0.94) !important;
-  border-color: #334155 !important;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5) !important;
-}
-
-[data-theme="dark"] #app .model-dock-title {
-  color: #f1f5f9 !important;
-}
-
-[data-theme="dark"] #app .explanation-species-card,
-[data-theme="dark"] #app .particle-inspection-model-dock .explanation-species-card {
+[data-theme="dark"] #app .explanation-species-card {
   background: #1e293b !important;
   border-color: #334155 !important;
 }
-
-[data-theme="dark"] #app .particle-inspection-model-dock .species-card-symbol strong {
-  color: #f1f5f9 !important;
-}
-
-[data-theme="dark"] #app .particle-inspection-model-dock .species-card-arrow {
-  color: #38bdf8 !important;
-}
-
-[data-theme="dark"] #app .particle-inspection-model-dock .explanation-species-card select {
-  background: #0f172a !important;
-  border-color: #475569 !important;
-  color: #f8fafc !important;
-}
-
-@media (max-width: 900px) {
-  #app .particle-inspection-model-dock {
-    left: 50% !important;
-    max-width: calc(100vw - 24px) !important;
-  }
-}
-
-/* 3D Tanecik Görünümü Güncellemeleri */
-#app .model-dock-header {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 12px !important;
-}
-
-#app .model-dock-title-group {
-  display: flex !important;
-  align-items: center !important;
-  gap: 8px !important;
-}
-
-#app .model-dock-actions {
-  display: flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-}
-
-#app .model-dock-return-link,
-#app .model-dock-check-btn {
-  background: transparent !important;
-  border: 1px solid #bae6fd !important;
-  border-radius: 8px !important;
-  color: #0284c7 !important;
-  font-size: 11px !important;
-  font-weight: 700 !important;
-  padding: 2px 9px !important;
-  cursor: pointer !important;
-  text-decoration: none !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 4px !important;
-  white-space: nowrap !important;
-  transition: all 0.15s ease !important;
-}
-
-#app .model-dock-return-link:hover,
-#app .model-dock-check-btn:hover {
-  background: #f0f9ff !important;
-  border-color: #0284c7 !important;
-  color: #0369a1 !important;
-}
-
-[data-theme="dark"] #app .model-dock-return-link,
-#app .model-dock-check-btn {
-  border-color: #0369a1 !important;
-  color: #38bdf8 !important;
-}
-
-[data-theme="dark"] #app .model-dock-return-link:hover,
-#app .model-dock-check-btn:hover {
-  background: rgba(2, 132, 199, 0.15) !important;
-  border-color: #38bdf8 !important;
-}
-
 /* Rollerimi Gözden Geçir - Doğru / Yanlış Kart Durumları */
-#app .explanation-species-card,
-#app .particle-inspection-model-dock .explanation-species-card {
+#app .explanation-species-card {
   transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
 }
 
-#app .explanation-species-card.is-correct,
-#app .particle-inspection-model-dock .explanation-species-card.is-correct {
+#app .explanation-species-card.is-correct {
   background: #f0fdf4 !important;
   border-color: #86efac !important;
   box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.2) !important;
 }
 
-#app .explanation-species-card.is-correct select,
-#app .particle-inspection-model-dock .explanation-species-card.is-correct select {
+#app .explanation-species-card.is-correct select {
   border-color: #86efac !important;
   background: #ffffff !important;
 }
 
-#app .explanation-species-card.is-incorrect,
-#app .particle-inspection-model-dock .explanation-species-card.is-incorrect {
+#app .explanation-species-card.is-incorrect {
   background: #fef2f2 !important;
   border-color: #fca5a5 !important;
   box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2) !important;
 }
 
-#app .explanation-species-card.is-incorrect select,
-#app .particle-inspection-model-dock .explanation-species-card.is-incorrect select {
+#app .explanation-species-card.is-incorrect select {
   border-color: #fca5a5 !important;
   background: #ffffff !important;
 }
 
-[data-theme="dark"] #app .explanation-species-card.is-correct,
-[data-theme="dark"] #app .particle-inspection-model-dock .explanation-species-card.is-correct {
+[data-theme="dark"] #app .explanation-species-card.is-correct {
   background: rgba(34, 197, 94, 0.16) !important;
   border-color: #22c55e !important;
   box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.25) !important;
 }
 
-[data-theme="dark"] #app .explanation-species-card.is-correct select,
-[data-theme="dark"] #app .particle-inspection-model-dock .explanation-species-card.is-correct select {
+[data-theme="dark"] #app .explanation-species-card.is-correct select {
   border-color: #22c55e !important;
   background: #0f172a !important;
 }
 
-[data-theme="dark"] #app .explanation-species-card.is-incorrect,
-[data-theme="dark"] #app .particle-inspection-model-dock .explanation-species-card.is-incorrect {
+[data-theme="dark"] #app .explanation-species-card.is-incorrect {
   background: rgba(239, 68, 68, 0.16) !important;
   border-color: #ef4444 !important;
   box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25) !important;
 }
 
-[data-theme="dark"] #app .explanation-species-card.is-incorrect select,
-[data-theme="dark"] #app .particle-inspection-model-dock .explanation-species-card.is-incorrect select {
+[data-theme="dark"] #app .explanation-species-card.is-incorrect select {
   border-color: #ef4444 !important;
   background: #0f172a !important;
 }
@@ -1393,25 +1154,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 #app .beaker-particle-modes button {
   text-transform: none !important;
   letter-spacing: normal !important;
-}
-
-#app .model-dock-header {
-  cursor: grab !important;
-  user-select: none !important;
-}
-
-#app .model-dock-header.is-dragging {
-  cursor: grabbing !important;
-}
-
-#app .model-dock-return-link,
-#app .model-dock-check-btn {
-  cursor: pointer !important;
-}
-
-#app .particle-inspection-model-dock.is-moved {
-  bottom: auto !important;
-  transform: none !important;
 }
 
 
