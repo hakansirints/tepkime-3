@@ -104,6 +104,8 @@
       if (!card && swapping) card = swapping;
       var list = app.querySelectorAll(':scope > .reagent-gallery, :scope > section.prediction-card:not(.is-collapsed), :scope > .collection-shell, .pc-card');
       for (var i = 0; i < list.length && !card; i++) {
+        // The leaving card's copy (card swap) is never the band's card.
+        if (list[i].hasAttribute('data-floating-ghost')) continue;
         var r = list[i].getBoundingClientRect(), css = window.getComputedStyle(list[i]);
         if (!r.width || !r.height || css.display === 'none' || css.visibility === 'hidden') continue;
         if (r.width < br.width * .7 || Math.abs(r.left + r.width / 2 - (br.left + br.width / 2)) > 80) continue;
@@ -382,7 +384,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=06a173312b0d)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=b07182d45476)"></span>';
   }
 
   function screenMenu() {
@@ -558,7 +560,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=06a173312b0d" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=b07182d45476" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -2077,7 +2079,7 @@
       { translate: '0 0', clipPath: 'inset(0 0 0 0' + round + ')' },
       { translate: '0 -100%', clipPath: 'inset(100% 0 0 0)' }
     ], { duration: CARD_SWAP_MS, easing: CARD_SWAP_EASE, fill: 'forwards' });
-    var drop = function() { if (ghost.el.parentNode) ghost.el.parentNode.removeChild(ghost.el); };
+    var drop = function() { if (ghost.el.parentNode) { ghost.el.parentNode.removeChild(ghost.el); scheduleStageLayout(); } };
     up.onfinish = drop; up.oncancel = drop;
     window.setTimeout(drop, CARD_SWAP_MS + 400);
     // The observation strip brings its own entrance (js/floating-cards.js).
