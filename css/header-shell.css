@@ -92,3 +92,17 @@ body #app > :is(.reagent-gallery,section.prediction-card:not(.is-collapsed)) {
 }
 
 html body #app#app #benchDock.pc-card.is-header-attached { border-top-left-radius:0 !important; border-top-right-radius:0 !important; border-top-width:0 !important; }
+
+/* Observation strip and card hang under the band: flat top, softer (14px) bottom corners. */
+html body #app#app #observationCard.is-header-attached { border-bottom-left-radius:14px !important; border-bottom-right-radius:14px !important; }
+html body #app#app #observationCard.is-header-attached > .observation-footer { border-bottom-left-radius:14px !important; border-bottom-right-radius:14px !important; }
+html body #app#app #observationCard.is-collapsed.is-header-attached > .observation-peek-toggle { border-radius:999px !important; }
+html body #app#app #observationCard.is-collapsed.is-header-attached { top:var(--lab-band-bottom, var(--lab-card-top)) !important; box-shadow:0 10px 24px rgba(15,23,42,.10); }
+@media (max-height:650px) and (orientation:landscape) {
+  html body #app#app #observationCard.is-collapsed.is-header-attached { grid-template-columns:minmax(0,1fr) auto auto; min-height:40px; padding:4px 6px 4px 10px !important; }
+  html body #app#app #observationCard.is-collapsed.is-header-attached > .learning-card-header { display:block !important; grid-column:1; }
+  html body #app#app #observationCard.is-collapsed.is-header-attached .prediction-eyebrow { display:inline-flex !important; }
+  html body #app#app #observationCard.is-collapsed.is-header-attached > .observation-status { grid-column:2; }
+  html body #app#app #observationCard.is-collapsed.is-header-attached .observation-peek-toggle { width:auto; min-height:30px; padding:4px 12px; }
+  html body #app#app #observationCard.is-collapsed.is-header-attached .observation-peek-toggle span { position:static; width:auto; height:auto; overflow:visible; clip-path:none; }
+}

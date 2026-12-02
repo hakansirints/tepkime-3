@@ -71,7 +71,11 @@
       var bottom = !bar ? 0 : bar === shell ? Math.max(shell.getBoundingClientRect().bottom,
         shell.querySelector('.mebi-stepper').getBoundingClientRect().bottom) : recall.getBoundingClientRect().bottom;
       // An attached card starts exactly where the band ends; free-standing panels keep a gap.
-      app.style.setProperty('--lab-card-top', Math.ceil(bottom + (card ? 0 : window.innerHeight < 650 ? 8 : 12)) + 'px');
+      // The observation strip hangs at the band's bottom and the side panels start below it.
+      var gap = window.innerHeight < 650 ? 8 : 12;
+      app.style.setProperty('--lab-band-bottom', Math.ceil(bottom) + 'px');
+      var stripBelow = card && card.id === 'observationCard' && card.classList.contains('is-collapsed') ? card.offsetHeight + gap : 0;
+      app.style.setProperty('--lab-card-top', Math.ceil(bottom + (card ? stripBelow : gap)) + 'px');
       app.dataset.headerManaged = 'true';
     }
   }
@@ -82,9 +86,19 @@
     [shell, recall].forEach(function(el) { if (el) ['width', 'max-width', 'margin-left'].forEach(function(p) { el.style.removeProperty(p); }); });
     Array.prototype.forEach.call(app.querySelectorAll('.is-header-attached'), function(el) { el.classList.remove('is-header-attached'); });
     var card = null;
+    // The observation strip (collapsed card) hangs under the band at the band's own width.
+    var obs = app.querySelector(':scope > #observationCard');
+    if (obs) ['left', 'right', 'width', 'transform'].forEach(function(p) { obs.style.removeProperty(p); });
     if (bar) {
       // The open header's visible box is its stepper (on phones the shell itself is 0px tall).
       var br = (bar === shell && shell.querySelector('.mebi-stepper') || bar).getBoundingClientRect();
+      if (obs && obs.classList.contains('is-collapsed') && obs.classList.contains('floating-card-enabled') && window.getComputedStyle(obs).display !== 'none') {
+        obs.style.setProperty('left', br.left + 'px', 'important');
+        obs.style.setProperty('right', 'auto', 'important');
+        obs.style.setProperty('width', br.width + 'px', 'important');
+        obs.style.setProperty('transform', 'none', 'important');
+        card = obs;
+      }
       var list = app.querySelectorAll(':scope > .reagent-gallery, :scope > section.prediction-card:not(.is-collapsed), :scope > .collection-shell, .pc-card');
       for (var i = 0; i < list.length && !card; i++) {
         var r = list[i].getBoundingClientRect(), css = window.getComputedStyle(list[i]);
@@ -466,7 +480,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=d51247c97e01)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=d512013e72b6)"></span>';
   }
 
   function screenMenu() {
@@ -641,7 +655,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=d51247c97e01" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=d512013e72b6" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption"><strong>' + esc(r.f) + '</strong>' + (completed ? '<span class="reagent-card-history">Daha önce denendi</span>' : '') + '<span>' + esc(r.name) + '</span>' +
         '<span class="reagent-card-tags" aria-hidden="true"><span class="reagent-chip is-' + esc(r.category) + '">' + ({ acid: 'Asit', base: 'Baz', salt: 'Tuz' }[r.category] || '') + '</span>' +
@@ -2303,6 +2317,9 @@
       if (t && t.parentElement && t.parentElement.id === 'app' && t.id !== 'mebiStageHeader' && t.id !== 'mebiHeaderRecall') scheduleStageLayout();
     }, true);
   });
+  // The observation card switches between strip and card without a render; re-attach it at once
+  // so the strip never shows a frame at its old free-standing spot.
+  window.addEventListener('mebi:observation-layout', function() { syncStageHeader(); });
   if (window.visualViewport) window.visualViewport.addEventListener('resize',resizeStageHeader);
   window.TepkimeArenasi = {
     get state() { return S; },

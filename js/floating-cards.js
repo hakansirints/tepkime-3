@@ -99,25 +99,57 @@
       }
       window.MebiExperiment.paint(labState);
     }
+    // Hang the strip / card under the header band right away (js/app.js attachHeaderBand).
+    try { window.dispatchEvent(new Event('mebi:observation-layout')); } catch (e) {}
     if (window.LabScene && window.LabScene.refreshLayout) window.LabScene.refreshLayout();
+  }
+  // Motion: the strip comes down from under the header band, and grows downward into the card
+  // (and back up into the strip). The card is clipped from the bottom, so its top stays put.
+  var MOTION_MS = 380, MOTION_EASE = 'cubic-bezier(.22,.8,.24,1)';
+  function motionOK(card) {
+    return !!card.animate && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function radius(card) { var r = getComputedStyle(card).borderBottomLeftRadius || '0px'; return ' round 0 0 ' + r + ' ' + r; }
+  function clipTo(height, card) { return 'inset(0 0 ' + Math.max(0, card.getBoundingClientRect().height - height) + 'px 0' + radius(card) + ')'; }
+  function slideIn(card) {
+    if (!motionOK(card)) return;
+    var motion = card.animate([
+      // `translate` (not `transform`, which the strip pins with !important) moves it.
+      { translate: '0 -100%', clipPath: 'inset(100% 0 0 0)' },
+      { translate: '0 0', clipPath: 'inset(0 0 0 0' + radius(card) + ')' }
+    ], { duration: MOTION_MS, easing: MOTION_EASE });
+    effects.push({ animation: motion });
   }
   function toggle(card, state, labState) {
     cleanup();
     var content = card.querySelector('.prediction-content');
-    if (!state.collapsed) state.scroll = content ? content.scrollTop : 0;
-    state.collapsed = !state.collapsed;
-    if (!state.collapsed && labState) {
-      labState.benchAttention = false;
+    var opening = state.collapsed;
+    var finish = function() {
+      if (!opening) state.scroll = content ? content.scrollTop : 0;
+      var stripHeight = opening && card.getBoundingClientRect ? card.getBoundingClientRect().height : 0;
+      state.collapsed = !opening;
+      if (opening && labState) labState.benchAttention = false;
+      apply(card, state, labState);
+      if (opening && content) content.scrollTop = state.scroll || 0;
+      if (opening) state.stripHeight = stripHeight;
+      if (opening && motionOK(card) && stripHeight) {
+        var grow = card.animate([{ clipPath: clipTo(stripHeight, card) }, { clipPath: 'inset(0 0 0 0' + radius(card) + ')' }], { duration: MOTION_MS, easing: MOTION_EASE });
+        effects.push({ animation: grow });
+      }
+      var btn = card.querySelector('.observation-peek-toggle');
+      if (btn) btn.focus({ preventScroll: true });
+    };
+    if (!opening && motionOK(card)) {
+      // Shrink the open card up to the strip's height first, then switch to the strip.
+      var shrink = card.animate([{ clipPath: 'inset(0 0 0 0' + radius(card) + ')' }, { clipPath: clipTo(state.stripHeight || 48, card) }], { duration: MOTION_MS, easing: MOTION_EASE, fill: 'forwards' });
+      effects.push({ animation: shrink });
+      // Marks the card as moving (the same flag the browser checks wait on).
+      card.setAttribute('data-floating-ghost', 'shrink');
+      var done = false, end = function() { if (done) return; done = true; card.removeAttribute('data-floating-ghost'); finish(); shrink.cancel(); };
+      shrink.onfinish = end; shrink.oncancel = function() { if (!done) { done = true; card.removeAttribute('data-floating-ghost'); } };
+      return;
     }
-    apply(card, state, labState);
-    if (!state.collapsed && content) content.scrollTop = state.scroll || 0;
-    if (card.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      var opacity = Number(getComputedStyle(card).opacity);
-      var motion = card.animate([{opacity:opacity*.65},{opacity:opacity}],{duration:160,easing:'ease-out'});
-      effects.push({animation:motion});
-    }
-    var btn = card.querySelector('.observation-peek-toggle');
-    if (btn) btn.focus({preventScroll:true});
+    finish();
   }
   function wireResize() {
     if (resizeWired || !window.addEventListener) return;
@@ -134,7 +166,8 @@
     var card=document.querySelector('#app #observationCard');
     if (!card) { stopPoll(); return; }
     var identity=labState.observation.attemptId;
-    if (!current || current.identity!==identity) { stopPoll(); current={identity:identity,collapsed:true,scroll:0,observedAt:0,ready:false}; }
+    var fresh = !current || current.identity!==identity;
+    if (fresh) { stopPoll(); current={identity:identity,collapsed:true,scroll:0,observedAt:0,ready:false,stripHeight:0}; }
     var state=current;
     card.classList.add('floating-card-enabled');
     var btn = card.querySelector('.observation-peek-toggle');
@@ -148,6 +181,8 @@
       });
     }
     apply(card,state,labState);
+    // The strip arrives once per attempt, sliding down from under the header band.
+    if (fresh && state.collapsed && inLab(labState)) slideIn(card);
   }
   function expand(labState) {
     if (current && current.collapsed) {
