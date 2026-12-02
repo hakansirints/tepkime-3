@@ -52,8 +52,6 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     }
     await dispatch('setModelSubView', 'equation');
     await page.waitForTimeout(300);
-    // Second scenario: the student used the ✦ "örnek doldur" button during this attempt.
-    if (process.env.EXAMPLE) await page.evaluate(() => { window.TepkimeArenasi.state.exampleAttempt = true; });
     for (const [group, kind] of [['reactants', 'OH'], ['reactants', 'HCO3'], ['products', 'CO3'], ['products', 'H2O']]) {
       await page.click(`.equation-source-chips[data-source-group="${group}"] button[data-kind="${kind}"]`);
       await page.waitForTimeout(150);

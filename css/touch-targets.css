@@ -9,7 +9,6 @@
     /* Above the footer's own layers, so the lower half of the band is reachable too. */
     z-index:1;
   }
-  html body #app#app .gallery-actions > .stage-shortcut { width:40px !important; min-width:40px !important; }
   html body #app#app :is(.gallery-actions,.prediction-actions,.prediction-save-group,.prediction-footer-left,.nr-footer,.nr-notice-actions,.collection-footer) > button::after {
     /* Measured from inside the 1px border, so -3px gives at least 44px in all. */
     content:''; position:absolute; left:0; right:0; top:-3px; bottom:-3px;

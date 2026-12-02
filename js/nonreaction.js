@@ -74,7 +74,6 @@
     return state.nonReaction;
   }
   function persist(state) {
-    if (state.exampleAttempt) return true;
     var d = get(state);
     try {
       var all = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -126,19 +125,6 @@
     if (!persist(state)) { d.saved=false; d.error=true; d.message='Sonucun bu oturumda korunuyor; tarayıcıya kaydedilemedi. Yeniden kaydetmeyi dene.'; return false; }
     d.message='Modelin ve tepkimesiz sonucunun gerekçesi laboratuvar günlüğüne kaydedildi.';
     return record;
-  }
-  function fillExample(state, s, reason) {
-    var d = get(state);
-    invalidate(d);
-    if (d.view === 'cancel') {
-      d.pairs = s.before.map(termKey);
-    } else {
-      d.terms = clone(s.after);
-      d.decision = 'no';
-      d.reason = reason;
-      d.interpretation = validate(state).expectedInterpretation;
-    }
-    return true;
   }
   function action(state, type, value) {
     var s=scenario(state), d=get(state);
@@ -408,5 +394,5 @@
     var reason=host.querySelector('#nrReason');
     if(reason)reason.addEventListener('input',function(){action(state,'reason',reason.value);var feedback=host.querySelector('#nrFeedback');if(feedback)feedback.textContent='';var saved=host.querySelector('.nr-saved');if(saved)saved.remove();});
   }
-  window.MebiNonReaction={scenario:scenario,get:get,persist:persist,fillExample:fillExample,totals:totals,validate:validate,check:check,save:save,showSaveNotice:showSaveNotice,action:action,renderModel:renderModel,explanationHTML:explanationHTML,wire:wire};
+  window.MebiNonReaction={scenario:scenario,get:get,persist:persist,totals:totals,validate:validate,check:check,save:save,showSaveNotice:showSaveNotice,action:action,renderModel:renderModel,explanationHTML:explanationHTML,wire:wire};
 })(window);

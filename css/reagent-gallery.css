@@ -207,6 +207,10 @@
   line-height:1.35;
   font-weight:600;
 }
+/* Cards with a hazard chip: the history badge sits beside the formula instead of on its own row. */
+#app .reagent-card-caption > .reagent-card-title-row { display:flex; align-items:center; gap:6px; min-width:0; line-height:1.35; }
+#app .reagent-card-title-row > strong { flex:none; }
+#app .reagent-card-title-row > .reagent-card-history { align-self:center; min-width:0; max-width:7.4em; padding:1px 5px; font-size:8.5px; line-height:1.15; white-space:normal; overflow-wrap:normal; }
 .gallery-repeat-dialog {
   box-sizing:border-box;
   width:min(460px,calc(100vw - 32px));

@@ -71,7 +71,6 @@
     return records.filter(validRecord);
   }
   function writeRecord(state, record) {
-    if (state.exampleAttempt) return;
     try {
       var records = readRecords();
       var existing = records.findIndex(function(value) { return value.id === record.id; });

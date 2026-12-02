@@ -40,7 +40,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       const out = { problems: [], cases: 0, codes: {} }, D = MebiData, base = TepkimeArenasi.state, ids = D.REAGENTS.map(r => r.id);
       const recipes = [];
       const judge = (a, b, draft) => {
-        const s = { ...base, selectedSlot1: a, selectedSlot2: b, observation: { record: { ...base.observation.record, id: 'qa-eq-' + a + '-' + b } }, explanation: null, particleModel: null, exampleAttempt: true };
+        const s = { ...base, selectedSlot1: a, selectedSlot2: b, observation: { record: { ...base.observation.record, id: 'qa-eq-' + a + '-' + b } }, explanation: null, particleModel: null };
         MebiModel.get(s).equationDraft = draft;
         return { v: MebiModel.equationVerdict(s), s };
       };

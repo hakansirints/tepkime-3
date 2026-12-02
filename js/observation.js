@@ -86,7 +86,7 @@
   function get(state) {
     var observation = state.observation || reset(state);
     // A restored navigation snapshot cannot replace an already saved first record.
-    if (!observation.record && !state.exampleAttempt) {
+    if (!observation.record) {
       try { var entry = readEntries().find(function(entry) { return entry.record.id === observation.attemptId; }); if (entry) applyEntry(observation, entry); } catch (error) {}
     }
     return observation;
@@ -132,7 +132,6 @@
     o.message = ''; return true;
   }
   function writeEntry(state, reflectionOnly) {
-    if (state.exampleAttempt) return;
     var o = get(state);
     try {
       var entries = readEntries(), index = entries.findIndex(function(entry) { return entry.record.id === o.record.id; });

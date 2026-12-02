@@ -104,7 +104,6 @@
   }
 
   function persist(state){
-    if (state.exampleAttempt) return;
     var draft = get(state);
     try {
       var all = entries();
@@ -629,29 +628,6 @@
       if (v.ok) return;
     }
     draft.hasCelebrated = false;
-  }
-
-  function fillExample(state) {
-    var model = data(state), recipe = model && model.model.recipe;
-    if (!recipe) return false;
-    var draft = get(state);
-    if (draft.subView === 'equation') {
-      draft.equationDraft = {
-        reactants: Object.entries(recipe.consume).map(function(entry) { return {kind:entry[0], coeff:entry[1]}; }),
-        products: recipe.produce.map(function(entry) { return {kind:entry[0], coeff:entry[1]}; })
-      };
-      draft.equationFeedback = { message:'', error:false };
-      draft.equationSaved = false;
-      draft.showBalancedModal = false;
-      draft.hasCelebrated = false;
-      checkAutoCelebration(state);
-    } else {
-      draft.assignments = {};
-      model.species.forEach(function(species) { draft.assignments[species.key||species.kind] = species.role; });
-      draft.message = '';
-      draft.error = false;
-    }
-    return true;
   }
 
   function addTerm(state, side, kind) {
@@ -1425,7 +1401,6 @@
     validate: validate,
     assign: assign,
     setSubView: setSubView,
-    fillExample: fillExample,
     addTerm: addTerm,
     removeTerm: removeTerm,
     setCoefficient: setCoefficient,
