@@ -472,7 +472,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=21a111776aad)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=684aebf31aae)"></span>';
   }
 
   function screenMenu() {
@@ -648,7 +648,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=21a111776aad" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=684aebf31aae" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption"><strong>' + esc(r.f) + '</strong>' + (completed ? '<span class="reagent-card-history">Daha önce denendi</span>' : '') + '<span>' + esc(r.name) + '</span>' +
         '<span class="reagent-card-tags" aria-hidden="true"><span class="reagent-chip is-' + esc(r.category) + '">' + ({ acid: 'Asit', base: 'Baz', salt: 'Tuz' }[r.category] || '') + '</span>' +
@@ -1956,7 +1956,9 @@
       var inspection=S.particleInspection;if(!inspection)return;
       S.particleInspection=null;S.screen=['card','model'].includes(inspection.returnScreen)?inspection.returnScreen:'lab';
       if(S.screen==='lab')window.MebiObservation.showLab(S,false);render(false);
-      if(['card','model'].includes(S.screen)){var panel=document.querySelector('.explanation-content,.model-content');if(panel)panel.scrollTop=inspection.cardScroll||0;var target=document.querySelector('#modelCard [data-model-3d]')||document.getElementById('modelStepTitle')||document.getElementById('explanationEditor')||document.getElementById('explanationTitle');if(target)target.focus({preventScroll:true});}
+      if(['card','model'].includes(S.screen)){var panel=document.querySelector('.explanation-content,.model-content');if(panel)panel.scrollTop=inspection.cardScroll||0;// Back on the button that opened the 3D view. Never the text editor: on a phone, focusing it
+      // opens the on-screen keyboard although the student only came back from the model.
+      var target=document.querySelector('#modelCard [data-model-3d]')||document.querySelector('#app :is(#explanationCard,#modelCard,.model-content) [data-action="openParticleInspection"][data-arg="before"]')||document.getElementById('modelStepTitle')||document.getElementById('explanationTitle');if(target){if(/^H\d$/.test(target.tagName)&&!target.hasAttribute('tabindex'))target.setAttribute('tabindex','-1');target.focus({preventScroll:true});}}
     },
     toggleParticleLab: function() {var p=S.particleInspection;if(!p)return;p.lab=!p.lab;try{localStorage.setItem('mebi_particle_lab',p.lab?'1':'0')}catch(e){}render(false);},
     seekParticleInspection: function(value) {var p=S.particleInspection;if(!p||p.view!=='reaction')return;p.time=Math.max(0,Math.min(16,Number(value)||0));p.revision++;window.MebiParticleInspection.paint(S);},
@@ -2351,6 +2353,16 @@
         }
       }, true);
     }
+
+    // A folded note opened inside a card ("Unutma" and the like) is brought into view in the
+    // card's scroll area, so on a short phone screen the text that opened below is not missed.
+    document.addEventListener('toggle', function(e) {
+      var note = e.target;
+      if (!note || note.tagName !== 'DETAILS' || !note.open || !note.closest('#app')) return;
+      window.requestAnimationFrame(function() {
+        note.scrollIntoView({ block: 'nearest', behavior: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      });
+    }, true);
 
     document.addEventListener('click', function(e) {
       if (!S.labSettingsOpen) return;
