@@ -36,7 +36,7 @@
     var next = cur === 'dark' ? 'light' : 'dark';
     applyTheme(next);
     if (window.MebiAudio) window.MebiAudio.playClick();
-    showMebiToast('info', 'Tema Güncellendi', next === 'dark' ? 'Karanlık (Nötr Grafit) mod aktif.' : 'Aydınlık mod aktif.', 2500);
+    // No toast: the settings card already shows the chosen appearance.
   }
 
   /* ----------------- 2. DOKUNSAL TOAST BİLDİRİM MOTORU ----------------- */

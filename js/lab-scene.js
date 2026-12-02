@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 window.THREE = THREE;
 globalThis.THREE = THREE;
-import { OrbitControls } from './vendor/three/OrbitControls.js?v=d512013e72b6';
-import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=d512013e72b6';
-import { createPowderMotion } from './powder-motion.js?v=d512013e72b6';
-import { createLiquidSurface } from './liquid-surface.js?v=d512013e72b6';
-import { createPourStream } from './pour-stream.js?v=d512013e72b6';
-import { createPowderPour } from './powder-pour.js?v=d512013e72b6';
-import { createGasEmitter } from './gas-emitter.js?v=d512013e72b6';
-import { createPrecipitate } from './precipitate.js?v=d512013e72b6';
-import { createColorField } from './color-field.js?v=d512013e72b6';
+import { OrbitControls } from './vendor/three/OrbitControls.js?v=b5954ccbf58f';
+import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=b5954ccbf58f';
+import { createPowderMotion } from './powder-motion.js?v=b5954ccbf58f';
+import { createLiquidSurface } from './liquid-surface.js?v=b5954ccbf58f';
+import { createPourStream } from './pour-stream.js?v=b5954ccbf58f';
+import { createPowderPour } from './powder-pour.js?v=b5954ccbf58f';
+import { createGasEmitter } from './gas-emitter.js?v=b5954ccbf58f';
+import { createPrecipitate } from './precipitate.js?v=b5954ccbf58f';
+import { createColorField } from './color-field.js?v=b5954ccbf58f';
 
 function dismissLabLoader() {
   const loader = document.getElementById('mebiLabLoader');
@@ -152,6 +152,7 @@ function initialize() {
   const selected = 'C';
   const t = {wall:'#efe1c8',floor:'#c6ad8b',cabinet:'#a6b69a',top:'#fff2d7',wood:'#aa7a49',tile:'#eee7d9',metal:'#76664f'};
   const tableColor = '#3d4547';
+  const EPOXY_COLOR = '#25282b';
   let tableSurface;
   const tableY = 1.425;
 const roomMat=(color,roughness=.7)=>new THREE.MeshStandardMaterial({color,roughness});
@@ -177,38 +178,49 @@ else {roomBox(6.5,1.13,1.75,0,.65,0,roomMat(selected==='C'?t.wood:t.cabinet));fo
 // Two interactive experiment beakers replace the six decorative samples.
 // Ceiling pendant fixtures give the room scale without cluttering the table.
 for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.45,.065,.38,x,4.04,.05,roomMat(t.metal));roomBox(1.34,.012,.3,x,4,.05,new THREE.MeshBasicMaterial({color:'#fff9dc'}));}
-  const roomMaterialColors = [];
-  const seenRoomMaterials = new Set();
-  room.traverse(object => {
-    const list = Array.isArray(object.material) ? object.material : [object.material];
-    list.filter(Boolean).forEach(material => {
-      if (!material.color || seenRoomMaterials.has(material) || material === tableSurface.material) return;
-      seenRoomMaterials.add(material);
-      roomMaterialColors.push({ material, color: material.color.clone() });
-    });
+  // Fixed epoxy bench top (from the tuy laboratory): a dark resin with fine light speckles and a
+  // roughness map with faint wipe marks. Both textures are drawn once on a canvas; no image files.
+  function epoxyCanvas(size, base, draw) {
+    const c = document.createElement('canvas'); c.width = c.height = size;
+    const x = c.getContext('2d'); x.fillStyle = base; x.fillRect(0, 0, size, size);
+    let seed = draw.seed;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    draw(x, size, rnd);
+    const img = x.getImageData(0, 0, size, size), d = img.data;
+    for (let i = 0; i < d.length; i += 4) { const n = (rnd() - .5) * draw.grain; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+    x.putImageData(img, 0, 0);
+    return c;
+  }
+  function epoxyTexture(canvas, color) {
+    const tex = new THREE.CanvasTexture(canvas);
+    if (color) tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(6, 2);
+    tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    return tex;
+  }
+  const speckles = Object.assign((x, size, rnd) => {
+    for (let k = 0; k < 9000; k++) {
+      x.fillStyle = `rgba(${150 + rnd() * 80},${150 + rnd() * 80},${150 + rnd() * 80},${.05 + rnd() * .12})`;
+      x.fillRect(rnd() * size, rnd() * size, 1 + rnd() * 1.6, 1 + rnd() * 1.6);
+    }
+  }, { seed: 77, grain: 8 });
+  const wipes = Object.assign((x, size, rnd) => {
+    for (let k = 0; k < 60; k++) {
+      x.strokeStyle = `rgba(150,150,150,${.05 + rnd() * .08})`;
+      x.lineWidth = 8 + rnd() * 30;
+      x.beginPath(); x.arc(rnd() * size, rnd() * size, 30 + rnd() * 120, rnd() * 6, rnd() * 6 + 1.5); x.stroke();
+    }
+  }, { seed: 8, grain: 25 });
+  tableSurface.material = new THREE.MeshStandardMaterial({
+    // Our room is lit brighter and warmer than tuy's; this tint brings the rendered top back
+    // to tuy's dark graphite tone.
+    color: '#868b96',
+    map: epoxyTexture(epoxyCanvas(1024, EPOXY_COLOR, speckles), true),
+    roughnessMap: epoxyTexture(epoxyCanvas(512, '#5a5a5a', wipes), false),
+    roughness: .42, metalness: 0, envMapIntensity: .35
   });
-  let laboratoryLighting = '';
-
-  function setLaboratoryLighting(mode) {
-    const dark = mode === 'dark';
-    laboratoryLighting = dark ? 'dark' : 'light';
-    roomMaterialColors.forEach(entry => {
-      entry.material.color.copy(entry.color);
-      if (dark) entry.material.color.multiplyScalar(0.30);
-    });
-    scene.background.set(dark ? '#181b21' : '#e7e6dd');
-    hemisphere.intensity = dark ? 0.65 : 1.7;
-    sunlight.intensity = dark ? 0.50 : 2.2;
-    fill.intensity = dark ? 0.35 : 0.8;
-    renderer.toneMappingExposure = dark ? 0.80 : 0.92;
-    renderer.shadowMap.needsUpdate = true;
-  }
-
-  function setTableColor(color) {
-    if (!/^#[0-9a-f]{6}$/i.test(color || '')) return;
-    tableSurface.material.color.set(color);
-    renderer.shadowMap.needsUpdate = true;
-  }
+  tableSurface.name = 'epoxy-bench-top';
   const createBeaker = createBeakerFactory(renderer, scene);
   // Keep the existing display height, positions, contents and experiment timing.
   const beakerScale = 0.42 / 1.1;
@@ -329,7 +341,7 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
   let particleLoadError = false;
   function ensureParticleLayer() {
     if (particleLayer || particleLoading || particleLoadError) return;
-    particleLoading = import('./beaker-particles.js?v=d512013e72b6').then(module => {
+    particleLoading = import('./beaker-particles.js?v=b5954ccbf58f').then(module => {
       particleLayer = module.createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature});
       particleLayer.sync(state);resize();if (labHidden()) renderParticlesOnly(); else renderFrame();
     }).catch(error => {
@@ -650,8 +662,6 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
     if (!state.particleInspection) particleLoadError=false;
     if (particleLayer) particleLayer.sync(state);
     if (state.particleInspection) ensureParticleLayer();
-    setLaboratoryLighting(state.labLighting || 'light');
-    setTableColor(state.tableColor || '#3d4547');
     const experiment = window.MebiExperiment.get(state);
     if (drag && (state.screen !== 'lab' || state.labStep !== 'ready' || experiment.run !== motionRun || experiment.safetyOpen || experiment.mode !== 'manual')) {
       const oldDrag = drag; drag = null;
@@ -902,6 +912,11 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
       const complete = window.MebiExperiment.advance(state, document.hidden ? 0 : dt, reducedMotion.matches);
       if (experiment.flow > 0 && previousFlow === 0 && experiment.mode === 'manual' && window.MebiAudio) window.MebiAudio.playPour();
       previousFlow = experiment.flow;
+      // Liquid pours sound for as long as the stream runs; the pitch rises as the receiving
+      // 100 mL beaker fills (its air column shortens). Powder additions stay silent here.
+      if (window.MebiAudio && window.MebiAudio.pourFlow && !(r2 && r2.solid)) {
+        window.MebiAudio.pourFlow(experiment.flow, lastSnapshot ? lastSnapshot.liquidMl / 100 : experiment.transfer * .5);
+      }
       if (hasActiveRx && experiment.transfer > 0.03) {
         const tProg = THREE.MathUtils.clamp((experiment.transfer - 0.03) / 0.85, 0, 1);
         const curT = rx.tempInit + (rx.tempFinal - rx.tempInit) * tProg;
@@ -1119,9 +1134,14 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
     }
     lastExtent = snap ? snap.extent : 0;
     colorField.update({ dt: fxDt, sources, impact: effectImpact, surfaceY, floorY, innerRadius, liquid, reduced });
-    if (snap && snap.gas && snap.gas.rate > .08 && experiment && !experiment.fizzPlayed && step === 'pouring') {
-      experiment.fizzPlayed = true;
-      if (window.MebiAudio) window.MebiAudio.playFizz();
+    // Reaction sounds follow the stoichiometry snapshot: the fizz loop tracks the gas vent rate,
+    // and a soft cue marks the moment a precipitate first becomes visible.
+    if (window.MebiAudio && window.MebiAudio.gasLevel && state && state.screen === 'lab' && gas && gas.active) {
+      window.MebiAudio.gasLevel(Math.min(1, .25 + gas.rate * 1.5));
+    }
+    if (snap && snap.ppt && snap.ppt.visible > .01 && transfer > 0 && experiment && !experiment.precipCuePlayed && /^(pouring|reacting)$/.test(step)) {
+      experiment.precipCuePlayed = true;
+      if (window.MebiAudio && window.MebiAudio.playPrecipitate) window.MebiAudio.playPrecipitate();
     }
     updateTimeScaleLabel(snap, step, transfer, ppt);
   }
@@ -1315,8 +1335,6 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
     },
     setTemperature: value => { setTemperature(value); requestFrame(); },
     setView: (view, duration) => { setView(view, duration); requestFrame(); },
-    setLighting: mode => { setLaboratoryLighting(mode); requestFrame(); },
-    setTableColor: color => { setTableColor(color); requestFrame(); },
     getRenderMode: () => renderMode()
   };
   document.body.classList.add('lab-3d-active');
@@ -1324,8 +1342,15 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
   setTemperature(22);
   if (window.TepkimeArenasi) sync(window.TepkimeArenasi.state, window.TepkimeArenasi.dispatch);
   animate();
-  requestAnimationFrame(() => {
-    requestAnimationFrame(dismissLabLoader);
-  });
-  setTimeout(dismissLabLoader, 2500);
+  // Compile every shader while the loader is still up (in parallel where the GPU driver allows),
+  // so the first frames after it closes, or entering the arena later, do not stall.
+  const closeLoader = () => requestAnimationFrame(() => requestAnimationFrame(dismissLabLoader));
+  let warmed = false;
+  const warm = () => { if (warmed) return; warmed = true; requestFrame(); closeLoader(); };
+  try {
+    if (renderer.compileAsync) renderer.compileAsync(scene, camera).then(warm, warm);
+    else { renderer.compile(scene, camera); warm(); }
+  } catch (error) { warm(); }
+  // Never keep the student waiting on a slow driver.
+  setTimeout(warm, 6000);
 }

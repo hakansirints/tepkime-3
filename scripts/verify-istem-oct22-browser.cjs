@@ -164,9 +164,9 @@ async function shot(page, name) { await page.screenshot({ path: path.join(out, n
       const colors = await p.locator('.reagent-gallery-card').first().evaluate(el => ({ background: getComputedStyle(el).backgroundColor, color: getComputedStyle(el.querySelector('strong')).color }));
       assert.equal(colors.background, 'rgb(41, 43, 53)');
       assert.equal(colors.color, 'rgb(241, 245, 249)');
-      const settings = await p.locator('.lab-settings-btn-tile').first().evaluate(el => ({ background: getComputedStyle(el).backgroundColor, color: getComputedStyle(el).color }));
-      assert.notEqual(settings.background, 'rgb(255, 255, 255)');
-      assert(['rgb(226, 232, 240)', 'rgb(186, 230, 253)'].includes(settings.color));
+      const settings = await p.locator('.lab-settings-row').first().evaluate(el => ({ panel: getComputedStyle(el.closest('#labSettingsPanel')).backgroundColor, color: getComputedStyle(el).color }));
+      assert.notEqual(settings.panel, 'rgb(255, 255, 255)');
+      assert.equal(settings.color, 'rgb(244, 244, 245)');
     }
     await p.close();
     checks.push(mode + ': removed check/clear; detailed error dialog; save ring and success choices navigate correctly');

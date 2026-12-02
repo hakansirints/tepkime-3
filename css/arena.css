@@ -1486,14 +1486,14 @@ html, body {
 /* ----------------- 3. DENEY TEZGAHI VE SİMÜLASYON (GERÇEK LABORATUVAR MASASI) ----------------- */
 .lab-bench {
   background-color: #0b0f19;
-  background-image: url('../image/deney-masa.jpg?v=d512013e72b6');
+  background-image: url('../image/deney-masa.jpg?v=b5954ccbf58f');
   background-image: -webkit-image-set(
-    url('../image/deney-masa.webp?v=d512013e72b6') 1x,
-    url('../image/deney-masa.jpg?v=d512013e72b6') 1x
+    url('../image/deney-masa.webp?v=b5954ccbf58f') 1x,
+    url('../image/deney-masa.jpg?v=b5954ccbf58f') 1x
   );
   background-image: image-set(
-    url('../image/deney-masa.webp?v=d512013e72b6') type('image/webp'),
-    url('../image/deney-masa.jpg?v=d512013e72b6') type('image/jpeg')
+    url('../image/deney-masa.webp?v=b5954ccbf58f') type('image/webp'),
+    url('../image/deney-masa.jpg?v=b5954ccbf58f') type('image/jpeg')
   );
   background-size: cover;
   background-position: center bottom;
@@ -4180,134 +4180,7 @@ body.mebi-mobile-landscape .arena-menu-mint-16-9 .arena-mint-reset-link {
 /* ==========================================================================
    MEBİ 3B LABORATUVAR YÜKLEME BİLDİRİM KARTI (Lab Loader Overlay)
    ========================================================================== */
-.mebi-lab-loader {
-  position: fixed;
-  inset: 0;
-  z-index: 99999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(15, 23, 42, 0.45);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  opacity: 1;
-  visibility: visible;
-  transition: opacity 0.45s ease, visibility 0.45s ease;
-  padding: 20px;
-}
-.mebi-lab-loader.is-hidden {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-.lab-loader-card {
-  position: relative;
-  width: 100%;
-  max-width: 420px;
-  background: var(--mebi-bg-surface, #ffffff);
-  border: 1px solid var(--mebi-border, rgba(0, 0, 0, 0.08));
-  border-radius: 20px;
-  padding: 28px 24px 22px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  animation: labLoaderPop 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-@keyframes labLoaderPop {
-  from { transform: scale(0.92); opacity: 0; }
-  to { transform: scale(1); opacity: 1; }
-}
-.lab-loader-spinner-wrap {
-  position: relative;
-  width: 64px;
-  height: 64px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 14px;
-}
-.lab-loader-pulse-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: rgba(37, 99, 235, 0.12);
-  animation: labPulse 1.8s ease-in-out infinite;
-}
-@keyframes labPulse {
-  0%, 100% { transform: scale(0.92); opacity: 0.6; }
-  50% { transform: scale(1.15); opacity: 0.9; }
-}
-.lab-loader-icon {
-  position: relative;
-  z-index: 1;
-  color: #2563eb;
-  animation: labAtomSpin 4s linear infinite;
-}
-@keyframes labAtomSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-.lab-loader-badge {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: rgba(37, 99, 235, 0.1);
-  color: #2563eb;
-  margin-bottom: 8px;
-}
-.lab-loader-title {
-  font-size: 19px;
-  font-weight: 800;
-  color: var(--mebi-text-main, #0f172a);
-  margin: 0 0 6px 0;
-}
-.lab-loader-sub {
-  font-size: 13.5px;
-  color: var(--mebi-text-secondary, #64748b);
-  margin: 0 0 18px 0;
-  line-height: 1.45;
-}
-.lab-loader-track {
-  width: 100%;
-  height: 6px;
-  border-radius: 999px;
-  background: var(--mebi-bg-subtle, #f1f5f9);
-  overflow: hidden;
-  position: relative;
-}
-.lab-loader-fill {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 45%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, #2563eb, #38bdf8);
-  animation: labLoaderProgress 1.4s ease-in-out infinite alternate;
-}
-@keyframes labLoaderProgress {
-  0% { left: 0%; width: 30%; }
-  100% { left: 65%; width: 35%; }
-}
-[data-theme="dark"] .lab-loader-card {
-  background: #1e242d;
-  border-color: rgba(255, 255, 255, 0.1);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
-}
-[data-theme="dark"] .lab-loader-title {
-  color: #f8fafc;
-}
-[data-theme="dark"] .lab-loader-sub {
-  color: #94a3b8;
-}
-[data-theme="dark"] .lab-loader-track {
-  background: #2a333f;
-}
+/* Loading screen styles live in css/lab-loader.css. */
 
 
 /* Time-compression pill: minimal, thin frame, right under the reacting beaker (lab-scene.js). */

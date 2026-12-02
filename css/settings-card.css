@@ -1,0 +1,112 @@
+/* Settings card (variant B): four rows — sound, fullscreen, appearance, laboratory guide.
+   Selectors use #labSettingsPanel so they win over the generic panel button rules in
+   card-shell.css, which style every panel button as a bordered tile. */
+
+#app #labSettingsPanel .lab-settings-heading { margin-bottom: 4px; }
+
+#app #labSettingsPanel .lab-settings-rows { display: grid; }
+
+#app #labSettingsPanel .lab-settings-row {
+  display: flex !important;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 44px !important;
+  margin: 0;
+  padding: 8px 2px !important;
+  border: 0 !important;
+  border-top: 1px solid #eef2f6 !important;
+  border-radius: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: #0f172a !important;
+  font: 650 13px/1.2 inherit !important;
+  text-align: left;
+  transform: none !important;
+  cursor: pointer;
+}
+#app #labSettingsPanel .lab-settings-row:first-child { border-top: 0 !important; }
+#app #labSettingsPanel .lab-settings-row.is-static { cursor: default; }
+#app #labSettingsPanel button.lab-settings-row:hover { background: none !important; }
+#app #labSettingsPanel button.lab-settings-row:hover .lab-settings-row-label { color: #0284c7; }
+#app #labSettingsPanel .lab-settings-row:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; border-radius: 8px !important; }
+
+#app #labSettingsPanel .lab-settings-row-icon { flex: none; width: 20px; height: 20px; color: #64748b; }
+#app #labSettingsPanel .lab-settings-row-label { flex: 1; min-width: 0; transition: color .15s; }
+
+/* On/off switch */
+#app #labSettingsPanel .lab-settings-switch {
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 22px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  transition: background .18s ease;
+}
+#app #labSettingsPanel .lab-settings-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .3);
+  transition: transform .18s ease;
+}
+#app #labSettingsPanel .lab-settings-row[aria-checked="true"] .lab-settings-switch { background: #0284c7; }
+#app #labSettingsPanel .lab-settings-row[aria-checked="true"] .lab-settings-switch::after { transform: translateX(16px); }
+
+/* Light / dark segmented control */
+#app #labSettingsPanel .lab-settings-seg {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  flex: none;
+  padding: 2px;
+  border-radius: 999px;
+  background: #eef2f6;
+}
+#app #labSettingsPanel .lab-settings-seg button {
+  min-height: 24px !important;
+  padding: 3px 10px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: none !important;
+  box-shadow: none !important;
+  color: #64748b !important;
+  font: 700 11px/1.2 inherit !important;
+  transform: none !important;
+}
+#app #labSettingsPanel .lab-settings-seg button[aria-pressed="true"] {
+  background: #fff !important;
+  color: #0f172a !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .16) !important;
+  cursor: default;
+}
+#app #labSettingsPanel .lab-settings-seg button:not([aria-pressed="true"]):hover { color: #0284c7 !important; }
+
+#app #labSettingsPanel .lab-settings-chevron { flex: none; color: #94a3b8; font-size: 18px; line-height: 1; }
+
+/* Dark theme */
+[data-theme="dark"] #app #labSettingsPanel .lab-settings-row { color: #f4f4f5 !important; border-top-color: #38383e !important; background: none !important; }
+[data-theme="dark"] #app #labSettingsPanel .lab-settings-row:first-child { border-top: 0 !important; }
+[data-theme="dark"] #app #labSettingsPanel button.lab-settings-row:hover .lab-settings-row-label { color: #7dd3fc; }
+[data-theme="dark"] #app #labSettingsPanel .lab-settings-row-icon { color: #a1a1aa; }
+[data-theme="dark"] #app #labSettingsPanel .lab-settings-switch { background: #4b4b55; }
+[data-theme="dark"] #app #labSettingsPanel .lab-settings-row[aria-checked="true"] .lab-settings-switch { background: #0ea5e9; }
+[data-theme="dark"] #app #labSettingsPanel .lab-settings-seg { background: #18181b; }
+[data-theme="dark"] #app #labSettingsPanel .lab-settings-seg button { color: #a1a1aa !important; background: none !important; }
+[data-theme="dark"] #app #labSettingsPanel .lab-settings-seg button[aria-pressed="true"] { background: #33333b !important; color: #f4f4f5 !important; box-shadow: none !important; }
+[data-theme="dark"] #app #labSettingsPanel .lab-settings-seg button:not([aria-pressed="true"]):hover { color: #7dd3fc !important; }
+
+/* Short landscape phones */
+@media (max-height: 500px) {
+  #app #labSettingsPanel .lab-settings-row { min-height: 38px !important; padding: 6px 2px !important; font-size: 12.5px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #app #labSettingsPanel .lab-settings-switch,
+  #app #labSettingsPanel .lab-settings-switch::after { transition: none; }
+}

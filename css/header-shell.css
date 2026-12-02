@@ -96,7 +96,13 @@ html body #app#app #benchDock.pc-card.is-header-attached { border-top-left-radiu
 /* Observation strip and card hang under the band: flat top, softer (14px) bottom corners. */
 html body #app#app #observationCard.is-header-attached { border-bottom-left-radius:14px !important; border-bottom-right-radius:14px !important; }
 html body #app#app #observationCard.is-header-attached > .observation-footer { border-bottom-left-radius:14px !important; border-bottom-right-radius:14px !important; }
-html body #app#app #observationCard.is-collapsed.is-header-attached > .observation-peek-toggle { border-radius:999px !important; }
+/* One toggle, two labels ("Deney Gözlem Kartını Aç" / "Deneyi gözle"): in the strip and in the
+   open card it hangs from the band's bottom edge at the same spot — flat top, and the same soft
+   12px bottom corners as the other buttons. The strip keeps room for it (--peek-w, floating-cards.js). */
+html body #app#app #observationCard.is-header-attached > .observation-peek-toggle {
+  position:absolute !important; top:0 !important; right:16px !important; left:auto !important;
+  transform:none !important; margin:0 !important; min-height:34px; border-radius:0 0 12px 12px !important;
+}
 html body #app#app #observationCard.is-collapsed.is-header-attached { top:var(--lab-band-bottom, var(--lab-card-top)) !important; box-shadow:0 10px 24px rgba(15,23,42,.10); }
 @media (max-height:650px) and (orientation:landscape) {
   html body #app#app #observationCard.is-collapsed.is-header-attached { grid-template-columns:minmax(0,1fr) auto auto; min-height:40px; padding:4px 6px 4px 10px !important; }
@@ -106,3 +112,5 @@ html body #app#app #observationCard.is-collapsed.is-header-attached { top:var(--
   html body #app#app #observationCard.is-collapsed.is-header-attached .observation-peek-toggle { width:auto; min-height:30px; padding:4px 12px; }
   html body #app#app #observationCard.is-collapsed.is-header-attached .observation-peek-toggle span { position:static; width:auto; height:auto; overflow:visible; clip-path:none; }
 }
+/* Kept after the landscape block so its padding shorthand does not take this room back. */
+html body #app#app #observationCard.is-collapsed.is-header-attached { padding-right:calc(var(--peek-w, 190px) + 24px) !important; }

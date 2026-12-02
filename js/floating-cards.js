@@ -86,6 +86,8 @@
       } else {
         button.removeAttribute('data-action');
       }
+      // The strip reserves room for the hanging toggle (css/header-shell.css).
+      if (button.offsetWidth) card.style.setProperty('--peek-w', button.offsetWidth + 'px');
     }
     // The live data card stays beside the strip and beside the side panel.
     var dock = document.querySelector('#app .observation-live-dock');
