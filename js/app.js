@@ -16,7 +16,7 @@
     isFilling: false,
     reagentPanelCollapsed: false,
     labSettingsOpen: false,
-    labView: 'wide', // desk | wide
+    labView: 'desk', // desk | wide
     searchQuery: '',
     categoryFilter: 'all',
     selectedSlot1: null,
@@ -472,7 +472,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=b5954ccbf58f)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=21a111776aad)"></span>';
   }
 
   function screenMenu() {
@@ -484,7 +484,7 @@
       ['Tanecikleri ilişkilendir', 'graph']
     ];
     var actions = [
-      ['goPool', 'Arenaya Gir ve Deneye Başla', 'flask', 'is-primary'],
+      ['goPool', 'Deneye Başla', 'flask', 'is-primary'],
       ['goCollection', 'Tepkime Koleksiyonum', 'graph', 'is-white'],
       ['openGuideDrawer', 'Laboratuvar Rehberi', 'book-open', 'is-white']
     ];
@@ -648,7 +648,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=b5954ccbf58f" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=21a111776aad" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption"><strong>' + esc(r.f) + '</strong>' + (completed ? '<span class="reagent-card-history">Daha önce denendi</span>' : '') + '<span>' + esc(r.name) + '</span>' +
         '<span class="reagent-card-tags" aria-hidden="true"><span class="reagent-chip is-' + esc(r.category) + '">' + ({ acid: 'Asit', base: 'Baz', salt: 'Tuz' }[r.category] || '') + '</span>' +
@@ -1148,9 +1148,9 @@
       S.resumeLabStep = null;
       S.experimentCompleted = false;
       S.showCompletionModal = false;
-      S.labView = 'wide';
+      S.labView = 'desk';
       if (window.LabScene && typeof window.LabScene.setView === 'function') {
-        window.LabScene.setView('wide');
+        window.LabScene.setView('desk');
       }
       render();
     },
@@ -1171,7 +1171,8 @@
       window.MebiObservation.reset(S);
       S.resumeScreen = null;
       S.resumeLabStep = null;
-      var viewMode = (arg === 'fromMenu') ? 'wide' : 'desk';
+      // The entrance already shows the bench, so the selection screen keeps the desk view.
+      var viewMode = 'desk';
       S.labView = viewMode;
       if (window.LabScene && typeof window.LabScene.setView === 'function') {
         window.LabScene.setView(viewMode);
@@ -1625,13 +1626,28 @@
     openPredictionDialog: function() {
       var dlg = document.getElementById('explanationPredictionDialog');
       if (dlg && typeof dlg.showModal === 'function') {
-        if (!dlg.open) dlg.showModal();
+        if (dlg.open) return;
+        dlg.style.pointerEvents = '';
+        dlg.showModal();
+        if (!dlg.dataset.motionWired) {
+          dlg.dataset.motionWired = '1';
+          // Escape folds the card up too, instead of closing it at once.
+          dlg.addEventListener('cancel', function(event) { event.preventDefault(); actions.closePredictionDialog(); });
+        }
+        if (window.MebiCardMotion) window.MebiCardMotion.slideIn(dlg);
       }
     },
     closePredictionDialog: function() {
       var dlg = document.getElementById('explanationPredictionDialog');
-      if (dlg && typeof dlg.close === 'function') {
-        if (dlg.open) dlg.close();
+      if (dlg && typeof dlg.close === 'function' && dlg.open && !dlg.dataset.leaving) {
+        dlg.dataset.leaving = '1';
+        var shut = function() {
+          delete dlg.dataset.leaving;
+          dlg.getAnimations().forEach(function(a) { a.cancel(); });
+          dlg.style.pointerEvents = '';
+          if (dlg.open) dlg.close();
+        };
+        if (window.MebiCardMotion) window.MebiCardMotion.slideOut(dlg, shut); else shut();
       }
     },
     openObservationCard: function() {
@@ -2208,6 +2224,7 @@
     app.dataset.screen = S.stageReview === 'pool' ? 'pool' : S.stageReview ? 'lab' : S.screen;
     syncStageHeader();
     playCardSwap(app, swapGhost);
+    if (window.MebiCardMotion) window.MebiCardMotion.enter('.experiment-safety-card', '.experiment-safety-backdrop');
     if (window.LabScene) window.LabScene.sync(S, dispatch);
     wireInputs();
     paintSaveTransition();

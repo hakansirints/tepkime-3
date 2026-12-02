@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 window.THREE = THREE;
 globalThis.THREE = THREE;
-import { OrbitControls } from './vendor/three/OrbitControls.js?v=b5954ccbf58f';
-import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=b5954ccbf58f';
-import { createPowderMotion } from './powder-motion.js?v=b5954ccbf58f';
-import { createLiquidSurface } from './liquid-surface.js?v=b5954ccbf58f';
-import { createPourStream } from './pour-stream.js?v=b5954ccbf58f';
-import { createPowderPour } from './powder-pour.js?v=b5954ccbf58f';
-import { createGasEmitter } from './gas-emitter.js?v=b5954ccbf58f';
-import { createPrecipitate } from './precipitate.js?v=b5954ccbf58f';
-import { createColorField } from './color-field.js?v=b5954ccbf58f';
+import { OrbitControls } from './vendor/three/OrbitControls.js?v=21a111776aad';
+import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=21a111776aad';
+import { createPowderMotion } from './powder-motion.js?v=21a111776aad';
+import { createLiquidSurface } from './liquid-surface.js?v=21a111776aad';
+import { createPourStream } from './pour-stream.js?v=21a111776aad';
+import { createPowderPour } from './powder-pour.js?v=21a111776aad';
+import { createGasEmitter } from './gas-emitter.js?v=21a111776aad';
+import { createPrecipitate } from './precipitate.js?v=21a111776aad';
+import { createColorField } from './color-field.js?v=21a111776aad';
 
 function dismissLabLoader() {
   const loader = document.getElementById('mebiLabLoader');
@@ -76,9 +76,10 @@ function initialize() {
   // Keep the eye inside the floor footprint and clear of walls/ceiling.
   const cameraBounds = new THREE.Box3(
     new THREE.Vector3(-5.6, 1.6, -4.4), new THREE.Vector3(5.6, 4.55, 5.5));
-  camera.position.copy(roomView);
-  controls.target.copy(roomFocus);
-  camera.fov = viewFov.wide;
+  // The entrance opens on the bench (desk view), the same pose the experiment starts from.
+  camera.position.copy(home);
+  controls.target.copy(focus);
+  camera.fov = viewFov.desk;
   camera.updateProjectionMatrix();
   controls.update();
 
@@ -341,7 +342,7 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
   let particleLoadError = false;
   function ensureParticleLayer() {
     if (particleLayer || particleLoading || particleLoadError) return;
-    particleLoading = import('./beaker-particles.js?v=b5954ccbf58f').then(module => {
+    particleLoading = import('./beaker-particles.js?v=21a111776aad').then(module => {
       particleLayer = module.createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature});
       particleLayer.sync(state);resize();if (labHidden()) renderParticlesOnly(); else renderFrame();
     }).catch(error => {
@@ -720,12 +721,12 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
     }
     if (!hasPlayedIntro) {
       hasPlayedIntro = true;
-      camera.position.copy(roomView);
-      controls.target.copy(roomFocus);
-      camera.fov = viewFov.wide;
+      camera.position.copy(home);
+      controls.target.copy(focus);
+      camera.fov = viewFov.desk;
       camera.updateProjectionMatrix();
       controls.update();
-      activeView = 'wide';
+      activeView = 'desk';
     }
     [state.selectedSlot1, state.selectedSlot2].forEach((id, index) => {
       const filling = fillStreams[index];

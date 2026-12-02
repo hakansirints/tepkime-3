@@ -102,6 +102,9 @@ html body #app#app #observationCard.is-header-attached > .observation-footer { b
 html body #app#app #observationCard.is-header-attached > .observation-peek-toggle {
   position:absolute !important; top:0 !important; right:16px !important; left:auto !important;
   transform:none !important; margin:0 !important; min-height:34px; border-radius:0 0 12px 12px !important;
+  /* Out of the grid cell: a placed absolute item is measured from its cell (which starts below the
+     strip's top padding), so top:0 would leave a gap under the band. */
+  grid-area:auto !important;
 }
 html body #app#app #observationCard.is-collapsed.is-header-attached { top:var(--lab-band-bottom, var(--lab-card-top)) !important; box-shadow:0 10px 24px rgba(15,23,42,.10); }
 @media (max-height:650px) and (orientation:landscape) {

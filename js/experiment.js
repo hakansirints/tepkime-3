@@ -455,14 +455,23 @@
     if (!app) return false;
     var e = get(state);
     var open = !!(state.screen === 'lab' && e.safetyOpen);
-    var existing = app.querySelector('.experiment-safety-backdrop');
+    var existing = app.querySelector('.experiment-safety-backdrop:not(.is-leaving)');
+    var motion = window.MebiCardMotion;
     if (!open) {
-      if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+      if (existing) {
+        var leaving = function() {
+          if (existing.parentNode) existing.parentNode.removeChild(existing);
+          if (motion) motion.enter('.experiment-safety-card');
+        };
+        existing.classList.add('is-leaving');
+        if (motion) motion.slideOut(existing.querySelector('.experiment-safety-card'), leaving, existing); else leaving();
+      }
       wire(state);
       return true;
     }
     if (!existing) {
       app.insertAdjacentHTML('beforeend', safetyHTML(state));
+      if (motion) motion.enter('.experiment-safety-card', '.experiment-safety-backdrop');
       wire(state);
       return true;
     }
