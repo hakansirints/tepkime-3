@@ -107,7 +107,7 @@ async function run() {
     const note = page.locator('.beaker-particle-panel details.pp-head');
     assert.equal(await note.evaluate(el => el.open), false, 'Model notu kapalı başlamalı');
     const noteText = await note.locator('.pp-note').textContent();
-    assert(noteText.includes('Tanecik ve su sayıları temsilidir. Boyutlar ve süreler ölçekli değildir; hareketler yavaşlatılmıştır.'), 'Model notu katlanır "i" notunda yer almalı');
+    assert(noteText.includes('Tanecik miktarları deneydeki oranlara göre temsilidir. Boyutlar ve süreler ölçekli değildir; hareketler yavaşlatılmıştır.'), 'Model notu katlanır "i" notunda yer almalı');
     await note.locator('summary').click();
     assert.equal(await note.locator('.pp-note').isVisible(), true, '"i" notuna dokununca model notu açılmalı');
     await note.locator('summary').click();
@@ -116,15 +116,15 @@ async function run() {
     assert.equal(modelAboutCount, 0, '"Model hakkında" bağlantısı/bloğu kaldırılmış olmalı');
     passedChecks.push('Model notu katlanır "i" notunda; eski "Model hakkında" bağlantısı yok');
 
-    // The segmented Önce / Tepkime toggle comes first, the two-line phase right under it
-    const phaseBelow = await page.evaluate(() => {
+    // Particle card: the two-line caption sits above the drawing, Önce / Tepkime / Sonra at the bottom
+    const order = await page.evaluate(() => {
       const panel = document.querySelector('.beaker-particle-panel');
-      const phase = panel.querySelector('#particleInspectionPhase');
-      const seg = panel.querySelector('.pp-seg');
-      return !!(phase && seg && (seg.compareDocumentPosition(phase) & Node.DOCUMENT_POSITION_FOLLOWING));
+      const phase = panel.querySelector('#particleInspectionPhase'), stage = panel.querySelector('#particleStage'), seg = panel.querySelector('.pp-seg');
+      const after = (a, b) => !!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
+      return after(phase, stage) && after(stage, seg);
     });
-    assert.equal(phaseBelow, true, 'Evre yazısı Önce / Tepkime seçicisinin altında olmalı');
-    passedChecks.push('Önce / Tepkime seçicisi üstte, evre yazısı altında');
+    assert.equal(order, true, 'Evre yazısı çizimin üstünde, Önce / Tepkime / Sonra seçicisi altta olmalı');
+    passedChecks.push('Evre yazısı çizimin üstünde; Önce / Tepkime / Sonra seçicisi kartın altında');
 
     // The 3D view from the Model card is for looking only: no draggable role dock over the beakers
     assert.equal(await page.locator('#particleInspectionModelDock').count(), 0, '3B görünümde rol belirleme kartı açılmamalı');

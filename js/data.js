@@ -461,6 +461,7 @@
       products: '2CuI(katı çökelti) + I₂(kahverengi çözelti) + 4KNO₃(suda)',
       mainProductSymbol: 'CuI(k) + I₂',
       obs: ['precipitate', 'color'],
+      colorWhere: ['solution'],   // the colour is the I₂ in the solution; CuI is white-cream
       precipColor: '#e2e8f0',
       toColor: '#92400e',
       macroReactantsText: 'Açık mavi bakır çözeltisi ile renksiz iyodür çözeltisi masada bekler.',
@@ -687,16 +688,16 @@
       title: 'Asit - Karbonat Gaz Çıkışı ve Nötrleşme',
       canonical: 'B — Asit–baz tepkimesi',
       typeCategories: ["acidbase"],
-      pedagogicalNote: "Na₂CO₃ fazladadır ({start:Na2CO3} mmol karbonat, {start:HCl} mmol H⁺), HCl sınırlayıcıdır. Karbonat iki basamakta proton alır: önce CO₃²⁻ + H⁺ → HCO₃⁻, asit hâlâ fazlaysa HCO₃⁻ + H⁺ → CO₂ + H₂O. Toz aside dökülürken ilk anlarda asit fazla olduğu için gaz çıkar (toplam ≈ {gas} mmol CO₂); karbonat biriktikçe kalan H⁺ yalnızca HCO₃⁻ oluşturur ve gaz çıkışı durur. Asit karbonatın üzerine dökülürse gaz daha da az olur.",
+      pedagogicalNote: "Na₂CO₃ fazladadır ({start:Na2CO3} mmol karbonat, {start:HCl} mmol H⁺), HCl sınırlayıcıdır. Karbonat iki basamakta proton alır: önce CO₃²⁻ + H⁺ → HCO₃⁻, asit hâlâ fazlaysa HCO₃⁻ + H⁺ → CO₂ + H₂O. Toz asidin içine döküldüğünde her tutam karbonat asit fazlası içine düşer ve iki basamağı da tamamlar: H⁺ iyonlarının neredeyse tamamı CO₂ oluşturur (≈ {gas} mmol). Asit bitince gaz çıkışı durur; artan {free:Na2CO3} mmol Na₂CO₃ çözünür ve çözeltide kalır. Dökme sırası önemlidir: asit karbonatın üzerine dökülürse karbonat fazlada kalır, H⁺ iyonlarının çoğu yalnızca HCO₃⁻ oluşturur ve çok daha az CO₂ çıkar.",
       typeCategory: 'acidbase',
       eq: 'Na₂CO₃(katı) + HCl(suda) → NaHCO₃(suda) + NaCl(suda);  NaHCO₃(suda) + HCl(suda) → NaCl(suda) + H₂O(sıvı) + CO₂(gaz)↑',
       netIonic: 'CO₃²⁻(suda) + H₃O⁺(suda) → HCO₃⁻(suda) + H₂O(sıvı);  HCO₃⁻(suda) + H₃O⁺(suda) → CO₂(gaz)↑ + 2H₂O(sıvı)',
       spectators: 'Na⁺(suda) ve Cl⁻(suda)',
-      products: 'NaCl(suda) + NaHCO₃(suda) + az CO₂(gaz); artan Na₂CO₃(suda)',
-      mainProductSymbol: 'NaHCO₃ + NaCl + CO₂',
+      products: 'NaCl(suda) + CO₂(gaz) + H₂O(sıvı); artan Na₂CO₃(suda)',
+      mainProductSymbol: 'NaCl + CO₂ + H₂O',
       obs: ['gas'],
       macroReactantsText: 'Renksiz berrak hidroklorik asit ile beyaz kristal toz formundaki sodyum karbonat hazır bekler.',
-      macroProductsText: 'Toz asitle temas ettiği anda kabarcıklar çıkar. Kısa sürede gaz çıkışı azalıp durur, çünkü fazla karbonat kalan asidi HCO₃⁻ olarak bağlar. Toz tamamen çözünür.',
+      macroProductsText: 'Toz asitle temas ettiği anda canlı kabarcıklar çıkar ve toz döküldükçe sürer. Asit tükenince gaz çıkışı durur; fazla karbonat çözünür ve toz tamamen kaybolur.',
     },
 
     // 28. CaCl2 + NaOH
@@ -898,7 +899,7 @@
         spectators: 'NO₃⁻(suda)',
         products: '[Cu(NH₃)₄]²⁺(suda, koyu mavi); artan NH₃(suda)',
         mainProductSymbol: '[Cu(NH₃)₄]²⁺',
-        obs: ['precipitate', 'color'], precipColor: '#8fcdea', toColor: '#0a1d63',
+        obs: ['precipitate', 'color'], colorWhere: ['solution', 'precipitate'], precipColor: '#8fcdea', toColor: '#0a1d63',
         macroProductsText: 'İlk amonyak damlalarıyla açık mavi Cu(OH)₂ çökeltisi görülür. Amonyak eklenmeye devam ettikçe çökelti çözünür ve çözelti koyu mavi renge döner.',
         scenarioExtra: 'Fazla NH₃ sanal koşulu: NH₃ 50 mL × 0,50 M, Cu(NO₃)₂ 50 mL × 0,10 M.',
         // Cu(NO₃)₂ poured into the excess NH₃: every drop meets NH₃ in excess, no Cu(OH)₂ forms.
@@ -1036,9 +1037,16 @@
   // The chlorine pair is for virtual observation only; any lead salt needs the toxicity and waste warning.
   var SAFETY_NOTICES = {
     chlorine: { kind: 'chlorine', title: 'Yalnızca sanal gözlem: klor gazı',
-      text: 'Bu karışım zehirli klor gazı (Cl₂) oluşturur. Gerçek laboratuvarda öğrenci deneyi olarak yapılmaz, evde asla denenmez; burada yalnızca sanal olarak gözlenir.' },
+      text: 'Bu karışım zehirli klor gazı (Cl₂) oluşturur. Gerçek laboratuvarda öğrenci deneyi olarak yapılmaz, evde asla denenmez; burada yalnızca sanal olarak gözlenir.',
+      // Selection card (app.js): short lead and one line per rule, each with an icon.
+      eyebrow: 'Yalnızca sanal deney', heading: 'Klor gazı oluşabilir',
+      lead: 'Bu karışım zehirli klor gazı (Cl₂) oluşturabilir. Yalnızca burada, sanal olarak gözlenir.',
+      rules: [['screen', 'Yalnızca sanal laboratuvarda gözlenir'], ['gas', 'Öğrenci deneyi değil; gaz solunmaz'], ['home', 'Evde asla denenmez']] },
     lead: { kind: 'lead', title: 'Kurşun bileşiği: toksik',
-      text: 'Kurşun bileşikleri zehirlidir. Gerçek laboratuvarda yalnızca öğretmen gözetiminde, eldivenle çalışılır; atıklar lavaboya dökülmez, tehlikeli atık kabında toplanır. Evde denenmez.' }
+      text: 'Kurşun bileşikleri zehirlidir. Gerçek laboratuvarda yalnızca öğretmen gözetiminde, eldivenle çalışılır; atıklar lavaboya dökülmez, tehlikeli atık kabında toplanır. Evde denenmez.',
+      eyebrow: 'Bu deneye özel güvenlik', heading: 'Kurşun bileşiği: toksik',
+      lead: 'Kurşun bileşikleri zehirlidir. Burada sanal olarak güvenle çalışıyorsun; gerçek laboratuvarda:',
+      rules: [['teacher', 'Yalnızca öğretmen gözetiminde çalışılır'], ['glove', 'Eldivenle çalışılır; maddeye dokunulmaz'], ['bin', 'Atık lavaboya değil, tehlikeli atık kabına'], ['home', 'Evde asla denenmez']] }
   };
   function safetyNotice(r1Id, r2Id) {
     if (!r1Id || !r2Id) return null;
@@ -1048,6 +1056,16 @@
     return null;
   }
 
+  // Where a colour change is seen: 'solution' (the liquid itself) and/or 'precipitate' (a coloured solid).
+  // A card may list it (colorWhere); otherwise a coloured reaction with a precipitate shows it in the solid,
+  // one without a precipitate in the solution. 'precipitate' only counts while the card has a precipitate.
+  function colorWhere(rx) {
+    var obs = (rx && rx.obs) || [];
+    if (obs.indexOf('color') < 0) return [];
+    var ppt = obs.indexOf('precipitate') > -1;
+    var list = (Array.isArray(rx.colorWhere) ? rx.colorWhere : [ppt ? 'precipitate' : 'solution']).filter(function(w) { return w === 'solution' || (w === 'precipitate' && ppt); });
+    return list.length ? list : ['solution'];
+  }
   // `condition` (optional) picks a virtual condition; otherwise the pair's chosen one applies.
   function getReaction(r1Id, r2Id, condition) {
     if (!r1Id || !r2Id) return null;
@@ -1205,6 +1223,7 @@
     REACTION_PAIRS: REACTION_PAIRS,
     getReagent: getReagent,
     getReaction: getReaction,
+    colorWhere: colorWhere,
     safetyNotice: safetyNotice,
     temperature: TEMPERATURE,
     setTemperatureModel: setTemperatureModel,

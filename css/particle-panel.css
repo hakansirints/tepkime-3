@@ -1,40 +1,231 @@
-/* Tanecik görünümü kartı: segmentli seçici, iki satırlık evre, katlanır model notu. */
-#app .beaker-particle-panel{gap:14px!important;padding:16px!important}
-#app .beaker-particle-panel .pp-head{margin:0}
-#app .beaker-particle-panel .pp-head summary{display:flex;align-items:center;justify-content:space-between;list-style:none;cursor:pointer;user-select:none}
-#app .beaker-particle-panel .pp-head summary::-webkit-details-marker{display:none}
-#app .beaker-particle-panel .pp-kicker{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8}
-#app .beaker-particle-panel .pp-info{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1.5px solid #cbd5e1;color:#94a3b8;font:italic 700 10px/1 Georgia,serif;transition:border-color .15s,color .15s}
-#app .beaker-particle-panel .pp-head summary:hover .pp-info,#app .beaker-particle-panel .pp-head[open] .pp-info{border-color:#0284c7;color:#0284c7}
-#app .beaker-particle-panel .pp-head summary:focus-visible{outline:2px solid #0284c7;outline-offset:3px;border-radius:6px}
-#app .beaker-particle-panel .pp-note{margin:10px 0 0;padding:10px 11px;border-radius:10px;background:#f1f5f9;font-size:11px;line-height:1.55;color:#64748b}
-#app .beaker-particle-panel .pp-seg{display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;border-radius:11px;background:#f1f5f9}
-#app .beaker-particle-panel .pp-seg button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 6px;border:0;border-radius:9px;background:transparent;color:#64748b;font-family:inherit;font-size:12px;font-weight:600;line-height:1;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
-#app .beaker-particle-panel .pp-seg button:hover:not(.is-on){color:#0f172a}
-#app .beaker-particle-panel .pp-seg button.is-on{background:#fff;color:#0f172a;box-shadow:0 1px 2px rgba(15,23,42,.08),0 0 0 1px rgba(15,23,42,.05)}
-#app .beaker-particle-panel .pp-seg button.is-on svg{color:#0284c7}
-#app .beaker-particle-panel .pp-seg button:focus-visible{outline:2px solid #0284c7;outline-offset:1px}
-#app .beaker-particle-panel .pp-seg svg{width:15px;height:15px;flex-shrink:0}
-#app .beaker-particle-panel .pp-phase{display:flex;flex-direction:column;gap:3px;min-height:0;margin:0;color:#0f172a;font-size:12px;font-weight:500}
-#app .beaker-particle-panel .pp-phase strong{font-size:15px;font-weight:700;line-height:1.3;color:#0f172a}
-#app .beaker-particle-panel .pp-phase span{font-size:12px;line-height:1.45;color:#64748b}
-#app .beaker-particle-panel .pp-timeline{display:flex;flex-direction:column;gap:2px}
-#app .beaker-particle-panel .pp-timeline[hidden]{display:none}
-#app .beaker-particle-panel .pp-timeline input{width:100%;height:22px;margin:0;accent-color:#0284c7}
-#app .beaker-particle-panel .pp-ticks{display:flex;justify-content:space-between;font-size:10.5px;color:#94a3b8}
-#app .beaker-particle-panel>.pp-return{position:static;display:flex;align-items:center;gap:6px;width:100%;margin:0;padding:12px 2px 0;border:0;border-top:1px solid #e2e8f0;border-radius:0;background:transparent;color:#64748b;font-family:inherit;font-size:12px;font-weight:600;line-height:1.2;text-align:left;cursor:pointer;box-shadow:none;transition:color .15s}
-#app .beaker-particle-panel>.pp-return:hover{color:#0284c7}
-#app .beaker-particle-panel>.pp-return span{transition:transform .15s}
-#app .beaker-particle-panel>.pp-return:hover span{transform:translateX(-2px)}
-#app .beaker-particle-panel>.pp-return:focus-visible{outline:2px solid #0284c7;outline-offset:2px;border-radius:4px}
-@media(max-height:650px){#app .beaker-particle-panel{gap:9px!important;padding:11px!important}#app .beaker-particle-panel .pp-phase strong{font-size:13px}#app .beaker-particle-panel .pp-seg button{min-height:30px;font-size:11px}#app .beaker-particle-panel>.pp-return{padding-top:9px}}
-[data-theme="dark"] #app .beaker-particle-panel .pp-kicker,[data-theme="dark"] #app .beaker-particle-panel .pp-ticks{color:#64748b}
-[data-theme="dark"] #app .beaker-particle-panel .pp-info{border-color:#475569;color:#94a3b8}
-[data-theme="dark"] #app .beaker-particle-panel .pp-note,[data-theme="dark"] #app .beaker-particle-panel .pp-seg{background:#1e293b;color:#94a3b8}
-[data-theme="dark"] #app .beaker-particle-panel .pp-seg button{color:#94a3b8}
-[data-theme="dark"] #app .beaker-particle-panel .pp-seg button.is-on{background:#334155;color:#f1f5f9;box-shadow:none}
-[data-theme="dark"] #app .beaker-particle-panel .pp-seg button.is-on svg{color:#38bdf8}
-[data-theme="dark"] #app .beaker-particle-panel .pp-phase strong{color:#f1f5f9}
-[data-theme="dark"] #app .beaker-particle-panel .pp-phase span,[data-theme="dark"] #app .beaker-particle-panel>.pp-return{color:#94a3b8}
-[data-theme="dark"] #app .beaker-particle-panel>.pp-return{border-top-color:#334155}
-[data-theme="dark"] #app .beaker-particle-panel>.pp-return:hover{color:#38bdf8}
+/* Tanecik kartı: laboratuvar makroskobik kalır; tanecikler sağdaki kartta 2D çizilir.
+   Masaüstünde ~400px tam boy kart, yatay telefonda ekranın yaklaşık yarısı. */
+body[data-particle-inspection="true"] #app{--right-panel:clamp(300px,36vw,400px)!important}
+.lab-3d-active #app .beaker-particle-panel.pc-card,
+body.lab-3d-active #app[data-screen="lab"] #benchDock.beaker-particle-panel.pc-card{
+ position:fixed!important;right:var(--experiment-edge,14px)!important;left:auto!important;top:var(--lab-card-top,var(--lab-top,86px))!important;bottom:max(12px,env(safe-area-inset-bottom))!important;
+ width:var(--right-panel)!important;max-width:calc(100vw - 24px);height:auto!important;max-height:none!important;box-sizing:border-box;
+ display:flex!important;flex-direction:column;gap:9px!important;padding:13px 14px!important;overflow:hidden!important;border-radius:18px!important;color:var(--pc-ink)}
+#app .pc-card{--pc-ink:#0f172a;--pc-mute:#64748b;--pc-soft:#f1f5f9;--pc-line:#e2e8f0;--pc-liquid:rgba(186,230,253,.30);--pc-pill:rgba(255,255,255,.95);--pc-accent:#0284c7}
+#app .pc-card>*{flex-shrink:0}
+#app .pc-card .pc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative}
+#app .pc-card .pp-head{margin:0;min-width:0}
+#app .pc-card .pp-head summary{display:flex;align-items:center;gap:7px;list-style:none;cursor:pointer;user-select:none}
+#app .pc-card .pp-head summary::-webkit-details-marker{display:none}
+#app .pc-card .pp-kicker{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8;white-space:nowrap}
+#app .pc-card .pp-info{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;border:1.5px solid #cbd5e1;color:#94a3b8;font:italic 700 10px/1 Georgia,serif;flex:none}
+#app .pc-card .pp-head summary:hover .pp-info,#app .pc-card .pp-head[open] .pp-info{border-color:var(--pc-accent);color:var(--pc-accent)}
+#app .pc-card .pp-head summary:focus-visible{outline:2px solid var(--pc-accent);outline-offset:3px;border-radius:6px}
+/* The note opens over the card instead of pushing the canvas down. */
+#app .pc-card .pp-note{position:absolute;z-index:3;left:0;right:0;top:calc(100% + 6px);margin:0;padding:10px 11px;border-radius:10px;background:var(--pc-soft);box-shadow:0 10px 24px rgba(15,23,42,.14);font-size:11px;line-height:1.55;color:var(--pc-mute)}
+#app .pc-card :is(.pc-water,.pc-tabs,.pp-seg){display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--pc-soft)}
+#app .pc-card :is(.pc-water,.pc-tabs,.pp-seg) button{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;min-height:28px;padding:0 10px;border:0;border-radius:999px;background:transparent;color:var(--pc-mute);font:600 11.5px/1 inherit;font-family:inherit;white-space:nowrap;cursor:pointer;transition:background .15s,color .15s,box-shadow .15s}
+#app .pc-card :is(.pc-water,.pc-tabs,.pp-seg) button.is-on{background:#fff;color:var(--pc-ink);box-shadow:0 1px 3px rgba(15,23,42,.14)}
+#app .pc-card :is(.pc-water,.pc-tabs,.pp-seg) button:focus-visible{outline:2px solid var(--pc-accent);outline-offset:1px}
+#app .pc-card .pc-water button{min-height:26px;padding:0 9px;font-size:11px}
+#app .pc-card .pp-seg button{min-height:32px;font-size:12px}
+#app .pc-card .pc-tabs{display:none}
+/* Caption: what is happening now, in two short lines. */
+#app .pc-card .pc-caption{display:flex;flex-direction:column;gap:2px;min-height:44px;margin:0;padding:8px 11px;border-radius:12px;background:var(--pc-soft);transition:background .3s}
+#app .pc-card .pc-caption strong{font-size:13.5px;font-weight:700;line-height:1.3;color:var(--pc-ink)}
+#app .pc-card .pc-caption span{font-size:12px;line-height:1.4;color:var(--pc-mute)}
+#app .pc-card .pc-caption[data-tone="live"]{background:#e0f2fe}#app .pc-card .pc-caption[data-tone="live"] strong{color:#075985}
+#app .pc-card .pc-caption[data-tone="done"]{background:#dcfce7}#app .pc-card .pc-caption[data-tone="done"] strong{color:#166534}
+/* Stage: one pane per beaker (before) or one mixture pane. */
+#app .pc-card .pc-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:9px}
+#app .pc-card .pc-pane{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:6px}
+#app .pc-card .pc-pane-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:12px;color:var(--pc-ink)}
+#app .pc-card .pc-pane-head span{font-size:11px;color:var(--pc-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app .pc-card .pc-win{position:relative;flex:1 1 auto;min-height:64px;border-radius:13px;background:linear-gradient(#f8fbfe,#eef4fa);box-shadow:inset 0 0 0 1px #dbe4ee;overflow:hidden}
+#app .pc-card .pc-win canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+/* Zoom: wheel / pinch / double-click on the canvas, drag to pan, buttons in the corner. */
+#app .pc-card .pc-win{touch-action:none;cursor:zoom-in}
+#app .pc-card .pc-pane.is-zoomed .pc-win{cursor:grab}
+#app .pc-card .pc-pane.is-zoomed .pc-win:active{cursor:grabbing}
+#app .pc-card .pc-zoom{position:absolute;right:6px;bottom:6px;z-index:1;display:flex;align-items:center;gap:1px;padding:2px;border-radius:999px;background:var(--pc-pill);box-shadow:0 1px 4px rgba(15,23,42,.16);cursor:default}
+#app .pc-card .pc-zoom button{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--pc-ink);font-family:inherit;font-size:15px;font-weight:600;line-height:1;cursor:pointer}
+#app .pc-card .pc-zoom button[hidden]{display:none}
+#app .pc-card .pc-zoom button:hover:not(:disabled){background:var(--pc-soft)}
+#app .pc-card .pc-zoom button:disabled{opacity:.35;cursor:default}
+#app .pc-card .pc-zoom button:focus-visible{outline:2px solid var(--pc-accent);outline-offset:1px}
+#app .pc-card .pc-zoom output{min-width:30px;text-align:center;font-size:10.5px;font-weight:700;color:var(--pc-mute);font-variant-numeric:tabular-nums}
+@media (max-width:1024px) and (max-height:650px) and (orientation:landscape){
+ #app .pc-card .pc-zoom{right:4px;bottom:4px}
+ #app .pc-card .pc-zoom button{width:22px;height:22px;font-size:13px}
+ #app .pc-card .pc-zoom output{min-width:24px;font-size:9.5px}
+}
+#app .pc-card .pc-chips{display:flex;flex-wrap:wrap;gap:4px}
+#app .pc-card .pc-chip{display:inline-flex;align-items:center;gap:4px;min-height:24px;padding:2px 7px 2px 5px;border:1px solid var(--pc-line);border-radius:999px;background:#fff;color:#1e293b;font:600 11px/1.1 inherit;font-family:inherit;cursor:pointer;transition:opacity .2s,outline-color .2s}
+#app .pc-card .pc-chip i{width:10px;height:10px;border-radius:50%;flex:none;background:var(--sw);box-shadow:inset 0 0 0 1px rgba(15,23,42,.18)}
+#app .pc-card .pc-chip small{font-size:10px;font-weight:600;color:var(--pc-mute);font-variant-numeric:tabular-nums}
+#app .pc-card .pc-chip em{font-style:normal;font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:5px;background:var(--pc-soft);color:var(--pc-mute)}
+#app .pc-card .pc-chip.is-solid i,#app .pc-card .pc-chip.is-transient i{border-radius:3px}
+#app .pc-card .pc-chip.is-solid{background:#fefce8;border-color:#fde047}#app .pc-card .pc-chip.is-solid em{background:#fef08a;color:#854d0e}
+#app .pc-card .pc-chip.is-transient{border-style:dashed}#app .pc-card .pc-chip.is-transient em{background:#e0f2fe;color:#075985}
+#app .pc-card .pc-chip.is-gas i{background:transparent;border:2px solid #94a3b8;box-shadow:none}#app .pc-card .pc-chip.is-gas em{background:#e2e8f0;color:#334155}
+#app .pc-card .pc-chip.is-new em{background:#dcfce7;color:#166534}
+#app .pc-card .pc-chip.is-spectator em{background:#f1f5f9;color:#64748b}
+#app .pc-card .pc-chip.is-catalyst em{background:#ede9fe;color:#5b21b6}
+#app .pc-card .pc-chip.is-gone{opacity:.5}#app .pc-card .pc-chip.is-gone span{text-decoration:line-through}
+#app .pc-card .pc-chip.is-hidden{opacity:.45}
+#app .pc-card .pc-chip.is-dim{opacity:.42}
+#app .pc-card .pc-chip.is-on{outline:2px solid var(--pc-accent);outline-offset:1px;opacity:1}
+#app .pc-card .pc-chip:focus-visible{outline:2px solid var(--pc-accent);outline-offset:2px}
+#app .pc-card .pc-chip.is-new{animation:pc-pop .45s ease-out}
+@keyframes pc-pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08)}100%{transform:none}}
+/* Summary after the reaction. */
+#app .pc-card .pc-summary{flex:0 1 auto;max-height:46%;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:5px;scrollbar-width:thin}
+#app .pc-card .pc-summary[hidden]{display:none}
+#app .pc-card .pc-row{display:flex;gap:9px;align-items:flex-start;padding:6px 9px;border-radius:10px;background:#f8fafc;font-size:12px}
+#app .pc-card .pc-row>b{flex:0 0 66px;font-size:11px;color:#475569;padding-top:2px}
+#app .pc-card .pc-row>div{min-width:0;display:flex;flex-wrap:wrap;gap:3px 6px;align-items:baseline}
+#app .pc-card .pc-row p{flex:1 1 100%;margin:0;font-size:11px;line-height:1.4;color:var(--pc-mute)}
+#app .pc-card .pc-row.is-solid{background:color-mix(in srgb,var(--sw,#fde047) 28%,#fff)}
+#app .pc-card .pc-row.is-gas{background:#f1f5f9}
+#app .pc-card .pc-row.is-color{background:#eff6ff}
+#app .pc-card .pc-row.is-eq{background:#f5f3ff}
+#app .pc-card .pc-tag{font-weight:700;color:var(--pc-ink)}#app .pc-card .pc-tag small{font-weight:600;color:var(--pc-mute)}
+#app .pc-card .pc-eq{padding:6px 9px;border-radius:10px;border:1px dashed #cbd5e1;text-align:center}
+#app .pc-card .pc-eq p{margin:0;font-size:12.5px;font-weight:650;line-height:1.35;color:var(--pc-ink);overflow-wrap:anywhere}
+#app .pc-card .pc-eq small{display:block;font-size:10px;line-height:1.35;color:var(--pc-mute)}
+#app .pc-card .pc-eq small:first-child{margin-bottom:2px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+#app .pc-card .pc-replay{align-self:flex-start;border:0;border-radius:999px;padding:6px 12px;background:var(--pc-ink);color:#fff;font:600 11.5px/1 inherit;font-family:inherit;cursor:pointer}
+#app .pc-card .pc-replay:focus-visible{outline:2px solid var(--pc-accent);outline-offset:2px}
+#app .pc-card .pp-timeline{display:flex;flex-direction:column;gap:1px}
+#app .pc-card .pp-timeline[hidden]{display:none}
+#app .pc-card .pp-timeline input{width:100%;height:20px;margin:0;accent-color:var(--pc-accent)}
+#app .pc-card .pp-ticks{display:flex;justify-content:space-between;font-size:10px;color:#94a3b8}
+#app .pc-card>.pp-return{position:static;display:flex;align-items:center;gap:6px;width:100%;margin:0;padding:9px 2px 0;border:0;border-top:1px solid var(--pc-line);border-radius:0;background:transparent;color:var(--pc-mute);font-family:inherit;font-size:12px;font-weight:600;line-height:1.2;text-align:left;cursor:pointer;box-shadow:none}
+#app .pc-card>.pp-return:hover{color:var(--pc-accent)}
+#app .pc-card>.pp-return:focus-visible{outline:2px solid var(--pc-accent);outline-offset:2px;border-radius:4px}
+/* Shorter desktop windows: tighter rhythm, same layout. */
+@media (max-height:720px){
+ #app .pc-card{gap:7px!important;padding:11px 12px!important}
+ #app .pc-card .pc-caption{min-height:0;padding:6px 10px}#app .pc-card .pc-caption strong{font-size:12.5px}#app .pc-card .pc-caption span{font-size:11px}
+ #app .pc-card .pc-stage{gap:7px}#app .pc-card .pc-pane{gap:4px}
+ #app .pc-card .pp-ticks{display:none}
+}
+/* Landscape phones and small tablets: about half the screen, beakers as tabs. */
+@media (max-width:1024px) and (max-height:650px) and (orientation:landscape){
+ body[data-particle-inspection="true"] #app{--right-panel:min(48vw,400px)!important}
+ .lab-3d-active #app .beaker-particle-panel.pc-card,
+ body.lab-3d-active #app[data-screen="lab"] #benchDock.beaker-particle-panel.pc-card{right:max(6px,env(safe-area-inset-right))!important;top:var(--lab-card-top,max(6px,env(safe-area-inset-top)))!important;bottom:max(6px,env(safe-area-inset-bottom))!important;gap:5px!important;padding:8px 9px!important;border-radius:15px!important}
+ #app .pc-card .pp-kicker{font-size:9.5px}
+ #app .pc-card .pc-water button{min-height:22px;padding:0 7px;font-size:10px}
+ #app .pc-card .pc-caption{min-height:0;padding:4px 8px;border-radius:9px}
+ #app .pc-card .pc-caption strong{font-size:11.5px;line-height:1.25}
+ #app .pc-card .pc-caption span{font-size:10.5px;line-height:1.3}
+ #app .pc-card[data-step="before"] .pc-tabs:not([hidden]){display:flex}
+ #app .pc-card .pc-tabs button{min-height:22px;font-size:10.5px}
+ #app .pc-card .pc-pane:not(.is-on){display:none}
+ #app .pc-card .pc-pane-head{display:none}
+ #app .pc-card .pc-win{min-height:70px;border-radius:10px}
+ #app .pc-card .pc-chips{gap:3px}
+ #app .pc-card .pc-chip{min-height:20px;padding:1px 5px 1px 4px;gap:3px;font-size:10px}
+ #app .pc-card .pc-chip i{width:8px;height:8px}
+ #app .pc-card .pc-chip small{font-size:9px}
+ #app .pc-card .pc-chip em{font-size:8.5px;padding:0 4px}
+ #app .pc-card .pc-summary{max-height:44%;gap:3px}
+ #app .pc-card .pc-row{padding:3px 7px;gap:6px;font-size:10.5px}
+ #app .pc-card .pc-row>b{flex-basis:52px;font-size:10px;padding-top:1px}
+ #app .pc-card .pc-row p{font-size:9.5px;line-height:1.3}
+ #app .pc-card .pc-eq{padding:3px 6px}#app .pc-card .pc-eq p{font-size:10.5px}#app .pc-card .pc-eq small{font-size:9px}
+ #app .pc-card .pc-replay{padding:4px 9px;font-size:10px}
+ #app .pc-card .pp-timeline input{height:16px}
+ #app .pc-card .pp-ticks{display:none}
+ #app .pc-card .pp-seg{padding:2px}#app .pc-card .pp-seg button{min-height:24px;font-size:10.5px}
+ #app .pc-card>.pp-return{padding-top:5px;font-size:10.5px}
+}
+/* Camera tools move out from under the card. */
+body[data-particle-inspection="true"] #labCameraTools{right:calc(clamp(300px,36vw,400px) + 26px)!important}
+/* After the reaction the canvas keeps a usable height; the summary scrolls. */
+#app .pc-card[data-step="after"] .pc-stage{flex:1 1 38%;min-height:150px}
+#app .pc-card[data-step="after"] .pc-summary{flex:0 1 auto}
+@media (max-width:1024px) and (max-height:650px) and (orientation:landscape){
+ body[data-particle-inspection="true"] #labCameraTools{right:calc(min(48vw,400px) + 14px)!important}
+ #app .pc-card[data-step="after"] .pc-stage{flex:0 0 34%;min-height:64px}
+ #app .pc-card[data-step="after"] .pc-chips{display:none}
+ #app .pc-card[data-step="after"] .pc-summary{flex:1 1 auto;max-height:none}
+ #app .pc-card .pc-pane{overflow:hidden}
+}
+/* Header tools: lab toggle + water toggle. */
+#app .pc-card .pc-tools{display:flex;align-items:center;gap:6px;min-width:0}
+#app .pc-card .pc-lab{display:inline-flex;align-items:center;gap:5px;min-height:26px;padding:0 10px 0 8px;border:1px solid var(--pc-line);border-radius:999px;background:transparent;color:var(--pc-mute);font-family:inherit;font-size:11px;font-weight:600;line-height:1;white-space:nowrap;cursor:pointer;transition:color .15s,border-color .15s,background .15s}
+#app .pc-card .pc-lab svg{width:14px;height:14px;flex:none}
+#app .pc-card .pc-lab:hover{color:var(--pc-accent);border-color:var(--pc-accent)}
+#app .pc-card .pc-lab[aria-pressed="true"]{background:var(--pc-soft);color:var(--pc-ink)}
+#app .pc-card .pc-lab:focus-visible{outline:2px solid var(--pc-accent);outline-offset:2px}
+/* With the lab shown the card is narrow: the lab button keeps only its icon. */
+body[data-particle-lab="shown"] #app .pc-card .pc-lab{padding:0 7px}
+body[data-particle-lab="shown"] #app .pc-card .pc-lab span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Hidden lab: the card fills the screen, the 3D scene is not drawn ---------- */
+body[data-particle-lab="hidden"] #labWorld,
+body[data-particle-lab="hidden"] #labCameraTools,
+body[data-particle-lab="hidden"] #beakerParticlePairBadge,
+body[data-particle-lab="hidden"] .lab-time-scale{visibility:hidden!important}
+/* The lab body colour is the room wall; without the lab, the themed page background shows. */
+body[data-particle-lab="hidden"].lab-3d-active{background:transparent!important}
+body[data-particle-lab="hidden"] #app{--right-panel:min(1180px,calc(100vw - 28px))!important}
+body[data-particle-lab="hidden"].lab-3d-active #app[data-screen="lab"] #benchDock.beaker-particle-panel.pc-card{
+ left:0!important;right:0!important;margin-inline:auto!important;width:var(--right-panel)!important;max-width:none;
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto auto;
+ grid-template-areas:"head head" "cap cap" "stage stage" "time time" "seg seg" "ret ret";column-gap:16px;padding:14px 18px!important}
+body[data-particle-lab="hidden"] #app .pc-card .pc-head{grid-area:head}
+body[data-particle-lab="hidden"] #app .pc-card .pc-caption{grid-area:cap}
+body[data-particle-lab="hidden"] #app .pc-card .pc-tabs{display:none!important}
+body[data-particle-lab="hidden"] #app .pc-card .pc-stage{grid-area:stage;flex-direction:row;gap:14px;min-height:0}
+body[data-particle-lab="hidden"] #app .pc-card .pc-summary{grid-area:sum;max-height:none}
+body[data-particle-lab="hidden"] #app .pc-card .pp-timeline{grid-area:time}
+body[data-particle-lab="hidden"] #app .pc-card .pp-seg{grid-area:seg;justify-self:center;width:min(100%,420px)}
+body[data-particle-lab="hidden"] #app .pc-card>.pp-return{grid-area:ret}
+/* Both beakers side by side; the mixture keeps a beaker-like proportion. */
+body[data-particle-lab="hidden"] #app .pc-card .pc-pane{display:flex!important;flex:1 1 0;min-width:0}
+body[data-particle-lab="hidden"] #app .pc-card:not([data-step="before"]) .pc-pane{flex:0 1 auto;width:min(100%,820px);margin-inline:auto}
+body[data-particle-lab="hidden"] #app .pc-card .pc-pane-head{display:flex}
+/* After: canvas left, summary right. */
+body[data-particle-lab="hidden"].lab-3d-active #app[data-screen="lab"] #benchDock.beaker-particle-panel.pc-card[data-step="after"]{grid-template-areas:"head head" "cap cap" "stage sum" "time time" "seg seg" "ret ret"}
+body[data-particle-lab="hidden"] #app .pc-card[data-step="after"] .pc-stage{min-height:0}
+body[data-particle-lab="hidden"] #app .pc-card[data-step="after"] .pc-pane{width:100%}
+body[data-particle-lab="hidden"] #app .pc-card[data-step="after"] .pc-chips{display:flex}
+body[data-particle-lab="hidden"] #app .pc-card .pc-win{min-height:0}
+@media (min-width:1025px){
+ body[data-particle-lab="hidden"] #app .pc-card .pc-caption{flex-direction:row;align-items:baseline;gap:10px;min-height:0}
+}
+@media (max-width:1024px) and (max-height:650px) and (orientation:landscape){
+ body[data-particle-lab="hidden"] #app{--right-panel:calc(100vw - 12px - env(safe-area-inset-left) - env(safe-area-inset-right))!important}
+ body[data-particle-lab="hidden"].lab-3d-active #app[data-screen="lab"] #benchDock.beaker-particle-panel.pc-card{column-gap:10px;padding:8px 10px!important}
+ body[data-particle-lab="hidden"] #app .pc-card .pc-stage{gap:8px}
+ body[data-particle-lab="hidden"] #app .pc-card .pc-pane{gap:3px}
+ body[data-particle-lab="hidden"] #app .pc-card .pc-pane-head{font-size:10.5px}
+ body[data-particle-lab="hidden"] #app .pc-card .pc-pane-head span{font-size:9.5px}
+ body[data-particle-lab="hidden"] #app .pc-card .pc-caption{flex-direction:row;align-items:baseline;gap:8px}
+ body[data-particle-lab="hidden"] #app .pc-card[data-step="after"] .pc-stage{flex:auto}
+ body[data-particle-lab="hidden"] #app .pc-card[data-step="after"] .pc-chips{display:none}
+ body[data-particle-lab="hidden"] #app .pc-card[data-step="after"] .pc-summary{max-height:none}
+ body[data-particle-lab="hidden"] #app .pc-card .pp-seg{width:min(100%,340px)}
+}
+@media (prefers-reduced-motion:reduce){#app .pc-card .pc-chip.is-new{animation:none}#app .pc-card .pc-caption{transition:none}}
+/* Dark theme */
+[data-theme="dark"] #app .pc-card{--pc-ink:#f1f5f9;--pc-mute:#a3afbf;--pc-soft:#1e293b;--pc-line:#334155;--pc-liquid:rgba(56,189,248,.10);--pc-pill:rgba(15,23,42,.94);--pc-accent:#38bdf8}
+[data-theme="dark"] #app .pc-card .pp-info{border-color:#475569}
+[data-theme="dark"] #app .pc-card :is(.pc-pane-head,.pc-pane-head b,.pc-tag,.pc-eq p,.pc-caption strong){color:var(--pc-ink)}
+[data-theme="dark"] #app .pc-card .pc-chip.is-transient em{background:#0c2a3d;color:#7dd3fc}
+[data-theme="dark"] #app .pc-card .pc-chip.is-catalyst em{background:#2e1065;color:#ddd6fe}
+[data-theme="dark"] #app .pc-card .pc-row.is-color{background:#0f1f3a}
+[data-theme="dark"] #app .pc-card .pc-row.is-eq{background:#1e1838}
+[data-theme="dark"] #app .pc-card .pc-row.is-gas{background:#172033}
+[data-theme="dark"] #app .pc-card :is(.pc-water,.pc-tabs,.pp-seg) button.is-on{background:#334155;color:#f1f5f9;box-shadow:none}
+[data-theme="dark"] #app .pc-card .pc-caption[data-tone="live"]{background:#0c2a3d}[data-theme="dark"] #app .pc-card .pc-caption[data-tone="live"] strong{color:#7dd3fc}
+[data-theme="dark"] #app .pc-card .pc-caption[data-tone="done"]{background:#0f2a1c}[data-theme="dark"] #app .pc-card .pc-caption[data-tone="done"] strong{color:#86efac}
+[data-theme="dark"] #app .pc-card .pc-win{background:linear-gradient(#111a2b,#0b1322);box-shadow:inset 0 0 0 1px #2a3547}
+[data-theme="dark"] #app .pc-card .pc-chip{background:#0f172a;border-color:#334155;color:#e2e8f0}
+[data-theme="dark"] #app .pc-card .pc-chip em{background:#1e293b;color:#cbd5e1}
+[data-theme="dark"] #app .pc-card .pc-chip.is-solid{background:#2a2410;border-color:#a16207}[data-theme="dark"] #app .pc-card .pc-chip.is-solid em{background:#713f12;color:#fef08a}
+[data-theme="dark"] #app .pc-card .pc-chip.is-new em{background:#14532d;color:#bbf7d0}
+[data-theme="dark"] #app .pc-card .pc-row{background:#172033}
+[data-theme="dark"] #app .pc-card .pc-row>b{color:#cbd5e1}
+[data-theme="dark"] #app .pc-card .pc-row.is-solid{background:color-mix(in srgb,var(--sw,#fde047) 18%,#172033)}
+[data-theme="dark"] #app .pc-card .pc-eq{border-color:#475569}
+[data-theme="dark"] #app .pc-card .pc-replay{background:#e2e8f0;color:#0f172a}
+@media (forced-colors:active){#app .pc-card .pc-chip,#app .pc-card .pc-win{border:1px solid CanvasText}}

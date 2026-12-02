@@ -143,6 +143,7 @@ async function run() {
       s.currentTemp = s.activeReaction.tempFinal;
       MebiObservation.reset(s);
       MebiPrediction.items.forEach(item => TepkimeArenasi.dispatch('setObservationChoice', item.key + ':' + (item.key === 'tempFall' ? 'no' : 'yes')));
+      TepkimeArenasi.dispatch('setObservationChoice', 'colorWhere:solution');
       MebiObservation.setNote(s, 'Gözlem notum burada.');
       TepkimeArenasi.dispatch('saveObservation');
       TepkimeArenasi.dispatch('setObservationTab', 'compare');

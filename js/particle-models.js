@@ -6,6 +6,8 @@ export const COLORS={H:'#FFFFFF',O:'#FF0D0D',N:'#3050F8',C:'#333333',Na:'#AB5CF2
 const atomicRadii={H:.0090,O:.0165,N:.0170,C:.0175,Cu:.0195,Na:.0240,Cl:.0250,Ca:.0255,Ag:.0288,Pb:.0305,K:.0315,I:.0340};
 export const CHARGES={H3O:1,Na:1,K:1,Cl:-1,I:-1,Ca:2,Ag:1,Pb:2,Cu:2,OH:-1,NO3:-1,HCO3:-1,CO3:-2,NH4:1,HO2:-1,CuCl4:-2,AgNH3:1,CuNH3:2};
 const FORMULAS={AgNH3:'AgN2H6',CuNH3:'CuN4H16O2',CuCl4:'CuCl4',malachite:'Cu2CO5H2',AgMetal:'Ag'};
+// Spoken names for the species tag shown next to a highlighted particle in the 3D beaker.
+export const NAMES={H2O:'su molekülü',H3O:'hidronyum iyonu',H2O2:'hidrojen peroksit molekülü',Na:'sodyum iyonu',K:'potasyum iyonu',Cl:'klorür iyonu',I:'iyodür iyonu',Ca:'kalsiyum iyonu',Ag:'gümüş iyonu',Pb:'kurşun(II) iyonu',Cu:'bakır(II) iyonu',OH:'hidroksit iyonu',NO3:'nitrat iyonu',HCO3:'hidrojen karbonat iyonu',CO3:'karbonat iyonu',NH3:'amonyak molekülü',NH4:'amonyum iyonu',HO2:'hidroperoksit iyonu',CO2:'karbon dioksit molekülü',O2:'oksijen molekülü',Cl2:'klor molekülü',I2:'iyot molekülü',AgMetal:'gümüş metali',AgCl:'gümüş klorür',AgI:'gümüş iyodür',PbI2:'kurşun(II) iyodür',PbCl2:'kurşun(II) klorür',CaCO3:'kalsiyum karbonat',NaHCO3:'sodyum hidrojen karbonat',Na2CO3:'sodyum karbonat',PbCO3:'kurşun(II) karbonat','Pb(OH)2':'kurşun(II) hidroksit','Ca(OH)2':'kalsiyum hidroksit','Cu(OH)2':'bakır(II) hidroksit',Ag2O:'gümüş oksit',Ag2CO3:'gümüş karbonat',CuI:'bakır(I) iyodür',malachite:'bazik bakır karbonat',CuCl4:'tetraklorokuprat(II) iyonu',AgNH3:'diamingümüş(I) iyonu',CuNH3:'tetraaminbakır(II) iyonu'};
 export const LABELS={H2O:'H₂O',H3O:'H₃O⁺',H2O2:'H₂O₂',Na:'Na⁺',K:'K⁺',Cl:'Cl⁻',I:'I⁻',Ca:'Ca²⁺',Ag:'Ag⁺',Pb:'Pb²⁺',Cu:'Cu²⁺',OH:'OH⁻',NO3:'NO₃⁻',HCO3:'HCO₃⁻',CO3:'CO₃²⁻',NH3:'NH₃',NH4:'NH₄⁺',HO2:'HO₂⁻',CO2:'CO₂',O2:'O₂',Cl2:'Cl₂',I2:'I₂',AgMetal:'Ag',AgCl:'AgCl',AgI:'AgI',PbI2:'PbI₂',PbCl2:'PbCl₂',CaCO3:'CaCO₃',NaHCO3:'NaHCO₃',Na2CO3:'Na₂CO₃',PbCO3:'PbCO₃','Pb(OH)2':'Pb(OH)₂','Ca(OH)2':'Ca(OH)₂','Cu(OH)2':'Cu(OH)₂',Ag2O:'Ag₂O',Ag2CO3:'Ag₂CO₃',CuI:'CuI',malachite:'Cu₂CO₃(OH)₂',CuCl4:'[CuCl₄]²⁻',AgNH3:'[Ag(NH₃)₂]⁺',CuNH3:'[Cu(NH₃)₄]²⁺'};
 const molecule=(atoms,bonds)=>({atoms:atoms.map(([element,x,y,z=0])=>({element,position:[x,y,z],radius:atomicRadii[element]})),bonds});
 const TRIGON_N=[['O',0,.0210],['O',-.0182,-.0105],['O',.0182,-.0105]];
@@ -140,13 +142,19 @@ function sectionColumns(kind){const ions=IONIC[kind],c=ions.filter(n=>ionCharge(
 // The particle model's own net ionic equation, with the ions that stay in solution.
 export function ionicEquation(model){
  if(!model?.recipe||!model.events.length)return null;
- const phaseOf=kind=>{const item=model.dissolved.find(p=>p.kind===kind);return item?.phase||'aqueous'};
+ const phaseOf=kind=>{const item=model.dissolved.find(p=>p.kind===kind)||model.intermediates?.find(p=>p.kind===kind);return item?.phase||'aqueous'};
  const tag=(kind,phase)=>phase==='solid'?'(katı)':phase==='gas'?'(gaz)':kind==='H2O'?'(sıvı)':'(suda)';
  const term=(kind,n,phase)=>(n>1?n:'')+symbol(kind)+tag(kind,phase);
- const left=Object.entries(model.recipe.consume).map(([kind,n])=>term(kind,n,phaseOf(kind))),right=model.recipe.produce.map(([kind,n,phase])=>term(kind,n,phase));
+ // Reversible steps (complex formation, HO₂⁻) use the equilibrium arrow, as in the reaction card (data.js).
+ const text=(r,reversible=!!r.equilibrium)=>Object.entries(r.consume).map(([kind,n])=>term(kind,n,phaseOf(kind))).join(' + ')+(reversible?' ⇌ ':' → ')+r.produce.map(([kind,n,phase])=>term(kind,n,phase)).join(' + ');
  const stay=unique(model.spectators.filter(p=>CHARGES[p.kind]&&!model.recipe.consume[p.kind]&&p.kind!==model.recipe.catalyst)).map(p=>symbol(p.kind));
  const join=list=>list.length>1?list.slice(0,-1).join(', ')+' ve '+list[list.length-1]:list[0]||'';
- return{equation:left.join(' + ')+' → '+right.join(' + '),remain:stay.length?join(stay)+' çözeltide kalır':'',catalyst:model.recipe.catalyst?symbol(model.recipe.catalyst)+' katalizör olarak korunur':''};
+ // Carbonate: the card keeps one line (the step that dominates for this pouring order) and names the other.
+ const stepNote=model.recipe.transient?'Önce az NH₃ ile ara çökelti oluşur: '+text(model.recipe.transient[0])+'. NH₃ arttıkça çökelti çözünür: '+text(model.recipe.transient[1],true)+'.'
+  :!model.recipe.carbonate?'':model.recipe.step==='toHCO3'
+  ?'Asit fazla olduğu yerde ikinci basamak da yürür: '+text(CARBONATE_STEPS.toCO2)+'. Bu dökme sırasında az CO₂ çıkar.'
+  :'İki basamakta yürür: '+text(CARBONATE_STEPS.toHCO3)+', ardından '+text(CARBONATE_STEPS.toCO2)+'. Asit fazla olduğu için ikisi de tamamlanır.';
+ return{equation:text(model.recipe),remain:stay.length?join(stay)+' çözeltide kalır':'',catalyst:model.recipe.catalyst?symbol(model.recipe.catalyst)+' katalizör olarak korunur':'',stepNote};
 }
 // Complex ions: geometry and the high-school abbreviation shown to the student.
 const COMPLEX_INFO={
@@ -180,8 +188,8 @@ reaction('H2O2','AgNO3',{H2O2:1,Ag:2,H2O:2},[['AgMetal',2,solid],['H3O',2,aq],['
 reaction('KI','Pb(NO3)2',{Pb:1,I:2},[['PbI2',1,solid]]);
 reaction('KI','AgNO3',{Ag:1,I:1},[['AgI',1,solid]]);
 reaction('KI','Cu(NO3)2',{Cu:2,I:4},[['CuI',2,solid],['I2',1,aq]],{condition:'Bakır(II)-iyodür yükseltgenme–indirgenme tepkimesinde Cu²⁺ iyonları Cu⁺ katyonuna indirgenir; çöken beyaz-krem CuI katısında bakırın yükseltgenme basamağı +1\'dir (Cu⁺ : I⁻ = 1:1).'});
-reaction('Pb(NO3)2','HCl',{Pb:1,Cl:2},[['PbCl2',1,solid]],{fraction:.65});
-reaction('Pb(NO3)2','CaCl2',{Pb:1,Cl:2},[['PbCl2',1,solid]],{fraction:.65});
+reaction('Pb(NO3)2','HCl',{Pb:1,Cl:2},[['PbCl2',1,solid]],{fraction:.65,solubility:true});
+reaction('Pb(NO3)2','CaCl2',{Pb:1,Cl:2},[['PbCl2',1,solid]],{fraction:.65,solubility:true});
 reaction('Pb(NO3)2','NaOH',{Pb:1,OH:2},[['Pb(OH)2',1,solid]]);
 reaction('Pb(NO3)2','NH3',{Pb:1,NH3:2,H2O:2},[['Pb(OH)2',1,solid],['NH4',2,aq]]);
 reaction('Pb(NO3)2','Na2CO3',{Pb:1,CO3:1},[['PbCO3',1,solid]]);
@@ -192,8 +200,8 @@ reaction('HCl','NaOH',{H3O:1,OH:1},[['H2O',2,aq]]);
 reaction('HCl','NH3',{H3O:1,NH3:1},[['NH4',1,aq],['H2O',1,aq]]);
 reaction('HCl','AgNO3',{Ag:1,Cl:1},[['AgCl',1,solid]]);
 reaction('HCl','Cu(NO3)2',{Cu:1,Cl:4},[['CuCl4',1,aq]],{fraction:.6,equilibrium:true,condition:'Klorokompleks görünümü yüksek klorür derişimi varsayımına aittir; 0,10 M çözeltiler için nicel denge hesabı değildir.'});
-reaction('HCl','Na2CO3',{CO3:1,H3O:2},[['CO2',1,gas],['H2O',3,aq]]);
-reaction('CaCl2','NaOH',{Ca:1,OH:2},[['Ca(OH)2',1,solid]],{fraction:.8,condition:'Kalsiyum hidroksit çökelti oluşumu yeterli derişim varsayımına dayanır; seyreltik çözeltilerde tam çözünme görülebilir.'});
+reaction('HCl','Na2CO3',{CO3:1,H3O:2},[['CO2',1,gas],['H2O',3,aq]],{carbonate:true});
+reaction('CaCl2','NaOH',{Ca:1,OH:2},[['Ca(OH)2',1,solid]],{fraction:.8,solubility:true,condition:'Kalsiyum hidroksit çökelti oluşumu yeterli derişim varsayımına dayanır; seyreltik çözeltilerde tam çözünme görülebilir.'});
 reaction('CaCl2','AgNO3',{Ag:1,Cl:1},[['AgCl',1,solid]]);
 reaction('CaCl2','Na2CO3',{Ca:1,CO3:1},[['CaCO3',1,solid]]);
 reaction('NaOH','AgNO3',{Ag:2,OH:2},[['Ag2O',1,solid],['H2O',1,aq]]);
@@ -211,6 +219,44 @@ conditional('NH3','AgNO3','excess',{Ag:1,NH3:2},[['AgNH3',1,aq]],{equilibrium:tr
 conditional('HCl','Cu(NO3)2','dilute',null);
 conditional('HCl','Cu(NO3)2','concentrated',{Cu:1,Cl:4},[['CuCl4',1,aq]],{fraction:.6,equilibrium:true,condition:'Derişik HCl (karışımda Cl⁻ ≈ 3 M): Cu²⁺ iyonlarının bir kısmı [CuCl₄]²⁻ klorokompleksine dönüşür; denge tersinirdir.'});
 reaction('Na2CO3','AgNO3',{Ag:2,CO3:1},[['Ag2CO3',1,solid]]);
+// HCl + Na₂CO₃: carbonate takes protons in two steps (CO₃²⁻ → HCO₃⁻ → CO₂). How far it gets depends on
+// the pouring order, so the event mix comes from the lab's stoichiometry (js/stoichiometry.js).
+const CARBONATE_STEPS={
+ toHCO3:{consume:{CO3:1,H3O:1},produce:[['HCO3',1,aq],['H2O',1,aq]]},
+ toCO2:{consume:{HCO3:1,H3O:1},produce:[['CO2',1,gas],['H2O',2,aq]]},
+ net:{consume:{CO3:1,H3O:2},produce:[['CO2',1,gas],['H2O',3,aq]]}
+};
+// Share of the reacted carbonate that leaves as CO₂ when `second` is poured into `first`.
+function carbonateGasShare(first,second){
+ const f=globalThis.MebiStoichiometry?.finalAmounts?.(first,second);
+ if(f&&Number.isFinite(f.hco3)&&f.gas+f.hco3>0)return f.gas/(f.gas+f.hco3);
+ return first==='HCl'?1:.2;   // without the engine (unit tests): powder into acid / acid onto powder
+}
+// Sparingly soluble precipitates (PbCl₂, Ca(OH)₂): share of the stoichiometric maximum that precipitates, from the
+// lab's Ksp calculation (js/stoichiometry.js). consumed/start of the limiting reagent equals ppt / maximum ppt.
+function solubilityShare(first,second,condition,fallback){
+ const f=globalThis.MebiStoichiometry?.finalAmounts?.(first,second,condition);
+ if(!f||!f.start||!f.consumed||!(f.ppt>0))return fallback;   // without the engine (unit tests): the fixed teaching share
+ const share=Math.max(...Object.keys(f.start).map(id=>f.start[id]>0?(f.consumed[id]||0)/f.start[id]:0));
+ return Number.isFinite(share)&&share>0?Math.min(1,share):fallback;
+}
+function carbonatePlan(first,second,available){
+ const share=carbonateGasShare(first,second),h=available.H3O?.length||0,c=available.CO3?.length||0;
+ const gasN=Math.max(0,Math.min(Math.round(Math.min(c,h/(1+share))*share),Math.floor(h/2),c));
+ const hco3N=Math.max(0,Math.min(c-gasN,h-2*gasN));
+ const mainStep=hco3N>gasN?'toHCO3':'net',other=mainStep==='net'?'toHCO3':'net';
+ const recipe={...CARBONATE_STEPS[mainStep],carbonate:true,step:mainStep,
+  accepted:Object.values(CARBONATE_STEPS),
+  condition:mainStep==='net'?'Toz asidin içine döküldüğü için ilk anlarda asit fazladır: karbonat iki basamakta proton alır ve büyük ölçüde CO₂ olarak çıkar.':'Asit karbonatın üzerine döküldüğü için karbonat fazladır: H₃O⁺ çoğunlukla CO₃²⁻ ile HCO₃⁻ oluşturur; yalnızca asidin değdiği yerde az CO₂ çıkar.'};
+ // CO₂ forms first (local acid excess at the start of pouring), then HCO₃⁻ as carbonate builds up.
+ return{recipe,plan:[[CARBONATE_STEPS.net,gasN],[CARBONATE_STEPS.toHCO3,hco3N]].filter(([,n])=>n>0)};
+}
+// Excess NH₃ poured into a metal solution: the first drops meet the metal in excess, so the hydroxide/oxide
+// precipitates first and dissolves into the complex as more NH₃ arrives. Atom and charge balanced per step.
+const TRANSIENT={
+ 'Cu(NO3)2':{metal:'Cu',per:1,steps:[{consume:{Cu:1,NH3:2,H2O:2},produce:[['Cu(OH)2',1,solid],['NH4',2,aq]]},{consume:{'Cu(OH)2':1,NH4:2,NH3:2},produce:[['CuNH3',1,aq]]}]},
+ AgNO3:{metal:'Ag',per:2,steps:[{consume:{Ag:2,NH3:2,H2O:1},produce:[['Ag2O',1,solid],['NH4',2,aq]]},{consume:{Ag2O:1,NH4:2,NH3:2},produce:[['AgNH3',2,aq],['H2O',1,aq]]}]}
+};
 reaction('Na2CO3','Cu(NO3)2',{Cu:2,CO3:2,H2O:1},[['malachite',1,solid],['CO2',1,gas]]);
 export function inventory(items){const result={charge:0,atoms:{}};for(const item of items){result.charge+=CHARGES[item.kind]||0;for(const atom of template(item.kind).atoms)result.atoms[atom.element]=(result.atoms[atom.element]||0)+1}return result}
 function add(list,kind,count,source,phase='aqueous',extra={}){for(let i=0;i<count;i++)list.push({id:list.length,kind,source,phase,...extra})}
@@ -222,19 +268,32 @@ export function buildModel(first,second,amounts,condition){
  definitions.forEach((d,source)=>{const waters=d.solid?0:(d.acid?28:20);d.parts.forEach(name=>add(initial,name,units[source],source,d.solid?'solid':'aqueous',{reagent:true}));add(initial,'H2O',waters-(d.acid?units[source]:0),source,'aqueous',{solvent:true})});
  const wet=definitions.some(d=>!d.solid);
  for(const item of initial){const d=definitions[item.source];if(item.phase==='solid'&&d.soluble&&wet){for(const name of IONIC[item.kind])dissolved.push({...item,id:virtualID++,parent:item.id,kind:name,phase:'aqueous',dissolving:true})}else dissolved.push({...item,id:virtualID++,parent:item.id})}
- const conditionKey=key(first,second)+'#'+condition,recipe=(condition&&conditionKey in conditionRecipes?conditionRecipes[conditionKey]:recipes[key(first,second)])||null,available={};for(const item of dissolved)(available[item.kind]??=[]).push(item);
- let cycles=recipe?Math.min(...Object.entries(recipe.consume).map(([name,count])=>Math.floor((available[name]?.length||0)/count))):0;
- if(recipe?.fraction&&cycles>0)cycles=Math.max(1,Math.floor(cycles*recipe.fraction));
- const events=[],used=new Set(),products=[];
- for(let index=0;index<cycles;index++){
-   const reactants=[];for(const[name,count]of Object.entries(recipe.consume))for(let i=0;i<count;i++){const item=available[name].shift();used.add(item.id);reactants.push(item)}
-   const generated=[];for(const[name,count,phase]of recipe.produce)for(let i=0;i<count;i++){const item={id:virtualID++,kind:name,phase,source:0,product:true,event:index};generated.push(item);products.push(item)}
+ const conditionKey=key(first,second)+'#'+condition,available={};let recipe=(condition&&conditionKey in conditionRecipes?conditionRecipes[conditionKey]:recipes[key(first,second)])||null;for(const item of dissolved)(available[item.kind]??=[]).push(item);
+ let plan;
+ if(recipe?.carbonate)({recipe,plan}=carbonatePlan(first,second,available));
+ else{
+   let cycles=recipe?Math.min(...Object.entries(recipe.consume).map(([name,count])=>Math.floor((available[name]?.length||0)/count))):0;
+   if(recipe?.solubility&&cycles>0)cycles=Math.max(1,Math.round(cycles*solubilityShare(first,second,condition,recipe.fraction)));
+   else if(recipe?.fraction&&cycles>0)cycles=Math.max(1,Math.floor(cycles*recipe.fraction));
+   plan=cycles?[[recipe,cycles]]:[];
+   const t=condition==='excess'&&second==='NH3'?TRANSIENT[first]:null;
+   if(t&&cycles>0){const n=Math.floor(cycles/t.per),rest=cycles-n*t.per;
+    if(n>0){recipe={...recipe,transient:t.steps};plan=[...t.steps.map(s=>[{...s,chained:true},n]),...(rest?[[recipe,rest]]:[])]}}
+ }
+ const events=[],used=new Set();let products=[];
+ for(const[step,count]of plan)for(let n=0;n<count;n++){
+   const index=events.length,reactants=[];for(const[name,k]of Object.entries(step.consume))for(let i=0;i<k;i++){const item=available[name].shift();used.add(item.id);reactants.push(item)}
+   const generated=[];for(const[name,k,phase]of step.produce)for(let i=0;i<k;i++){const item={id:virtualID++,kind:name,phase,source:0,product:true,event:index};generated.push(item);products.push(item);if(step.chained)(available[name]??=[]).push(item)}
    events.push({index,reactants,products:generated});
  }
- const spectators=dissolved.filter(item=>!used.has(item.id)),final=[...spectators,...products],startInventory=inventory(initial),endInventory=inventory(final);
+ // Products a later step used up are intermediates: shown while they exist, never in the final state.
+ const intermediates=products.filter(p=>used.has(p.id));intermediates.forEach(p=>p.transient=true);products=products.filter(p=>!used.has(p.id));
+ // Water a chained step gives back only returns what an earlier step took from the solvent: list it with the solvent.
+ const returned=recipe?.transient?products.filter(p=>p.kind==='H2O'):[];returned.forEach(p=>p.solvent=true);products=products.filter(p=>!returned.includes(p));
+ const spectators=[...dissolved.filter(item=>!used.has(item.id)),...returned],final=[...spectators,...products],startInventory=inventory(initial),endInventory=inventory(final);
  const atoms=new Set([...Object.keys(startInventory.atoms),...Object.keys(endInventory.atoms)]),balanced=startInventory.charge===endInventory.charge&&Array.from(atoms).every(atom=>startInventory.atoms[atom]===endInventory.atoms[atom]);
  if(!balanced)throw new Error('Unbalanced particle model '+key(first,second));
- return{pair:[first,second],condition:condition||null,amounts,mols,initial,dissolved,spectators,products,events,recipe,units,wet,balanced,startInventory,endInventory,notes:[recipe?.condition,recipe?.catalyst?'Katalizörün net miktarı korunur; ara basamaklar sadeleştirilmiştir.':'',first==='NH3'||second==='NH3'?'Amonyağın sulu çözeltisinde çoğunlukla nötr NH₃ molekülleri ve su bulunur; az miktarda NH₄⁺ ve OH⁻ iyonu denge hâlindedir.':'',definitions.some(d=>d.solid)||products.some(p=>p.phase==='solid'&&IONIC[p.kind])?'Tanecikler alan dolduran (CPK / space-filling) modelle gösterilir; çubuk şeklinde mekanik bağ bulunmaz, elektron bulutları birbirine temas eder. İyonik katılar, iyonların birbirine değdiği temsili bir örgü kesitiyle gösterilir; formül birimi oranı korunur, ancak gerçek kristal geometrisi, tanecik sayısı ve boyutları ölçekli değildir.':'',wet?'Sulu çözeltide çözücü su molekülleri ve ayrı hidratlanmış iyonlar gösterilir; katyonun yanındaki suyun O ucu, anyonun yanındaki suyun H ucu iyona yönelir.':'',definitions.some(d=>d.acid)?'Modeldeki H₃O⁺ (hidronyum) iyonu, metinlerde kısaca H⁺(suda) olarak da yazılır.':''].filter(Boolean)};
+ return{pair:[first,second],condition:condition||null,amounts,mols,initial,dissolved,spectators,products,intermediates,events,recipe,units,wet,balanced,startInventory,endInventory,notes:[recipe?.condition,recipe?.catalyst?'Katalizörün net miktarı korunur; ara basamaklar sadeleştirilmiştir.':'',first==='NH3'||second==='NH3'?'Amonyağın sulu çözeltisinde çoğunlukla nötr NH₃ molekülleri ve su bulunur; az miktarda NH₄⁺ ve OH⁻ iyonu denge hâlindedir.':'',definitions.some(d=>d.solid)||products.some(p=>p.phase==='solid'&&IONIC[p.kind])?'Tanecikler alan dolduran (CPK / space-filling) modelle gösterilir; çubuk şeklinde mekanik bağ bulunmaz, elektron bulutları birbirine temas eder. İyonik katılar, iyonların birbirine değdiği temsili bir örgü kesitiyle gösterilir; formül birimi oranı korunur, ancak gerçek kristal geometrisi, tanecik sayısı ve boyutları ölçekli değildir.':'',wet?'Sulu çözeltide çözücü su molekülleri ve ayrı hidratlanmış iyonlar gösterilir; katyonun yanındaki suyun O ucu, anyonun yanındaki suyun H ucu iyona yönelir.':'',definitions.some(d=>d.acid)?'Modeldeki H₃O⁺ (hidronyum) iyonu, metinlerde kısaca H⁺(suda) olarak da yazılır.':''].filter(Boolean)};
 }
 export function symbol(kind){return LABELS[kind]||kind}
 export function unique(items){return [...new Map(items.map(item=>[item.kind,item])).values()]}

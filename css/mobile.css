@@ -16,7 +16,7 @@
   }
   .learning-card-header .prediction-pair { width:100%; justify-self:stretch; min-width:0; }
   .learning-card-header .prediction-material { flex:1 1 0; min-width:0; }
-  .learning-card-header .prediction-material small { display:none; }
+  .learning-card-header .prediction-material small { display:none !important; }
   .learning-card-header .prediction-material strong { font-size:11px; }
   #app .prediction-card .arena-stage-heading { font-size:11px; line-height:1.3; gap:4px 6px; letter-spacing:.02em; }
   #app .prediction-card .arena-stage-heading h1 { min-width:0; overflow-wrap:anywhere; }
@@ -134,11 +134,14 @@
   .gallery-selected-slot.is-filled > span { font-size:9px; }
   .gallery-selected-slot strong { font-size:11px; }
 }
-/* Keep editing from triggering the automatic input zoom on touch phones. */
+/* Text boxes match the 12–13px labels around them. The iOS focus zoom is stopped by the viewport
+   script in index.html (maximum-scale=1 on iOS only), so the boxes no longer need 16px. */
 @media (pointer:coarse) and (max-width:1024px) {
-  #app :is(.prediction-reason,.observation-textarea,#explanationEditor,.gallery-search input) { font-size:16px !important; }
-  #app .prediction-card .prediction-reason,#app .observation-card .observation-textarea { height:49px !important; max-height:49px !important; line-height:1.35 !important; }
-  #explanationEditor { min-height:100px; height:100px; line-height:1.5; }
+  #app :is(.prediction-reason,.observation-textarea,#explanationEditor,.gallery-search input) { font-size:13px !important; }
+  #app .prediction-card .prediction-reason,#app .observation-card .observation-textarea { height:calc(2.8em + 5px) !important; max-height:calc(2.8em + 5px) !important; line-height:1.4 !important; }
+  #explanationEditor { min-height:100px; height:100px; line-height:1.55; }
+  /* A quick double tap on a button must not zoom the page; pinch zoom is unaffected. */
+  #app :is(button,.mebi-btn,a,label,summary,[role="button"]) { touch-action:manipulation; }
   #app .learning-matrix .learning-mark { width:40px; height:40px; min-height:40px; }
 }
 @media (orientation:landscape) and (max-height:280px) and (max-width:1024px) {
@@ -234,7 +237,7 @@
   }
   #app .prediction-card[aria-labelledby="predictionTitle"] .prediction-save-group { width:auto; margin-left:auto; }
   #app #explanationCard .prediction-actions > [data-action="toModel"] { width:max-content; flex:0 1 auto; }
-  #app #explanationCard #explanationEditor { font-size:14px !important; line-height:1.45 !important; }
+  #app #explanationCard #explanationEditor { font-size:13px !important; line-height:1.5 !important; }
   #app .learning-matrix button.learning-mark {
     position:relative; width:36px !important; height:36px !important; min-height:36px !important;
     padding:0 !important; border:1.5px solid var(--mebi-border-hover) !important;
@@ -273,4 +276,11 @@
   #app .beaker-particle-legend.is-merged .beaker-particle-key span { min-width:0; font-size:10px !important; }
   #app .explanation-prediction-dialog.mebi-comparison-dialog { height:calc(100dvh - 24px) !important; }
   #app .mebi-comparison-dialog > .prediction-content { flex:1 1 auto !important; min-height:80px; overflow:auto !important; }
+}
+
+/* Small landscape phones: the material chips in a card header keep only the formula (the amount stays in the
+   chip's tooltip and accessible name), so they no longer run past the card's right edge. */
+@media (max-width:1024px) and (max-height:650px) and (orientation:landscape) {
+  #app .prediction-card > .learning-card-header .prediction-pair.is-chips { flex-wrap:nowrap !important; min-width:0 !important; gap:4px !important; }
+  #app .prediction-card > .learning-card-header .prediction-material small { display:none !important; }
 }

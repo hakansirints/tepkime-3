@@ -174,7 +174,8 @@
   }
   function outcomes(reaction) {
     return { gas:reaction.obs.indexOf('gas') !== -1, precipitate:reaction.obs.indexOf('precipitate') !== -1, color:reaction.obs.indexOf('color') !== -1,
-      tempRise:!!reaction.hasTempRise, tempFall:!!reaction.hasTempFall, temp:reaction.hasTempRise ? 'up' : reaction.hasTempFall ? 'down' : 'flat' };
+      tempRise:!!reaction.hasTempRise, tempFall:!!reaction.hasTempFall, temp:reaction.hasTempRise ? 'up' : reaction.hasTempFall ? 'down' : 'flat',
+      colorWhere:window.MebiData && window.MebiData.colorWhere ? window.MebiData.colorWhere(reaction) : [] };
   }
   function matches(state) {
     var answers = state.predictionRecord && state.predictionRecord.answers;

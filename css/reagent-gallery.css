@@ -241,18 +241,107 @@
 .reagent-card-tags:has(.is-hazard) { flex-wrap:wrap; row-gap:3px; }
 .reagent-chip.is-hazard { gap:3px; background:#fef3c7; color:#92400e; box-shadow:inset 0 0 0 1.5px #f59e0b; }
 .reagent-chip.is-hazard svg { width:11px; height:11px; flex:none; }
-.safety-notice {
-  display:flex; align-items:flex-start; gap:10px; padding:9px 14px; border-radius:12px;
-  background:#fffbeb; border:1.5px solid #f59e0b; color:#78350f; font-size:12.5px; line-height:1.45;
-}
-.safety-notice b { display:block; color:#92400e; }
-.safety-notice-icon { flex:none; color:#b45309; margin-top:1px; }
-.safety-notice-icon svg { width:18px; height:18px; display:block; }
-.gallery-safety-notice { flex:none; margin:0 4px 10px; }
 [data-theme="dark"] #app .reagent-gallery .reagent-chip.is-hazard { background:#3b2f14; color:#fcd34d; box-shadow:inset 0 0 0 1.5px #b45309; }
-[data-theme="dark"] .safety-notice { background:#2b2414; border-color:#b45309; color:#fde68a; }
-[data-theme="dark"] .safety-notice b { color:#fcd34d; }
-[data-theme="dark"] .safety-notice-icon { color:#fbbf24; }
-@media (max-height:650px) and (orientation:landscape) {
-  .gallery-safety-notice { padding:6px 10px; font-size:11px; line-height:1.35; margin-bottom:6px; }
+
+/* Selection-bar chip that reopens the pair's safety card. */
+.gallery-safety-chip {
+  display:inline-flex; align-items:center; gap:5px; flex:none; align-self:center;
+  min-height:32px; padding:5px 11px; border-radius:999px !important; cursor:pointer;
+  font:inherit; font-size:11px; font-weight:700; line-height:1;
+  background:#fff7ed !important; color:#9a3412 !important; border:1.5px solid #fdba74 !important;
 }
+.gallery-safety-chip svg { width:14px; height:14px; flex:none; }
+.gallery-safety-chip:hover { background:#ffedd5 !important; }
+.gallery-safety-chip.is-chlorine { background:#fff1f2 !important; color:#9f1239 !important; border-color:#fda4af !important; }
+.gallery-safety-chip.is-chlorine:hover { background:#ffe4e6 !important; }
+[data-theme="dark"] .gallery-safety-chip { background:#3b2414 !important; color:#fdba74 !important; border-color:#b45309 !important; }
+[data-theme="dark"] .gallery-safety-chip.is-chlorine { background:#3b1620 !important; color:#fda4af !important; border-color:#be123c !important; }
+
+/* Safety card: centred card on wide screens, bottom sheet on phones; never needs scrolling. */
+.safety-sheet {
+  --safety-tone:#b45309; --safety-tint:#fff7ed;
+  box-sizing:border-box; position:fixed; width:min(440px,calc(100vw - 32px)); max-width:none;
+  max-height:calc(100dvh - 24px); margin:auto; padding:22px 22px 18px; overflow:auto;
+  border:0; border-radius:20px; background:#ffffff; color:#0f172a;
+  box-shadow:0 24px 64px rgba(15,23,42,.28); font-family:inherit;
+}
+.safety-sheet.is-chlorine { --safety-tone:#be123c; --safety-tint:#fff1f2; }
+.safety-sheet[open] { display:flex; flex-direction:column; animation:safety-sheet-in .22s ease-out; }
+.safety-sheet::backdrop { background:rgba(15,23,42,.42); backdrop-filter:blur(3px); }
+@keyframes safety-sheet-in { from { opacity:0; transform:translateY(10px) scale(.98); } }
+.safety-sheet-grab { display:none; }
+.safety-sheet-close {
+  position:absolute; top:12px; right:12px; width:32px; height:32px; display:grid; place-items:center;
+  border:0; border-radius:10px; background:transparent; color:#64748b; font-size:22px; line-height:1; cursor:pointer;
+}
+.safety-sheet-close:hover { background:#f1f5f9; color:#0f172a; }
+.safety-sheet-head { display:flex; align-items:center; gap:12px; padding-right:34px; }
+.safety-sheet-icon { width:42px; height:42px; flex:none; display:grid; place-items:center; border-radius:12px; background:var(--safety-tint); color:var(--safety-tone); }
+.safety-sheet-icon svg { width:22px; height:22px; }
+.safety-sheet-eyebrow { margin:0; font-size:10.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--safety-tone); }
+.safety-sheet h2 { margin:2px 0 0; font-size:18px; line-height:1.25; font-weight:700; color:inherit; }
+.safety-sheet-lead { margin:12px 0 14px; font-size:13.5px; line-height:1.5; color:#475569; }
+.safety-sheet-rules { list-style:none; margin:0 0 16px; padding:0; display:flex; flex-direction:column; gap:6px; }
+.safety-sheet-rules li { display:flex; align-items:center; gap:10px; padding:9px 12px; border-radius:12px; background:#f8fafc; font-size:13px; line-height:1.35; color:#334155; }
+.safety-sheet-rules svg { flex:none; color:var(--safety-tone); }
+.safety-sheet-ok {
+  width:100%; min-height:46px; padding:12px; border:0; border-radius:13px; cursor:pointer;
+  font:inherit; font-size:15px; font-weight:600; background:#0f172a; color:#ffffff;
+}
+.safety-sheet-ok:hover { background:#1e293b; }
+.safety-sheet :is(button):focus-visible { outline:3px solid #0284c7; outline-offset:2px; }
+.safety-sheet-foot { margin:8px 0 0; text-align:center; font-size:11px; color:#64748b; }
+[data-theme="dark"] .safety-sheet { --safety-tint:#3b2414; background:#26262c; color:#f4f4f5; }
+[data-theme="dark"] .safety-sheet.is-chlorine { --safety-tint:#3b1620; }
+[data-theme="dark"] .safety-sheet { --safety-tone:#fbbf24; }
+[data-theme="dark"] .safety-sheet.is-chlorine { --safety-tone:#fb7185; }
+[data-theme="dark"] .safety-sheet-lead { color:#d4d4d8; }
+[data-theme="dark"] .safety-sheet-rules li { background:#323238; color:#e4e4e7; }
+[data-theme="dark"] .safety-sheet-close { color:#a1a1aa; }
+[data-theme="dark"] .safety-sheet-close:hover { background:#3f3f46; color:#f4f4f5; }
+[data-theme="dark"] .safety-sheet-ok { background:#f4f4f5; color:#18181b; }
+[data-theme="dark"] .safety-sheet-foot { color:#a1a1aa; }
+
+/* Phones (portrait): bottom sheet, rules in a 2 × 2 grid (3 columns for chlorine). */
+@media (max-width:640px) {
+  .safety-sheet {
+    inset:auto 0 0 0; width:100vw; margin:0; border-radius:22px 22px 0 0;
+    padding:10px 18px calc(14px + env(safe-area-inset-bottom));
+    box-shadow:0 -12px 40px rgba(15,23,42,.25);
+  }
+  .safety-sheet[open] { animation-name:safety-sheet-up; }
+  @keyframes safety-sheet-up { from { transform:translateY(100%); } }
+  .safety-sheet-grab { display:block; width:38px; height:4px; border-radius:4px; background:#cbd5e1; margin:0 auto 12px; flex:none; }
+  .safety-sheet-close { top:16px; }
+  .safety-sheet-icon { width:40px; height:40px; }
+  .safety-sheet h2 { font-size:17px; }
+  .safety-sheet-lead { margin:10px 0 12px; font-size:13px; line-height:1.45; }
+  .safety-sheet-rules { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+  .safety-sheet.is-chlorine .safety-sheet-rules { grid-template-columns:repeat(3,1fr); }
+  .safety-sheet-rules li { flex-direction:column; align-items:flex-start; gap:6px; padding:10px; min-height:72px; font-size:12px; line-height:1.3; }
+  .safety-sheet-ok { min-height:48px; padding:13px; }
+}
+@media (max-width:640px) and (max-height:620px) {
+  .safety-sheet-lead { font-size:12.5px; margin:8px 0 10px; }
+  .safety-sheet-rules li { min-height:0; }
+  .safety-sheet-foot { display:none; }
+}
+/* Short landscape phones: a wide sheet, rules in one row. */
+@media (max-height:560px) and (orientation:landscape) {
+  .safety-sheet {
+    inset:auto 0 0 0; width:min(640px,100vw); margin:0 auto; border-radius:22px 22px 0 0;
+    padding:8px 18px calc(10px + env(safe-area-inset-bottom));
+  }
+  .safety-sheet[open] { animation-name:safety-sheet-up; }
+  .safety-sheet-grab { display:block; width:38px; height:4px; border-radius:4px; background:#cbd5e1; margin:0 auto 8px; flex:none; }
+  .safety-sheet-close { top:10px; }
+  .safety-sheet-icon { width:36px; height:36px; }
+  .safety-sheet h2 { font-size:16px; }
+  .safety-sheet-lead { margin:6px 0 8px; font-size:12.5px; line-height:1.4; }
+  .safety-sheet-rules { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:10px; }
+  .safety-sheet.is-chlorine .safety-sheet-rules { grid-template-columns:repeat(3,1fr); }
+  .safety-sheet-rules li { flex-direction:column; align-items:flex-start; gap:4px; padding:8px; font-size:11.5px; line-height:1.3; }
+  .safety-sheet-ok { min-height:44px; padding:10px; }
+  .safety-sheet-foot { display:none; }
+}
+@media (prefers-reduced-motion:reduce) { .safety-sheet[open] { animation:none; } }

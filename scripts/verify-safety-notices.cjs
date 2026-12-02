@@ -17,6 +17,16 @@ for (const other of ['KI', 'HCl', 'CaCl2', 'NaOH', 'NH3', 'Na2CO3', 'NaHCO3']) {
   assert.match(n.text, /tehlikeli atık/);
   assert.match(n.text, /Evde denenmez/);
 }
+// Selection card: short rules with a known icon, a heading and a lead line.
+const ICONS = ['teacher', 'glove', 'bin', 'home', 'gas', 'screen'];
+for (const [a, b, count] of [['Pb(NO3)2', 'KI', 4], ['H2O2', 'HCl', 3]]) {
+  const n = D.safetyNotice(a, b);
+  assert.ok(n.heading && n.lead && n.eyebrow, a + ' card texts');
+  assert.equal(n.rules.length, count, a + ' rule count');
+  for (const [icon, text] of n.rules) { assert.ok(ICONS.includes(icon), icon); assert.ok(text.length <= 48, 'short rule: ' + text); }
+  assert.ok(n.rules.some(r => /Evde asla denenmez/.test(r[1])), a + ' says never at home');
+}
+assert.ok(D.safetyNotice('Pb(NO3)2', 'KI').rules.some(r => /tehlikeli atık/.test(r[1])));
 assert.equal(D.safetyNotice('NaOH', 'HCl'), null);
 assert.equal(D.safetyNotice('Pb(NO3)2', null), null);
 

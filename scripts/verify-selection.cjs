@@ -101,6 +101,20 @@ app.dispatch('clickReagent','HCl');advance(810);assert.equal(app.state.selectedS
 app.dispatch('clickReagent','KI');advance(810);assert.equal(app.state.selectedSlot2,'KI');
 app.dispatch('clickReagent','H2O2');advance(810);assert.equal(app.state.selectedSlot2,'H2O2','Third distinct card replaces slot 2');
 app.dispatch('resetPool');advance(810);assert.equal(app.state.selectedSlot1,null);assert.equal(app.state.selectedSlot2,null);
+// Pair-specific safety: a card instead of an inline strip, opened once per pair and reopened from the chip.
+const safetyOpen=()=>appElement.innerHTML.includes('id="safetyNoticeDialog"');
+assert(!appElement.innerHTML.includes('gallery-safety-notice'),'No inline warning strip');
+app.dispatch('clickReagent','KI');app.dispatch('clickReagent','Pb(NO3)2');
+assert(safetyOpen(),'Lead pair opens the safety card');assert(appElement.innerHTML.includes('safety-sheet is-lead'));
+assert(appElement.innerHTML.includes('Kurşun bileşiği: toksik')&&appElement.innerHTML.includes('data-action="closeSafetyNotice"'));
+assert(appElement.innerHTML.includes('class="gallery-safety-chip is-lead"'),'Chip in the selection bar');
+app.dispatch('closeSafetyNotice');assert(!safetyOpen());assert(appElement.innerHTML.includes('gallery-safety-chip'));
+app.dispatch('clickReagent','Pb(NO3)2');app.dispatch('clickReagent','Pb(NO3)2');assert(!safetyOpen(),'Seen pair does not reopen by itself');
+app.dispatch('openSafetyNotice');assert(safetyOpen(),'Chip reopens the card');app.dispatch('closeSafetyNotice');
+app.dispatch('resetPool');app.dispatch('clickReagent','KI');app.dispatch('clickReagent','HCl');assert(!safetyOpen()&&!appElement.innerHTML.includes('gallery-safety-chip'),'Plain pair: no card, no chip');
+app.dispatch('resetPool');app.dispatch('clickReagent','HCl');app.dispatch('clickReagent','H2O2');
+assert(safetyOpen()&&appElement.innerHTML.includes('safety-sheet is-chlorine'),'Chlorine pair opens its own card');app.dispatch('closeSafetyNotice');
+app.dispatch('resetPool');advance(810);
 app.dispatch('setFilter','acid');assert.equal(galleryCount(),2);
 app.dispatch('setFilter','all');app.state.searchQuery='bakır';app.render(false);assert.equal(galleryCount(),1);
 app.state.searchQuery='H2O2';app.render(false);assert.equal(galleryCount(),1);assert(appElement.innerHTML.includes('Hidrojen Peroksit'));

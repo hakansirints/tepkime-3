@@ -79,15 +79,32 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
         const spectator = run.species.find(p => p.role === 'spectator');
         if (spectator) expect('spectator', { reactants: terms([...L, [spectator.kind, 1]]), products: terms([...R, [spectator.kind, 1]]) }, ['spectator']);
         const kinds = new Set([...L, ...R].map(e => e[0]));
-        const other = runs.find(o => o !== run && [...Object.keys(o.recipe.consume), ...o.recipe.produce.map(e => e[0])].some(k => !kinds.has(k)));
+        // Another pair's equation; a step this reaction itself accepts (carbonate: HCO₃⁻ + H₃O⁺) does not count.
+        const sameStep = o => (recipe.accepted || []).some(s => JSON.stringify(s.consume) === JSON.stringify(o.recipe.consume) && JSON.stringify(s.produce) === JSON.stringify(o.recipe.produce));
+        const other = runs.find(o => o !== run && !sameStep(o) && [...Object.keys(o.recipe.consume), ...o.recipe.produce.map(e => e[0])].some(k => !kinds.has(k)));
         if (other) expect('other reaction', { reactants: terms(Object.entries(other.recipe.consume)), products: terms(other.recipe.produce.map(e => [e[0], e[1]])) }, ['mismatch', 'spectator', 'catalyst', 'twice']);
         const list = D.reactionConditions(a, b); if (list) D.setReactionCondition(a, b, list[0].id);
+      }
+      // HCl + Na₂CO₃ in both pouring orders: the dominant step follows the stoichiometry and every
+      // proton-transfer step (CO₃²⁻ → HCO₃⁻, HCO₃⁻ → CO₂, both together) is a valid equation.
+      out.carbonate = {};
+      for (const [a, b] of [['HCl', 'Na2CO3'], ['Na2CO3', 'HCl']]) {
+        const m = MebiModel.data({ ...base, selectedSlot1: a, selectedSlot2: b }), r = m.model.recipe, kinds = m.model.products.map(p => p.kind);
+        out.carbonate[a + '>' + b] = { step: r.step, hco3: kinds.filter(k => k === 'HCO3').length, co2: kinds.filter(k => k === 'CO2').length, note: m.equation.stepNote };
+        for (const step of r.accepted || []) {
+          const v = judge(a, b, { reactants: terms(Object.entries(step.consume)), products: terms(step.produce.map(e => [e[0], e[1]])) }).v;
+          if (!v.ok) out.problems.push('carbonate ' + a + '>' + b + ' step rejected: ' + v.code);
+        }
       }
       return out;
     });
     problems.push(...audit.problems.slice(0, 30));
     if (!audit.codes.mismatch) problems.push('no "seçilen tepkime gösterilmiyor" case was produced');
     if (audit.cases < 30) problems.push('too few reacting cases: ' + audit.cases);
+    const into = audit.carbonate['HCl>Na2CO3'], onto = audit.carbonate['Na2CO3>HCl'];
+    if (into.step !== 'net' || !(into.co2 > 0) || into.hco3 !== 0) problems.push('powder into acid should give CO₂ only: ' + JSON.stringify(into));
+    if (onto.step !== 'toHCO3' || !(onto.hco3 > onto.co2 && onto.co2 > 0)) problems.push('acid onto powder should give mostly HCO₃⁻: ' + JSON.stringify(onto));
+    if (!/HCO₃⁻/.test(onto.note) || !/basamakta yürür/.test(into.note)) problems.push('carbonate step notes missing ' + JSON.stringify([into.note, onto.note]));
 
     // 2. Live interface on NH₃ + Cu(NO₃)₂.
     await enterStudentInputs(page, 'model');

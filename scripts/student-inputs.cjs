@@ -21,9 +21,12 @@ async function enterStudentInputs(page, stage) {
       observed.temp = s.currentTemp > s.activeReaction.tempInit ? 'up' : s.currentTemp < s.activeReaction.tempInit ? 'down' : 'flat';
       return observed;
     });
+    const where = answers.colorWhere || []; delete answers.colorWhere;
     for (const [key, value] of Object.entries(answers)) {
       await page.locator('[data-observation-control="' + key + '-' + (key === 'temp' ? value : value ? 'yes' : 'no') + '"]').click();
     }
+    // A seen colour change asks where it was seen (solution and/or coloured precipitate).
+    for (const w of where) await page.locator('[data-observation-control="colorWhere-' + w + '"]').click();
     await page.locator('#observationNote').fill('Karışımın görünüşünü ve termometredeki son sıcaklığı gözlemledim.');
   } else if (stage === 'explanation') {
     await page.locator('[data-explanation-change][value="chemical"]').check();

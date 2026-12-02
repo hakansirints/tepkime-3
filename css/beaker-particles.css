@@ -1,15 +1,6 @@
-.beaker-particle-entry{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:9px 0;padding:9px 12px;border-radius:12px;background:var(--mebi-bg-subtle);color:var(--mebi-text-secondary);font-size:11px}
+﻿.beaker-particle-entry{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:9px 0;padding:9px 12px;border-radius:12px;background:var(--mebi-bg-subtle);color:var(--mebi-text-secondary);font-size:11px}
 .beaker-particle-modes,.beaker-particle-actions{display:flex;gap:7px;flex-wrap:wrap}.beaker-particle-modes button{gap:6px;min-height:40px}.beaker-particle-modes svg{width:16px;height:16px;flex-shrink:0}
-.lab-3d-active #app .beaker-particle-panel{width:260px;top:var(--lab-top);bottom:auto;max-height:calc(100dvh - var(--lab-top) - 15px);display:flex;flex-direction:column;gap:12px;padding:14px;overflow:auto;border:0;border-radius:15px;box-shadow:0 3px 0 var(--mebi-base-card)}
-.beaker-particle-panel .dock-header{margin:0}.beaker-particle-panel .dock-title{font-size:16px}.beaker-particle-panel .dock-subtext{font-size:11px}.beaker-particle-panel .beaker-particle-modes{flex-direction:column}.beaker-particle-panel .beaker-particle-modes button{justify-content:center}.beaker-particle-actions button{flex:1;min-height:38px;font-size:11px}.beaker-particle-phase{font-size:12px;font-weight:650;color:var(--mebi-primary);min-height:30px;margin:0}.beaker-particle-timeline label{font-size:11px;color:var(--mebi-text-secondary)}.beaker-particle-timeline input{width:100%;height:28px;accent-color:var(--mebi-primary)}.beaker-particle-condition{font-size:11px;line-height:1.5;margin:0;color:var(--mebi-text-secondary)}.beaker-particle-condition:empty{display:none}.beaker-particle-note{font-size:10px;line-height:1.6;margin:0;color:var(--mebi-text-secondary)}
-.beaker-particle-phase{color:var(--mebi-text-main)}.beaker-particle-panel .dock-badge{color:var(--mebi-text-main);background:var(--mebi-bg-subtle);border:0}.beaker-particle-panel>.mebi-btn{position:sticky;bottom:0;flex-shrink:0}
-.beaker-particle-help{font-size:11px;color:var(--mebi-text-secondary)}.beaker-particle-help summary{min-height:22px;cursor:pointer}.beaker-particle-help p{margin:5px 0}
-body[data-particle-inspection="true"] #app{--right-panel:260px!important}body[data-particle-inspection="true"] #app .lab-experiment-heading,body[data-particle-inspection="true"] .lab-live-card,body[data-particle-inspection="true"] .lab-beaker-target,body[data-particle-inspection="true"] .observation-open-hint{display:none!important}
-.lab-3d-active #app > .beaker-particle-legends{position:fixed;inset:0;z-index:9;pointer-events:none}.beaker-particle-legend{position:absolute;width:104px;padding:7px 6px;border-radius:13px;border:1px solid color-mix(in srgb,var(--mebi-glass-border) 44%,transparent);background:color-mix(in srgb,var(--mebi-glass-clear) 44%,transparent);box-shadow:0 2px 12px #172c2510;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);pointer-events:auto;transition:background-color .18s,border-color .18s}.beaker-particle-legend h4{font-size:10px;font-weight:650;color:var(--mebi-text-secondary);margin:0 0 5px}.beaker-particle-key{display:flex;align-items:center;gap:5px;min-height:31px;line-height:1.2}.beaker-particle-key svg{width:39px;height:30px;flex:0 0 39px;overflow:visible}.beaker-particle-key span{font-size:11px;color:var(--mebi-text-main);overflow-wrap:anywhere}.beaker-particle-key small{display:block;font-size:9px;color:var(--mebi-text-secondary)}
-body:not(.lab-3d-active) .beaker-particle-legends{display:none}
-@media(max-height:650px){.lab-3d-active #app .beaker-particle-panel{width:210px;padding:10px;gap:7px}body[data-particle-inspection="true"] #app{--right-panel:210px!important}.beaker-particle-panel .dock-title{font-size:13px}.beaker-particle-panel .dock-subtext{display:none}.beaker-particle-panel .beaker-particle-modes button{min-height:34px;font-size:10px}.beaker-particle-actions{gap:5px}.beaker-particle-actions button{font-size:10px;padding:6px 5px;min-height:33px}.beaker-particle-phase{font-size:11px;min-height:25px}.beaker-particle-note{font-size:9px;line-height:1.45}.beaker-particle-condition{font-size:10px}.beaker-particle-legend{width:92px;padding:6px 4px}.beaker-particle-key{gap:3px;min-height:27px}.beaker-particle-key svg{width:29px;height:26px;flex-basis:29px}.beaker-particle-key span{font-size:10px}.beaker-particle-key small{font-size:8px}.beaker-particle-timeline input{height:21px}.beaker-particle-panel>.mebi-btn{min-height:33px;font-size:10px}}
-@media(max-width:700px) and (orientation:landscape){.lab-3d-active #app .beaker-particle-panel{width:175px}body[data-particle-inspection="true"] #app{--right-panel:175px!important}.beaker-particle-legend{width:78px}.beaker-particle-key svg{width:24px;height:24px;flex-basis:24px}.beaker-particle-key span{font-size:9px}.beaker-particle-key small{font-size:8px}.beaker-particle-legend h4{font-size:9px}.beaker-particle-key{min-height:25px}}
-@media(max-height:650px){.beaker-particle-panel .dock-header{display:none}.beaker-particle-help summary{min-height:18px;font-size:10px}.lab-3d-active #app .beaker-particle-panel{gap:6px}}
+body[data-particle-inspection="true"] #app .lab-experiment-heading,body[data-particle-inspection="true"] .lab-live-card,body[data-particle-inspection="true"] .lab-beaker-target,body[data-particle-inspection="true"] .observation-open-hint{display:none!important}
 
 /* Keep the post-observation entry visible while comparison data scrolls. */
 .observation-footer .beaker-particle-modes{flex-wrap:nowrap}
@@ -30,84 +21,6 @@ body:not(.lab-3d-active) .beaker-particle-legends{display:none}
  .observation-record-actions .mebi-btn{font-size:10px}
 }
 
-.beaker-particle-legend{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
-.beaker-particle-legend[hidden]{display:none!important}
-/* Karışım oluştuktan sonraki kart (kaybolan 130px kartın 2 katı: 260px) */
-.beaker-particle-legend.is-merged {
-  width: 208px !important;
-  padding: 9px 12px !important;
-  border-radius: 15px !important;
-}
-.beaker-particle-legend.is-merged h4:not(:first-child) {
-  border-top: 1px solid var(--mebi-border);
-  margin-top: 8px;
-  padding-top: 8px;
-}
-.beaker-particle-legend.is-merged h4 {
-  font-size: 10.5px !important;
-  font-weight: 700 !important;
-  margin-bottom: 6px !important;
-  color: var(--mebi-text-main) !important;
-}
-.beaker-particle-legend.is-merged .beaker-particle-key {
-  gap: 8px !important;
-  min-height: 34px !important;
-  padding: 2px 0 !important;
-}
-.beaker-particle-legend.is-merged .beaker-particle-key svg {
-  width: 38px !important;
-  height: 28px !important;
-  flex: 0 0 38px !important;
-}
-.beaker-particle-legend.is-merged .beaker-particle-key span {
-  font-size: 11px !important;
-  font-weight: 650 !important;
-  color: var(--mebi-text-main) !important;
-}
-.beaker-particle-legend.is-merged .beaker-particle-key small {
-  font-size: 9px !important;
-  font-weight: 400 !important;
-  line-height: 1.35 !important;
-  color: var(--mebi-text-secondary) !important;
-  white-space: normal !important;
-}
-@media(max-height:650px) {
-  .beaker-particle-legend.is-merged {
-    width: 147px !important; /* 184px - 20% */
-    padding: 8px 10px !important;
-  }
-}
-@media(max-width:700px) and (orientation:landscape) {
-  .beaker-particle-legend.is-merged {
-    width: 125px !important; /* 156px - 20% */
-    padding: 6px 8px !important;
-  }
-}
-/* Ionic solids: formula ratio, not-to-scale note and the model's own net ionic equation. */
-.beaker-particle-key small.beaker-particle-ratio{font-weight:650;color:var(--mebi-text-main)}
-.beaker-particle-legend.is-merged .beaker-particle-key small.beaker-particle-ratio{font-weight:650!important;color:var(--mebi-text-main)!important}
-/* Narrow beaker cards: the lattice thumbnail sits above its name, so the ratio gets a full line. */
-.beaker-particle-legend:not(.is-merged) .beaker-particle-key:has(.beaker-particle-ratio){flex-wrap:wrap;row-gap:2px}
-.beaker-particle-legend:not(.is-merged) .beaker-particle-key:has(.beaker-particle-ratio) span{flex:1 1 100%;overflow-wrap:normal}
-.beaker-particle-legend:not(.is-merged) .beaker-particle-key small.beaker-particle-ratio{white-space:nowrap;font-size:8.5px}
-.beaker-particle-scale-note{margin:6px 0 0;font-size:9px;line-height:1.35;font-style:italic;color:var(--mebi-text-secondary)}
-.beaker-particle-equation{margin-top:8px;padding:7px 8px;border-radius:10px;background:color-mix(in srgb,#14b8a6 12%,transparent);border:1px solid color-mix(in srgb,#14b8a6 35%,transparent)}
-.beaker-particle-legend.is-merged .beaker-particle-equation h4{border-top:0;margin:0 0 3px;padding-top:0}
-.beaker-particle-equation p{margin:0;font-size:11px;font-weight:650;line-height:1.35;color:var(--mebi-text-main);overflow-wrap:anywhere}
-.beaker-particle-equation small{display:block;margin-top:3px;font-size:9px;line-height:1.35;color:var(--mebi-text-secondary)}
-@media(max-height:650px){.beaker-particle-equation{padding:5px 6px}.beaker-particle-equation p{font-size:10px}.beaker-particle-scale-note{font-size:8px}}
-.beaker-particle-empty{font-size:10px;line-height:1.4;margin:4px 0;color:var(--mebi-text-secondary)}
-.beaker-particle-live{display:flex;align-items:center;gap:5px;color:var(--mebi-text-secondary);font-size:11px}
-.beaker-particle-panel>*{flex-shrink:0}
-@media(max-height:650px){.beaker-particle-panel .beaker-particle-actions{display:grid;grid-template-columns:1fr;gap:5px}.beaker-particle-live{font-size:10px}.beaker-particle-actions button{white-space:normal}}
-
-.beaker-particle-legend:hover,.beaker-particle-legend:focus-within{background:var(--mebi-glass-regular);border-color:var(--mebi-glass-border)}
-@media(prefers-reduced-transparency:reduce){.beaker-particle-legend{background:var(--mebi-bg-surface-solid)}}
-@media(forced-colors:active){.beaker-particle-legend{background:Canvas;border:1px solid CanvasText}}
-
-/* Transparent desktop wrapper; only mobile turns this into a scroll region. */
-.beaker-particle-scroll { display:contents; }
-.beaker-particle-scroll > * { flex-shrink:0; }
 
 
 /* 3D Tanecik Görünümü Reaktif Çifti Rozeti (image1.png) */
@@ -229,11 +142,3 @@ body:not(.lab-3d-active) .beaker-particle-legends{display:none}
 [data-theme="dark"] .pair-badge-plus {
   color: #71717a;
 }
-/* Complex ions: abbreviation note and metal–N / metal–O bond key (colours match the 3D bonds). */
-.beaker-particle-key small.beaker-particle-abbr{font-style:italic}
-.beaker-particle-bond-key{display:flex;flex-wrap:wrap;gap:4px 10px;margin:6px 0 0;font-size:9px;line-height:1.3;color:var(--mebi-text-secondary)}
-.beaker-particle-bond-key span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
-.beaker-particle-bond-key i{display:inline-block;width:14px;height:3px;border-radius:2px}
-
-
-.beaker-particle-model-note { display:block; margin-top:4px; opacity:.8; font-style:italic; }

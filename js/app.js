@@ -24,6 +24,8 @@
     selectedSlot1: null,
     selectedSlot2: null,
     pendingRepeatPair: null,
+    safetyNoticeOpen: false,
+    safetyNoticeSeen: {},
     activeReaction: null,
     prediction: [],
     labStep: 'predict', // predict | predictionSaved | ready | pouring | reacting | observed
@@ -64,10 +66,45 @@
     if (recall) recall.hidden = !S.headerCollapsed;
     var app = document.getElementById('app');
     if (app && app.style && app.style.setProperty) {
-      var bottom = shell && !shell.hidden ? Math.max(shell.getBoundingClientRect().bottom,
-        shell.querySelector('.mebi-stepper').getBoundingClientRect().bottom) : 0;
-      app.style.setProperty('--lab-card-top', Math.ceil(bottom + (window.innerHeight < 650 ? 8 : 12)) + 'px');
+      var card = attachHeaderBand(app, shell, recall);
+      var bar = shell && !shell.hidden ? shell : recall && !recall.hidden ? recall : null;
+      var bottom = !bar ? 0 : bar === shell ? Math.max(shell.getBoundingClientRect().bottom,
+        shell.querySelector('.mebi-stepper').getBoundingClientRect().bottom) : recall.getBoundingClientRect().bottom;
+      // An attached card starts exactly where the band ends; free-standing panels keep a gap.
+      app.style.setProperty('--lab-card-top', Math.ceil(bottom + (card ? 0 : window.innerHeight < 650 ? 8 : 12)) + 'px');
+      app.dataset.headerManaged = 'true';
     }
+  }
+  // The header (or its collected step strip) becomes the top band of the main card below it:
+  // same width, no gap, square inner corners. Side panels and narrow docks stay free-standing.
+  function attachHeaderBand(app, shell, recall) {
+    var bar = shell && !shell.hidden ? shell : recall && !recall.hidden ? recall : null;
+    [shell, recall].forEach(function(el) { if (el) ['width', 'max-width', 'margin-left'].forEach(function(p) { el.style.removeProperty(p); }); });
+    Array.prototype.forEach.call(app.querySelectorAll('.is-header-attached'), function(el) { el.classList.remove('is-header-attached'); });
+    var card = null;
+    if (bar) {
+      // The open header's visible box is its stepper (on phones the shell itself is 0px tall).
+      var br = (bar === shell && shell.querySelector('.mebi-stepper') || bar).getBoundingClientRect();
+      var list = app.querySelectorAll(':scope > .reagent-gallery, :scope > section.prediction-card:not(.is-collapsed), :scope > .collection-shell, .pc-card');
+      for (var i = 0; i < list.length && !card; i++) {
+        var r = list[i].getBoundingClientRect(), css = window.getComputedStyle(list[i]);
+        if (!r.width || !r.height || css.display === 'none' || css.visibility === 'hidden') continue;
+        if (r.width < br.width * .7 || Math.abs(r.left + r.width / 2 - (br.left + br.width / 2)) > 80) continue;
+        if (r.top < br.bottom - 4 || r.top - br.bottom > 48) continue;
+        card = list[i];
+        var own = bar.getBoundingClientRect();
+        if (own.height && (Math.abs(r.left - own.left) > .5 || Math.abs(r.width - own.width) > .5)) {
+          // Width first, then shift by what is left over (the parent may centre the band on its own).
+          bar.style.setProperty('width', r.width + 'px', 'important');
+          bar.style.setProperty('max-width', 'none', 'important');
+          var shift = r.left - bar.getBoundingClientRect().left;
+          if (Math.abs(shift) > .5) bar.style.setProperty('margin-left', (parseFloat(window.getComputedStyle(bar).marginLeft) || 0) + shift + 'px', 'important');
+        }
+      }
+    }
+    if (card) card.classList.add('is-header-attached');
+    document.body.dataset.headerAttached = String(!!card);
+    return card;
   }
   function scheduleStageLayout() {
     if (headerLayoutFrame) return;
@@ -185,7 +222,10 @@
             : item.label + (actual[item.key] ? ' beklenir.' : ' beklenmez.')) + ' ' + reaction.macroProductsText);
         }
       });
-      if (stage === 'observation') observation.setNote(S, 'Örnek gözlem: ' + reaction.macroProductsText);
+      if (stage === 'observation') {
+        (actual.colorWhere || []).forEach(function(where) { observation.setChoice(S, 'colorWhere:' + where); });
+        observation.setNote(S, 'Örnek gözlem: ' + reaction.macroProductsText);
+      }
       return true;
     }
     if (stage === 'reflection') {
@@ -220,9 +260,19 @@
     heading.focus({preventScroll:true});
   }
 
+  function safetyPairKey() {
+    return [S.selectedSlot1, S.selectedSlot2].sort().join('|');
+  }
+
   function finishSelection() {
     ++fillToken;
     S.isFilling = false;
+    // A pair with a safety notice opens the card once; the footer chip reopens it.
+    S.safetyNoticeOpen = false;
+    if (S.selectedSlot1 && S.selectedSlot2 && window.MebiData.safetyNotice(S.selectedSlot1, S.selectedSlot2)) {
+      if (!S.safetyNoticeSeen) S.safetyNoticeSeen = {};
+      if (!S.safetyNoticeSeen[safetyPairKey()]) S.safetyNoticeOpen = true;
+    }
     render(false);
   }
 
@@ -332,7 +382,24 @@
           '<span class="mebi-progress-percent">%' + pct + '</span>' +
         '</div>';
       return '<div id="mebiStageHeader" class="mebi-top-shell has-stage is-header-compact is-unified-header' + (S.headerCollapsed ? ' is-header-collected' : '') + '"' + (S.headerCollapsed ? ' hidden inert' : '') + '>' + stepperHTML(stage || 'pool', toolsHTML, progressHTML) + '</div>' +
-        '<button type="button" id="mebiHeaderRecall" class="mebi-header-recall" data-action="toggleStageHeader" aria-controls="mebiStageHeader" aria-expanded="false" aria-label="Başlık kartını geri aç" title="Başlık kartını geri aç"' + (S.headerCollapsed ? '' : ' hidden') + '>' + window.MebiSVG.icon('panelsTopLeft') + '</button>';
+        stepStripHTML(stage || 'pool');
+  }
+
+  var STEP_LABELS = ['Seç', 'Tahmin', 'Deney', 'Açıkla', 'Model'];
+  function stepperIndex(step) {
+    var order = { pool: 0, predict: 1, predictionSaved: 1, ready: 2, pouring: 2, reacting: 2, observed: 2, card: 3, model: 4 };
+    return S.stageReview ? order[S.stageReview] : (order[step] || 0);
+  }
+  // Collected header: a thin strip on top of the card that still names the current step.
+  function stepStripHTML(step) {
+    var idx = stepperIndex(step), dots = '';
+    for (var i = 0; i < STEP_LABELS.length; i++) dots += '<i class="' + (i < idx ? 'is-done' : i === idx ? 'is-active' : '') + '"></i>';
+    var name = 'Adım ' + (idx + 1) + '/' + STEP_LABELS.length + ', ' + STEP_LABELS[idx];
+    return '<button type="button" id="mebiHeaderRecall" class="mebi-header-recall mebi-step-strip" data-action="toggleStageHeader" aria-controls="mebiStageHeader" aria-expanded="false" aria-label="' + name + '. Başlık menüsünü aç" title="Başlık menüsünü aç"' + (S.headerCollapsed ? '' : ' hidden') + '>' +
+      '<span class="mebi-strip-dots" aria-hidden="true">' + dots + '</span>' +
+      '<span class="mebi-strip-label">Adım ' + (idx + 1) + '/' + STEP_LABELS.length + ' · <b>' + STEP_LABELS[idx] + '</b></span>' +
+      '<span class="mebi-strip-more" aria-hidden="true">Menü' + window.MebiSVG.icon('down') + '</span>' +
+    '</button>';
   }
 
   function stepperHTML(step, toolsHTML, progressHTML) {
@@ -343,10 +410,9 @@
       { key: 'card', label: 'Açıkla' },
       { key: 'model', label: 'Model' }
     ];
-    var order = { pool: 0, predict: 1, predictionSaved: 1, ready: 2, pouring: 2, reacting: 2, observed: 2, card: 3, model: 4 };
     var available = availableStageIndex(), busy = stageNavigationBusy();
     var minimized = S.headerCollapsed;
-    var idx = S.stageReview ? order[S.stageReview] : (order[step] || 0);
+    var idx = stepperIndex(step);
     var pctLine = (idx / (steps.length - 1)) * 100;
 
     var html = '<div class="mebi-stepper">' +
@@ -372,7 +438,7 @@
     html += '</div>' +
       progressHTML +
       (toolsHTML ? '<div class="mebi-stepper-inline-tools">' + toolsHTML + '</div>' : '') +
-      '<button type="button" class="mebi-stage-toggle is-compact" data-action="toggleStageHeader" aria-controls="mebiStageHeader" aria-expanded="' + !minimized + '" title="Başlık kartını sol üste topla" aria-label="Başlık kartını sol üste topla">' + window.MebiSVG.icon('panelsTopLeft') + '</button>' +
+      '<button type="button" class="mebi-stage-toggle is-compact" data-action="toggleStageHeader" aria-controls="mebiStageHeader" aria-expanded="' + !minimized + '" title="Başlığı yukarı topla" aria-label="Başlığı yukarı topla">' + window.MebiSVG.icon('up') + '</button>' +
     '</div>';
     return html;
   }
@@ -400,7 +466,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=505c24e0105a)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=a42b51fa7d89)"></span>';
   }
 
   function screenMenu() {
@@ -520,13 +586,44 @@
   }
 
   var WARN_ICON = '<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M7.13 2.3a1 1 0 0 1 1.74 0l5.4 9.5A1 1 0 0 1 13.4 13.3H2.6a1 1 0 0 1-.87-1.5l5.4-9.5zM8 5.5a.65.65 0 0 0-.65.65v2.7a.65.65 0 0 0 1.3 0v-2.7A.65.65 0 0 0 8 5.5zm0 5.6a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5z"/></svg>';
-  // Pair-specific warning (lead salts, chlorine gas); icon + title + text, never colour alone.
-  function safetyNoticeHTML(first, second, className) {
-    var notice = window.MebiData.safetyNotice(first, second);
+  // Pair-specific warning (lead salts, chlorine gas): a card that opens once per pair,
+  // reopened from a chip in the selection bar. Icon + title + text, never colour alone.
+  var SAFETY_RULE_ICONS = {
+    teacher: '<circle cx="12" cy="7" r="3.2"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/>',
+    glove: '<path d="M8 13V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V5.5a1.5 1.5 0 0 1 3 0V13M8 13l-1.6-2.1a1.6 1.6 0 0 0-2.6 1.9L7 18a5 5 0 0 0 4.2 2.4H13a4 4 0 0 0 4-4V13"/>',
+    bin: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/><path d="M10 11v5M14 11v5"/>',
+    home: '<path d="M4 11 12 4l8 7v9H4z"/><path d="M4 4l16 16"/>',
+    gas: '<path d="M4 9c2-2 4 2 6 0s4 2 6 0 3 1 4 0M4 14c2-2 4 2 6 0s4 2 6 0 3 1 4 0"/>',
+    screen: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'
+  };
+  function safetyRuleIcon(key) {
+    return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (SAFETY_RULE_ICONS[key] || '') + '</svg>';
+  }
+
+  function safetyNoticeChipHTML() {
+    var notice = window.MebiData.safetyNotice(S.selectedSlot1, S.selectedSlot2);
     if (!notice) return '';
-    return '<div class="safety-notice ' + className + ' is-' + notice.kind + '" role="note">' +
-      '<span class="safety-notice-icon" aria-hidden="true">' + WARN_ICON + '</span>' +
-      '<span><b>Uyarı: ' + esc(notice.title) + '</b> ' + esc(notice.text) + '</span></div>';
+    return '<button type="button" class="gallery-safety-chip is-' + notice.kind + '" data-action="openSafetyNotice" aria-haspopup="dialog" aria-label="Güvenlik notunu aç: ' + esc(notice.title) + '">' +
+      WARN_ICON + '<span>Güvenlik notu</span></button>';
+  }
+
+  function safetyNoticeDialogHTML() {
+    if (!S.safetyNoticeOpen || S.screen !== 'pool' || S.stageReview || S.pendingRepeatPair) return '';
+    var notice = window.MebiData.safetyNotice(S.selectedSlot1, S.selectedSlot2);
+    if (!notice) return '';
+    var rules = (notice.rules || []).map(function(rule) {
+      return '<li>' + safetyRuleIcon(rule[0]) + '<span>' + esc(rule[1]) + '</span></li>';
+    }).join('');
+    return '<dialog id="safetyNoticeDialog" class="safety-sheet is-' + notice.kind + '" aria-labelledby="safetyNoticeTitle" aria-describedby="safetyNoticeLead">' +
+      '<span class="safety-sheet-grab" aria-hidden="true"></span>' +
+      '<button type="button" class="safety-sheet-close" data-action="closeSafetyNotice" aria-label="Kapat"><span aria-hidden="true">×</span></button>' +
+      '<div class="safety-sheet-head"><span class="safety-sheet-icon" aria-hidden="true">' + WARN_ICON + '</span>' +
+      '<div><p class="safety-sheet-eyebrow">' + esc(notice.eyebrow || 'Bu deneye özel güvenlik') + '</p>' +
+      '<h2 id="safetyNoticeTitle">' + esc(notice.heading || notice.title) + '</h2></div></div>' +
+      '<p id="safetyNoticeLead" class="safety-sheet-lead">' + esc(notice.lead || notice.text) + '</p>' +
+      (rules ? '<ul class="safety-sheet-rules">' + rules + '</ul>' : '') +
+      '<button type="button" class="safety-sheet-ok" data-action="closeSafetyNotice" autofocus>Anladım</button>' +
+      '<p class="safety-sheet-foot">Seçim çubuğundaki “Güvenlik notu” ile yeniden açılır</p></dialog>';
   }
 
   function reagentGalleryHTML() {
@@ -544,7 +641,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=505c24e0105a" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=a42b51fa7d89" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption"><strong>' + esc(r.f) + '</strong>' + (completed ? '<span class="reagent-card-history">Daha önce denendi</span>' : '') + '<span>' + esc(r.name) + '</span>' +
         '<span class="reagent-card-tags" aria-hidden="true"><span class="reagent-chip is-' + esc(r.category) + '">' + ({ acid: 'Asit', base: 'Baz', salt: 'Tuz' }[r.category] || '') + '</span>' +
@@ -567,9 +664,9 @@
       [['all','Tümü'],['acid','Asit'],['base','Baz'],['salt','Tuz']].map(function(f) {
         return '<button type="button" data-action="setFilter" data-arg="' + f[0] + '" aria-pressed="' + (S.categoryFilter === f[0]) + '">' +
           (f[0] !== 'all' ? '<span class="gallery-filter-dot is-' + f[0] + '" aria-hidden="true"></span>' : '') + f[1] + '</button>';
-      }).join('') + '</div></div></div>' + safetyNoticeHTML(S.selectedSlot1, S.selectedSlot2, 'gallery-safety-notice') +
+      }).join('') + '</div></div></div>' +
       '<div class="reagent-gallery-grid" aria-label="Madde kartları">' + (cards || '<p class="gallery-empty">Bu aramada madde bulunamadı.</p>') + '</div>' +
-      '<footer class="reagent-gallery-footer"><div class="gallery-selected-slots" aria-label="Seçilen maddeler">' + slots + '</div>' +
+      '<footer class="reagent-gallery-footer"><div class="gallery-selected-slots" aria-label="Seçilen maddeler">' + slots + safetyNoticeChipHTML() + '</div>' +
       '<span class="gallery-selection-status" role="status" aria-live="polite">' + count + ' / 2 madde seçildi</span>' +
       '<div class="gallery-actions">' + stageShortcutsHTML(true) + '<button type="button" class="gallery-clear" data-action="resetPool"' + (!count ? ' disabled' : '') + '>Temizle</button>' +
       '<button type="button" class="gallery-continue" data-action="startExperiment"' + (count !== 2 || S.isFilling ? ' disabled' : '') +
@@ -694,9 +791,6 @@
       dotClass = 'dot-done';
     }
 
-    var curDelta = (S.currentTemp - rx.tempInit).toFixed(1);
-    var deltaSign = curDelta > 0 ? ('+' + curDelta) : curDelta;
-
     // Deney Masası Sağ Kontrol ve Gözlem Dock'u (Frosted Glass Panel)
     var dockHTML = '';
 
@@ -742,7 +836,7 @@
                           '<span class="digital-status-led-wrap">REC <span class="digital-status-led" id="digitalStatusLed"></span></span>' +
                         '</div>' +
                         '<div class="digital-temp-center">' +
-                          '<span class="digital-temp-value" id="digitalTempValue">' + S.currentTemp.toFixed(1) + '</span>' +
+                          '<span class="digital-temp-value" id="digitalTempValue">' + S.currentTemp.toFixed(1).replace('.', ',') + '</span>' +
                           '<span class="digital-temp-unit">°C</span>' +
                         '</div>' +
                         '<div class="digital-head-bottom">' +
@@ -1252,6 +1346,20 @@
       else render(false);
       focusReagent(pending.candidate);
     },
+    openSafetyNotice: function() {
+      if (S.screen !== 'pool' || !window.MebiData.safetyNotice(S.selectedSlot1, S.selectedSlot2)) return;
+      S.safetyNoticeOpen = true;
+      render(false);
+    },
+    closeSafetyNotice: function() {
+      if (!S.safetyNoticeOpen) return;
+      S.safetyNoticeOpen = false;
+      if (!S.safetyNoticeSeen) S.safetyNoticeSeen = {};
+      if (S.selectedSlot1 && S.selectedSlot2) S.safetyNoticeSeen[safetyPairKey()] = true;
+      render(false);
+      var chip = document.querySelector('.gallery-safety-chip');
+      if (chip) chip.focus({ preventScroll: true });
+    },
     clearSlot: function(num) {
       if (S.screen !== 'pool') return;
       if (window.MebiAudio) window.MebiAudio.playClick();
@@ -1441,9 +1549,9 @@
         var textEl = document.getElementById('thermoText');
 
         if (digitalValEl) {
-          digitalValEl.textContent = S.currentTemp.toFixed(1);
+          digitalValEl.textContent = S.currentTemp.toFixed(1).replace('.', ',');
         } else if (textEl) {
-          textEl.innerHTML = window.MebiSVG.icon('temp') + '<span>' + S.currentTemp.toFixed(1) + '°C</span>';
+          textEl.innerHTML = window.MebiSVG.icon('temp') + '<span>' + S.currentTemp.toFixed(1).replace('.', ',') + ' °C</span>';
         }
         if (window.LabScene) window.LabScene.setTemperature(S.currentTemp);
 
@@ -1452,9 +1560,9 @@
         }
 
         if (sensorEl) {
-          var curD = (S.currentTemp - rx.tempInit).toFixed(1);
-          var curSign = curD > 0 ? ('+' + curD) : curD;
-          sensorEl.innerHTML = window.MebiSVG.icon('temp') + '<span>' + S.currentTemp.toFixed(1) + '°C</span><span style="font-size:11px;opacity:0.85;margin-left:4px;">(ΔT: ' + curSign + '°C)</span>';
+          var curD = Math.round((S.currentTemp - rx.tempInit) * 10) / 10;
+          var curSign = (curD > 0 ? '+' : '') + curD.toFixed(1).replace('.', ',');
+          sensorEl.innerHTML = window.MebiSVG.icon('temp') + '<span>' + S.currentTemp.toFixed(1).replace('.', ',') + ' °C</span><span style="font-size:11px;opacity:0.85;margin-left:4px;">(ΔT: ' + curSign + ' °C)</span>';
         }
 
         if (count >= 10) clearInterval(tempInterval);
@@ -1784,11 +1892,14 @@
       animateSave(btn,function(){S.screen = 'card';render();});
     },
     openParticleInspection: function(view) {
-      if (!window.MebiParticleInspection.eligible(S) || !window.LabScene || !window.LabScene.available || !/^(before|reaction)$/.test(view)) return;
+      if (!window.MebiParticleInspection.eligible(S) || !window.LabScene || !window.LabScene.available || !/^(before|reaction|after)$/.test(view)) return;
       var previous = S.particleInspection;
+      // "Sonra" is the reaction replay parked at its end (the card shows the summary there).
+      var startAt = view === 'after' ? 16 : 0; if (view === 'after') view = 'reaction';
       if (S.screen === 'card') { var draft = window.MebiExplanation.get(S); draft.visits++; window.MebiExplanation.persist(S); }
       if (S.screen === 'model') { var modelDraft = window.MebiModel.get(S); modelDraft.inspected3D = true; window.MebiModel.persist(S); }
-      S.particleInspection = {view:view,micro:true,time:0,revision:(previous ? previous.revision : 0)+1,returnScreen:previous ? previous.returnScreen : S.screen,cardScroll:previous ? previous.cardScroll : (document.querySelector('.explanation-content,.model-content')?.scrollTop || 0)};
+      var lab = previous ? !!previous.lab : (function(){ try { return localStorage.getItem('mebi_particle_lab') === '1'; } catch (e) { return false; } })();
+      S.particleInspection = {view:view,micro:true,lab:lab,time:startAt,revision:(previous ? previous.revision : 0)+1,returnScreen:previous ? previous.returnScreen : S.screen,cardScroll:previous ? previous.cardScroll : (document.querySelector('.explanation-content,.model-content')?.scrollTop || 0)};
       S.screen='lab'; S.labStep='observed'; render(false);
     },
     closeParticleInspection: function() {
@@ -1797,7 +1908,7 @@
       if(S.screen==='lab')window.MebiObservation.showLab(S,false);render(false);
       if(['card','model'].includes(S.screen)){var panel=document.querySelector('.explanation-content,.model-content');if(panel)panel.scrollTop=inspection.cardScroll||0;var target=document.querySelector('#modelCard [data-model-3d]')||document.getElementById('modelStepTitle')||document.getElementById('explanationEditor')||document.getElementById('explanationTitle');if(target)target.focus({preventScroll:true});}
     },
-    toggleParticleNormal: function() {var p=S.particleInspection;if(!p)return;p.micro=!p.micro;window.MebiParticleInspection.paint(S);},
+    toggleParticleLab: function() {var p=S.particleInspection;if(!p)return;p.lab=!p.lab;try{localStorage.setItem('mebi_particle_lab',p.lab?'1':'0')}catch(e){}render(false);},
     seekParticleInspection: function(value) {var p=S.particleInspection;if(!p||p.view!=='reaction')return;p.time=Math.max(0,Math.min(16,Number(value)||0));p.revision++;window.MebiParticleInspection.paint(S);},
     setCollectionFilter: function(filter) {
       S.collectionFilter = filter;
@@ -1878,7 +1989,7 @@
     if (/^(startNewExperiment|viewCollectionFromCompletion)$/.test(action) && window.MebiNonReaction && window.MebiNonReaction.scenario(S)) window.MebiNonReaction.get(S).notice=null;
     if (S.pendingRepeatPair && action !== 'confirmRepeatPair' && action !== 'cancelRepeatPair') return;
     if (/^(goMenu|goPool|changeReactants|resumeExperiment|goCollection|viewCollectionItem|startNewExperiment|viewCollectionFromCompletion)$/.test(action)) S.stageReview = null;
-    if (!/^(navigateStage|closeStageReview|toggleStageHeader|cancelExperimentSafety|setObservationChoice|saveObservation|saveObservationAndProceed|openPredictionDialog|closePredictionDialog|setCollectionFilter|setObservationTab|saveObservationReflection|showObservationDesk|openObservationCard|toggleSafetyCheck|toggleAllSafetyChecks|acceptExperimentSafety|openParticleInspection|closeParticleInspection|toggleParticleNormal|seekParticleInspection|backToObservation|saveExplanation|toModel|saveModel|checkModel|checkModelDock|backToExplanation|setExplanationStep|reviewExplanationExperiment|closeExplanationExperiment|setModelSubView|addEquationTerm|removeEquationTerm|stepEquationCoeff|setEquationCoeff|clearEquationDraft|quickAddPlaceholder|checkEquation|saveEquation|saveModelAndToEquation|closeModelHelpModal|dismissBalancedModal|dismissCompletionModal|viewCollectionFromCompletion|startNewExperiment)$/.test(action) && action !== 'undoLast' && action !== 'toggleTheme' && action !== 'toggleAudio' && action !== 'zoomParticle' && action !== 'toggleFullscreen' && action !== 'testOrientation') {
+    if (!/^(navigateStage|closeStageReview|toggleStageHeader|cancelExperimentSafety|setObservationChoice|saveObservation|saveObservationAndProceed|openPredictionDialog|closePredictionDialog|setCollectionFilter|setObservationTab|saveObservationReflection|showObservationDesk|openObservationCard|toggleSafetyCheck|toggleAllSafetyChecks|acceptExperimentSafety|openParticleInspection|closeParticleInspection|toggleParticleNormal|seekParticleInspection|backToObservation|saveExplanation|toModel|saveModel|checkModel|checkModelDock|backToExplanation|setExplanationStep|reviewExplanationExperiment|closeExplanationExperiment|setModelSubView|addEquationTerm|removeEquationTerm|stepEquationCoeff|setEquationCoeff|clearEquationDraft|quickAddPlaceholder|checkEquation|saveEquation|saveModelAndToEquation|closeModelHelpModal|dismissBalancedModal|dismissCompletionModal|viewCollectionFromCompletion|startNewExperiment)$/.test(action) && action !== 'undoLast' && action !== 'openSafetyNotice' && action !== 'closeSafetyNotice' && action !== 'toggleTheme' && action !== 'toggleAudio' && action !== 'zoomParticle' && action !== 'toggleFullscreen' && action !== 'testOrientation') {
       HISTORY.push(JSON.stringify(S));
       if (HISTORY.length > 40) HISTORY.shift();
     }
@@ -1932,6 +2043,8 @@
     if(S.explanationReview && (S.screen!=='lab'||S.stageReview||!S.observation?.record||S.explanationReview.observationId!==S.observation.record.id))S.explanationReview=null;
     if(S.particleInspection && (S.screen!=='lab'||S.stageReview||!window.MebiParticleInspection.eligible(S)))S.particleInspection=null;
     document.body.dataset.particleInspection=String(!!S.particleInspection);
+    // Hidden lab: the particle card fills the screen and the 3D scene is not drawn.
+    document.body.dataset.particleLab=S.particleInspection?(S.particleInspection.lab?'shown':'hidden'):'';
     var focusedCard = document.activeElement;
     var focusedReagent = focusedCard && focusedCard.matches && focusedCard.matches('.reagent-gallery-card')
       ? focusedCard.getAttribute('data-arg') : null;
@@ -1943,7 +2056,8 @@
     var listScroll = oldList ? oldList.scrollTop : 0;
     var oldObservationPanel = app.querySelector('#observationPanel');
     var observationScroll = oldObservationPanel ? oldObservationPanel.scrollTop : 0;
-    app.innerHTML = fn() + repeatPairDialogHTML();
+    if (S.screen !== 'pool') S.safetyNoticeOpen = false;
+    app.innerHTML = fn() + repeatPairDialogHTML() + safetyNoticeDialogHTML();
     var newList = app.querySelector('.prediction-content, .reagent-gallery-grid, .collection-grid, .lab-reagent-list, .observation-dock');
     if (newList) newList.scrollTop = listScroll;
     var newObservationPanel = app.querySelector('#observationPanel');
@@ -1985,12 +2099,27 @@
       repeatDialog.addEventListener('cancel', function(event) { event.preventDefault(); dispatch('cancelRepeatPair'); });
       repeatDialog.addEventListener('keydown', function(event) {
         if (event.key !== 'Tab') return;
-        var buttons = repeatDialog.querySelectorAll('button:not([disabled])');
+        var buttons = repeatDialog.querySelectorAll('button:not([disabled]):not(.capsule-thumb):not(.capsule-more)');
         var first = buttons[0], last = buttons[buttons.length - 1];
         if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
         else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
       });
       repeatDialog.showModal();
+    }
+    var safetyDialog = document.getElementById('safetyNoticeDialog');
+    if (safetyDialog && typeof safetyDialog.showModal === 'function') {
+      safetyDialog.addEventListener('cancel', function(event) { event.preventDefault(); dispatch('closeSafetyNotice'); });
+      safetyDialog.addEventListener('click', function(event) { if (event.target === safetyDialog) dispatch('closeSafetyNotice'); });
+      safetyDialog.addEventListener('keydown', function(event) {
+        if (event.key !== 'Tab') return;
+        var buttons = safetyDialog.querySelectorAll('button:not([disabled]):not(.capsule-thumb):not(.capsule-more)');
+        var first = buttons[0], last = buttons[buttons.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      });
+      safetyDialog.showModal();
+      var okButton = safetyDialog.querySelector('.safety-sheet-ok');
+      if (okButton) okButton.focus({ preventScroll: true });
     }
   }
 
@@ -2090,6 +2219,13 @@
     if (window.requestAnimationFrame) window.requestAnimationFrame(fitStageHeader);
   }
   window.addEventListener('resize',resizeStageHeader);
+  // A card that animates open (e.g. the observation card) only lines up with the header band once it stops moving.
+  ['transitionend','animationend'].forEach(function(type) {
+    document.addEventListener(type, function(e) {
+      var t = e.target;
+      if (t && t.parentElement && t.parentElement.id === 'app' && t.id !== 'mebiStageHeader' && t.id !== 'mebiHeaderRecall') scheduleStageLayout();
+    }, true);
+  });
   if (window.visualViewport) window.visualViewport.addEventListener('resize',resizeStageHeader);
   window.TepkimeArenasi = {
     get state() { return S; },

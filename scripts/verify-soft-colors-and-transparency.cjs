@@ -34,7 +34,8 @@ async function run() {
 
   try {
     // The welcome modal opens after load, so closing it right after goto is too early; suppress it like the other browser checks.
-    await page.addInitScript(() => localStorage.setItem('mebi_hide_welcome_modal', 'true'));
+    // The pair badge belongs to the lab-shown layout (the hidden-lab mode hides it).
+    await page.addInitScript(() => { localStorage.setItem('mebi_hide_welcome_modal', 'true'); localStorage.setItem('mebi_particle_lab', '1'); });
     await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'networkidle' });
     await page.waitForFunction(() => window.TepkimeArenasi && window.MebiData);
     await page.evaluate(() => {

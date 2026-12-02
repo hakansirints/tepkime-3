@@ -114,3 +114,28 @@
 @media (pointer:coarse) {
   #app .prediction-card .sign-choice::before { inset:-7px; }
 }
+
+/* "Renk nerede değişti?" — follow-up chips under the colour row; opens only after "Gözledim". */
+#app .prediction-card .observation-matrix tbody tr.observation-where-row td { border-top:0 !important; padding:0 8px 8px 0; text-align:left; }
+#app .prediction-card .observation-where { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; padding:7px 10px; border-radius:10px; background:#f0f7ff; animation:obs-where-in .18s ease-out; }
+#app .prediction-card .observation-where-q { font-size:12px; font-weight:600; color:#334155; }
+#app .prediction-card .observation-where-q small { font-weight:400; color:var(--sign-mute); margin-left:2px; }
+#app .prediction-card .observation-where-chips { display:flex; flex-wrap:wrap; gap:6px; }
+#app .prediction-card .observation-where-chip { display:inline-flex; align-items:center; gap:6px; min-height:30px; padding:4px 11px; border-radius:999px; border:1.5px solid #cbd5e1; background:#fff; color:#334155; font:inherit; font-size:12.5px; cursor:pointer; text-transform:none; }
+#app .prediction-card .observation-where-chip:hover { border-color:#94a3b8; }
+#app .prediction-card .observation-where-chip:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
+#app .prediction-card .observation-where-chip.is-on { border-color:var(--sign-ok); background:#ecfdf5; color:#065f46; font-weight:600; }
+#app .prediction-card .observation-where-chip[data-where="unsure"].is-on { border-color:var(--sign-q); background:#fffbeb; color:#92400e; }
+#app .prediction-card .observation-where-dot { width:10px; height:10px; border-radius:50%; border:1px solid rgba(15,23,42,.18); background:linear-gradient(135deg,#60a5fa,#a78bfa); }
+#app .prediction-card .observation-where-chip[data-where="precipitate"] .observation-where-dot { border-radius:2px; background:linear-gradient(135deg,#fde047,#38bdf8); }
+#app .prediction-card .observation-where-row.has-error .observation-where { background:#fef2f2; outline:1.5px solid #fca5a5; }
+#app .observation-compare-layout .cmp-where { display:block; margin-top:2px; font-size:10.5px; color:#64748b; white-space:nowrap; }
+@keyframes obs-where-in { from { opacity:0; transform:translateY(-3px); } to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion:reduce) { #app .prediction-card .observation-where { animation:none; } }
+[data-theme="dark"] #app .prediction-card .observation-where { background:#16263a; }
+[data-theme="dark"] #app .prediction-card .observation-where-q { color:#e2e8f0; }
+[data-theme="dark"] #app .prediction-card .observation-where-chip { background:#0f1b2b; border-color:#334155; color:#e2e8f0; }
+[data-theme="dark"] #app .prediction-card .observation-where-chip.is-on { background:#063b2c; border-color:#34d399; color:#d1fae5; }
+[data-theme="dark"] #app .prediction-card .observation-where-chip[data-where="unsure"].is-on { background:#3b2a06; border-color:#fbbf24; color:#fef3c7; }
+[data-theme="dark"] #app .prediction-card .observation-where-row.has-error .observation-where { background:#41222c; outline-color:#fb7185; }
+[data-theme="dark"] #app .observation-compare-layout .cmp-where { color:#94a3b8; }

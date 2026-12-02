@@ -514,7 +514,7 @@
     start[a.id] = startMmol(a, spec); start[b.id] = startMmol(b, spec);
     var left = snap.solid ? snap.solid.inBeaker : 0;
     return (amountCache[cacheKey] = { start: start, free: Object.assign({}, s.free), consumed: Object.assign({}, s.consumed),
-      ppt: s.pptFormed, complex: s.complex, gas: s.gasProduced, solidLeft: left,
+      ppt: s.pptFormed, complex: s.complex, gas: s.gasProduced, hco3: s.hco3 || 0, solidLeft: left,
       solidLeftG: snap.solid && MOLAR_MASS[snap.solid.id] ? left * MOLAR_MASS[snap.solid.id] / 1000 : 0 });
   }
 

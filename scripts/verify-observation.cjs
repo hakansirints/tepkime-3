@@ -36,4 +36,22 @@ o.get(state).record=null;o.get(state);assert.equal(JSON.stringify(o.get(state).r
 o.reset(state);assert.notEqual(o.get(state).attemptId,firstId);assert.equal(o.complete(state),0);assert.equal(o.get(state).record,null);assert.equal(JSON.parse(storage.get('tepkime_arenasi_observations_v1')).length,1,'Restart keeps previous local records');
 p.items.forEach(i=>o.setChoice(state,i.key+':unsure'));o.setNote(state,'İkinci denememde bulgulardan emin değilim.');assert(o.save(state));assert(o.setTab(state,'compare'));assert(o.render(state).includes('Gözlemimden emin değilim'));assert.equal(JSON.parse(storage.get('tepkime_arenasi_observations_v1')).length,2);
 o.reset(state);failWrites=true;p.items.forEach(i=>o.setChoice(state,i.key+':no'));o.setNote(state,'Bu denemede gözlemimi kaydettim.');assert(o.save(state));assert.equal(o.get(state).storageError,true);assert(o.render(state).includes('kalıcı kayıt yapılamadı'));assert(o.get(state).record,'Storage failure must not lose the current session record');
-console.log(JSON.stringify({passed:true,checks:['experiment completion guard','blank form and evidence validation','temperature contradiction','student answers distinct from model outcomes','actual thermometer snapshot','escaped free text','original prediction protection','local persistence and restored navigation','reflection without overwriting observation','separate restart attempts','storage failure fallback']}));
+// "Renk nerede değişti?": asked only after a seen colour change; solution and precipitate together, "unsure" alone.
+failWrites=false;o.reset(state);p.items.forEach(i=>o.setChoice(state,i.key+':no'));o.setNote(state,'Renk değişimini inceledim.');
+assert(!o.render(state).includes('observation-where-row'),'No follow-up while the colour row is not "Gözledim"');assert.equal(o.setChoice(state,'colorWhere:solution'),false,'Where needs a seen colour change');
+o.setChoice(state,'color:yes');assert(o.render(state).includes('data-observation-control="colorWhere-precipitate"'),'Follow-up opens under the colour row');
+assert.equal(o.save(state),false,'A seen colour change needs a place');assert(o.get(state).message.includes('Renk nerede'));assert(o.get(state).errors.rows.color);
+assert(o.setChoice(state,'colorWhere:solution'));assert(o.setChoice(state,'colorWhere:precipitate'));assert.deepEqual([...o.get(state).answers.colorWhere],['solution','precipitate'],'Both places may be chosen');
+assert(o.setChoice(state,'colorWhere:unsure'));assert.deepEqual([...o.get(state).answers.colorWhere],['unsure'],'"Emin değilim" stands alone');
+assert(o.setChoice(state,'colorWhere:precipitate'));assert.deepEqual([...o.get(state).answers.colorWhere],['precipitate']);
+assert(o.save(state));assert.deepEqual([...o.get(state).record.answers.colorWhere],['precipitate']);
+assert.equal(o.answerSummary(o.get(state).record).find(r=>r.key==='color').brief,'gördüm · renkli çökelti');
+assert(o.setTab(state,'compare'));assert(o.render(state).includes('class="cmp-where">renkli çökelti'),'Comparison names where the colour was seen');
+assert(o.setTab(state,'observe'));o.setChoice(state,'color:no');assert.equal(o.get(state).answers.colorWhere,undefined,'Changing the colour answer clears the place');
+// Answer key: where each reaction shows its colour.
+const W=(a,b,c)=>[...context.MebiData.colorWhere(context.MebiData.getReaction(a,b,c))];
+assert.deepEqual(W('KI','Pb(NO3)2'),['precipitate'],'PbI₂: yellow solid, colourless liquid');assert.deepEqual(W('Cu(NO3)2','KI'),['solution'],'I₂ colours the solution; CuI is white');
+assert.deepEqual(W('H2O2','KI'),['solution']);assert.deepEqual(W('Cu(NO3)2','HCl','concentrated'),['solution']);assert.deepEqual(W('AgNO3','HCl'),[],'White AgCl: no colour change');
+assert.deepEqual(W('Cu(NO3)2','NH3','excess'),['solution','precipitate'],'NH₃ onto Cu²⁺: transient blue solid, then deep blue solution');assert.deepEqual(W('NH3','Cu(NO3)2','excess'),['solution'],'Cu²⁺ into excess NH₃: no precipitate');
+assert.deepEqual([...p.outcomes(context.MebiData.getReaction('KI','Pb(NO3)2')).colorWhere],['precipitate'],'Outcomes carry the place');
+console.log(JSON.stringify({passed:true,checks:['colour follow-up: solution / coloured precipitate','experiment completion guard','blank form and evidence validation','temperature contradiction','student answers distinct from model outcomes','actual thermometer snapshot','escaped free text','original prediction protection','local persistence and restored navigation','reflection without overwriting observation','separate restart attempts','storage failure fallback']}));

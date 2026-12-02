@@ -11,33 +11,44 @@ body #app .mebi-stage-toggle svg { transform:none !important; }
 #app .gallery-actions .stage-shortcut { width:36px; padding:0; }
 #app .stage-shortcut:focus-visible { outline:2px solid var(--mebi-primary); outline-offset:2px; }
 #app .stage-shortcut:disabled { opacity:.45; cursor:default; }
-body #app .mebi-header-recall {
-  position:fixed; top:max(8px,env(safe-area-inset-top)); left:max(8px,env(safe-area-inset-left));
-  z-index:100000; display:grid; place-items:center;
-  width:44px; height:44px; min-width:44px; padding:0; margin:0;
-  border:1px solid rgba(2,132,199,.25); border-radius:13px;
-  background:rgba(255,255,255,.68); color:#0284c7;
-  box-shadow:0 3px 12px rgba(20,30,50,.12);
-  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
-  cursor:pointer; touch-action:manipulation;
+/* Collected header: a thin step strip in the header's place, on top of the card (not a corner button). */
+body #app .mebi-header-recall.mebi-step-strip {
+  position:relative; z-index:20; display:flex; align-items:center; gap:10px;
+  width:100%; height:30px; min-width:0; margin:0 0 12px; padding:0 14px 0 16px;
+  border:1px solid var(--mebi-border); border-radius:16px;
+  background:var(--mebi-bg-surface); color:#1e293b; box-shadow:0 5px 24px rgba(36,53,44,.08);
+  font:inherit; font-size:12px; font-weight:700; line-height:1; text-align:left;
+  cursor:pointer; touch-action:manipulation; box-sizing:border-box;
 }
-body #app .mebi-header-recall svg { width:22px; height:22px; pointer-events:none; }
-body #app .mebi-header-recall:hover { background:rgba(255,255,255,.86); }
-body #app .mebi-header-recall:focus-visible { outline:2px solid var(--mebi-primary); outline-offset:3px; }
-[data-theme="dark"] body #app .mebi-header-recall {
-  background:rgba(36,42,65,.7); border-color:rgba(125,211,252,.35); color:#7dd3fc;
+body #app .mebi-step-strip:hover { background:#fff; }
+body #app .mebi-step-strip:focus-visible { outline:2px solid var(--mebi-primary); outline-offset:-3px; }
+body #app .mebi-strip-dots { display:flex; gap:4px; align-items:center; flex:none; }
+body #app .mebi-strip-dots i { display:block; width:7px; height:7px; border-radius:9px; background:#d5dbe3; }
+body #app .mebi-strip-dots i.is-done { background:#9fd2ee; }
+body #app .mebi-strip-dots i.is-active { width:18px; background:var(--mebi-primary,#0284c7); }
+body #app .mebi-strip-label { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+body #app .mebi-strip-label b { color:var(--mebi-primary,#0284c7); }
+body #app .mebi-strip-more { display:flex; align-items:center; gap:3px; margin-left:auto; flex:none; color:#64748b; font-weight:600; }
+body #app .mebi-strip-more svg { width:14px; height:14px; }
+[data-theme="dark"] body #app .mebi-step-strip { color:#e2e8f0; }
+[data-theme="dark"] body #app .mebi-step-strip:hover { background:rgba(46,55,78,.95); }
+[data-theme="dark"] body #app .mebi-strip-dots i { background:#475569; }
+[data-theme="dark"] body #app .mebi-strip-more { color:#a3afbf; }
+[data-theme="dark"] body #app .mebi-strip-label b { color:#7dd3fc; }
+
+/* Header band + card = one unit: no gap, one outline, square corners where they meet. */
+body[data-header-attached="true"] #app > :is(#mebiStageHeader,#mebiHeaderRecall) {
+  margin-bottom:0 !important; border-bottom-left-radius:0 !important; border-bottom-right-radius:0 !important;
+  box-shadow:0 -4px 18px rgba(36,53,44,.06) !important;
 }
-[data-theme="dark"] body #app .mebi-header-recall:hover { background:rgba(46,55,78,.9); }
+body[data-header-attached="true"] #app > #mebiStageHeader > .mebi-stepper { border-bottom-left-radius:0 !important; border-bottom-right-radius:0 !important; }
+html body #app#app .is-header-attached { margin-top:0 !important; border-top-left-radius:0 !important; border-top-right-radius:0 !important; border-top-width:0 !important; }
+html body #app#app .is-header-attached > :first-child { border-top-left-radius:0 !important; border-top-right-radius:0 !important; }
 body #app { --lab-top:var(--lab-card-top,86px) !important; }
 body #app .beaker-particle-pair-badge { top:var(--lab-card-top,86px); }
-body[data-header-collected="true"] #app > :is(.reagent-gallery,.prediction-card:not(.is-collapsed),.collection-shell) { margin-top:0 !important; }
 body #app > :is(.reagent-gallery,section.prediction-card:not(.is-collapsed)) {
   max-height:calc(100dvh - var(--lab-card-top,86px) - max(8px,env(safe-area-inset-bottom))) !important;
 }
-/* Keep the title clear of the floating icon without narrowing any card body. */
-body[data-header-collected="true"] #app > section.prediction-card:not(.is-collapsed) > .learning-card-header { padding-left:56px !important; min-height:48px; }
-body[data-header-collected="true"] #app > .reagent-gallery .reagent-gallery-toolbar { padding-left:56px !important; min-height:48px; }
-body[data-header-collected="true"] #app > .collection-shell .collection-heading { padding-left:56px !important; min-height:48px; }
 
 @media (max-width:1024px) and (max-height:650px) and (orientation:landscape) {
   body.lab-3d-active #app > section.prediction-card:not(.is-collapsed),
@@ -78,11 +89,6 @@ body[data-header-collected="true"] #app > .collection-shell .collection-heading 
     top:var(--lab-card-top,8px) !important;
     left:8px !important; width:calc(100vw - var(--right-panel,210px) - 24px);
   }
-  body[data-header-collected="true"][data-particle-inspection="true"] #beakerParticlePairBadge {
-    left:60px !important; width:calc(100vw - var(--right-panel,210px) - 76px);
-  }
 }
-@media (prefers-reduced-motion:no-preference) {
-  body #app .mebi-header-recall { animation:header-recall-in .18s ease-out; }
-  @keyframes header-recall-in { from {opacity:0;transform:scale(.85);} to {opacity:1;transform:scale(1);} }
-}
+
+html body #app#app #benchDock.pc-card.is-header-attached { border-top-left-radius:0 !important; border-top-right-radius:0 !important; border-top-width:0 !important; }

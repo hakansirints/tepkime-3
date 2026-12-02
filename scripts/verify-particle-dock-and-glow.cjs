@@ -92,10 +92,11 @@ async function run() {
 
     console.log('Button texts:', { beforeText, reactionText, dockReturnText });
     assert.equal(beforeText.trim(), 'Önce', 'Seçicide "Önce" yazmalı');
-    assert.equal(await beforeBtn.getAttribute('aria-label'), 'Dökülmeden önce', '"Önce" düğmesinin tam adı "Dökülmeden önce" olmalı');
+    assert.equal(await beforeBtn.getAttribute('title'), 'Karıştırmadan önce', '"Önce" düğmesinin tam adı "Karıştırmadan önce" olmalı');
     assert.equal(await beforeBtn.getAttribute('aria-pressed'), 'true', 'Modelden açılınca "Önce" seçili olmalı');
     assert.equal(reactionText.trim(), 'Tepkime', 'Seçicide "Tepkime" yazmalı');
-    assert.equal(await reactionBtn.getAttribute('aria-label'), 'Tepkimeyi izle', '"Tepkime" düğmesinin tam adı "Tepkimeyi izle" olmalı');
+    assert.equal(await reactionBtn.getAttribute('title'), 'Tepkimeyi izle', '"Tepkime" düğmesinin tam adı "Tepkimeyi izle" olmalı');
+    assert.equal(await page.locator('.beaker-particle-panel .pp-seg button[data-arg="after"]').innerText(), 'Sonra', 'Seçicide "Sonra" yazmalı');
     assert(dockReturnText.includes('Model kartına dön'), 'Model kartına dön ilk harfi büyük olmalı');
 
     const btnStyles = await page.evaluate(() => {
@@ -115,28 +116,26 @@ async function run() {
     assert.equal(btnStyles.b2Transform, 'none', 'Model kartına dön butonu text-transform: none olmalı');
     passedChecks.push('2. Görsel: Önce / Tepkime seçicisi ve dönüş bağlantısı büyük harfe çevrilmeden gösteriliyor');
 
-    // --- KONTROL 3: Tanecik kartları beherlere yaklaştırıldı mı? ---
-    const legendCoords = await page.evaluate(() => {
-      const left = document.querySelector('[data-particle-legend="left"]');
-      const right = document.querySelector('[data-particle-legend="right"]');
-      return {
-        leftX: parseFloat(left.style.left),
-        rightX: parseFloat(right.style.right || right.style.left)
-      };
-    });
-    console.log('Legend coords:', legendCoords);
-    assert(legendCoords.leftX > 10, 'Sol kart beherin yanına doğru taşınmış olmalı');
-    passedChecks.push('3. Görsel: Beherlerdeki tanecikleri gösteren kartlar beherlere yaklaştırıldı');
+    // --- KONTROL 3: Tanecikler laboratuvara değil, kartın kendi çizimine eklenir ---
+    await page.waitForFunction(() => LabScene.getParticleState()?.panes?.length === 2);
+    const cardState = await page.evaluate(() => ({ legends: document.querySelectorAll('.beaker-particle-legend').length, canvases: document.querySelectorAll('.pc-card .pc-win canvas').length, lab: document.querySelectorAll('#labWorld canvas').length }));
+    assert.deepEqual(cardState, { legends: 0, canvases: 2, lab: 1 }, 'Tanecikler sağdaki kartta 2D çizilmeli: ' + JSON.stringify(cardState));
+    passedChecks.push('3. Görsel: Beherlerin üstündeki kartlar kalktı; tanecikler sağdaki kartta çiziliyor');
 
-    // --- KONTROL 4: Işıldama kaldırıldı; üzerine gelince kart satırı değişmez ---
-    const firstKey = page.locator('[data-particle-legend="left"] .beaker-particle-key').first();
-    const before = await firstKey.evaluate(el => { const s = getComputedStyle(el); return { bg: s.backgroundColor, shadow: s.boxShadow, transform: s.transform }; });
-    await firstKey.hover();
-    await page.waitForTimeout(250);
-    const hovered = await firstKey.evaluate(el => { const s = getComputedStyle(el); return { glowing: el.classList.contains('is-glowing'), bg: s.backgroundColor, shadow: s.boxShadow, transform: s.transform }; });
-    assert.equal(hovered.glowing, false, 'Kartta artık ışıldama sınıfı olmamalı');
-    assert.deepEqual({ bg: hovered.bg, shadow: hovered.shadow, transform: hovered.transform }, before, 'Üzerine gelince kart satırı değişmemeli');
-    passedChecks.push('4. Görsel: Tanecik kartında ışıldama yok');
+    // --- KONTROL 4: Etiketler yalnızca formül ve sayı; dokununca o tanecik çizimde öne çıkar ---
+    const firstChip = page.locator('.pc-card .pc-chip').first();
+    assert.equal(await page.locator('.pc-card .pc-chip svg').count(), 0, 'Etiketlerde atom çizimi olmamalı');
+    assert.doesNotMatch(await page.locator('.pc-card').innerText(), /×\s*\d/, 'Kart tanecik sayısı göstermemeli');
+    const kind = await firstChip.getAttribute('data-kind');
+    await firstChip.click();
+    await page.waitForFunction(k => LabScene.getParticleState()?.focus === k, kind);
+    assert.equal(await page.locator('.pc-card .pc-chip.is-on').getAttribute('aria-pressed'), 'true', 'Seçilen etiket basılı görünmeli');
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => LabScene.getParticleState()?.focus === null);
+    await page.locator('.pc-card .pc-chip').first().focus(); await page.keyboard.press('Enter');
+    await page.waitForFunction(k => LabScene.getParticleState()?.focus === k, kind);
+    await page.keyboard.press('Escape');
+    passedChecks.push('4. Görsel: Etiketler yalnızca formül ve sayı; dokununca veya klavyeyle o tanecik öne çıkar');
 
     // Ekran görüntüleri kaydet
     const artifactDir = 'C:/Users/hakan/.gemini/antigravity/brain/6e3cd5d1-81b1-4f45-ad92-2c9cc6a52f4f';

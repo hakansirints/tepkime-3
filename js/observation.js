@@ -9,6 +9,18 @@
   var tempChoices = [{ value:'up', label:'Arttı', short:'Arttı', glyph:'↑' }, { value:'down', label:'Azaldı', short:'Azaldı', glyph:'↓' },
     { value:'flat', label:'Belirgin değişmedi', short:'Değişmedi', glyph:'≈' }, { value:'unsure', label:'Emin Değilim', short:'Emin değil', glyph:'?' }];
   var CHOICE = /^(yes|no|unsure)$/, TEMP_CHOICE = /^(up|down|flat|unsure)$/;
+  // Follow-up to a seen colour change: where it was seen. Solution and precipitate may both be chosen;
+  // "Emin değilim" stands alone. Asked only when the colour row is "Gözledim".
+  var WHERE = [{ value:'solution', label:'Çözeltinin rengi', short:'çözeltide', title:'Sıvının kendi rengi değişti' },
+    { value:'precipitate', label:'Renkli çökelti oluştu', short:'renkli çökelti', title:'Beyaz olmayan bir katı oluştu' },
+    { value:'unsure', label:'Emin değilim', short:'yeri belirsiz', title:'Rengin nerede değiştiğinden emin değilim' }];
+  var WHERE_VALUE = /^(solution|precipitate|unsure)$/;
+  function whereOf(answers) { return answers && Array.isArray(answers.colorWhere) ? answers.colorWhere.filter(function(w) { return WHERE_VALUE.test(w); }) : []; }
+  function whereNeeded(answers) { return answers && answers.color === 'yes'; }
+  function whereText(answers) {
+    var list = whereOf(answers);
+    return WHERE.filter(function(w) { return list.indexOf(w.value) > -1; }).map(function(w) { return w.short; }).join(' ve ');
+  }
   function items() { return window.MebiPrediction.items; }
   function rows() { return window.MebiPrediction.questions; }
   function copy(value) { return JSON.parse(JSON.stringify(value)); }
@@ -29,7 +41,7 @@
     var map = { up:['yes','no'], down:['no','yes'], flat:['no','no'], unsure:['unsure','unsure'] }[answers.temp];
     if (map) { answers.tempRise = map[0]; answers.tempFall = map[1]; }
   }
-  function answered(answers, key) { return key === 'temp' ? !!tempOf(answers) : CHOICE.test(answers[key]); }
+  function answered(answers, key) { return key === 'temp' ? !!tempOf(answers) : CHOICE.test(answers[key]) && (key !== 'color' || !whereNeeded(answers) || whereOf(answers).length > 0); }
   // One row per question for read-only evidence chips (explanation card): short name, glyph and answer.
   var SHORT = { gas:'Gaz', precipitate:'Çökelti', color:'Renk', temp:'Sıcaklık' };
   function answerSummary(record) {
@@ -39,6 +51,7 @@
       var temp = item.key === 'temp', value = temp ? tempOf(answers) : answers[item.key];
       var choice = (temp ? tempChoices : choices).find(function(c) { return c.value === value; });
       var brief = !choice ? 'yanıt yok' : temp ? choice.short.toLocaleLowerCase('tr-TR') : { yes:'gördüm', no:'görmedim', unsure:'emin değil' }[value];
+      if (item.key === 'color' && value === 'yes' && whereText(answers)) brief += ' · ' + whereText(answers);
       return { key:item.key, label:item.label, short:SHORT[item.key] || item.label, value:value || 'none', glyph:choice ? choice.glyph : '–', answer:choice ? choice.label : 'Yanıt yok', brief:brief };
     });
   }
@@ -90,9 +103,19 @@
     if (parts[0] === 'temp') {
       if (!TEMP_CHOICE.test(parts[1])) return false;
       o.answers.temp = parts[1]; deriveTemp(o.answers);
+    } else if (parts[0] === 'colorWhere') {
+      // Toggle; "unsure" clears the other two and the other two clear "unsure".
+      if (!WHERE_VALUE.test(parts[1]) || !whereNeeded(o.answers)) return false;
+      var list = whereOf(o.answers), at = list.indexOf(parts[1]);
+      if (at > -1) list.splice(at, 1);
+      else list = parts[1] === 'unsure' ? ['unsure'] : list.filter(function(w) { return w !== 'unsure'; }).concat([parts[1]]);
+      o.answers.colorWhere = list;
+      if (o.errors && o.errors.rows) delete o.errors.rows.color;
+      o.message = ''; return true;
     } else {
       if (!items().some(function(item) { return item.key === parts[0]; }) || !CHOICE.test(parts[1])) return false;
       o.answers[parts[0]] = parts[1];
+      if (parts[0] === 'color' && parts[1] !== 'yes') delete o.answers.colorWhere;
       // Older callers may still set the two temperature rows; they cannot both be "yes".
       if (parts[0] === 'tempRise' && parts[1] === 'yes' && o.answers.tempFall === 'yes') o.answers.tempFall = null;
       if (parts[0] === 'tempFall' && parts[1] === 'yes' && o.answers.tempRise === 'yes') o.answers.tempRise = null;
@@ -130,6 +153,7 @@
     if (!o.note.trim()) o.errors.note = true;
     if (!o.answers.temp) o.answers.temp = tempOf(o.answers);
     deriveTemp(o.answers);
+    if (whereNeeded(o.answers) && !whereOf(o.answers).length && rows().every(function(item) { return item.key === 'color' || answered(o.answers, item.key); })) { o.message = 'Renk nerede değişti? Çözeltinin rengi, renkli çökelti ya da Emin değilim seçeneğini işaretle.'; return false; }
     if (complete(state) !== rows().length) { o.message = 'Her belirti için bir gözlem seçeneği belirle. Emin Değilim geçerli bir yanıttır.'; return false; }
     if (!o.note.trim()) { o.message = 'Gördüğün bulguyu anlatan kısa bir gözlem notu ekle.'; return false; }
     if (o.answers.tempRise === 'yes' && o.answers.tempFall === 'yes') { o.message = 'Son sıcaklık ilk sıcaklıktan hem yüksek hem düşük olamaz. Sıcaklık gözlemlerini gözden geçir.'; return false; }
@@ -199,7 +223,7 @@
       var statusLabel = status === 'match' ? 'Uyumlu' : status === 'different' ? 'Farklı' : 'Kararsız';
       var statusIcon = status === 'different' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>' : window.MebiSVG.icon(status === 'match' ? 'check' : 'helpCircle');
       return '<tr class="observation-comparison-row" data-comparison="' + status + '"><th scope="row"><span class="cmp-name">' + item.label + '</span>' + (temp ? '<small class="cmp-delta">ΔT ' + delta + ' °C</small>' : '') + reasonQuoteHTML(prediction.reason) + '</th>' +
-        '<td>' + compareSignHTML(prediction.choice, predictionOption.glyph, predictionLabel, temp) + '</td><td>' + compareSignHTML(answer, observed.glyph, observedLabel, temp) + '</td>' +
+        '<td>' + compareSignHTML(prediction.choice, predictionOption.glyph, predictionLabel, temp) + '</td><td>' + compareSignHTML(answer, observed.glyph, observedLabel, temp) + (item.key === 'color' && answer === 'yes' && whereText(record.answers) ? '<small class="cmp-where">' + esc(whereText(record.answers)) + '</small>' : '') + '</td>' +
         '<td><span class="comparison-result is-' + status + '" aria-label="' + esc(result) + '" title="' + esc(result) + '">' + statusIcon + '<span>' + statusLabel + '</span></span></td></tr>';
     }).join('');
     var all = matches === compared.length;
@@ -232,9 +256,20 @@
       return '<tr class="observation-row' + (rowError ? ' has-error' : '') + '"><th scope="row">' + item.label + '</th>' + choices.map(function(choice) {
         return '<td class="sign-cell">' + P.choiceButtonHTML({ value:choice.value, action:'setObservationChoice', arg:item.key + ':' + choice.value, controlAttr:'data-observation-control', control:item.key + '-' + choice.value,
           aria:item.label + ': ' + choice.label, title:choice.label, glyph:choice.glyph, pressed:o.answers[item.key] === choice.value }) + '</td>';
-      }).join('') + '</tr>';
+      }).join('') + '</tr>' + (item.key === 'color' && whereNeeded(o.answers) ? whereRowHTML(o, rowError) : '');
     }).join('') + '</tbody></table></div><div class="observation-notes">' + temperatureHTML(state) + '<label class="observation-label" for="observationNote">Gözlem Notum</label><textarea class="observation-textarea' + (errNote ? ' has-error' : '') + '" id="observationNote" data-observation-control="note" rows="4" maxlength="400" placeholder="' + esc(notePlaceholder) + '" aria-describedby="observationNoteHint">' + esc(o.note) + '</textarea>' +
       '<div class="observation-note-meta"><span id="observationNoteHint" class="' + (interpretationWarning(o.note) ? 'is-warning' : '') + '" role="status" aria-live="polite">' + esc(interpretationWarning(o.note) || noteHelp) + '</span><span id="observationNoteCount">' + o.note.length + ' / 400</span></div>' + hintChipsHTML() + '</div></div>';
+  }
+  // Opens under "Renk değişimi" once it is "Gözledim": where the colour was seen (more than one allowed).
+  function whereRowHTML(o, rowError) {
+    var list = whereOf(o.answers);
+    return '<tr class="observation-row observation-where-row' + (rowError ? ' has-error' : '') + '"><td colspan="4"><div class="observation-where" role="group" aria-labelledby="observationWhereLabel">' +
+      '<span class="observation-where-q" id="observationWhereLabel">Renk nerede değişti? <small>Birden fazla seçebilirsin.</small></span><span class="observation-where-chips">' +
+      WHERE.map(function(w) {
+        var on = list.indexOf(w.value) > -1;
+        return '<button type="button" class="observation-where-chip' + (on ? ' is-on' : '') + '" data-where="' + w.value + '" data-action="setObservationChoice" data-arg="colorWhere:' + w.value + '" data-observation-control="colorWhere-' + w.value + '" aria-pressed="' + on + '" title="' + esc(w.title) + '">' +
+          (w.value === 'unsure' ? '' : '<span class="observation-where-dot" aria-hidden="true"></span>') + esc(w.label) + '</button>';
+      }).join('') + '</span></div></td></tr>';
   }
   // Observation-language starters: each chip names a sign to describe, never a cause.
   // (No smell chip: students do not smell laboratory chemicals.)

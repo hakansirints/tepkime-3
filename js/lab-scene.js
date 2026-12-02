@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 window.THREE = THREE;
 globalThis.THREE = THREE;
-import { OrbitControls } from './vendor/three/OrbitControls.js?v=505c24e0105a';
-import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=505c24e0105a';
-import { createPowderMotion } from './powder-motion.js?v=505c24e0105a';
-import { createLiquidSurface } from './liquid-surface.js?v=505c24e0105a';
-import { createPourStream } from './pour-stream.js?v=505c24e0105a';
-import { createPowderPour } from './powder-pour.js?v=505c24e0105a';
-import { createGasEmitter } from './gas-emitter.js?v=505c24e0105a';
-import { createPrecipitate } from './precipitate.js?v=505c24e0105a';
-import { createColorField } from './color-field.js?v=505c24e0105a';
+import { OrbitControls } from './vendor/three/OrbitControls.js?v=a42b51fa7d89';
+import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=a42b51fa7d89';
+import { createPowderMotion } from './powder-motion.js?v=a42b51fa7d89';
+import { createLiquidSurface } from './liquid-surface.js?v=a42b51fa7d89';
+import { createPourStream } from './pour-stream.js?v=a42b51fa7d89';
+import { createPowderPour } from './powder-pour.js?v=a42b51fa7d89';
+import { createGasEmitter } from './gas-emitter.js?v=a42b51fa7d89';
+import { createPrecipitate } from './precipitate.js?v=a42b51fa7d89';
+import { createColorField } from './color-field.js?v=a42b51fa7d89';
 
 function dismissLabLoader() {
   const loader = document.getElementById('mebiLabLoader');
@@ -329,9 +329,9 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
   let particleLoadError = false;
   function ensureParticleLayer() {
     if (particleLayer || particleLoading || particleLoadError) return;
-    particleLoading = import('./beaker-particles.js?v=505c24e0105a').then(module => {
+    particleLoading = import('./beaker-particles.js?v=a42b51fa7d89').then(module => {
       particleLayer = module.createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature});
-      particleLayer.sync(state);resize();renderFrame();
+      particleLayer.sync(state);resize();if (labHidden()) renderParticlesOnly(); else renderFrame();
     }).catch(error => {
       particleLoadError = true;
       console.error('Tanecik görünümü yüklenemedi.',error);
@@ -455,10 +455,6 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
     const safeRect = freeCameraRect(), rect = {...safeRect};
     const padding = Math.min(24,Math.max(6,(rect.right-rect.left)*.035));
     rect.left+=padding;rect.right-=padding;rect.top+=padding;rect.bottom-=padding;
-    if (state?.particleInspection) {
-      const legendWidth = innerHeight < 650 ? (innerWidth < 700 ? 78 : 92) : 130;
-      rect.left += legendWidth + 12; rect.right -= legendWidth + 12;
-    }
     // With the wide desktop observation card open, the emptied second beaker may sit behind
     // the card: only the beaker holding the mixture has to stay in view.
     const sideCardOnly = !state?.particleInspection && innerWidth >= SIDE_CARD_WIDE && !!document.querySelector('#app .observation-card.is-side');
@@ -522,7 +518,7 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
     ctx.textAlign = 'center';
     ctx.shadowColor = numColor;
     ctx.shadowBlur = 14;
-    ctx.fillText(value.toFixed(1) + ' °C', 256, 178);
+    ctx.fillText(value.toFixed(1).replace('.', ',') + ' °C', 256, 178);
     ctx.shadowBlur = 0;
     // Alt şerit: MEBİ KİMYALAB - PROBE-T1
     ctx.fillStyle = isHeating ? '#d97706' : '#0284c7';
@@ -556,7 +552,8 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
     if (app) {
       const shell = document.querySelector('.mebi-top-shell'), stepper = document.querySelector('.mebi-stepper');
       const headerBottom = Math.max(shell ? shell.getBoundingClientRect().bottom : 0,stepper ? stepper.getBoundingClientRect().bottom : 0);
-      app.style.setProperty('--lab-card-top', Math.ceil(headerBottom + (h < 650 ? 8 : 12)) + 'px');
+      // app.js owns this value once it manages the header (it knows the collected strip and the attached card).
+      if (!app.dataset.headerManaged) app.style.setProperty('--lab-card-top', Math.ceil(headerBottom + (h < 650 ? 8 : 12)) + 'px');
       const pair = document.getElementById('beakerParticlePairBadge');
       app.style.setProperty('--particle-summary-bottom', Math.ceil(pair ? pair.getBoundingClientRect().bottom : 46) + 'px');
       app.style.setProperty('--particle-bottom-reserve', '16px');
@@ -584,7 +581,7 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
     const inspection = !!state?.particleInspection && state.screen === 'lab' && document.querySelector('.beaker-particle-panel');
     if (inspection) {
       if (!particleFramingSnapshot) particleFramingSnapshot = {position:camera.position.clone(),target:controls.target.clone(),fov:camera.fov,view:activeView,close:closeView};
-      const size = innerWidth + 'x' + innerHeight + (state?.particleInspection ? '-' + state.particleInspection.returnScreen : '');
+      const size = innerWidth + 'x' + innerHeight + (state?.particleInspection ? '-' + state.particleInspection.returnScreen + (state.particleInspection.lab ? '-lab' : '-card') : '');
       if (particleFramingSize !== size) { particleFramingSize = size; centerBeakers(); }
     } else if (particleFramingSnapshot) {
       const previous = particleFramingSnapshot; particleFramingSnapshot = null; particleFramingSize = '';
@@ -910,12 +907,12 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
         const curT = rx.tempInit + (rx.tempFinal - rx.tempInit) * tProg;
         state.currentTemp = Math.round(curT * 10) / 10;
         const digitalValEl = document.getElementById('digitalTempValue');
-        if (digitalValEl) digitalValEl.textContent = state.currentTemp.toFixed(1);
+        if (digitalValEl) digitalValEl.textContent = state.currentTemp.toFixed(1).replace('.', ',');
         const sensorEl = document.getElementById('sensorTempDisplay');
         if (sensorEl) {
-          const curD = (state.currentTemp - rx.tempInit).toFixed(1);
-          const curSign = curD > 0 ? ('+' + curD) : curD;
-          sensorEl.innerHTML = window.MebiSVG.icon('temp') + '<span>' + state.currentTemp.toFixed(1) + '°C</span><span style="font-size:11px;opacity:0.85;margin-left:4px;">(ΔT: ' + curSign + '°C)</span>';
+          const curD = Math.round((state.currentTemp - rx.tempInit) * 10) / 10;
+          const curSign = (curD > 0 ? '+' : '') + curD.toFixed(1).replace('.', ',');
+          sensorEl.innerHTML = window.MebiSVG.icon('temp') + '<span>' + state.currentTemp.toFixed(1).replace('.', ',') + ' °C</span><span style="font-size:11px;opacity:0.85;margin-left:4px;">(ΔT: ' + curSign + ' °C)</span>';
         }
       }
       if (experiment.mode === 'idle' && !experiment.safetyOpen) controls.enabled = true;
@@ -1253,8 +1250,16 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
     return coveringCard() ? 'idle' : 'live';
   }
 
+  // Hidden lab: the particle card covers the screen, so only its 2D canvases are drawn.
+  const labHidden = () => !!(state && state.particleInspection && !state.particleInspection.lab && state.screen === 'lab');
+  function renderParticlesOnly() {
+    if (!particleLayer) return;
+    const display = particleLayer.displayState(state);
+    particleLayer.update(state, display);
+  }
   function animate() {
     frame = requestAnimationFrame(animate);
+    if (labHidden()) { frameRequested = false; renderParticlesOnly(); return; }
     const now = performance.now(), mode = renderMode();
     if (!frameRequested && (mode === 'frozen' || (mode === 'idle' && now > awakeUntil))) return;
     frameRequested = false;
@@ -1301,6 +1306,8 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
     getCameraState: () => ({position:camera.position.toArray(),target:controls.target.toArray(),projection:camera.projectionMatrix.toArray(),fov:camera.fov,view:activeView,near:camera.near,minDistance:controls.minDistance,zoomToCursor:controls.zoomToCursor,thermometerVisible:thermometer.visible}),
     getCameraFraming: () => ({...cameraFraming,beakers:[projectedBounds(vesselCorners(main)),projectedBounds(vesselCorners(secondary))]}),
     getParticleState: () => particleLayer && particleLayer.enabled ? particleLayer.getSummary() : null,
+    // Number of 3D frames drawn so far (the hidden-lab mode must not draw any).
+    getFrameCount: () => renderer.info.render.frame,
     getReplayState: () => {
       if(!state?.explanationReview)return null;
       const display=window.MebiExperiment.replayState(state,0);

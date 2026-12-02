@@ -84,9 +84,10 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     // The particle view must not give roles away: the student assigns them in the model step.
     await page.locator('[data-action="openParticleInspection"]').first().click();
     await dispatch('openParticleInspection', 'reaction'); await dispatch('seekParticleInspection', 16); await page.waitForTimeout(900);
-    const tags = await page.evaluate(() => [...document.querySelectorAll('#beakerParticleLegends .beaker-particle-role, #beakerParticleLegends [data-role]')].map(k => k.textContent));
-    const legendText = await page.locator('#beakerParticleLegends').textContent();
-    if (tags.length || /seyirci iyon|artan tepken|çözücü|katalizör|değişmeden kalan/.test(legendText.replace(/[^\n]*çözeltide kal[^\n]*/g, ''))) result.problems.push('mixture legend reveals roles: ' + (tags.join(',') || legendText));
+    await page.waitForFunction(() => LabScene.getParticleState()?.step === 'after');
+    const tags = await page.evaluate(() => [...document.querySelectorAll('.pc-card :is(.pc-chip.is-spectator,.pc-chip.is-catalyst,[data-role])')].map(k => k.textContent));
+    const legendText = await page.locator('.pc-card').innerText();
+    if (tags.length || /seyirci|artan|çözücü|katalizör|değişmeden kalan/.test(legendText)) result.problems.push('particle card reveals roles: ' + (tags.join(',') || legendText));
 
     result.tags = tags;
     await dispatch('closeParticleInspection'); await page.waitForTimeout(200); await dispatch('toModel'); await page.waitForTimeout(400);

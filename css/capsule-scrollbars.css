@@ -59,7 +59,53 @@ body #app .mebi-capsule-scroller::-webkit-scrollbar { width: 0 !important; heigh
   width: auto; height: 7px; transform: translateY(-50%);
 }
 .mebi-capsule-scrollbars .capsule-rail[data-axis="x"] .capsule-thumb::after { width: min(17px,50%); height: 3px; }
+
+/* Calm capsule: a slimmer 6px capsule that rests at 35% and wakes on hover, scroll or drag. */
+.mebi-capsule-scrollbars .capsule-rail { opacity: .35; transition: opacity .25s; }
+.mebi-capsule-scrollbars .capsule-thumb::before { width: 6px; transition: border-color .15s, box-shadow .15s, width .15s, height .15s; }
+.mebi-capsule-scrollbars .capsule-rail[data-axis="x"] .capsule-thumb::before { height: 6px; }
+.mebi-capsule-scrollbars .capsule-rail:is([data-hover],[data-active],[data-dragging],:hover,:focus-within) { opacity: 1; }
+.mebi-capsule-scrollbars .capsule-rail:is(:hover,[data-dragging]) .capsule-thumb::before { width: 9px; }
+.mebi-capsule-scrollbars .capsule-rail[data-axis="x"]:is(:hover,[data-dragging]) .capsule-thumb::before { width: auto; height: 9px; }
+/* Text boxes are only railed while focused (the script hides the rest), so show those fully. */
+.mebi-capsule-scrollbars .capsule-rail[data-field] { opacity: 1; }
+
+/* Touch screens: a 24px strip that is only there while scrolling, so it never blocks taps on content. */
+@media (pointer: coarse) {
+  .mebi-capsule-scrollbars .capsule-rail { width: 24px; }
+  .mebi-capsule-scrollbars .capsule-rail .capsule-thumb { width: 24px; }
+  .mebi-capsule-scrollbars .capsule-rail[data-axis="x"] { height: 24px; width: auto; }
+  .mebi-capsule-scrollbars .capsule-rail[data-axis="x"] .capsule-thumb { height: 24px; width: auto; }
+  .mebi-capsule-scrollbars .capsule-rail:not([data-active]):not([data-dragging]):not([data-field]) { opacity: 0; pointer-events: none; }
+  .mebi-capsule-scrollbars .capsule-rail:not([data-active]):not([data-dragging]):not([data-field]) .capsule-thumb { pointer-events: none; }
+}
+
+/* Edge fades: the content softens where it continues (mask keeps any card background). */
+.mebi-capsule-scroller[data-capsule-edge] {
+  --capsule-fade-top: 0px; --capsule-fade-bottom: 0px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--capsule-fade-top), #000 calc(100% - var(--capsule-fade-bottom)), transparent 100%);
+          mask-image: linear-gradient(to bottom, transparent 0, #000 var(--capsule-fade-top), #000 calc(100% - var(--capsule-fade-bottom)), transparent 100%);
+}
+.mebi-capsule-scroller[data-capsule-edge~="top"] { --capsule-fade-top: 18px; }
+.mebi-capsule-scroller[data-capsule-edge~="bottom"] { --capsule-fade-bottom: 22px; }
+
+/* "↓ Devamı" chip (touch only; the script shows it before the first scroll of a long card). */
+.mebi-capsule-scrollbars .capsule-more {
+  position: absolute; transform: translate(-50%,-100%); pointer-events: auto;
+  min-height: 0; margin: 0; padding: 4px 11px; border-radius: 99px;
+  font-family: inherit; font-size: 11px; font-weight: 700; line-height: 1.2; color: #5b4a8b;
+  background: var(--capsule-glass); border: 1px solid var(--capsule-border);
+  box-shadow: 0 2px 8px var(--capsule-shadow);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  touch-action: manipulation; animation: capsule-more-in .3s ease-out;
+}
+[data-theme="dark"] .mebi-capsule-scrollbars .capsule-more { color: #ddd0ff; }
+.mebi-capsule-scrollbars .capsule-more[hidden] { display: none !important; }
+@keyframes capsule-more-in { from { opacity: 0; transform: translate(-50%,-60%); } }
+
 @media (prefers-reduced-motion: reduce) {
-  .mebi-capsule-scrollbars .capsule-thumb::before { transition: none; }
+  .mebi-capsule-scrollbars .capsule-thumb::before,
+  .mebi-capsule-scrollbars .capsule-rail { transition: none; }
+  .mebi-capsule-scrollbars .capsule-more { animation: none; }
 }
 @media print { .mebi-capsule-scrollbars { display: none; } }

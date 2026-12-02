@@ -37,12 +37,65 @@ const D = context.MebiData, S = context.MebiStoichiometry;
     for (const p of dissolving) assert.equal(m.initial[p.parent].phase, 'solid', `${pair.join('+')}: dissolution starts from the solid salt`);
   }
 
+  // 1c. HCl + Na₂CO₃: the particle model follows the pouring order (two protonation steps).
+  const carb = [{ moles: 0.005 }, { moles: 1 / 105.99 }];
+  const count = (m, kind) => m.products.filter(p => p.kind === kind).length;
+  const withEngine = fn => { globalThis.MebiStoichiometry = S; try { return fn(); } finally { delete globalThis.MebiStoichiometry; } };
+  for (const engine of [false, true]) {
+    const build = (a, b) => engine ? withEngine(() => PM.buildModel(a, b, a === 'HCl' ? carb : [carb[1], carb[0]], null)) : PM.buildModel(a, b, a === 'HCl' ? carb : [carb[1], carb[0]], null);
+    const into = build('HCl', 'Na2CO3'), onto = build('Na2CO3', 'HCl'), tag = engine ? 'stoichiometry' : 'fallback';
+    assert.equal(into.recipe.step, 'net', tag + ': powder into acid → CO₂');
+    assert(count(into, 'CO2') > 0 && count(into, 'HCO3') === 0, tag + ': powder into acid shows CO₂, no HCO₃⁻');
+    assert.equal(onto.recipe.step, 'toHCO3', tag + ': acid onto powder → HCO₃⁻');
+    assert(count(onto, 'HCO3') > count(onto, 'CO2') && count(onto, 'CO2') > 0, tag + ': acid onto powder shows mostly HCO₃⁻ and a little CO₂');
+    assert.match(PM.ionicEquation(onto).equation, /HCO₃⁻\(suda\)/);
+    assert.match(PM.ionicEquation(onto).stepNote, /CO₂\(gaz\)/);
+    assert.match(PM.ionicEquation(into).stepNote, /HCO₃⁻\(suda\)/);
+  }
+
   // 2. Neutralisation.
   const n = D.getReaction('HCl', 'NaOH');
   assert.equal(n.netIonic, 'H₃O⁺(suda) + OH⁻(suda) → 2H₂O(sıvı)');
   assert(!/su ve tuz oluştur/.test(n.pedagogicalNote), 'net ionic does not form a salt');
   assert(/seyirci/.test(n.pedagogicalNote) && /Na⁺/.test(n.pedagogicalNote) && /Cl⁻/.test(n.pedagogicalNote), 'Na⁺/Cl⁻ named as spectators');
   assert(/H⁺\(suda\).*kısa gösterim/.test(n.pedagogicalNote), 'H⁺ shorthand explained once');
+  // 1c'. Sparingly soluble precipitates: the particle model takes the precipitated share from the lab's Ksp result.
+  for (const [a, b, solid, limitingPer] of [['Pb(NO3)2', 'HCl', 'PbCl2', ['HCl', 2]], ['Pb(NO3)2', 'CaCl2', 'PbCl2', ['CaCl2', 1]], ['CaCl2', 'NaOH', 'Ca(OH)2', ['NaOH', 2]]]) {
+    for (const [r1, r2] of [[a, b], [b, a]]) {
+      const f = S.finalAmounts(r1, r2), mols = [f.start[r1] / 1000, f.start[r2] / 1000];
+      const m = withEngine(() => PM.buildModel(r1, r2, mols.map(moles => ({ moles })), null));
+      const units = m.units[r1 === limitingPer[0] ? 0 : 1], max = Math.min(Math.floor(units / limitingPer[1]), m.units[r1 === limitingPer[0] ? 1 : 0]);
+      const share = f.ppt / Math.min(...Object.keys(f.start).map(id => f.start[id] / (id === limitingPer[0] ? limitingPer[1] : 1)));
+      const n = count(m, solid);
+      assert(Math.abs(n - share * max) <= 0.5 + 1e-9, `${r1}+${r2}: ${n} ${solid} particles vs Ksp share ${share.toFixed(3)} × ${max}`);
+    }
+  }
+  // 1d. Excess NH₃ poured into Cu²⁺/Ag⁺: the hydroxide/oxide forms first and dissolves; never in the final state.
+  for (const [metal, solid, complex] of [['Cu(NO3)2', 'Cu(OH)2', 'CuNH3'], ['AgNO3', 'Ag2O', 'AgNH3']]) {
+    const m = PM.buildModel(metal, 'NH3', [{ moles: .005 }, { moles: .025 }], 'excess');
+    const kinds = list => [...new Set(list.map(p => p.kind))].sort().join(',');
+    assert.equal(kinds(m.intermediates), [solid, 'NH4'].sort().join(','), `${metal}: intermediates ${kinds(m.intermediates)}`);
+    assert(m.products.every(p => p.kind === complex || p.kind === 'H2O') && m.products.some(p => p.kind === complex), `${metal}: final products ${kinds(m.products)}`);
+    assert(!m.spectators.some(p => p.kind === 'Cu' || p.kind === 'Ag'), `${metal}: no free metal ion left`);
+    assert(/ara çökelti/.test(PM.ionicEquation(m).stepNote) && PM.ionicEquation(m).stepNote.includes(PM.symbol(solid)), `${metal}: step note names the precipitate`);
+    const reverse = PM.buildModel('NH3', metal, [{ moles: .025 }, { moles: .005 }], 'excess');
+    assert.equal(reverse.intermediates.length, 0, `${metal}: metal poured into NH₃ has no transient precipitate`);
+    assert.equal(PM.buildModel(metal, 'NH3', [{ moles: .005 }, { moles: .005 }], 'limited').intermediates.length, 0, `${metal}: limited NH₃ keeps its own precipitate`);
+  }
+  // 1e. Equilibrium arrow: the 3D net ionic equation uses ⇌ exactly where the reaction card does.
+  for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+    const rx = D.getReaction(ids[i], ids[j]); if (!rx || !rx.netIonic) continue;
+    const condition = D.reactionCondition ? D.reactionCondition(ids[i], ids[j]) : null;   // same condition as the card
+    let m; try { m = PM.buildModel(ids[i], ids[j], amounts, condition); } catch { continue; }
+    const eq = PM.ionicEquation(m); if (!eq) continue;
+    assert.equal(eq.equation.includes('⇌'), rx.netIonic.includes('⇌'), `${ids[i]}+${ids[j]}: 3D arrow ${eq.equation} vs card ${rx.netIonic}`);
+  }
+  {
+    const cu = PM.ionicEquation(PM.buildModel('Cu(NO3)2', 'NH3', [{ moles: .005 }, { moles: .025 }], 'excess'));
+    assert(cu.equation.includes('⇌') && /Cu\(OH\)₂\(katı\) \+ 2NH₄⁺\(suda\)/.test(cu.stepNote), 'excess NH₃: net ⇌');
+    assert(/→ Cu\(OH\)₂\(katı\)/.test(cu.stepNote) && /⇌ \[Cu/.test(cu.stepNote), 'precipitation step →, dissolution step ⇌');
+    assert(!PM.ionicEquation(PM.buildModel('Cu(NO3)2', 'NH3', [{ moles: .005 }, { moles: .005 }], 'limited')).equation.includes('⇌'), 'limited NH₃ precipitate keeps →');
+  }
   // H₃O⁺ notation everywhere the particle model uses hydronium.
   for (const pair of [['HCl', 'NaHCO3'], ['HCl', 'NH3'], ['CaCO3', 'HCl'], ['H2O2', 'HCl'], ['AgNO3', 'H2O2'], ['HCl', 'Na2CO3']]) {
     const rx = D.getReaction(pair[0], pair[1]);

@@ -71,8 +71,7 @@
  #app { --experiment-card-width:196px; --experiment-edge:8px; }
  .experiment-live-data[data-layout="vertical"] { padding:9px 10px 8px; border-radius:14px; }
  .experiment-live-data[data-layout="vertical"],.experiment-live-data[data-layout="vertical"] * { line-height:1.12; }
- /* Clear the floating header-recall button that sits over the card's top-left corner. */
- .experiment-rows .experiment-card-heading { gap:5px; margin-bottom:7px; min-height:34px; padding-left:38px; }
+ .experiment-rows .experiment-card-heading { gap:5px; margin-bottom:7px; min-height:34px; }
  .experiment-rows .experiment-card-heading strong { font-size:11px; }
  .experiment-rows .experiment-card-heading svg { width:13px; height:13px; }
  .experiment-rows .experiment-row { margin-bottom:7px; }

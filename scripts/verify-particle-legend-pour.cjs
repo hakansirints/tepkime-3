@@ -1,6 +1,5 @@
-// Regression: in the particle view, the merged "Karışımda kalanlar" legend must not land in
-// front of the first beaker while the second beaker is still in its pouring position, and it
-// must already be where it belongs without the user moving the camera.
+// Regression: during the particle replay the particle card stays put beside the beakers: it never
+// lands in front of the first beaker while the second one pours, and a re-layout does not move it.
 const enterStudentInputs = require('./student-inputs.cjs');
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os'), http = require('node:http');
 let pw; try { pw = require('playwright'); } catch { pw = require(path.join(os.homedir(), '.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')); }
@@ -18,7 +17,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
   let failed = false;
   try {
     const page = await browser.newPage({ viewport: { width: 1318, height: 673 } });
-    await page.addInitScript(() => localStorage.setItem('mebi_hide_welcome_modal', 'true'));
+    // This check is about the lab-shown layout (the hidden-lab card covers the screen by design).
+    await page.addInitScript(() => { localStorage.setItem('mebi_hide_welcome_modal', 'true'); localStorage.setItem('mebi_particle_lab', '1'); });
     await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'networkidle' });
     await page.waitForFunction(() => window.LabScene?.available && window.MebiExplanationModel);
     const dispatch = (action, arg) => page.evaluate(({ action, arg }) => TepkimeArenasi.dispatch(action, arg), { action, arg });
@@ -29,37 +29,27 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     await enterStudentInputs(page, 'observation'); await dispatch('saveObservation'); await dispatch('setObservationTab', 'compare'); await dispatch('toCard');
     await enterStudentInputs(page, 'explanation'); await page.waitForTimeout(600);
     await page.locator('[data-action="openParticleInspection"]').first().click();
-    await page.waitForFunction(() => LabScene.getParticleState()?.macroAtomsVisible);
+    await page.waitForFunction(() => LabScene.getParticleState()?.renderer === '2d');
     await dispatch('openParticleInspection', 'reaction');
 
     const probe = () => page.evaluate(() => {
-      const left = document.querySelector('[data-particle-legend="left"]'), r = left.getBoundingClientRect();
-      const b = LabScene.getCameraFraming().beakers[0];
+      const r = document.querySelector('.pc-card').getBoundingClientRect(), b = LabScene.getParticleState().beakerBounds[0];
       const overlapX = Math.max(0, Math.min(r.right, b.right) - Math.max(r.left, b.left));
-      return { merged: left.classList.contains('is-merged'), left: Math.round(r.left), top: Math.round(r.top), coverOfBeaker: +(overlapX / Math.max(1, b.right - b.left)).toFixed(2) };
+      return { left: Math.round(r.left), top: Math.round(r.top), width: Math.round(r.width), coverOfBeaker: +(overlapX / Math.max(1, b.right - b.left)).toFixed(2) };
     });
-    // Step through the pour like the playback does; remember the first merged layout.
-    let firstMerged = null;
-    for (let t = 0; t <= 16; t += 0.25) {
+    const seen = [];
+    for (let t = 0; t <= 16; t += 0.5) {
       await dispatch('seekParticleInspection', t);
       await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
-      const p = await probe();
-      if (p.merged && !firstMerged) firstMerged = { t, ...p };
+      seen.push({ t, ...await probe() });
     }
-    const settled = await probe();
-    // Force a fresh layout (what moving the scene used to do) and compare the horizontal
-    // position; a resize also reframes the camera, so a small vertical shift is expected.
-    const camBefore = await page.evaluate(() => JSON.stringify(LabScene.getCameraState()));
     await page.setViewportSize({ width: 1319, height: 673 }); await page.waitForTimeout(200);
     await page.setViewportSize({ width: 1318, height: 673 }); await page.waitForTimeout(300);
-    const camAfter = await page.evaluate(() => JSON.stringify(LabScene.getCameraState()));
     const relaid = await probe();
-    console.log(JSON.stringify({ firstMerged, settled, relaid, cameraChangedByResize: camBefore !== camAfter }));
-    if (!firstMerged) { console.log('merged legend never appeared'); failed = true; }
-    else {
-      if (Math.abs(firstMerged.left - relaid.left) > 4 || Math.abs(settled.left - relaid.left) > 4) { console.log('legend moved after re-layout'); failed = true; }
-      if (firstMerged.coverOfBeaker > 0.5) { console.log('legend covers the first beaker'); failed = true; }
-    }
+    console.log(JSON.stringify({ first: seen[0], last: seen[seen.length - 1], relaid }));
+    if (seen.some(p => p.coverOfBeaker > 0)) { console.log('card covers the first beaker', JSON.stringify(seen.filter(p => p.coverOfBeaker > 0))); failed = true; }
+    if (seen.some(p => p.left !== seen[0].left || p.top !== seen[0].top || p.width !== seen[0].width)) { console.log('card moved during the replay'); failed = true; }
+    if (Math.abs(relaid.left - seen[0].left) > 1) { console.log('card moved after re-layout'); failed = true; }
   } finally { await browser.close(); server.close(); }
   if (failed) process.exit(1);
   console.log('verify-particle-legend-pour: OK');

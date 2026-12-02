@@ -213,7 +213,7 @@ const output=path.join(os.tmpdir(),'tepkime-prediction-qa');fs.mkdirSync(output,
     assert.equal(await page.locator('.observation-live-dock').count(),side?1:0);
     assert(await panel.isVisible());assert.equal(await panel.evaluate(element=>element.scrollTop),scroll);
     assert.equal(await card.locator('.observation-peek-toggle').textContent(),side?'Kartı küçült':'Deneyi gözle');
-    const restored=await card.boundingBox();for(const key of ['x','y','width','height'])assert(Math.abs(restored[key]-original[key])<1);
+    const restored=await card.boundingBox();for(const key of ['x','y','width','height'])assert(Math.abs(restored[key]-original[key])<1,key+' '+JSON.stringify({restored,original,width,theme}));
     assert.equal(await page.evaluate(()=>JSON.stringify(TepkimeArenasi.state.observation)),snapshot);
    }
   }

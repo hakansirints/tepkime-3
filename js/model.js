@@ -590,18 +590,29 @@
     if (twice.length) {
       return verdict('twice', 'Atom ve yük korunuyor; ancak ' + twice.map(name).join(', ') + ' iki tarafta da yer alıyor. Net denklem yalnızca harcanan ve oluşan türleri gösterir.');
     }
-    var drawn = {}, expected = {};
+    var drawn = {};
     left.forEach(function(t){ drawn[t.kind] = (drawn[t.kind] || 0) - coeff(t); });
     right.forEach(function(t){ drawn[t.kind] = (drawn[t.kind] || 0) + coeff(t); });
-    Object.keys(recipe.consume || {}).forEach(function(k){ expected[k] = (expected[k] || 0) - recipe.consume[k]; });
-    (recipe.produce || []).forEach(function(e){ expected[e[0]] = (expected[e[0]] || 0) + e[1]; });
-    var all = Object.keys(drawn).concat(Object.keys(expected)).filter(function(k, i, a){ return a.indexOf(k) === i && ((drawn[k] || 0) !== 0 || (expected[k] || 0) !== 0); });
-    if (!all.length || all.some(function(k){ return !drawn[k] || !expected[k]; })) return verdict('mismatch');
-    var ratio = drawn[all[0]] / expected[all[0]];
-    if (all.some(function(k){ return Math.abs(drawn[k] / expected[k] - ratio) > 1e-9; })) return verdict('mismatch');
-    if (ratio < 0) return verdict('reversed');
+    // A reaction with several valid steps (carbonate: CO₃²⁻ → HCO₃⁻, HCO₃⁻ → CO₂, or both together)
+    // accepts any of them; the first entry is the step that dominates for this pouring order.
+    var steps = [recipe].concat((recipe.accepted || []).filter(function(r){ return r.consume !== recipe.consume; }));
+    var results = steps.map(function(step){ return stepMatch(drawn, step); });
+    var hit = results.indexOf('match');
+    if (hit < 0) return verdict(results.indexOf('reversed') >= 0 ? 'reversed' : 'mismatch');
     var common = left.concat(right).reduce(function(g, t){ return gcd(g, coeff(t)); }, 0);
-    return verdict(common > 1 ? 'simplify' : 'ok');
+    if (common > 1) return verdict('simplify');
+    return hit === 0 ? verdict('ok') : verdict('ok', VERDICT.ok + ' Bu denklem karbonatın proton alma basamaklarından birini gösteriyor; bu dökme sırasında baskın olan: ' + model.equation.equation + '.');
+  }
+  // Net change of every species (right − left) as a positive multiple of one reaction step.
+  function stepMatch(drawn, step) {
+    var expected = {};
+    Object.keys(step.consume || {}).forEach(function(k){ expected[k] = (expected[k] || 0) - step.consume[k]; });
+    (step.produce || []).forEach(function(e){ expected[e[0]] = (expected[e[0]] || 0) + e[1]; });
+    var all = Object.keys(drawn).concat(Object.keys(expected)).filter(function(k, i, a){ return a.indexOf(k) === i && ((drawn[k] || 0) !== 0 || (expected[k] || 0) !== 0); });
+    if (!all.length || all.some(function(k){ return !drawn[k] || !expected[k]; })) return 'mismatch';
+    var ratio = drawn[all[0]] / expected[all[0]];
+    if (all.some(function(k){ return Math.abs(drawn[k] / expected[k] - ratio) > 1e-9; })) return 'mismatch';
+    return ratio < 0 ? 'reversed' : 'match';
   }
 
   /* ----------------- EQUATION ACTIONS ----------------- */
@@ -864,7 +875,7 @@
     return '<button type="button" class="model-3d-btn' + (fresh ? ' is-fresh' : '') + '" data-action="openParticleInspection" data-arg="before" data-model-3d' +
       ' title="Beherlerdeki tanecikleri 3 boyutlu incele; istediğinde bu karta geri dön">' +
       '<span class="model-3d-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7zM12 22V12M21 7l-9 5-9-5"/></svg></span>' +
-      '<span class="model-3d-text"><strong>3 Boyutlu Tanecik Modellerini İncele</strong><small>Beherlere bak, sonra karta dön</small></span>' +
+      '<span class="model-3d-text"><strong><span class="model-3d-long">3 Boyutlu Tanecik Modellerini İncele</span><span class="model-3d-short">3B tanecikler</span></strong><small>Beherlere bak, sonra karta dön</small></span>' +
       (fresh ? '<span class="model-3d-ping" aria-hidden="true"></span>' : '') +
     '</button>';
   }
@@ -987,6 +998,9 @@
     var draft = get(state);
     var eq = draft.equationDraft || { reactants: [], products: [] };
     var verdict = equationVerdict(state), cons = verdict.cons;
+    // Reversible reactions (complex formation, HO₂⁻) show the equilibrium arrow, as the reaction card does.
+    var recipe = model && model.model && model.model.recipe;
+    var reversible = !!(recipe && recipe.equilibrium);
 
     // Filter species from previous model
     var reactantsPool = model ? model.species.filter(function(p){
@@ -1162,7 +1176,7 @@
         '<div class="equation-draft-container eqa-canvas' + (verdict.ok ? ' is-balanced' : '') + '" id="equationDraftDropzone">' +
           '<div class="equation-draft-row">' +
             '<div class="equation-side is-reactants" data-side="reactants" aria-label="Tepkimeye katılanlar tarafı">' + renderSideTerms('reactants', eq.reactants) + '</div>' +
-            '<span class="eqa-arrow" aria-label="oluşturur">⟶</span>' +
+            (reversible ? '<span class="eqa-arrow is-equilibrium" aria-label="dengede oluşturur" title="Tersinir tepkime: denge oku">⇌</span>' : '<span class="eqa-arrow" aria-label="oluşturur">⟶</span>') +
             '<div class="equation-side is-products" data-side="products" aria-label="Oluşan ürünler tarafı">' + renderSideTerms('products', eq.products) + '</div>' +
           '</div>' +
           balanceHTML +
@@ -1177,6 +1191,7 @@
           '</div>' +
         '</div>' +
         '<p class="eqa-aux">Seyirci: <strong>' + spectatorsStr + '</strong><span aria-hidden="true">·</span>Çözücü: <strong>' + solventsStr + '</strong><span aria-hidden="true">·</span>Değişmeden kalan: <strong>' + remainingsStr + '</strong></p>' +
+        (model && model.equation && model.equation.stepNote ? '<p class="eqa-aux eqa-step-note">' + esc(model.equation.stepNote) + '</p>' : '') +
       '</div>' +
 
       '<footer class="prediction-footer explanation-footer">' +
