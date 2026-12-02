@@ -1218,7 +1218,6 @@
       return equationViewHTML(state, model);
     }
 
-    var helpBox = '<details class="explanation-help" open><summary id="modelStepTitle" tabindex="-1">Rolleri ayırt ederken nelere bakmalıyım?</summary><p>Katı tepkeni başlangıçta serbest iyon gibi gösterme. Çözeltide kalan her tanecik seyirci değildir; artan tepken ve katalizörü ayırt et. Oluşan suyu çözücü sudan, katı iyonik örgüyü molekülün bağ yapısından ayır.</p></details>';
     var toEquationBtn = '<button type="button" data-action="setModelSubView" data-arg="equation" class="mebi-btn mebi-btn-secondary mebi-btn-sm">Denklemimi Kur →</button>';
 
     return '<section class="prediction-card explanation-card model-card" id="modelCard" aria-labelledby="modelTitle">' +
@@ -1252,23 +1251,6 @@
           '<button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="saveModelAndToEquation" id="saveModelToEquationBtn">Tanecik Modelini Kaydet ve Denklemi Kur →</button>' +
         '</div>' +
       '</footer>' +
-      '<div id="modelHelpModal" class="model-info-modal-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="modelHelpTitle">' +
-        '<div class="model-info-modal-card">' +
-          '<header class="model-info-modal-header">' +
-            '<div class="model-info-modal-title-group">' +
-              '<span class="model-info-icon" aria-hidden="true">💡</span>' +
-              '<h2 id="modelHelpTitle">Rolleri ayırt ederken nelere bakmalıyım?</h2>' +
-            '</div>' +
-            '<button type="button" class="model-info-close" data-action="closeModelHelpModal" aria-label="Bilgi kartını kapat" title="Kapat">×</button>' +
-          '</header>' +
-          '<div class="model-info-modal-body">' +
-            '<p>Katı tepkeni başlangıçta serbest iyon gibi gösterme. Çözeltide kalan her tanecik seyirci değildir; artan tepken ve katalizörü ayırt et. Oluşan suyu çözücü sudan, katı iyonik örgüyü molekülün bağ yapısından ayır.</p>' +
-          '</div>' +
-          '<footer class="model-info-modal-footer">' +
-            '<button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="closeModelHelpModal">Anladım, Tamam</button>' +
-          '</footer>' +
-        '</div>' +
-      '</div>' +
       getModalsHTML(state, draft) +
     '</section>';
   }
@@ -1409,21 +1391,28 @@
       });
     });
 
-    // Auto-open help modal after 1.5s if not yet shown:
-    if (draft.subView !== 'equation' && !draft.helpPopupShown) {
-      if (state.modelHelpTimeout) clearTimeout(state.modelHelpTimeout);
-      state.modelHelpTimeout = setTimeout(function(){
-        var modal = document.getElementById('modelHelpModal');
-        if (modal && !draft.helpPopupShown && draft.subView !== 'equation') {
-          modal.classList.remove('is-hidden');
-        }
-      }, 1500);
-    }
-
     status(state);
   }
 
+  // Plain-text equation for the collection ("Ag⁺(suda) + Cl⁻(suda) → AgCl(k)"). With a state the
+  // species labels and phases come from the live model; without one (old entries) only the symbols.
+  function equationText(state, equation){
+    var model = state ? data(state) : null;
+    equation = equation || (state ? get(state).equationDraft : null);
+    if (!equation || !(equation.reactants || []).length || !(equation.products || []).length) return '';
+    function side(terms){
+      return terms.map(function(term){
+        var found = model && model.species && model.species.find(function(p){ return p.kind === term.kind; });
+        var sym = found ? found.label : ((window.MebiExplanationModel && window.MebiExplanationModel.symbol && window.MebiExplanationModel.symbol(term.kind)) || term.kind);
+        var phase = model ? getSpeciesPhaseTag(found || term.kind, model, state) : '';
+        return (term.coeff > 1 ? term.coeff + ' ' : '') + formatFormula(sym) + (phase ? '(' + phase + ')' : '');
+      }).join(' + ');
+    }
+    return side(equation.reactants) + ' → ' + side(equation.products);
+  }
+
   window.MebiModel = {
+    equationText: equationText,
     canEnter: canEnter,
     get: get,
     render: render,

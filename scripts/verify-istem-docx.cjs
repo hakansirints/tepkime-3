@@ -225,10 +225,9 @@ async function run() {
     });
     await page.waitForSelector('.collection-shell');
 
-    // 1. "Kaydedilen Deney Modelleri (X)" yazısı Laboratuvar Günlüğü rozeti/kartı içinde
-    const titleBadge = page.locator('.collection-title-badge');
-    const badgeText = await titleBadge.innerText();
-    assert(badgeText.includes('LABORATUVAR GÜNLÜĞÜ') && badgeText.includes('KAYDEDİLEN DENEY MODELLERİ'), 'Kaydedilen Deney Modelleri yazısı Laboratuvar Günlüğü kartı içinde olmalı');
+    // 1. Başlık "Laboratuvar günlüğü" ve kayıt sayısını gösterir
+    const titleText = await page.locator('.collection-heading').innerText();
+    assert(/Laboratuvar günlüğü/i.test(titleText) && /1 deney/.test(titleText), 'Günlük başlığı ve kayıt sayısı görünmeli');
 
     // 2. "Menüye Dön" kaldırılmış, "Kapat" bağlantısı eklenmiş
     const goMenuCount = await page.locator('.collection-shell [data-action="goMenu"]').count();
@@ -242,12 +241,11 @@ async function run() {
     assert.equal(resumeCount, 0, 'Deneye devam et bağlantısı kaldırılmış olmalı');
     assert.equal(goPoolCount, 0, 'Yeniden başlat bağlantısı kaldırılmış olmalı');
 
-    // 4. Deney kartlarına tıklanabilme özelliği kaldırılmış
+    // 4. Deney kartı ayrıntı panelini açar
     const firstColCard = page.locator('.collection-card').first();
-    const cardAction = await firstColCard.getAttribute('data-action');
-    const cardCursor = await firstColCard.evaluate(el => window.getComputedStyle(el).cursor);
-    assert.equal(cardAction, null, 'Deney kartlarında data-action bulunmamalı');
-    assert.equal(cardCursor, 'default', 'Deney kartları imleci default olmalı (tıklanamaz)');
+    assert.equal(await firstColCard.getAttribute('data-action'), 'selectCollectionEntry', 'Deney kartı ayrıntıyı açmalı');
+    await firstColCard.click();
+    await page.waitForSelector('.collection-detail [data-action="replayCollectionEntry"]');
 
     // 5. Koleksiyonu sıfırla bilgi penceresi standart stil ve renk tonlarında
     await page.click('[data-action="clearCollection"]');

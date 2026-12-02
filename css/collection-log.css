@@ -1,0 +1,156 @@
+/* Laboratuvar günlüğü (koleksiyon): calm card grid + detail panel (desktop) / detail page (phones).
+   Scoped to .collection-shell.is-log so it outranks the older collection styles in card-shell.css. */
+html body #app .collection-shell.is-log {
+  --log-ink:#0f172a; --log-mute:#64748b; --log-soft:#94a3b8; --log-line:#e7eaf0; --log-bg:#f7f8fa; --log-card:#ffffff;
+  background:var(--log-card) !important;
+}
+html body #app .collection-shell.is-log .collection-heading {
+  display:flex !important; align-items:center !important; gap:10px !important; flex-wrap:nowrap !important;
+  padding:14px 20px 10px !important; margin:0 !important; background:transparent !important; border:0 !important; border-radius:0 !important;
+}
+html body #app .collection-shell.is-log .collection-title { margin:0; font-size:18px; font-weight:800; letter-spacing:-.01em; color:var(--log-ink); white-space:nowrap; }
+html body #app .collection-shell.is-log .collection-count { color:var(--log-mute); font-size:13px; font-weight:600; white-space:nowrap; }
+html body #app .collection-shell.is-log .collection-info {
+  display:inline-grid; place-items:center; width:22px; height:22px; min-width:0; padding:0; margin:0;
+  border:1px solid var(--log-line); border-radius:50%; background:transparent; color:var(--log-mute);
+  font:600 11px/1 inherit; font-family:inherit; cursor:help;
+}
+html body #app .collection-shell.is-log .collection-close {
+  margin-left:auto; display:grid; place-items:center; width:34px; height:34px; min-width:0; padding:0;
+  border:1px solid var(--log-line); border-radius:10px; background:#fff; color:var(--log-mute); font-size:15px; cursor:pointer;
+}
+html body #app .collection-shell.is-log .collection-close:hover { color:var(--log-ink); border-color:#cbd5e1; }
+html body #app .collection-shell.is-log .collection-new { margin-left:auto; }
+html body #app .collection-shell.is-log .collection-new svg { width:15px; height:15px; }
+
+html body #app .collection-shell.is-log .collection-filter-bar {
+  display:flex !important; flex-wrap:wrap; gap:6px !important; padding:0 20px 12px; margin:0; flex:none;
+}
+html body #app .collection-shell.is-log .collection-filter-btn {
+  display:inline-flex !important; align-items:center; gap:6px; min-height:30px !important; padding:4px 11px !important;
+  border:1px solid var(--log-line) !important; border-radius:999px !important; background:#fff !important; color:#334155 !important;
+  font-size:12.5px !important; font-weight:600 !important; box-shadow:none !important; white-space:nowrap;
+}
+html body #app .collection-shell.is-log .collection-filter-btn i { width:8px; height:8px; border-radius:50%; flex:none; }
+html body #app .collection-shell.is-log .collection-filter-btn small { color:var(--log-soft); font-weight:600; font-size:11.5px; }
+html body #app .collection-shell.is-log .collection-filter-btn.is-active { background:var(--log-ink) !important; border-color:var(--log-ink) !important; color:#fff !important; }
+html body #app .collection-shell.is-log .collection-filter-btn.is-active small { color:#cbd5e1; }
+
+/* Split: list | detail */
+html body #app .collection-shell.is-log .collection-split {
+  flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1fr) minmax(280px,340px);
+  border-top:1px solid var(--log-line);
+}
+html body #app .collection-shell.is-log .collection-list { min-height:0; overflow:auto; background:var(--log-bg); padding:14px 20px 18px; }
+html body #app .collection-shell.is-log .collection-grid {
+  display:grid !important; grid-template-columns:repeat(auto-fill,minmax(170px,1fr)) !important; grid-auto-rows:max-content;
+  gap:8px !important; padding:0 !important; margin:0 !important; overflow:visible !important; flex:none !important;
+}
+html body #app .collection-shell.is-log .collection-card {
+  position:relative; display:flex !important; flex-direction:column; align-items:flex-start; gap:4px; width:100%; min-width:0;
+  padding:10px 26px 10px 12px !important; margin:0; text-align:left; font:inherit; color:var(--log-ink);
+  background:var(--log-card) !important; border:1px solid var(--log-line) !important; border-radius:12px !important;
+  box-shadow:none !important; cursor:pointer !important; transition:border-color .15s, box-shadow .15s !important;
+}
+html body #app .collection-shell.is-log .collection-card:hover { border-color:#cbd5e1 !important; box-shadow:0 4px 14px rgba(15,23,42,.06) !important; }
+html body #app .collection-shell.is-log .collection-card:focus-visible { outline:2px solid var(--mebi-primary,#0284c7); outline-offset:2px; }
+html body #app .collection-shell.is-log .collection-card.is-selected { border-color:var(--log-ink) !important; box-shadow:0 0 0 1px var(--log-ink) !important; }
+html body #app .collection-shell.is-log .collection-card.is-none { background:transparent !important; border-style:dashed !important; }
+html body #app .collection-shell.is-log .collection-card.is-none.is-selected { border-style:solid !important; background:var(--log-card) !important; }
+html body #app .collection-shell.is-log .collection-card.is-none .collection-card-formula { color:#64748b !important; }
+html body #app .collection-shell.is-log .collection-card-num { display:flex; align-items:center; gap:5px; font-size:10.5px !important; font-weight:700 !important; color:var(--log-soft) !important; letter-spacing:.03em; }
+html body #app .collection-shell.is-log .collection-card-formula { font-size:14px !important; font-weight:800 !important; color:var(--log-ink) !important; line-height:1.25; overflow-wrap:anywhere; }
+html body #app .collection-shell.is-log .collection-card-chev { position:absolute; right:10px; top:50%; transform:translateY(-50%); color:var(--log-soft); font-size:15px; }
+html body #app .collection-shell.is-log .collection-dots { display:inline-flex; gap:3px; }
+html body #app .collection-shell.is-log .collection-dots i { display:block; width:7px; height:7px; border-radius:50%; }
+html body #app .collection-shell.is-log .collection-empty { margin:0; padding:40px 16px; text-align:center; color:var(--log-mute); }
+html body #app .collection-shell.is-log .collection-empty p { margin:0; font-size:14px; }
+
+/* Detail panel */
+html body #app .collection-shell.is-log .collection-detail {
+  min-height:0; overflow:auto; display:flex; flex-direction:column; gap:14px; padding:18px 20px;
+  background:#fff; border-left:1px solid var(--log-line);
+}
+html body #app .collection-shell.is-log .collection-detail-empty { margin:auto 0; text-align:center; color:var(--log-soft); font-size:13px; }
+html body #app .collection-shell.is-log .collection-detail-head { display:flex; flex-direction:column; gap:6px; align-items:flex-start; }
+html body #app .collection-shell.is-log .collection-back { display:none; }
+html body #app .collection-shell.is-log .collection-detail-num { font-size:11.5px; font-weight:700; color:var(--log-soft); letter-spacing:.03em; }
+html body #app .collection-shell.is-log .collection-detail-formula { margin:0; font-size:21px; font-weight:800; letter-spacing:-.01em; color:var(--log-ink); outline:none; }
+html body #app .collection-shell.is-log .collection-type-pill {
+  display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border:1px solid var(--log-line); border-radius:999px;
+  font-size:12px; font-weight:700; color:#334155; background:#fff;
+}
+html body #app .collection-shell.is-log .collection-detail-body { display:flex; flex-direction:column; gap:8px; }
+html body #app .collection-shell.is-log .collection-detail-kicker { margin:4px 0 0; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--log-soft); }
+html body #app .collection-shell.is-log .collection-detail-list { display:grid; grid-template-columns:auto 1fr; gap:6px 12px; margin:0; font-size:13px; }
+html body #app .collection-shell.is-log .collection-detail-list dt { color:var(--log-mute); }
+html body #app .collection-shell.is-log .collection-detail-list dd { margin:0; font-weight:600; color:var(--log-ink); }
+html body #app .collection-shell.is-log .collection-detail-list.is-stacked { grid-template-columns:1fr; gap:2px; }
+html body #app .collection-shell.is-log .collection-detail-list.is-stacked dd { margin-bottom:8px; }
+html body #app .collection-shell.is-log .collection-detail-text { margin:0; font-size:13px; color:#475569; }
+html body #app .collection-shell.is-log .collection-detail-eq { margin:0; padding:8px 10px; border-radius:10px; background:var(--log-bg); font-size:13px; font-weight:600; color:var(--log-ink); }
+html body #app .collection-shell.is-log .collection-detail-note { margin:0; font-size:11.5px; color:var(--log-soft); }
+html body #app .collection-shell.is-log .collection-detail-actions { margin-top:auto; display:flex; gap:8px; flex-wrap:wrap; padding-top:6px; }
+html body #app .collection-shell.is-log .collection-detail-actions .mebi-btn { flex:1 1 auto; justify-content:center; }
+
+html body #app .collection-shell.is-log .collection-footer {
+  display:flex !important; align-items:center; justify-content:space-between; gap:12px; margin:0 !important;
+  padding:9px 20px !important; background:#fff !important; border-top:1px solid var(--log-line) !important; border-radius:0 !important;
+  font-size:12px; color:var(--log-mute);
+}
+html body #app .collection-shell.is-log .collection-reset {
+  display:inline-flex; align-items:center; gap:5px; min-height:0; padding:4px 6px; margin:0; border:0; background:none;
+  color:var(--log-mute); font:inherit; font-weight:600; cursor:pointer;
+}
+html body #app .collection-shell.is-log .collection-reset svg { width:13px; height:13px; }
+html body #app .collection-shell.is-log .collection-reset:hover { color:#b91c1c; }
+
+/* Phones (either orientation): the detail replaces the list; "← Günlük" goes back. */
+@media (max-width:760px), (max-height:500px) {
+  html body #app .collection-shell.is-log .collection-heading { padding:8px 12px 6px !important; }
+  html body #app .collection-shell.is-log .collection-title { font-size:15px; }
+  html body #app .collection-shell.is-log .collection-close { width:30px; height:30px; }
+  html body #app .collection-shell.is-log .collection-filter-bar { flex-wrap:nowrap; overflow-x:auto; padding:0 12px 8px; scrollbar-width:none; }
+  html body #app .collection-shell.is-log .collection-filter-bar::-webkit-scrollbar { display:none; }
+  html body #app .collection-shell.is-log .collection-filter-btn { min-height:28px !important; padding:3px 9px !important; font-size:11.5px !important; }
+  html body #app .collection-shell.is-log .collection-split { grid-template-columns:minmax(0,1fr); }
+  html body #app .collection-shell.is-log .collection-list { padding:8px 12px 12px; }
+  html body #app .collection-shell.is-log .collection-grid { grid-template-columns:repeat(auto-fill,minmax(150px,1fr)) !important; gap:7px !important; }
+  html body #app .collection-shell.is-log .collection-card { padding:8px 24px 8px 10px !important; }
+  html body #app .collection-shell.is-log .collection-card-formula { font-size:13px !important; }
+  html body #app .collection-shell.is-log:not(.has-detail) .collection-detail { display:none; }
+  html body #app .collection-shell.is-log.has-detail .collection-list,
+  html body #app .collection-shell.is-log.has-detail .collection-filter-bar,
+  html body #app .collection-shell.is-log.has-detail .collection-footer,
+  html body #app .collection-shell.is-log.has-detail .collection-heading :is(.collection-title,.collection-count,.collection-info) { display:none !important; }
+  html body #app .collection-shell.is-log.has-detail .collection-detail { border-left:0; padding:10px 14px 0; gap:10px; }
+  /* Only the ✕ is left in the heading: float it in the corner instead of keeping an empty band. */
+  html body #app .collection-shell.is-log.has-detail .collection-heading { position:absolute !important; top:8px; right:12px; padding:0 !important; z-index:2; }
+  html body #app .collection-shell.is-log.has-detail .collection-split { border-top:0; }
+  html body #app .collection-shell.is-log .collection-back {
+    display:inline-flex; align-items:center; padding:0; margin:0 0 2px; min-height:0; border:0; background:none;
+    color:var(--mebi-primary,#0284c7); font:inherit; font-size:13px; font-weight:700; cursor:pointer;
+  }
+  html body #app .collection-shell.is-log .collection-detail-formula { font-size:18px; }
+  /* Landscape phone: the summary sits beside the title block; the buttons stay pinned at the bottom. */
+  html body #app .collection-shell.is-log.has-detail .collection-detail-actions {
+    position:sticky; bottom:0; margin:auto -14px 0; padding:8px 14px; background:#fff; border-top:1px solid var(--log-line); flex-wrap:nowrap;
+  }
+}
+@media (max-height:500px) and (min-width:560px) {
+  html body #app .collection-shell.is-log.has-detail .collection-detail { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); grid-template-rows:1fr auto; column-gap:18px; align-content:start; }
+  html body #app .collection-shell.is-log.has-detail .collection-detail-actions { grid-column:1 / -1; }
+  html body #app .collection-shell.is-log.has-detail .collection-detail-body { padding-right:38px; }
+}
+
+/* Dark theme */
+html[data-theme="dark"] body #app .collection-shell.is-log {
+  --log-ink:#f1f5f9; --log-mute:#a3afbf; --log-soft:#7c8798; --log-line:#334155; --log-bg:#111827; --log-card:#1e293b;
+}
+html[data-theme="dark"] body #app .collection-shell.is-log .collection-card,
+html[data-theme="dark"] body #app .collection-shell.is-log .collection-card.is-ppt,
+html[data-theme="dark"] body #app .collection-shell.is-log .collection-card.is-acidbase { background:var(--log-card) !important; border-color:var(--log-line) !important; }
+html[data-theme="dark"] body #app .collection-shell.is-log :is(.collection-detail,.collection-footer,.collection-close,.collection-type-pill,.collection-filter-btn:not(.is-active)) { background:var(--log-card) !important; color:var(--log-ink) !important; }
+html[data-theme="dark"] body #app .collection-shell.is-log .collection-filter-btn.is-active { background:#f1f5f9 !important; color:#0f172a !important; border-color:#f1f5f9 !important; }
+html[data-theme="dark"] body #app .collection-shell.is-log.has-detail .collection-detail-actions { background:var(--log-card); }
+@media (prefers-reduced-motion:reduce) { html body #app .collection-shell.is-log .collection-card { transition:none !important; } }

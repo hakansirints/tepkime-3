@@ -119,21 +119,11 @@ const OUT_DIR = path.resolve('C:/Users/hakan/.gemini/antigravity/brain/5a4a6705-
     const topSwitcherCount = await page.$$eval('.model-view-switcher', els => els.length);
     console.log('Top view switcher count (should be 0):', topSwitcherCount);
 
-    // b. Wait for info modal popup ("Rolleri ayırt ederken nelere bakmalıyım?")
-    console.log('Waiting 1.8s for info modal to auto-open...');
+    // b. The "Rolleri ayırt ederken nelere bakmalıyım?" popup was removed; it must never open.
     await page.waitForTimeout(1800);
-    const modalVisible = await page.$eval('#modelHelpModal', el => !el.classList.contains('is-hidden'));
-    console.log('Info modal auto-opened:', modalVisible);
-
-    // Capture screenshot with modal open
-    await page.screenshot({ path: path.join(OUT_DIR, 'istem-model-info-modal-light.png') });
-    console.log('Saved istem-model-info-modal-light.png');
-
-    // Close modal via "Tamam" button
-    await page.click('#modelHelpModal [data-action="closeModelHelpModal"]');
-    await page.waitForTimeout(200);
-    const modalClosed = await page.$eval('#modelHelpModal', el => el.classList.contains('is-hidden'));
-    console.log('Info modal closed:', modalClosed);
+    const modalCount = await page.$$eval('#modelHelpModal', els => els.length);
+    console.log('Info modal present (should be 0):', modalCount);
+    if (modalCount !== 0) throw new Error('model help popup should no longer exist');
 
     // c. Species cards layout: model on left, arrow in middle, symbol on right
     const visualInfo = await page.$$eval('.species-card-visual', els => els.map(v => {

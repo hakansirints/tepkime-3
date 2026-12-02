@@ -466,7 +466,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=a42b51fa7d89)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=d51247c97e01)"></span>';
   }
 
   function screenMenu() {
@@ -641,7 +641,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=a42b51fa7d89" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=d51247c97e01" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption"><strong>' + esc(r.f) + '</strong>' + (completed ? '<span class="reagent-card-history">Daha önce denendi</span>' : '') + '<span>' + esc(r.name) + '</span>' +
         '<span class="reagent-card-tags" aria-hidden="true"><span class="reagent-chip is-' + esc(r.category) + '">' + ({ acid: 'Asit', base: 'Baz', salt: 'Tuz' }[r.category] || '') + '</span>' +
@@ -900,61 +900,99 @@
     return 'none';
   }
 
-  function screenCollection() {
-    var totalDiscovered = S.collection.length;
-    var totalReactions = 36;
-
-    var currentFilter = S.collectionFilter || 'all';
-    var filteredCollection = S.collection.filter(function(c) {
-      if (currentFilter === 'all') return true;
-      return getCollectionCardCategory(c) === currentFilter;
-    });
-
-    var colFilters = [
-      ['all', 'Tümü'],
-      ['ppt', 'Çökelme'],
-      ['acidbase', 'Asit-Baz'],
-      ['redox', 'Yükseltgenme–indirgenme'],
-      ['complex', 'Kompleksleşme'],
-      ['none', 'Belirgin tepkime yok']
-    ];
-
-    var filterButtonsHTML = '<div class="gallery-filters collection-filter-bar" role="group" aria-label="Deney türü filtresi">' +
-      colFilters.map(function(f) {
-        var isSelected = currentFilter === f[0];
-        return '<button type="button" class="collection-filter-btn' + (isSelected ? ' is-active' : '') + '" data-action="setCollectionFilter" data-arg="' + f[0] + '" aria-pressed="' + isSelected + '">' + f[1] + '</button>';
-      }).join('') + '</div>';
-
-    var bodyHtml = '';
-    if (totalDiscovered === 0) {
-      bodyHtml = '<div class="collection-empty" style="text-align:center;padding:40px 20px;color:var(--mebi-text-secondary);">' +
-        '<p style="font-size:15px;margin:0;">Henüz kaydedilmiş bir deney modeliniz bulunmuyor. Deneylerinizi tamamladığınızda modelleriniz bu alanda listelenecektir.</p>' +
-      '</div>';
-    } else if (filteredCollection.length === 0) {
-      bodyHtml = '<div class="collection-empty" style="text-align:center;padding:40px 20px;color:var(--mebi-text-secondary);">' +
-        '<p style="font-size:15px;margin:0;">Bu filtreye uygun kaydedilmiş deney modeli bulunamadı.</p>' +
+  // Collection = laboratory log: a calm card grid and a detail panel (desktop) or detail page (phones).
+  var COLLECTION_TYPES = { ppt: ['Çökelme', '#16a34a'], acidbase: ['Asit-baz', '#e11d48'], redox: ['Yükseltgenme–indirgenme', '#7c3aed'], complex: ['Kompleksleşme', '#0891b2'], none: ['Belirgin tepkime yok', '#94a3b8'] };
+  function collectionReagentIds(c) {
+    function id(value) { var r = window.MebiData.REAGENTS.find(function(x) { return x.id === value || x.f === value; }); return r && r.id; }
+    var values = typeof c.pair === 'string' ? c.pair.split('|') : [];
+    if (values.length !== 2 || !id(values[0]) || !id(values[1])) values = [c.r1, c.r2];
+    var a = id(values[0]), b = id(values[1]);
+    if (!a || !b) return null;
+    // Keep the order the experiment was carried out in (the first beaker is the one poured into).
+    return c.first === b ? [b, a] : [a, b];
+  }
+  function collectionReaction(c) {
+    var ids = collectionReagentIds(c);
+    try { return ids ? window.MebiData.getReaction(ids[0], ids[1], c.condition || null) : null; } catch (e) { return null; }
+  }
+  function collectionCategories(c, rx) {
+    var list = rx && rx.typeCategories && rx.typeCategories.length ? rx.typeCategories : [getCollectionCardCategory(c)];
+    return list.filter(function(k) { return COLLECTION_TYPES[k]; });
+  }
+  function collectionDots(cats) {
+    return '<span class="collection-dots" aria-hidden="true">' + cats.map(function(k) { return '<i style="background:' + COLLECTION_TYPES[k][1] + '"></i>'; }).join('') + '</span>';
+  }
+  function collectionTypeLabel(c, rx) {
+    var text = (rx && rx.canonical) || c.type || '';
+    return text.replace(/^[A-E]\s*[—–-]\s*/, '');
+  }
+  function collectionDetailHTML(c, index) {
+    var rx = collectionReaction(c), cats = collectionCategories(c, rx), none = cats[0] === 'none';
+    var num = String(index + 1).padStart(3, '0'), view = S.collectionView === 'model' ? 'model' : 'summary';
+    var head = '<div class="collection-detail-head">' +
+      '<button type="button" class="collection-back" data-action="selectCollectionEntry" data-arg="" aria-label="Günlüğe dön">← Günlük</button>' +
+      '<span class="collection-detail-num">DENEY #' + num + (c.example ? ' · ✦ örnekle dolduruldu' : '') + '</span>' +
+      '<h3 class="collection-detail-formula">' + esc(c.r1) + ' + ' + esc(c.r2) + '</h3>' +
+      '<span class="collection-type-pill">' + collectionDots(cats) + esc(collectionTypeLabel(c, rx)) + '</span>' +
+    '</div>';
+    var body;
+    if (view === 'model') {
+      var roles = (c.model && c.model.type === 'particle-relationships' && c.eq ? c.eq.split(' · ') : []).map(function(part) {
+        var cut = part.indexOf(': ');
+        return cut > 0 ? '<dt>' + esc(part.slice(0, cut)) + '</dt><dd>' + esc(part.slice(cut + 2)) + '</dd>' : '';
+      }).join('');
+      var equation = c.model && (c.model.equationText || (c.model.equation && window.MebiModel.equationText(null, c.model.equation)));
+      var saved = c.model && c.model.savedAt ? new Date(c.model.savedAt) : null;
+      body = '<div class="collection-detail-body is-model">' +
+        '<p class="collection-detail-kicker">' + (c.model && c.model.type === 'nonreaction-inventory' ? 'Kaydettiğin gerekçe' : 'Kaydettiğin tanecik modeli') + '</p>' +
+        (roles ? '<dl class="collection-detail-list">' + roles + '</dl>' : '<p class="collection-detail-text">' + esc(c.eq || 'Bu kayıtta tanecik modeli saklanmamış.') + '</p>') +
+        (equation ? '<p class="collection-detail-kicker">Kurduğun denklem</p><p class="collection-detail-eq">' + esc(equation) + '</p>' : '') +
+        (saved && !isNaN(saved) ? '<p class="collection-detail-note">Kaydedildi: ' + saved.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) + '</p>' : '') +
       '</div>';
     } else {
-      bodyHtml = '<div class="collection-grid">' +
-        filteredCollection.map(function(c, i) {
-          var cat = getCollectionCardCategory(c);
-          var originalIndex = S.collection.indexOf(c);
-          var numStr = String(originalIndex >= 0 ? originalIndex + 1 : i + 1).padStart(3, '0');
-          return '<div class="collection-card is-' + cat + '">' +
-            '<div class="collection-card-num">DENEY #' + numStr + '</div>' +
-            '<div class="collection-card-formula">' + esc(c.r1) + ' + ' + esc(c.r2) + '</div>' +
-            '<div class="collection-card-type">' + esc(c.type) + '</div>' +
-            '<div class="collection-card-eq">' + esc(c.eq) + '</div>' +
-          '</div>';
-        }).join('') +
-      '</div>' +
-      '<div class="collection-footer" style="display:flex;justify-content:flex-end;align-items:center;margin-top:20px;">' +
-        '<button class="mebi-btn mebi-btn-ghost mebi-btn-sm" data-action="clearCollection">' +
-          '<span class="mebi-btn-badge">' + window.MebiSVG.icon('reset') + '</span>' +
-          '<span>Koleksiyonu Sıfırla</span>' +
-        '</button>' +
+      var rows = [];
+      if (rx && !none) {
+        if (rx.products) rows.push(['Oluşanlar', rx.products]);
+        if (rx.netIonic) rows.push(['Net iyon denklemi', rx.netIonic]);
+        if (rx.spectators) rows.push(['Seyirci iyonlar', rx.spectators]);
+      }
+      body = '<div class="collection-detail-body">' +
+        (rows.length ? '<dl class="collection-detail-list is-stacked">' + rows.map(function(r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>'
+          : '<p class="collection-detail-text">' + esc(rx && rx.netIonic ? rx.netIonic : 'Bu koşullarda belirgin bir değişim gözlenmez.') + '</p>') +
       '</div>';
     }
+    return head + body +
+      '<div class="collection-detail-actions">' +
+        '<button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="replayCollectionEntry" data-arg="' + index + '"' + (collectionReagentIds(c) ? '' : ' disabled') + '>↻ Deneyi tekrar aç</button>' +
+        '<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="toggleCollectionModel" aria-pressed="' + (view === 'model') + '">' + (view === 'model' ? 'Özete dön' : 'Modelimi gör') + '</button>' +
+      '</div>';
+  }
+
+  function screenCollection() {
+    var total = S.collection.length;
+    var currentFilter = S.collectionFilter || 'all';
+    var selected = typeof S.collectionSelected === 'number' && S.collection[S.collectionSelected] ? S.collectionSelected : null;
+    var filtered = S.collection.filter(function(c) { return currentFilter === 'all' || getCollectionCardCategory(c) === currentFilter; });
+    var filters = [['all', 'Tümü']].concat(Object.keys(COLLECTION_TYPES).map(function(k) { return [k, COLLECTION_TYPES[k][0]]; }));
+    var filterButtonsHTML = '<div class="collection-filter-bar" role="group" aria-label="Deney türü filtresi">' +
+      filters.map(function(f) {
+        var on = currentFilter === f[0];
+        var count = f[0] === 'all' ? total : S.collection.filter(function(c) { return getCollectionCardCategory(c) === f[0]; }).length;
+        return '<button type="button" class="collection-filter-btn' + (on ? ' is-active' : '') + '" data-action="setCollectionFilter" data-arg="' + f[0] + '" aria-pressed="' + on + '">' +
+          (f[0] === 'all' ? '' : '<i aria-hidden="true" style="background:' + COLLECTION_TYPES[f[0]][1] + '"></i>') + f[1] + ' <small>' + count + '</small></button>';
+      }).join('') + '</div>';
+
+    var gridHTML;
+    if (!total) gridHTML = '<div class="collection-empty"><p>Henüz kaydedilmiş bir deney modelin yok. Deneylerini tamamladıkça burada listelenecek.</p></div>';
+    else if (!filtered.length) gridHTML = '<div class="collection-empty"><p>Bu filtreye uygun kaydedilmiş deney yok.</p></div>';
+    else gridHTML = '<div class="collection-grid">' + filtered.map(function(c) {
+      var index = S.collection.indexOf(c), rx = collectionReaction(c), cats = collectionCategories(c, rx);
+      return '<button type="button" class="collection-card' + (cats[0] === 'none' ? ' is-none' : '') + (index === selected ? ' is-selected' : '') + '" data-action="selectCollectionEntry" data-arg="' + index + '" aria-pressed="' + (index === selected) + '">' +
+        '<span class="collection-card-num">' + collectionDots(cats) + '#' + String(index + 1).padStart(3, '0') + '</span>' +
+        '<span class="collection-card-formula">' + esc(c.r1) + ' + ' + esc(c.r2) + '</span>' +
+        '<span class="collection-card-chev" aria-hidden="true">›</span>' +
+      '</button>';
+    }).join('') + '</div>';
 
     var resumeStage = null;
     if (S.resumeScreen && S.resumeScreen !== 'menu' && S.resumeScreen !== 'collection') {
@@ -963,35 +1001,31 @@
       else if (S.resumeScreen === 'lab') resumeStage = S.resumeLabStep || 'predict';
       else resumeStage = 'pool';
     }
+    var criterion = 'Sınıflandırma ölçütü: Her deney, gözlenen ana değişime göre tek bir türde listelenir. Asit–baz tepkimesi için proton (H⁺) aktarımı ölçütü kullanılır; metal iyonunun OH⁻ ile birleşip katı oluşturması çökelmedir. Bir sürecin ayrı bir asit–baz basamağı varsa (ör. NH₃ + H₂O ⇌ NH₄⁺ + OH⁻) açıklamada ayrıca belirtilir.';
 
-    var html = topbarHTML(true, resumeStage) +
-      '<div class="mebi-card collection-shell">' +
-        '<div class="collection-heading" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:12px;">' +
-          '<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">' +
-            '<div class="mebi-badge mebi-badge-success collection-title-badge">' +
-              '<span>LABORATUVAR GÜNLÜĞÜ</span>' +
-              '<span class="collection-title-sep">·</span>' +
-              '<span>KAYDEDİLEN DENEY MODELLERİ (' + totalDiscovered + ')</span>' +
-            '</div>' +
-            filterButtonsHTML +
-          '</div>' +
+    return topbarHTML(true, resumeStage) +
+      '<div class="mebi-card collection-shell is-log' + (selected !== null ? ' has-detail' : '') + '">' +
+        '<div class="collection-heading">' +
+          '<h2 class="collection-title">Laboratuvar günlüğü</h2>' +
+          '<span class="collection-count">' + total + ' deney</span>' +
+          '<button type="button" class="collection-info" title="' + esc(criterion) + '" aria-label="' + esc(criterion) + '">i</button>' +
           (S.experimentCompleted
-            ? '<button class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="startNewExperiment" title="Yeni Bir Deney Yap" aria-label="Yeni Bir Deney Yap">' +
-                '<span class="mebi-btn-badge">' + window.MebiSVG.icon('flask') + '</span>' +
-                '<span>Yeni Bir Deney Yap</span>' +
-              '</button>'
-            : '<button class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="closeCollection" title="Laboratuvar Günlüğünü Kapat" aria-label="Laboratuvar Günlüğünü Kapat">' +
-                '<span class="mebi-btn-badge">' + window.MebiSVG.icon('fullscreenExit') + '</span>' +
-                '<span>Kapat</span>' +
-              '</button>'
-          ) +
+            ? '<button class="mebi-btn mebi-btn-primary mebi-btn-sm collection-new" data-action="startNewExperiment">' + window.MebiSVG.icon('flask') + '<span>Yeni Bir Deney Yap</span></button>'
+            : '<button class="collection-close" data-action="closeCollection" title="Laboratuvar günlüğünü kapat" aria-label="Laboratuvar günlüğünü kapat">✕</button>') +
         '</div>' +
-        // Classification criterion: one main type per experiment; acid–base means proton (H⁺) transfer.
-        '<p class="collection-criterion">Sınıflandırma ölçütü: Her deney, gözlenen ana değişime göre tek bir türde listelenir. Asit–baz tepkimesi için proton (H⁺) aktarımı ölçütü kullanılır; metal iyonunun OH⁻ ile birleşip katı oluşturması çökelmedir. Bir sürecin ayrı bir asit–baz basamağı varsa (ör. NH₃ + H₂O ⇌ NH₄⁺ + OH⁻) açıklamada ayrıca belirtilir.</p>' +
-        bodyHtml +
+        filterButtonsHTML +
+        '<div class="collection-split">' +
+          '<div class="collection-list">' + gridHTML + '</div>' +
+          '<aside class="collection-detail" aria-live="polite">' +
+            (selected !== null ? collectionDetailHTML(S.collection[selected], selected)
+              : '<p class="collection-detail-empty">' + (total ? 'Ayrıntısını görmek için bir deney seç.' : 'Tamamladığın deneyler burada görünecek.') + '</p>') +
+          '</aside>' +
+        '</div>' +
+        '<div class="collection-footer">' +
+          '<span>Kartlar, deneyi kaydettiğin anki modelini saklar.</span>' +
+          (total ? '<button type="button" class="collection-reset" data-action="clearCollection">' + window.MebiSVG.icon('reset') + '<span>Koleksiyonu sıfırla</span></button>' : '') +
+        '</div>' +
       '</div>';
-
-    return html;
   }
 
   /* ----------------- 4. SÜRÜKLE VE BIRAK MOTORU (DRAG & DROP) ----------------- */
@@ -1182,6 +1216,8 @@
       S.stageReview = null;
       S.particleInspection = null;
       S.explanationReview = null;
+      S.collectionSelected = null;
+      S.collectionView = 'summary';
       S.screen = 'collection';
       render();
     },
@@ -1813,7 +1849,10 @@
           model: {
             type: 'particle-relationships',
             record: draft.revisions && draft.revisions.length ? draft.revisions[draft.revisions.length - 1] : null,
-            equation: draft.equationDraft
+            equation: draft.equationDraft,
+            // Readable copies for the collection's "Modelimi gör" view.
+            equationText: window.MebiModel.equationText(S),
+            savedAt: new Date().toISOString()
           }
         };
         storeCollectionItem(item, function(c){ return c.pair === pair || c.eq === rx.eq; });
@@ -1914,9 +1953,47 @@
       S.collectionFilter = filter;
       render(false);
     },
+    // Card → detail (desktop panel / phone page); an empty argument goes back to the list.
+    selectCollectionEntry: function(value) {
+      if (S.screen !== 'collection') return;
+      var index = value === '' || value == null ? null : Number(value);
+      S.collectionSelected = index !== null && S.collection[index] ? index : null;
+      S.collectionView = 'summary';
+      render(false);
+      var focus = document.querySelector(S.collectionSelected !== null ? '.collection-detail-formula' : '.collection-card[data-arg="' + value + '"], .collection-card');
+      if (focus) { if (focus.tagName === 'H3') focus.setAttribute('tabindex', '-1'); focus.focus({ preventScroll: true }); }
+    },
+    toggleCollectionModel: function() {
+      if (S.screen !== 'collection' || S.collectionSelected == null) return;
+      S.collectionView = S.collectionView === 'model' ? 'summary' : 'model';
+      render(false);
+    },
+    // Start the same pair again from the prediction step (a fresh attempt; the saved card stays as it is).
+    replayCollectionEntry: function(value) {
+      var c = S.collection[Number(value)], ids = c && collectionReagentIds(c);
+      if (!ids) return;
+      if (window.MebiAudio) window.MebiAudio.playClick();
+      ++fillToken; S.isFilling = false;
+      S.searchQuery = ''; S.categoryFilter = 'all';
+      S.collectionSelected = null; S.collectionView = 'summary';
+      S.showCompletionModal = false; S.experimentCompleted = false;
+      S.resumeScreen = null; S.resumeLabStep = null;
+      S.stageReview = null; S.particleInspection = null; S.explanationReview = null;
+      S.screen = 'pool';
+      S.selectedSlot1 = ids[0]; S.selectedSlot2 = ids[1];
+      // A pair with an unseen safety notice stops on the selection screen so the notice is read first.
+      S.safetyNoticeOpen = false;
+      if (window.MebiData.safetyNotice(ids[0], ids[1])) {
+        if (!S.safetyNoticeSeen) S.safetyNoticeSeen = {};
+        if (!S.safetyNoticeSeen[safetyPairKey()]) { S.safetyNoticeOpen = true; render(); return; }
+      }
+      enterPredictionScreen();
+      render();
+    },
     clearCollection: function() {
       function doClear() {
         if (window.MebiAudio) window.MebiAudio.playClick();
+        S.collectionSelected = null; S.collectionView = 'summary';
         S.collection = [];
         saveCollectionToStorage();
         render();

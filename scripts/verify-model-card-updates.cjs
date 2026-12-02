@@ -73,17 +73,13 @@ async function run() {
     assert.equal(modelWorkText.includes('Seçimlerinle kendi tanecik ilişki şemanı oluştur.'), false, '"Seçimlerinle kendi tanecik ilişki şemanı oluştur." alt başlığı kaldırılmış olmalı');
     passedChecks.push('Eski başlık ve alt başlık yazıları kaldırıldı');
 
-    // 2. "Rolleri ayırt ederken nelere bakmalıyım?" artık kart içinde değil; ilk girişte kendiliğinden açılan
-    //    bilgi penceresinde (#modelHelpModal, js/model.js) gösteriliyor.
+    // 2. "Rolleri ayırt ederken nelere bakmalıyım?" uyarısı artık hiç gösterilmiyor: ne kart içinde
+    //    ne de kendiliğinden açılan bir pencerede.
     assert.equal(await page.locator('.model-card .explanation-help').count(), 0, 'Kart içinde ayrı yardım kutusu kalmamalı');
-    const helpModal = page.locator('#modelHelpModal');
-    await page.waitForFunction(() => { const m = document.getElementById('modelHelpModal'); return m && !m.classList.contains('is-hidden'); }, null, { timeout: 4000 });
-    assert(await helpModal.isVisible(), 'Yardım penceresi ilk girişte kendiliğinden açılmalı');
-    assert((await helpModal.locator('#modelHelpTitle').innerText()).includes('Rolleri ayırt ederken nelere bakmalıyım?'), 'Başlık doğru olmalı');
-    assert((await helpModal.locator('.model-info-modal-body p').innerText()).includes('Katı tepkeni başlangıçta serbest iyon gibi gösterme'), 'Yardım metni içeriği bulunmalı');
-    await helpModal.locator('.model-info-modal-footer [data-action="closeModelHelpModal"]').click();
-    assert.equal(await helpModal.isVisible(), false, 'Anladım, Tamam ile pencere kapanmalı');
-    passedChecks.push('"Rolleri ayırt ederken nelere bakmalıyım?" bilgisi ilk girişte açılan pencerede gösteriliyor');
+    await page.waitForTimeout(2000);
+    assert.equal(await page.locator('#modelHelpModal').count(), 0, 'Yardım penceresi artık hiç oluşturulmamalı');
+    assert.equal(await page.getByText('Rolleri ayırt ederken nelere bakmalıyım?').count(), 0, 'Uyarı metni hiçbir yerde görünmemeli');
+    passedChecks.push('"Rolleri ayırt ederken nelere bakmalıyım?" uyarısı artık gösterilmiyor');
 
     // 3. Üst alanda buton kalmamış olmalı
     const stepToolsCount = await page.locator('.explanation-step-tools').count();

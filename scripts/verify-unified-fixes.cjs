@@ -93,7 +93,7 @@ async function run() {
     const collectionMetrics = await page.evaluate(() => {
       const shell = document.querySelector('.collection-shell');
       const topShell = document.querySelector('.mebi-top-shell');
-      const grid = document.querySelector('.collection-grid');
+      const grid = document.querySelector('.collection-list');
       const shellStyles = window.getComputedStyle(shell);
       const topStyles = window.getComputedStyle(topShell);
       const gridStyles = grid ? window.getComputedStyle(grid) : null;
@@ -107,13 +107,13 @@ async function run() {
 
     assert.equal(collectionMetrics.cardWidth, collectionMetrics.topWidth, 'Collection shell width matches top shell width');
     assert.equal(collectionMetrics.bg, 'rgb(255, 255, 255)', 'Collection shell background is white');
-    assert(collectionMetrics.gridOverflowY === 'auto' || collectionMetrics.gridOverflowY === 'scroll', 'Collection grid has vertical scroll');
+    assert(collectionMetrics.gridOverflowY === 'auto' || collectionMetrics.gridOverflowY === 'scroll', 'Collection list has vertical scroll');
 
-    // 4. Verify Collection Card Clickability Removed and Close Button Works (Item 6)
+    // 4. Cards open the detail panel (laboratory log) and the close button is still there.
     const cardCount = await page.locator('.collection-card').count();
     if (cardCount > 0) {
-      const cardAction = await page.locator('.collection-card:first-child').getAttribute('data-action');
-      assert.equal(cardAction, null, 'Reaction card in collection must not be clickable');
+      const cardAction = await page.locator('.collection-card').first().getAttribute('data-action');
+      assert.equal(cardAction, 'selectCollectionEntry', 'Collection cards open their detail');
     }
     const closeBtn = await page.locator('[data-action="closeCollection"]').count();
     assert(closeBtn > 0, 'Collection must have close button');
