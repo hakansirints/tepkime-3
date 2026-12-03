@@ -84,6 +84,8 @@
   function attachHeaderBand(app, shell, recall) {
     var bar = shell && !shell.hidden ? shell : recall && !recall.hidden ? recall : null;
     [shell, recall].forEach(function(el) { if (el) ['width', 'max-width', 'margin-left'].forEach(function(p) { el.style.removeProperty(p); }); });
+    var stepper = shell && shell.querySelector('.mebi-stepper');
+    if (stepper) ['left', 'right', 'width'].forEach(function(p) { stepper.style.removeProperty(p); });
     Array.prototype.forEach.call(app.querySelectorAll('.is-header-attached'), function(el) { el.classList.remove('is-header-attached'); });
     var card = null;
     // The observation strip (collapsed card) hangs under the band at the band's own width.
@@ -112,7 +114,13 @@
         if (r.top < br.bottom - 4 || r.top - br.bottom > 48) continue;
         card = list[i];
         var own = bar.getBoundingClientRect();
-        if (own.height && (Math.abs(r.left - own.left) > .5 || Math.abs(r.width - own.width) > .5)) {
+        if (stepper && bar === shell && window.getComputedStyle(stepper).position === 'fixed') {
+          // Phone landscape: the stepper is pinned to the screen, so it needs the card's edges itself
+          // (the card is inset by the notch's safe area).
+          stepper.style.setProperty('right', 'auto', 'important');
+          stepper.style.setProperty('width', r.width + 'px', 'important');
+          stepper.style.setProperty('left', (parseFloat(window.getComputedStyle(stepper).left) || 0) + r.left - stepper.getBoundingClientRect().left + 'px', 'important');
+        } else if (own.height && (Math.abs(r.left - own.left) > .5 || Math.abs(r.width - own.width) > .5)) {
           // Width first, then shift by what is left over (the parent may centre the band on its own).
           bar.style.setProperty('width', r.width + 'px', 'important');
           bar.style.setProperty('max-width', 'none', 'important');
@@ -384,7 +392,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=b07182d45476)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=570ed9665b71)"></span>';
   }
 
   function screenMenu() {
@@ -560,7 +568,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=b07182d45476" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=570ed9665b71" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.

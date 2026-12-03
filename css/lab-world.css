@@ -607,8 +607,8 @@ body.lab-3d-active #app :is(.lab-reagent-panel,.bench-dock) { --mebi-bg-surface:
     padding: 2px 10px !important;
     position: fixed !important;
     top: 5px !important;
-    left: 8px !important;
-    right: 8px !important;
+    left: max(8px, env(safe-area-inset-left));
+    right: max(8px, env(safe-area-inset-right));
     z-index: 50 !important;
     background: var(--mebi-bg-surface) !important;
     border-radius: 12px !important;

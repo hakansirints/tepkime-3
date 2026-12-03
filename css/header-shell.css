@@ -25,7 +25,8 @@ body #app .mebi-strip-label { min-width:0; overflow:hidden; text-overflow:ellips
 body #app .mebi-strip-label b { color:var(--mebi-primary,#0284c7); }
 body #app .mebi-strip-more { display:flex; align-items:center; gap:3px; margin-left:auto; flex:none; color:#64748b; font-weight:600; }
 body #app .mebi-strip-more svg { width:14px; height:14px; }
-[data-theme="dark"] body #app .mebi-step-strip { color:#e2e8f0; }
+/* #app pins --mebi-bg-surface to white in both themes: name the open header's dark surface here. */
+[data-theme="dark"] body #app .mebi-header-recall.mebi-step-strip { background:#202026; border-color:#454550; color:#e2e8f0; }
 [data-theme="dark"] body #app .mebi-step-strip:hover { background:rgba(46,55,78,.95); }
 [data-theme="dark"] body #app .mebi-strip-dots i { background:#475569; }
 [data-theme="dark"] body #app .mebi-strip-more { color:#a3afbf; }
