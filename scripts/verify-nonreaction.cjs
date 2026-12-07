@@ -62,7 +62,12 @@ async function main(){
     }else assert.equal(nr.action(s,'cancelView'),false);
   }
   // Default conditions: Cu(NO₃)₂ + 0,10 M HCl gives no observable reaction (both orders).
-  assert.equal(reactive,70);assert.equal(none,62);assert(ionic>0&&dissolution>0&&dry===6);
+  // H₂O₂ + 0,10 M HCl: the possible Cl₂ conversion is too slow to see, so it joins the nonreaction flow too.
+  assert.equal(reactive,68);assert.equal(none,64);assert(ionic>0&&dissolution>0&&dry===6);
+  const peroxide=state('H2O2','HCl'),px=nr.scenario(peroxide);
+  assert(px&&px.mode==='mixture'&&!px.ionic,'H2O2 + HCl mixes without a new species');
+  assert(!px.after.some(t=>t.kind==='Cl2'),'No Cl2 particles at 0,10 M');
+  assert(nr.renderModel(peroxide).includes('koşula bağlı · gözlenmedi'),'The possible equation is labelled as not observed');
   assert.equal(nr.scenario(state('AgNO3','NH3')),null,'A reaction must not enter nonreaction flow');
   assert(nr.scenario(state('Cu(NO3)2','HCl')).ionic,'Cu2+ and Cl- stay separate at 0,10 M');
   c.MebiData.setReactionCondition('Cu(NO3)2','HCl','concentrated');

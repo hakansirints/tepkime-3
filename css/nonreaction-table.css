@@ -89,6 +89,11 @@
 #app #modelCard.nrt-card .nrt-note > summary:focus-visible { outline:2px solid #0284c7; outline-offset:2px; }
 #app #modelCard.nrt-card .nrt-note[open] > summary { margin-bottom:5px; }
 #app #modelCard.nrt-card .nrt-note p { margin:0; line-height:1.5; max-width:62ch; }
+/* Possible but unobserved conversion (H₂O₂ + HCl): its own labelled line under the note. */
+#app #modelCard.nrt-card .nrt-note .nr-possible { display:grid; gap:4px; margin-top:8px; }
+#app #modelCard.nrt-card .nr-possible-label { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:11px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:#57534e; }
+#app #modelCard.nrt-card .nr-possible-badge { font-size:10.5px; font-weight:800; letter-spacing:.02em; text-transform:none; padding:1px 7px; border-radius:6px; background:#fffbeb; color:#b45309; border:1px solid #fde68a; }
+#app #modelCard.nrt-card .nr-possible-eq { font-family:'JetBrains Mono', monospace; font-size:12px; padding:6px 9px; border-radius:8px; background:#fff; border:1px solid #e4ded3; color:#1c1917; overflow-x:auto; white-space:nowrap; }
 
 /* Net change: one row per ion, purple strike-through when matched */
 #app #modelCard.nrt-card .nrt-net { display:flex; flex-direction:column; gap:0; }
@@ -169,6 +174,9 @@
 [data-theme="dark"] #app #modelCard.nrt-card .nrt-work .nr-radio-group label:has(input:checked)::before { border-color:#0f172a; }
 [data-theme="dark"] #app #modelCard.nrt-card .nr-aux strong,
 [data-theme="dark"] #app #modelCard.nrt-card .nrt-note { color:#cbd5e1 !important; }
+[data-theme="dark"] #app #modelCard.nrt-card .nr-possible-label { color:#cbd5e1; }
+[data-theme="dark"] #app #modelCard.nrt-card .nr-possible-badge { background:#3a2a10; color:#fcd34d; border-color:#92400e; }
+[data-theme="dark"] #app #modelCard.nrt-card .nr-possible-eq { background:#0f172a; border-color:#334155; color:#e2e8f0; }
 [data-theme="dark"] #app #modelCard.nrt-card .nrt-note > summary,
 [data-theme="dark"] #app #modelCard.nrt-card .nrt-note > summary svg { color:#7dd3fc; }
 [data-theme="dark"] #app #modelCard.nrt-card .nrt-net-side > b { color:#94a3b8; }

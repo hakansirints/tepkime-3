@@ -69,20 +69,17 @@ async function run() {
     const safetyColors = await page.evaluate(() => {
       const headerIcon = document.querySelector('.experiment-safety-header-icon');
       const badge = document.querySelector('.experiment-safety-badges .mebi-badge-sunken');
-      const note = document.querySelector('.experiment-safety-note');
       return {
         headerIconBg: window.getComputedStyle(headerIcon).backgroundColor,
         badgeBg: window.getComputedStyle(badge).backgroundColor,
-        noteBg: window.getComputedStyle(note).backgroundColor,
-        noteAccent: window.getComputedStyle(note).borderLeftColor
+        hasNote: !!document.querySelector('.experiment-safety-note')
       };
     });
     // #dcfce7 = rgb(220, 252, 231), #10b981 = rgb(16, 185, 129)
     assert.equal(safetyColors.headerIconBg, 'rgb(220, 252, 231)', 'Header ikonu açık yeşil olmalı');
     assert.equal(safetyColors.badgeBg, 'rgb(220, 252, 231)', 'Protokol rozeti açık yeşil olmalı');
-    // Since 4a9b924 the approved note is white with a green accent border (css/card-shell.css:619).
-    assert.equal(safetyColors.noteBg, 'rgb(255, 255, 255)', 'Not alanı beyaz zeminli olmalı');
-    assert.equal(safetyColors.noteAccent, 'rgb(16, 185, 129)', 'Not alanının sol kenarı yeşil olmalı');
+    // The separate virtual-lab note was folded into the intro line (teacher review).
+    assert.equal(safetyColors.hasNote, false, 'Ayrı sanal laboratuvar notu kaldırılmış olmalı');
     passedChecks.push('İstem 2: Güvenlik protokolü onaylandığında tüm sarı uyarı renkleri açık yeşile dönüştü');
 
     // Deneye geç

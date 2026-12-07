@@ -72,7 +72,8 @@ async function shot(page, name) { await page.screenshot({ path: path.join(out, n
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   browser = await pw.chromium.launch({ headless: true, executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', args: ['--enable-webgl', '--ignore-gpu-blocklist'] });
   const page = await freshPage();
-  await observe(page, 'H2O2', 'HCl', true);
+  // H₂O₂ + HCl is "no visible change" at 0,10 M; a three-reactant redox pair drives the equation builder.
+  await observe(page, 'AgNO3', 'H2O2', true);
   assert.match(await page.locator('[data-action="backToObservation"]').textContent(), /Gözlem Kartına Dön/);
   await page.locator('[data-action="backToObservation"]').click();
   assert.equal(await page.evaluate(() => window.MebiObservation.get(window.TepkimeArenasi.state).tab), 'observe');
@@ -85,8 +86,8 @@ async function shot(page, name) { await page.screenshot({ path: path.join(out, n
   checks.push('progress ring on prediction, observation, explanation and model saves; observation return');
   await page.evaluate(() => {
     const s = window.TepkimeArenasi.state, m = window.MebiModel;
-    ['H2O2', 'Cl', 'H3O'].forEach(k => m.addTerm(s, 'reactants', k));
-    ['Cl2', 'H2O'].forEach(k => m.addTerm(s, 'products', k));
+    ['H2O2', 'Ag', 'H2O'].forEach(k => m.addTerm(s, 'reactants', k));
+    ['AgMetal', 'H3O', 'O2'].forEach(k => m.addTerm(s, 'products', k));
     window.TepkimeArenasi.render(false);
   });
   const firstUp = '.equation-side.is-reactants .coeff-up';
@@ -102,7 +103,7 @@ async function shot(page, name) { await page.screenshot({ path: path.join(out, n
   await page.evaluate(() => {
     const s = window.TepkimeArenasi.state, m = window.MebiModel;
     [1, 2, 2].forEach((v, i) => m.setCoefficient(s, 'reactants', i, v));
-    m.setCoefficient(s, 'products', 1, 4); window.TepkimeArenasi.render(false);
+    m.setCoefficient(s, 'products', 0, 2); m.setCoefficient(s, 'products', 1, 2); window.TepkimeArenasi.render(false);
   });
   assert(await page.locator('.equation-check-button.is-balanced').isVisible());
   const centers = await page.locator('.equation-check-button').evaluate(button => {

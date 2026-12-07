@@ -59,8 +59,10 @@
     'H2O2|KI': P({ nu: { H2O2: 1 }, catalyst: 'KI', gas: { species: 'O2', coef: 0.5, source: 'volume' },
       colorProduct: true, kinetics: { halfLife: 1200, timeScale: 60 },
       note: '0,05 M I⁻ ile yarılanma ≈ 20 dk; kart hızlı köpürme gösteriyor. Isı yavaş açığa çıktığı için belirgin ısınma olmaz.' }),
-    'H2O2|HCl': P({ nu: { H2O2: 1, HCl: 2 }, gas: { species: 'Cl2', coef: 1, source: 'wall' },
-      kinetics: { halfLife: 36000, timeScale: 60 }, note: '0,10 M HCl ile Cl₂ çıkışı pratikte gözlenmez.' }),
+    // The card is "no visible change" (typeCategory none), so this profile stays inactive:
+    // no gas, no heat. Kept only to document the possible conversion and its rate.
+    'H2O2|HCl': P({ nu: { H2O2: 1, HCl: 2 }, kinetics: { halfLife: 36000, timeScale: 60 },
+      note: '0,10 M HCl ile Cl₂ oluşumu pratikte gözlenmez; kart belirgin değişim yok der.' }),
     'H2O2|NaOH': P({ nu: { H2O2: 1, NaOH: 1 } }),
     'AgNO3|H2O2': P({ nu: { H2O2: 1, AgNO3: 2 }, gas: { species: 'O2', coef: 1, source: 'wall' },
       ppt: { species: 'Ag', coef: 2, type: 'dark' }, kinetics: { halfLife: 3600, timeScale: 60 },

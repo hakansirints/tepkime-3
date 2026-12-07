@@ -339,21 +339,24 @@
       macroProductsText: 'O₂ gaz kabarcıkları çıkar. Koşullara bağlı olarak çözeltide geçici, soluk sarımsı bir renk görülebilir; bu renk ara türlerden kaynaklanır ve kalıcı bir ürünü göstermez.',
     },
 
-    // 8. H2O2 + HCl
+    // 8. H2O2 + HCl: one scenario (0,10 M). The balanced equation is only a possible
+    // conversion; at this dilution no gas is seen, so key, beaker and model all say "no change".
     'H2O2|HCl': {
-      title: 'Hidrojen Peroksit - Hidroklorik Asit Yükseltgenme–İndirgenme Tepkimesi',
-      canonical: 'C — Yükseltgenme–indirgenme tepkimesi',
-      typeCategories: ["redox"],
-      pedagogicalNote: "Peroksit ve asidik klorür iyonları arasındaki elektron aktarımı yükseltgenme–indirgenme yoluyla gerçekleşir.",
-      typeCategory: 'redox',
-      eq: 'H₂O₂(suda) + 2HCl(suda) → Cl₂(gaz)↑ + 2H₂O(sıvı)',
-      netIonic: 'H₂O₂(suda) + 2H₃O⁺(suda) + 2Cl⁻(suda) → Cl₂(gaz)↑ + 4H₂O(sıvı)',
-      spectators: 'Yok',
-      products: 'Cl₂(gaz, keskin klor gazı) + 2H₂O(sıvı)',
-      mainProductSymbol: 'Cl₂ + 2H₂O',
-      obs: ['gas'],
+      title: 'Hidrojen Peroksit ve Seyreltik HCl: Belirgin Tepkime Gözlenmez',
+      canonical: 'E — Bu koşullarda belirgin bir tepkime gözlenmez',
+      typeCategories: ['none'], typeCategory: 'none',
+      pedagogicalNote: 'Seyreltik çözeltilerde (0,10 M) H₂O₂ ile Cl⁻ arasındaki yükseltgenme–indirgenme çok yavaştır; bu yüzden kabarcık, renk ya da sıcaklık değişimi görülmez. Dengelenmiş denklem dönüşümün olabileceğini gösterir, görünür gaz çıkışının kanıtı değildir. Derişik HCl ile koşullara bağlı olarak zehirli klor gazı oluşabilir; bu karışım gerçek ortamda denenmez.',
+      eq: 'H₂O₂ ve HCl karıştırıldı; bu koşulda belirgin bir değişim gözlenmez (denklem yazılmaz).',
+      possibleEq: 'H₂O₂(suda) + 2H₃O⁺(suda) + 2Cl⁻(suda) → Cl₂(gaz) + 4H₂O(sıvı)',
+      conditionNote: 'Aşağıdaki olası dönüşüm bu seyreltik koşulda saatler sürecek kadar yavaştır ve gözlenmez; denklem tek başına görünür gaz çıkışının kanıtı değildir. Derişik HCl ile koşullara bağlı olarak zehirli klor gazı oluşabilir; bu karışım gerçek ortamda denenmez.',
+      netIonic: 'Bu koşulda net iyon denklemi yazılmaz; H₂O₂(suda), H₃O⁺(suda) ve Cl⁻(suda) ayrı ayrı kalır.',
+      spectators: 'Bu koşulda belirgin bir değişim gözlenmez; tanecikler karışımda ayrı ayrı bulunur.',
+      products: 'H₂O₂(suda), H₃O⁺(suda) ve Cl⁻(suda) taneciklerinin karışımı (belirgin yeni ürün gözlenmez)',
+      mainProductSymbol: 'Belirgin değişim yok',
+      obs: ['none'], toColor: null,
       macroReactantsText: 'Her iki beherde de tamamen renksiz, şeffaf ve berrak asidik çözeltiler yer alır.',
-      macroProductsText: 'Maddeler birleştiğinde ortamda klor gazı (Cl₂) oluşumu ve ince kabarcık çıkışı gerçekleşir.',
+      macroProductsText: 'Çözeltiler karışır; karışım renksiz ve berrak kalır. Kabarcık, renk ya da çökelti gözlenmez.',
+      scenarioExtra: 'Seyreltik koşul: iki çözelti de 50 mL × 0,10 M. Bu derişimde Cl₂ oluşumu gözlenemeyecek kadar yavaştır; derişik HCl koşulu güvenlik nedeniyle gösterilmez.'
     },
 
     // 9. H2O2 + NaOH
@@ -1037,11 +1040,11 @@
   // The chlorine pair is for virtual observation only; any lead salt needs the toxicity and waste warning.
   var SAFETY_NOTICES = {
     chlorine: { kind: 'chlorine', title: 'Yalnızca sanal gözlem: klor gazı',
-      text: 'Bu karışım zehirli klor gazı (Cl₂) oluşturur. Gerçek laboratuvarda öğrenci deneyi olarak yapılmaz, evde asla denenmez; burada yalnızca sanal olarak gözlenir.',
+      text: 'Bu maddeler bir araya geldiğinde koşullara bağlı olarak zehirli klor gazı oluşabilir. Bu karışım gerçek ortamda denenmemelidir; burada yalnızca sanal olarak, seyreltik çözeltilerle incelenir.',
       // Selection card (app.js): short lead and one line per rule, each with an icon.
       eyebrow: 'Yalnızca sanal deney', heading: 'Klor gazı oluşabilir',
-      lead: 'Bu karışım zehirli klor gazı (Cl₂) oluşturabilir. Yalnızca burada, sanal olarak gözlenir.',
-      rules: [['screen', 'Yalnızca sanal laboratuvarda gözlenir'], ['gas', 'Öğrenci deneyi değil; gaz solunmaz'], ['home', 'Evde asla denenmez']] },
+      lead: 'Bu maddeler bir araya geldiğinde koşullara bağlı olarak zehirli klor gazı oluşabilir. Bu karışım gerçek ortamda denenmemelidir.',
+      rules: [['screen', 'Burada seyreltik çözeltilerle incelenir'],['gas', 'Öğrenci deneyi değil; gaz solunmaz'], ['home', 'Evde asla denenmez']] },
     lead: { kind: 'lead', title: 'Kurşun bileşiği: toksik',
       text: 'Kurşun bileşikleri zehirlidir. Gerçek laboratuvarda yalnızca öğretmen gözetiminde, eldivenle çalışılır; atıklar lavaboya dökülmez, tehlikeli atık kabında toplanır. Evde denenmez.',
       eyebrow: 'Bu deneye özel güvenlik', heading: 'Kurşun bileşiği: toksik',

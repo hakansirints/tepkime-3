@@ -11,6 +11,15 @@ assert.equal(D.getReagent('HCl').hazard, 'Aşındırıcı');
 assert.equal(D.getReagent('KI').hazard, undefined);
 assert.equal(D.safetyNotice('HCl', 'H2O2').kind, 'chlorine');
 assert.match(D.safetyNotice('H2O2', 'HCl').text, /yalnızca sanal/);
+// Teacher review: the warning says chlorine "can" form depending on conditions, and the card,
+// key and beaker all follow the same dilute scenario (no visible gas, equation only possible).
+assert.match(D.safetyNotice('H2O2', 'HCl').lead, /koşullara bağlı olarak zehirli klor gazı oluşabilir/);
+assert.match(D.safetyNotice('H2O2', 'HCl').lead, /gerçek ortamda denenmemelidir/);
+const chlorineRx = D.getReaction('H2O2', 'HCl');
+assert.equal(chlorineRx.typeCategory, 'none');
+assert.deepEqual([...chlorineRx.obs], ['none']);
+assert.match(chlorineRx.possibleEq, /Cl₂\(gaz\)/);
+assert.doesNotMatch(chlorineRx.macroProductsText, /kabarcık çıkışı gerçekleşir/);
 for (const other of ['KI', 'HCl', 'CaCl2', 'NaOH', 'NH3', 'Na2CO3', 'NaHCO3']) {
   const n = D.safetyNotice('Pb(NO3)2', other);
   assert.equal(n.kind, 'lead', other);
@@ -51,7 +60,16 @@ assert.equal(X.allSafetyChecked(lead), true);
 assert.equal(X.accept(lead), 'manual');
 
 const chlorine = card('H2O2', 'HCl');
-assert.match(X.safetyHTML(chlorine), /Bu deneye özel: Yalnızca sanal gözlem: klor gazı/);
+html = X.safetyHTML(chlorine);
+assert.match(html, /Bu deneye özel: Yalnızca sanal gözlem: klor gazı/);
+// Teacher review: the pair's warning is the first reminder, keeps the last check index, shows its
+// rules, and the separate virtual-lab note is folded into the intro line.
+assert.ok(html.indexOf('is-specific') < html.indexOf('Tehlikeyi tanı'), 'pair warning comes first');
+assert.match(html, /is-specific is-chlorine[^>]*data-arg="4"/);
+assert.match(html, /Klor gazı oluşabilir/);
+assert.match(html, /Evde asla denenmez/);
+assert.doesNotMatch(html, /experiment-safety-note/);
+assert.match(html, /Bu deney sanaldır; gerçek laboratuvar izni yerine geçmez ve evde denenmez/);
 X.toggleAllSafetyItems(chlorine);
 assert.equal(X.allSafetyChecked(chlorine), true);
 

@@ -380,6 +380,40 @@
     }
     return '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3.2 8.4 6.5 11.7 12.8 4.6"/></svg>';
   }
+  // Same short rules and icons as the selection card (data.js SAFETY_NOTICES).
+  var SPECIFIC_RULE_ICONS = {
+    teacher: '<circle cx="12" cy="7" r="3.2"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/>',
+    glove: '<path d="M8 13V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11M14 11V5.5a1.5 1.5 0 0 1 3 0V13M8 13l-1.6-2.1a1.6 1.6 0 0 0-2.6 1.9L7 18a5 5 0 0 0 4.2 2.4H13a4 4 0 0 0 4-4V13"/>',
+    bin: '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/><path d="M10 11v5M14 11v5"/>',
+    home: '<path d="M4 11 12 4l8 7v9H4z"/><path d="M4 4l16 16"/>',
+    gas: '<path d="M4 9c2-2 4 2 6 0s4 2 6 0 3 1 4 0M4 14c2-2 4 2 6 0s4 2 6 0 3 1 4 0"/>',
+    screen: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'
+  };
+  var SPECIFIC_ICONS = {
+    chlorine: '<path d="M9 3h6M10 3v6.2L4.7 18.4A1.7 1.7 0 0 0 6.2 21h11.6a1.7 1.7 0 0 0 1.5-2.6L14 9.2V3"/><path d="M7.5 15h9"/>',
+    lead: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4.2"/><circle cx="12" cy="16.8" r=".6" fill="currentColor"/>'
+  };
+  function lineIcon(paths, size) {
+    return '<svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+  }
+  function specificRowHTML(notice, idx, isChecked) {
+    var rules = (notice.rules || []).map(function(r) {
+      return '<li>' + lineIcon(SPECIFIC_RULE_ICONS[r[0]] || '', 15) + '<span>' + esc(r[1]) + '</span></li>';
+    }).join('');
+    return '<div class="experiment-safety-row is-specific is-' + notice.kind + (isChecked ? ' is-checked' : '') + '" role="checkbox" aria-checked="' + (isChecked ? 'true' : 'false') + '" tabindex="0" data-action="toggleSafetyCheck" data-arg="' + idx + '" data-safety-control="item-' + idx + '" aria-label="Bu deneye özel: ' + esc(notice.title) + '">' +
+      '<div class="experiment-safety-specific-icon" aria-hidden="true">' + lineIcon(SPECIFIC_ICONS[notice.kind] || SPECIFIC_ICONS.lead, 28) + '</div>' +
+      '<div class="experiment-safety-row-body">' +
+        '<p class="experiment-safety-specific-eyebrow">' + safetyIconSVG('miniWarn') + '<span>Bu deneye özel · önce bunu oku</span></p>' +
+        '<strong class="experiment-safety-specific-title">' + esc(notice.heading || notice.title) + '</strong>' +
+        '<p class="experiment-safety-specific-lead">' + esc(notice.text) + '</p>' +
+        (rules ? '<ul class="experiment-safety-specific-rules">' + rules + '</ul>' : '') +
+      '</div>' +
+      '<div class="experiment-safety-specific-side">' +
+        '<span class="experiment-safety-status-tag">' + (isChecked ? '✓ Okundu' : 'Okunacak') + '</span>' +
+        '<div class="experiment-safety-check-box" aria-hidden="true">' + safetyIconSVG('tick') + '</div>' +
+      '</div>' +
+    '</div>';
+  }
   function safetyHTML(state) {
     var e = get(state);
     if (!e.safetyOpen) return '';
@@ -392,7 +426,9 @@
       ['ppeWarn', 'Önlemini al', 'Gerçek deneyde uygun gözlük, önlük ve gereken eldiveni öğretmeninin yönlendirmesiyle kullan. Çalışma alanını düzenli tut.'],
       ['emergencyWarn', 'Beklenmedik duruma hazırlan', 'Dökülme veya beklenmedik bir durumda işlemi durdur, öğretmenine haber ver. Kendi başına müdahale etme.']
     ];
-    if (notice) rows.push(['emergencyWarn', 'Bu deneye özel: ' + notice.title, notice.text, 'is-specific is-' + notice.kind]);
+    // The pair's own warning (teacher review) is read first: full width, its own tone, short rules.
+    // It keeps the last checkbox index so the stored checks stay in step.
+    var specificIndex = rows.length;
     var acceptTitle = allDone
       ? 'Tüm güvenlik kuralları onaylandı, deneye başlayabilirsiniz.'
       : 'Devam etmek için lütfen ' + total + ' güvenlik uyarısının tamamını işaretleyerek onaylayın (' + checkedCount + '/' + total + ').';
@@ -406,7 +442,7 @@
                 '<span class="mebi-badge-sunken mebi-badge-warning">' + safetyIconSVG('miniWarn') + '<span>LABORATUVAR GÜVENLİK PROTOKOLÜ</span></span>' +
                 '<span id="experimentSafetyProgress" role="status" class="experiment-safety-progress-pill' + (allDone ? ' is-complete' : '') + '">' + checkedCount + ' / ' + total + ' Okundu</span>' +
               '</div>' +
-              '<h2 id="experimentSafetyTitle">Deneyden Önce Güvenlik</h2><p class="experiment-safety-intro">' + (total === 5 ? 'Beş' : 'Dört') + ' hatırlatmayı oku ve okuduklarını işaretle. Bu simülasyon, gerçek laboratuvarda deney yapma izni yerine geçmez.</p>' +
+              '<h2 id="experimentSafetyTitle">Deneyden Önce Güvenlik</h2><p class="experiment-safety-intro" id="experimentSafetyNote">' + (total === 5 ? 'Beş' : 'Dört') + ' hatırlatmayı oku ve işaretle. Bu deney sanaldır; gerçek laboratuvar izni yerine geçmez ve evde denenmez.</p>' +
             '</div>' +
           '</div>' +
           '<button type="button" class="experiment-safety-check-all' + (allDone ? ' is-all-checked' : '') + '" data-action="toggleAllSafetyChecks" data-safety-control="check-all">' +
@@ -415,6 +451,7 @@
           '</button>' +
         '</header>' +
         '<div class="experiment-safety-content" role="group" aria-label="Güvenlik uyarıları onay listesi">' +
+          (notice ? specificRowHTML(notice, specificIndex, !!checks[specificIndex]) : '') +
           rows.map(function(row, idx) {
             var isChecked = !!checks[idx];
             return '<div class="experiment-safety-row' + (row[3] ? ' ' + row[3] : '') + (isChecked ? ' is-checked' : '') + '" role="checkbox" aria-checked="' + (isChecked ? 'true' : 'false') + '" tabindex="0" data-action="toggleSafetyCheck" data-arg="' + idx + '" data-safety-control="item-' + idx + '">' +
@@ -434,10 +471,6 @@
               '</div>' +
             '</div>';
           }).join('') +
-        '</div>' +
-        '<div class="experiment-safety-note" id="experimentSafetyNote">' +
-          '<span class="experiment-safety-note-icon" aria-hidden="true">' + safetyIconSVG('headerWarn') + '</span>' +
-          '<p><strong>Sanal Laboratuvar Hatırlatması:</strong> Bu deney sanaldır. Gerçek kimyasallarla evde veya öğretmen gözetimi dışında denemeyin. Gösterilen hacimler, akış ve sıcaklıklar eğitim modeline aittir.</p>' +
         '</div>' +
         '<footer class="experiment-safety-footer">' +
           '<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="cancelExperimentSafety">Şimdilik Geri Dön</button>' +

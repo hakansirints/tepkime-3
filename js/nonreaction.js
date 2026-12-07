@@ -275,8 +275,10 @@
   // Folded by default: a short "Unutma" link the learner opens when needed.
   function conditionHTML(state) {
     var rx=state.activeReaction&&state.activeReaction.typeCategory==='none'?state.activeReaction:window.MebiData.getReaction(state.selectedSlot1,state.selectedSlot2);
-    var note=rx&&rx.conditionNote;
-    return '<details class="nr-condition-note nrt-note"><summary>'+icon('info')+'<strong>Unutma</strong></summary><p>Görünür bir belirti olmaması, hiçbir kimyasal değişim olmadığını kanıtlamaz.'+(note?' '+esc(note)+' Bu temsili modelde bu küçük değişim ayrıca gösterilmez.':' Bu çiftte, bu koşullarda belirgin bir değişim beklenmez.')+'</p></details>';
+    var note=rx&&rx.conditionNote, possible=rx&&rx.possibleEq;
+    // A possible-but-unobserved equation gets its own labelled line, kept apart from what was seen.
+    var possibleHTML=possible?'<p class="nr-possible"><span class="nr-possible-label">Olası dönüşüm <span class="nr-possible-badge">koşula bağlı · gözlenmedi</span></span><span class="nr-possible-eq">'+esc(possible)+'</span></p>':'';
+    return '<details class="nr-condition-note nrt-note"><summary>'+icon('info')+'<strong>Unutma</strong></summary><p>Görünür bir belirti olmaması, hiçbir kimyasal değişim olmadığını kanıtlamaz.'+(note?' '+esc(note)+(possible?'':' Bu temsili modelde bu küçük değişim ayrıca gösterilmez.'):' Bu çiftte, bu koşullarda belirgin bir değişim beklenmez.')+'</p>'+possibleHTML+'</details>';
   }
   function validateFrom(s,d){return d.pairs.length===s.before.length&&s.before.every(function(t){return d.pairs.indexOf(termKey(t))>=0;});}
   function renderModel(state) {

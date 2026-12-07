@@ -32,7 +32,7 @@ for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
   assert.doesNotMatch(rx.eq, /→/, ids[i] + '+' + ids[j] + ' must not use a reaction arrow');
   assert.doesNotMatch(rx.title + rx.mainProductSymbol + rx.spectators, /Fiziksel Karışım|bağımsızdır/);
 }
-assert.equal(none, 31, '30 default pairs plus dilute Cu(NO₃)₂ + HCl');
+assert.equal(none, 32, '30 default pairs plus dilute Cu(NO₃)₂ + HCl and H₂O₂ + HCl');
 const ammonia = D.getReaction('NH3', 'NaHCO3');
 assert.match(ammonia.conditionNote, /NH₃ \+ HCO₃⁻ ⇌ NH₄⁺ \+ CO₃²⁻/);
 assert.match(ammonia.pedagogicalNote, /kimyasal değişim olmadığını kanıtlamaz/);

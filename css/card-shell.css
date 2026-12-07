@@ -485,30 +485,31 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   color: #92400e !important;
 }
 
-:root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked) {
+/* General reminders only: the pair's own warning (.is-specific) keeps its tone (experiment.css). */
+:root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked):not(.is-specific) {
   background: #ffffff !important;
   border: 1px solid #fed7aa !important;
   box-shadow: 0 1px 3px rgba(245, 158, 11, 0.05) !important;
 }
-:root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked):hover {
+:root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked):not(.is-specific):hover {
   background: #fffbf2 !important;
   border-color: #f59e0b !important;
 }
 
-:root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked) .experiment-safety-icon-badge {
+:root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked):not(.is-specific) .experiment-safety-icon-badge {
   background: #fff7ed !important;
   color: #d97706 !important;
   border: 1px solid rgba(245, 158, 11, 0.2) !important;
 }
 
-:root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked) .experiment-safety-status-tag {
+:root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked):not(.is-specific) .experiment-safety-status-tag {
   background: rgba(245, 158, 11, 0.1) !important;
   color: #b45309 !important;
   border: 1px solid rgba(245, 158, 11, 0.18) !important;
   font-weight: 700 !important;
 }
 
-:root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked) .experiment-safety-check-box {
+:root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked):not(.is-specific) .experiment-safety-check-box {
   background: #ffffff !important;
   border: 1.5px solid #fed7aa !important;
 }
@@ -581,36 +582,36 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   border-color: #16a34a !important;
 }
 
-:root:not([data-theme="dark"]) #app .experiment-safety-row.is-checked {
+:root:not([data-theme="dark"]) #app .experiment-safety-row.is-checked:not(.is-specific) {
   background: #ffffff !important;
   border: 1px solid #86efac !important;
   box-shadow: 0 1px 3px rgba(16, 185, 129, 0.06) !important;
 }
-:root:not([data-theme="dark"]) #app .experiment-safety-row.is-checked:hover {
+:root:not([data-theme="dark"]) #app .experiment-safety-row.is-checked:not(.is-specific):hover {
   background: #f0fdf4 !important;
   border-color: #16a34a !important;
 }
 
-:root:not([data-theme="dark"]) #app .experiment-safety-row.is-checked .experiment-safety-icon-badge {
+:root:not([data-theme="dark"]) #app .experiment-safety-row.is-checked:not(.is-specific) .experiment-safety-icon-badge {
   background: #dcfce7 !important;
   color: #166534 !important;
   border: 1px solid #86efac !important;
 }
 
-:root:not([data-theme="dark"]) #app .experiment-safety-row.is-checked .experiment-safety-warn-corner {
+:root:not([data-theme="dark"]) #app .experiment-safety-row.is-checked:not(.is-specific) .experiment-safety-warn-corner {
   background: #dcfce7 !important;
   border-color: #86efac !important;
   color: #166534 !important;
 }
 
-:root:not([data-theme="dark"]) #app .experiment-safety-row.is-checked .experiment-safety-status-tag {
+:root:not([data-theme="dark"]) #app .experiment-safety-row.is-checked:not(.is-specific) .experiment-safety-status-tag {
   background: #dcfce7 !important;
   color: #166534 !important;
   border: 1px solid #86efac !important;
   font-weight: 700 !important;
 }
 
-:root:not([data-theme="dark"]) #app .experiment-safety-row.is-checked .experiment-safety-check-box {
+:root:not([data-theme="dark"]) #app .experiment-safety-row.is-checked:not(.is-specific) .experiment-safety-check-box {
   background: #16a34a !important;
   border-color: #16a34a !important;
   color: #ffffff !important;
@@ -689,28 +690,28 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   border-color: #f59e0b !important;
 }
 
-[data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked) {
+[data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked):not(.is-specific) {
   background: #1f1914 !important;
   border: 1px solid rgba(245, 158, 11, 0.18) !important;
 }
-[data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked):hover {
+[data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked):not(.is-specific):hover {
   background: #27201a !important;
   border-color: rgba(245, 158, 11, 0.35) !important;
 }
 
-[data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked) .experiment-safety-icon-badge {
+[data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked):not(.is-specific) .experiment-safety-icon-badge {
   background: rgba(245, 158, 11, 0.14) !important;
   color: #fbbf24 !important;
   border: 1px solid rgba(245, 158, 11, 0.25) !important;
 }
 
-[data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked) .experiment-safety-status-tag {
+[data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked):not(.is-specific) .experiment-safety-status-tag {
   background: rgba(245, 158, 11, 0.16) !important;
   color: #fbbf24 !important;
   border: 1px solid rgba(245, 158, 11, 0.25) !important;
 }
 
-[data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked) .experiment-safety-check-box {
+[data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked):not(.is-specific) .experiment-safety-check-box {
   background: #261f18 !important;
   border: 1.5px solid rgba(245, 158, 11, 0.3) !important;
 }
@@ -779,34 +780,34 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   border-color: #34d399 !important;
 }
 
-[data-theme="dark"] #app .experiment-safety-row.is-checked {
+[data-theme="dark"] #app .experiment-safety-row.is-checked:not(.is-specific) {
   background: #13221b !important;
   border: 1px solid rgba(16, 185, 129, 0.28) !important;
 }
-[data-theme="dark"] #app .experiment-safety-row.is-checked:hover {
+[data-theme="dark"] #app .experiment-safety-row.is-checked:not(.is-specific):hover {
   background: #192b23 !important;
   border-color: rgba(52, 211, 153, 0.5) !important;
 }
 
-[data-theme="dark"] #app .experiment-safety-row.is-checked .experiment-safety-icon-badge {
+[data-theme="dark"] #app .experiment-safety-row.is-checked:not(.is-specific) .experiment-safety-icon-badge {
   background: rgba(16, 185, 129, 0.2) !important;
   border: 1px solid rgba(16, 185, 129, 0.35) !important;
   color: #34d399 !important;
 }
 
-[data-theme="dark"] #app .experiment-safety-row.is-checked .experiment-safety-warn-corner {
+[data-theme="dark"] #app .experiment-safety-row.is-checked:not(.is-specific) .experiment-safety-warn-corner {
   background: rgba(16, 185, 129, 0.25) !important;
   border-color: rgba(52, 211, 153, 0.4) !important;
   color: #34d399 !important;
 }
 
-[data-theme="dark"] #app .experiment-safety-row.is-checked .experiment-safety-status-tag {
+[data-theme="dark"] #app .experiment-safety-row.is-checked:not(.is-specific) .experiment-safety-status-tag {
   background: rgba(16, 185, 129, 0.22) !important;
   border: 1px solid rgba(52, 211, 153, 0.4) !important;
   color: #34d399 !important;
 }
 
-[data-theme="dark"] #app .experiment-safety-row.is-checked .experiment-safety-check-box {
+[data-theme="dark"] #app .experiment-safety-row.is-checked:not(.is-specific) .experiment-safety-check-box {
   background: #10b981 !important;
   border-color: #10b981 !important;
   color: #ffffff !important;

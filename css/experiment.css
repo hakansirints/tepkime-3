@@ -632,8 +632,45 @@
 .experiment-safety-row.is-checked .experiment-safety-warn-corner { background:var(--mebi-success-light,#dcfce7); border-color:var(--mebi-success-border,#99f6e4); color:var(--mebi-success-taban,#0f766e); }
 [data-theme="dark"] .experiment-safety-row.is-checked :is(.experiment-safety-icon-badge,.experiment-safety-warn-corner) { color:#5eead4; background:#134e4a; }
 
-/* Pair-specific reminder (lead salts, chlorine gas): full width and outlined so it stands apart. */
-.experiment-safety-row.is-specific { grid-column:1 / -1; background:#fffbeb; box-shadow:inset 0 0 0 2px #f59e0b; }
-.experiment-safety-row.is-specific .experiment-safety-row-title strong { color:#92400e; }
-[data-theme="dark"] .experiment-safety-row.is-specific { background:#2b2414; box-shadow:inset 0 0 0 2px #b45309; }
-[data-theme="dark"] .experiment-safety-row.is-specific .experiment-safety-row-title strong { color:#fcd34d; }
+/* Pair-specific reminder (lead salts, chlorine gas): read first. Full width at the top of the list,
+   in the selection card's tone, with its short rules; reads as an icon + words, never colour alone.
+   !important beats the card-shell state colours (card-shell.css:488, :692) meant for the general rows. */
+#app .experiment-safety-row.is-specific { --spec-tone:#be123c; --spec-tint:#fff1f2; --spec-ink:#4c0519; --spec-line:#fda4af;
+  grid-column:1 / -1; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:start; gap:14px;
+  padding:14px 16px; border-radius:16px; border:0 !important; background:var(--spec-tint) !important;
+  box-shadow:inset 0 0 0 2px var(--spec-tone), 0 8px 20px -12px var(--spec-tone) !important; }
+#app .experiment-safety-row.is-specific.is-lead { --spec-tone:#b45309; --spec-tint:#fffbeb; --spec-ink:#451a03; --spec-line:#fcd34d; }
+#app .experiment-safety-row.is-specific:hover { filter:brightness(.99); }
+.experiment-safety-specific-icon { width:50px; height:50px; border-radius:14px; display:grid; place-items:center; background:var(--spec-tone); color:#fff; }
+.experiment-safety-specific-eyebrow { display:flex; align-items:center; gap:6px; margin:0 0 2px !important; font-size:10.5px !important; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:var(--spec-tone) !important; }
+.experiment-safety-specific-eyebrow svg { width:12px; height:12px; flex:none; }
+.experiment-safety-specific-title { display:block; font-size:17px; font-weight:800; line-height:1.25; color:var(--spec-ink); }
+#app .experiment-safety-row.is-specific .experiment-safety-specific-lead { margin:5px 0 0; font-size:13px; font-weight:600; line-height:1.5; color:var(--spec-ink); }
+.experiment-safety-specific-rules { list-style:none; margin:9px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:6px; }
+.experiment-safety-specific-rules li { display:inline-flex; align-items:center; gap:6px; padding:3px 10px 3px 7px; border-radius:999px; background:#fff; border:1px solid var(--spec-line); font-size:11.5px; font-weight:700; color:var(--spec-ink); }
+.experiment-safety-specific-rules svg { flex:none; color:var(--spec-tone); }
+.experiment-safety-specific-side { display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+#app .experiment-safety-row.is-specific:not(.is-checked) .experiment-safety-status-tag { background:#fff !important; color:var(--spec-tone) !important; border:1px solid var(--spec-line) !important; }
+#app .experiment-safety-row.is-specific:not(.is-checked) .experiment-safety-check-box { background:#fff !important; border:2px solid var(--spec-tone) !important; }
+/* Read: the same green as the other reminders, the words stay. */
+#app .experiment-safety-row.is-specific.is-checked { --spec-tone:#0f766e; --spec-tint:#ecfdf5; --spec-ink:#134e4a; --spec-line:#99f6e4; }
+[data-theme="dark"] #app .experiment-safety-row.is-specific { --spec-tone:#fb7185; --spec-tint:#3b1620; --spec-ink:#ffe4e6; --spec-line:#9f1239; }
+[data-theme="dark"] #app .experiment-safety-row.is-specific.is-lead { --spec-tone:#fbbf24; --spec-tint:#2b2414; --spec-ink:#fef3c7; --spec-line:#92400e; }
+[data-theme="dark"] #app .experiment-safety-row.is-specific.is-checked { --spec-tone:#5eead4; --spec-tint:#10302d; --spec-ink:#ccfbf1; --spec-line:#115e59; }
+[data-theme="dark"] .experiment-safety-specific-icon { color:#1c1917; }
+[data-theme="dark"] .experiment-safety-specific-rules li,
+[data-theme="dark"] #app .experiment-safety-row.is-specific:not(.is-checked) :is(.experiment-safety-status-tag,.experiment-safety-check-box) { background:rgba(0,0,0,.25) !important; }
+@media(max-height:680px) and (orientation:landscape) {
+  #app .experiment-safety-row.is-specific { padding:8px 11px; gap:10px; border-radius:12px; }
+  .experiment-safety-specific-icon { width:34px; height:34px; border-radius:9px; }
+  .experiment-safety-specific-icon svg { width:20px; height:20px; }
+  .experiment-safety-specific-title { font-size:13px; }
+  #app .experiment-safety-row.is-specific .experiment-safety-specific-lead { font-size:11px; line-height:1.35; margin-top:2px; }
+  .experiment-safety-specific-rules { margin-top:5px; gap:4px; }
+  .experiment-safety-specific-rules li { font-size:10px; padding:2px 8px 2px 5px; }
+}
+@media(max-width:600px) and (orientation:portrait) {
+  #app .experiment-safety-row.is-specific { grid-template-columns:auto minmax(0,1fr); gap:10px; padding:12px; }
+  .experiment-safety-specific-icon { width:40px; height:40px; border-radius:11px; }
+  .experiment-safety-specific-side { grid-column:1 / -1; flex-direction:row; justify-content:space-between; align-items:center; }
+}

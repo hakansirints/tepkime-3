@@ -392,7 +392,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=570ed9665b71)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=f14a77038550)"></span>';
   }
 
   function screenMenu() {
@@ -568,7 +568,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=570ed9665b71" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=f14a77038550" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -887,9 +887,13 @@
         if (rx.netIonic) rows.push(['Net iyon denklemi', rx.netIonic]);
         if (rx.spectators) rows.push(['Seyirci iyonlar', rx.spectators]);
       }
+      // Observed and possible stay on separate lines: an equation alone is not evidence of a visible change.
+      var possible = rx && none && rx.possibleEq ? '<p class="collection-detail-kicker">Olası dönüşüm · koşula bağlı, gözlenmedi</p><p class="collection-detail-eq">' + esc(rx.possibleEq) + '</p>' : '';
       body = '<div class="collection-detail-body">' +
+        (possible ? '<p class="collection-detail-kicker">Gözlenen</p>' : '') +
         (rows.length ? '<dl class="collection-detail-list is-stacked">' + rows.map(function(r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>'
           : '<p class="collection-detail-text">' + esc(rx && rx.netIonic ? rx.netIonic : 'Bu koşullarda belirgin bir değişim gözlenmez.') + '</p>') +
+        possible +
       '</div>';
     }
     return head + body +

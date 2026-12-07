@@ -182,7 +182,8 @@ reaction('NaHCO3','AgNO3',{Ag:2,HCO3:2},[['Ag2CO3',1,solid],['CO2',1,gas],['H2O'
 reaction('NaHCO3','Cu(NO3)2',{Cu:2,HCO3:4},[['malachite',1,solid],['CO2',3,gas],['H2O',1,aq]]);
 reaction('H2O2','KI',{H2O2:2},[['H2O',2,aq],['O2',1,gas]],{catalyst:'I',condition:'İyodür (I⁻) hidrojen peroksidin parçalanmasını katalizler; I⁻ net tepkimede tükenmez ve çözeltide korunur; ürün değildir. Koşullara bağlı olarak görülebilen geçici sarımsı renk ara türlerden kaynaklanır; iyot bu senaryoda son ürün değildir.'});
 reaction('H2O2','Cu(NO3)2',{H2O2:2},[['H2O',2,aq],['O2',1,gas]],{catalyst:'Cu',condition:'Bakır(II) iyonları H₂O₂ parçalanmasını katalizler; Cu²⁺ katalizör olarak çözeltide korunur.'});
-reaction('H2O2','HCl',{H2O2:1,H3O:2,Cl:2},[['Cl2',1,gas],['H2O',4,aq]],{condition:'Klor oluşumu bu uygulamanın asitli ortam senaryosudur; gerçek hız ve verim modellenmez.'});
+// H2O2 + HCl: no recipe. At 0,10 M the possible Cl₂ conversion is too slow to see, so the
+// particles only mix (same as the card, the observation key and the beaker).
 reaction('H2O2','NaOH',{H2O2:1,OH:1},[['HO2',1,aq],['H2O',1,aq]],{fraction:.75,equilibrium:true});
 reaction('H2O2','AgNO3',{H2O2:1,Ag:2,H2O:2},[['AgMetal',2,solid],['H3O',2,aq],['O2',1,gas]]);
 reaction('KI','Pb(NO3)2',{Pb:1,I:2},[['PbI2',1,solid]]);

@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 window.THREE = THREE;
 globalThis.THREE = THREE;
-import { OrbitControls } from './vendor/three/OrbitControls.js?v=570ed9665b71';
-import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=570ed9665b71';
-import { createPowderMotion } from './powder-motion.js?v=570ed9665b71';
-import { createLiquidSurface } from './liquid-surface.js?v=570ed9665b71';
-import { createPourStream } from './pour-stream.js?v=570ed9665b71';
-import { createPowderPour } from './powder-pour.js?v=570ed9665b71';
-import { createGasEmitter } from './gas-emitter.js?v=570ed9665b71';
-import { createPrecipitate } from './precipitate.js?v=570ed9665b71';
-import { createColorField } from './color-field.js?v=570ed9665b71';
+import { OrbitControls } from './vendor/three/OrbitControls.js?v=f14a77038550';
+import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=f14a77038550';
+import { createPowderMotion } from './powder-motion.js?v=f14a77038550';
+import { createLiquidSurface } from './liquid-surface.js?v=f14a77038550';
+import { createPourStream } from './pour-stream.js?v=f14a77038550';
+import { createPowderPour } from './powder-pour.js?v=f14a77038550';
+import { createGasEmitter } from './gas-emitter.js?v=f14a77038550';
+import { createPrecipitate } from './precipitate.js?v=f14a77038550';
+import { createColorField } from './color-field.js?v=f14a77038550';
 
 function dismissLabLoader() {
   const loader = document.getElementById('mebiLabLoader');
@@ -342,7 +342,7 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
   let particleLoadError = false;
   function ensureParticleLayer() {
     if (particleLayer || particleLoading || particleLoadError) return;
-    particleLoading = import('./beaker-particles.js?v=570ed9665b71').then(module => {
+    particleLoading = import('./beaker-particles.js?v=f14a77038550').then(module => {
       particleLayer = module.createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature});
       particleLayer.sync(state);resize();if (labHidden()) renderParticlesOnly(); else renderFrame();
     }).catch(error => {
