@@ -1,4 +1,4 @@
-import {buildModel,template,COLORS,CHARGES,symbol,unique,isLattice,ionSlices,NAMES,ionicEquation,complexInfo} from './particle-models.js?v=f14a77038550';
+import {buildModel,template,COLORS,CHARGES,symbol,unique,isLattice,ionSlices,NAMES,ionicEquation,complexInfo} from './particle-models.js?v=5dbebf2e4f1e';
 
 /* Particle card: the lab stays macroscopic (the real beakers replay the pour and show the real
    effects) while a light 2D canvas inside the side card draws the particles. Every count comes
@@ -30,13 +30,15 @@ export function createBeakerParticles({THREE,camera,main,secondary,secondaryHome
  const sprites=new Map();
  function sprite(kind,sc){
    const key=kind+'|'+sc.toFixed(2);if(sprites.has(key))return sprites.get(key);
-   const t=template(kind),q=CHARGES[kind]||0,single=t.atoms.length===1,R=(extentOf(kind)*K+4)*sc,d=Math.min(window.devicePixelRatio||1,2);
+   // Polyatomic ions carry their charge as a superscript mark outside the atoms (top right). Its size
+   // follows the zoom, not the ion, so it never covers a small ion (H₃O⁺, OH⁻) nor swells on a big one.
+   const t=template(kind),q=CHARGES[kind]||0,single=t.atoms.length===1,Rm=extentOf(kind)*K*sc,mark=q&&!single?Math.max(7,4.6*sc):0,R=Rm+(mark?mark*1.25+2*sc:4*sc),d=Math.min(window.devicePixelRatio||1,2);
    const c=document.createElement('canvas');c.width=c.height=Math.ceil(R*2*d);const g=c.getContext('2d');g.scale(d,d);g.translate(R,R);
    const atoms=t.atoms.map(a=>({...a,x:a.position[0]*K*sc,y:-a.position[1]*K*sc,z:a.position[2]||0})).sort((a,b)=>a.z-b.z);
    for(const a of atoms){const r=a.radius*K*sc,col=COLORS[a.element]||'#94a3b8',gr=g.createRadialGradient(a.x-r*.35,a.y-r*.4,r*.1,a.x,a.y,r);gr.addColorStop(0,'#ffffff');gr.addColorStop(.38,col);gr.addColorStop(1,shade(col,.62));g.fillStyle=gr;g.beginPath();g.arc(a.x,a.y,r,0,Math.PI*2);g.fill();g.lineWidth=.8;g.strokeStyle='rgba(15,23,42,.28)';g.stroke()}
    if(q){const r=single?atoms[0].radius*K*sc:0,label=single&&r>=7.5?symbol(kind):chargeText(q);g.textAlign='center';g.textBaseline='middle';
      if(single){g.fillStyle=light(COLORS[atoms[0].element]||'#94a3b8')?'#0f172a':'#ffffff';g.font='700 '+Math.max(6.5,Math.min(10*Math.max(1,sc),r*(label.length>2?.62:.8)))+'px "Segoe UI",system-ui,sans-serif';g.fillText(label,0,.5)}
-     else{const bx=R/1-7*sc,by=-R+7*sc;g.fillStyle='rgba(255,255,255,.92)';g.beginPath();g.arc(bx,by,5.6*sc,0,Math.PI*2);g.fill();g.fillStyle='#0f172a';g.font='700 '+Math.max(6.5,7.5*sc)+'px "Segoe UI",system-ui,sans-serif';g.fillText(label,bx,by+.5)}}
+     else{const dist=Rm+mark*.55,bx=dist*Math.SQRT1_2,by=-dist*Math.SQRT1_2;g.font='800 '+(mark*1.15)+'px "Segoe UI",system-ui,sans-serif';g.lineJoin='round';g.lineWidth=Math.max(2.4,mark*.32);g.strokeStyle='rgba(255,255,255,.95)';g.strokeText(label,bx,by+.5);g.fillStyle='#0f172a';g.fillText(label,bx,by+.5)}}
    c.R=R;sprites.set(key,c);if(sprites.size>400)sprites.delete(sprites.keys().next().value);return c;
  }
 
