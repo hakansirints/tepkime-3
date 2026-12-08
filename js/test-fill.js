@@ -13,20 +13,20 @@
   function reagent(id) { return window.MebiData.getReagent(id); }
 
   /* ---------- What the reaction card says, in a student's words ---------- */
-  function gasName(rx) { var m = /([A-Z][A-Za-z₀-₉]*)\(gaz/.exec(rx.products || ''); return m ? m[1] : 'gaz'; }
+  function gasName(rx) { var m = /([A-Z][A-Za-z₀-₉]*)\(g\)/.exec(rx.products || ''); return m ? m[1] : 'gaz'; }
   // Product terms keep formula brackets such as Cu(OH)₂; only state/notes brackets are dropped.
   function terms(text) { return String(text || '').split(/\s\+\s|;/).map(function(t) { return t.trim(); }).filter(Boolean); }
   function formulaOf(term) { return term.replace(/\((?![A-Z][A-Za-z₀-₉]*\))[^)]*\)/g, '').replace(/[↑↓·]/g, '').trim().replace(/^\d+/, '').split(/\s/)[0]; }
   function solid(rx) {
-    var t = terms(rx.products).find(function(x) { return x.indexOf('(katı') > -1; });
+    var t = terms(rx.products).find(function(x) { return x.indexOf('(k)') > -1; });
     if (!t) return null;
-    var m = /\(katı(?:,\s*([^)]*))?\)/.exec(t);
+    var m = /\(k\)[↓]?(?:\s·\s(.*))?$/.exec(t);
     var color = (m && m[1] || '').replace(/\s*(çökeltisi|çökelti|tortu|yüzey|metalik gümüş|malahit)(?=\s|$)/g, '').trim();
-    return { formula: formulaOf(t.slice(0, t.indexOf('(katı'))), color: color };
+    return { formula: formulaOf(t.slice(0, t.indexOf('(k)'))), color: color };
   }
   function solutionColor(rx) {
-    var t = terms(rx.products).find(function(x) { return /\(\S+ çözelti\)/.test(x); });
-    return t ? { formula: formulaOf(t), color: /\((\S+) çözelti\)/.exec(t)[1] } : null;
+    var t = terms(rx.products).find(function(x) { return /·\s\S+ çözelti$/.test(x); });
+    return t ? { formula: formulaOf(t), color: /·\s(\S+) çözelti$/.exec(t)[1] } : null;
   }
   function ionicSides(rx) {
     // The first net equation only (carbonate cards list two proton-transfer steps).

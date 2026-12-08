@@ -99,7 +99,7 @@
         // Derişik HCl: karışımda [Cl⁻] ≈ 3 M; dengede Cu²⁺'nin yaklaşık %60'ı klorokompleks (öğretim modeli).
         { id: 'concentrated', short: 'Derişik HCl', label: 'Derişik HCl · 50 mL × 6,0 M (sanal)', molarity: { HCl: 6 }, complexFraction: 0.6 }] }),
     'HCl|Na2CO3': P({ nu: { HCl: 2, Na2CO3: 1 }, gas: { species: 'CO2', coef: 1, source: 'mixing-zone' }, special: 'carbonate',
-      note: 'Na₂CO₃ fazla olduğunda H⁺ önce HCO₃⁻ oluşturur; dökme sırası gaz miktarını değiştirir.' }),
+      note: 'Na₂CO₃ fazla olduğunda H₃O⁺ önce HCO₃⁻ oluşturur; dökme sırası gaz miktarını değiştirir.' }),
     'CaCl2|NaOH': P({ nu: { CaCl2: 1, NaOH: 2 }, ppt: { species: 'Ca(OH)₂', coef: 1, type: 'milky',
       ksp: { value: 5.5e-6, cation: 'CaCl2', anion: 'NaOH', anionPer: 1, m: 1, a: 2 } } }),
     'AgNO3|CaCl2': P({ nu: { AgNO3: 2, CaCl2: 1 }, ppt: { species: 'AgCl', coef: 2, type: 'curdy' } }),
@@ -466,7 +466,7 @@
     var D = data(), h = REACTION_H[p.key], terms = [];
     function add(label, mmol, dH) { if (mmol > 1e-9 && dH) terms.push({ label: label, mmol: mmol, dH: dH, q: mmol * dH }); }
     if (p.active && h != null) {
-      if (p.special === 'carbonate') { add('CO₃²⁻ + H⁺ → HCO₃⁻', (s.hco3 || 0) + s.extent, h.toHCO3); add('HCO₃⁻ + H⁺ → CO₂ + H₂O', s.extent, h.toCO2); }
+      if (p.special === 'carbonate') { add('CO₃²⁻ + H₃O⁺ → HCO₃⁻ + H₂O', (s.hco3 || 0) + s.extent, h.toHCO3); add('HCO₃⁻ + H₃O⁺ → CO₂ + 2H₂O', s.extent, h.toCO2); }
       else if (typeof h === 'object') { add('kompleks oluşumu', s.complex, h.complex); add('çökelme', s.pptFormed, h.ppt); }
       else add('tepkime', s.extent, h);
       if (p.gas) add(p.gas.species + ' çözeltide kalır', s.gasDissolved, GAS_DISSOLVED_H[p.gas.species]);

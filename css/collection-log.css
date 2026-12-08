@@ -155,3 +155,7 @@ html[data-theme="dark"] body #app .collection-shell.is-log :is(.collection-detai
 html[data-theme="dark"] body #app .collection-shell.is-log .collection-filter-btn.is-active { background:#f1f5f9 !important; color:#0f172a !important; border-color:#f1f5f9 !important; }
 html[data-theme="dark"] body #app .collection-shell.is-log.has-detail .collection-detail-actions { background:var(--log-card); }
 @media (prefers-reduced-motion:reduce) { html body #app .collection-shell.is-log .collection-card { transition:none !important; } }
+
+/* Colour note under an equation: the equation keeps only formula and physical state. */
+#app .equation-color-note { display:block; margin-top:3px; font-family:inherit; font-size:12px; font-weight:500; line-height:1.35; color:#64748b; white-space:normal; }
+[data-theme="dark"] #app .equation-color-note { color:#94a3b8; }

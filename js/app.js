@@ -233,6 +233,21 @@
     else S.collection[index] = item;
   }
 
+  // An equation shows formula and physical state only; any colour goes on a note line under it.
+  function equationHTML(text, tag) {
+    var parts = window.MebiData.splitEquation(text);
+    return '<' + tag + (tag === 'p' ? ' class="collection-detail-eq"' : '') + '>' + esc(parts.equation) +
+      (parts.note ? '<small class="equation-color-note">' + esc(parts.note) + '</small>' : '') + '</' + tag + '>';
+  }
+
+  // The reset confirmation promises that every saved experiment record is gone; theme, sound and guide choices stay.
+  var RECORD_KEYS = ['tepkime_arenasi_predictions_v1', 'tepkime_arenasi_observations_v1', 'tepkime_arenasi_explanations_v1', 'tepkime_arenasi_particle_models_v1', 'tepkime_arenasi_nonreaction_v1'];
+  function clearSavedRecords() {
+    RECORD_KEYS.forEach(function(key) { try { localStorage.removeItem(key); } catch (e) {} });
+    S.explanation = null;
+    S.particleModel = null;
+    S.nonReaction = null;
+  }
   function saveCollectionToStorage() {
     try {
       localStorage.setItem('tepkime_arenasi_collection', JSON.stringify(S.collection));
@@ -392,7 +407,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=1ee39bfcf1da)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=bddba33ef0f3)"></span>';
   }
 
   function screenMenu() {
@@ -568,7 +583,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=1ee39bfcf1da" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=bddba33ef0f3" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -886,16 +901,16 @@
         // Order-dependent products (e.g. HCl–Na₂CO₃): say which way it was poured.
         if (rx.orderText) rows.push(['Dökme sırası', rx.orderText]);
         if (rx.products) rows.push(['Oluşanlar', rx.products]);
-        if (rx.netIonic) rows.push(['Net iyon denklemi', rx.netIonic]);
+        if (rx.netIonic) rows.push(['Net iyon denklemi', rx.netIonic, true]);
         if (rx.spectators) rows.push(['Seyirci iyonlar', rx.spectators]);
       }
       // Observed and possible stay on separate lines: an equation alone is not evidence of a visible change.
-      var possible = rx && none && rx.possibleEq ? '<p class="collection-detail-kicker">Olası dönüşüm · koşula bağlı, gözlenmedi</p><p class="collection-detail-eq">' + esc(rx.possibleEq) + '</p>' : '';
+      var possible = rx && none && rx.possibleEq ? '<p class="collection-detail-kicker">Olası dönüşüm · koşula bağlı, gözlenmedi</p>' + equationHTML(rx.possibleEq, 'p') : '';
       body = '<div class="collection-detail-body">' +
         (possible ? '<p class="collection-detail-kicker">Gözlenen</p>' : '') +
         (rx && !none && rx.orderNote ? '<p class="collection-detail-callout">' + esc(rx.orderNote) + '</p>' : '') +
-        (rows.length ? '<dl class="collection-detail-list is-stacked">' + rows.map(function(r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>'
-          : '<p class="collection-detail-text">' + esc(rx && rx.netIonic ? rx.netIonic : 'Bu koşullarda belirgin bir değişim gözlenmez.') + '</p>') +
+        (rows.length ? '<dl class="collection-detail-list is-stacked">' + rows.map(function(r) { return '<dt>' + r[0] + '</dt>' + (r[2] ? equationHTML(r[1], 'dd') : '<dd>' + esc(r[1]) + '</dd>'); }).join('') + '</dl>'
+          : (rx && rx.netIonic ? equationHTML(rx.netIonic, 'p') : '<p class="collection-detail-text">Bu koşullarda belirgin bir değişim gözlenmez.</p>')) +
         possible +
       '</div>';
     }
@@ -939,7 +954,7 @@
       else if (S.resumeScreen === 'lab') resumeStage = S.resumeLabStep || 'predict';
       else resumeStage = 'pool';
     }
-    var criterion = 'Sınıflandırma ölçütü: Her deney, gözlenen ana değişime göre tek bir türde listelenir. Asit–baz tepkimesi için proton (H⁺) aktarımı ölçütü kullanılır; metal iyonunun OH⁻ ile birleşip katı oluşturması çökelmedir. Bir sürecin ayrı bir asit–baz basamağı varsa (ör. NH₃ + H₂O ⇌ NH₄⁺ + OH⁻) açıklamada ayrıca belirtilir.';
+    var criterion = 'Sınıflandırma ölçütü: Her deney, gözlenen ana değişime göre tek bir türde listelenir. Asit–baz tepkimesi için proton (H⁺) aktarımı ölçütü kullanılır. Sulu çözeltide proton su molekülüne bağlanarak H₃O⁺ (hidronyum) iyonu olarak bulunur; H⁺(suda) bu iyonun kısa gösterimidir. Denklemlerde H₃O⁺ yazılır. Metal iyonunun OH⁻ ile birleşip katı oluşturması çökelmedir. Bir sürecin ayrı bir asit–baz basamağı varsa (ör. NH₃ + H₂O ⇌ NH₄⁺ + OH⁻) açıklamada ayrıca belirtilir.';
 
     return topbarHTML(true, resumeStage) +
       '<div class="mebi-card collection-shell is-log' + (selected !== null ? ' has-detail' : '') + '">' +
@@ -1354,13 +1369,7 @@
         window.MebiExperiment.reset(S, false);
         window.MebiObservation.reset(S);
         S.labStep = 'predict';
-
-
-
-
-
-
-
+        clearSavedRecords();
         S.resumeScreen = null;
         S.resumeLabStep = null;
         S.screen = 'menu';
@@ -1372,7 +1381,7 @@
       if (window.MebiUI && window.MebiUI.openResetModal) {
         window.MebiUI.openResetModal(S.collection.length, doReset);
       } else {
-        var approved = typeof window.confirm === 'function' && window.confirm('Bu işlem yaptığınız bütün keşifleri ve mevcut deney ilerlemesini kalıcı olarak silecektir. Devam etmek istiyor musunuz?');
+        var approved = typeof window.confirm === 'function' && window.confirm('Bu işlem, bu tarayıcıda kayıtlı deneylerinizi ve mevcut ilerlemenizi siler. Devam etmek istiyor musunuz?');
         if (approved) doReset();
       }
     },
@@ -1923,15 +1932,16 @@
         S.collectionSelected = null; S.collectionView = 'summary';
         S.collection = [];
         saveCollectionToStorage();
+        clearSavedRecords();
         render();
         if (window.MebiUI && window.MebiUI.showToast) {
-          window.MebiUI.showToast('info', 'Koleksiyon Sıfırlandı', 'Kayıtlı tüm deney kartları temizlendi.', 2500);
+          window.MebiUI.showToast('info', 'Koleksiyon Sıfırlandı', 'Kayıtlı tüm deneyler temizlendi.', 2500);
         }
       }
       if (window.MebiUI && window.MebiUI.openResetModal) {
         window.MebiUI.openResetModal(S.collection.length, doClear);
       } else {
-        var approved = typeof window.confirm === 'function' && window.confirm('Bu işlem keşfettiğiniz tüm tepkime kartlarını (' + S.collection.length + ' adet) ve mevcut laboratuvar deney ilerlemesini kalıcı olarak silecektir. Devam etmek istiyor musunuz?');
+        var approved = typeof window.confirm === 'function' && window.confirm('Bu işlem, bu tarayıcıda kayıtlı deneylerinizi ve mevcut ilerlemenizi siler. Devam etmek istiyor musunuz?');
         if (approved) doClear();
       }
     },

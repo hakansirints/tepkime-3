@@ -9,7 +9,7 @@
   function clone(v) { return JSON.parse(JSON.stringify(v)); }
   function icon(name) { return window.MebiSVG ? window.MebiSVG.icon(name) : ''; }
   function label(kind) { return window.MebiExplanationModel.symbol(kind); }
-  function phase(p, kind) { return p === 'solid' && !(kind && window.MebiExplanationModel && window.MebiExplanationModel.CHARGES[kind]) ? 'katı' : p === 'gas' ? 'gaz' : 'suda'; }
+  function phase(p, kind) { return p === 'solid' && !(kind && window.MebiExplanationModel && window.MebiExplanationModel.CHARGES[kind]) ? 'k' : p === 'gas' ? 'g' : p === 'liquid' ? 's' : 'suda'; }
   function charge(kind) { return window.MebiExplanationModel.CHARGES[kind] || 0; }
   function termKey(t) { return t.kind + ':' + t.phase; }
   function count(items) {
@@ -275,7 +275,7 @@
   // Folded by default: a short "Unutma" link the learner opens when needed.
   function conditionHTML(state) {
     var rx=state.activeReaction&&state.activeReaction.typeCategory==='none'?state.activeReaction:window.MebiData.getReaction(state.selectedSlot1,state.selectedSlot2);
-    var note=rx&&rx.conditionNote, possible=rx&&rx.possibleEq;
+    var note=rx&&rx.conditionNote, possible=rx&&rx.possibleEq, possibleParts=window.MebiData.splitEquation(possible);
     // A possible-but-unobserved equation gets its own labelled line, kept apart from what was seen.
     var possibleHTML=possible?'<p class="nr-possible"><span class="nr-possible-label">Olası dönüşüm <span class="nr-possible-badge">koşula bağlı · gözlenmedi</span></span><span class="nr-possible-eq">'+esc(possible)+'</span></p>':'';
     return '<details class="nr-condition-note nrt-note"><summary>'+icon('info')+'<strong>Unutma</strong></summary><p>Görünür bir belirti olmaması, hiçbir kimyasal değişim olmadığını kanıtlamaz.'+(note?' '+esc(note)+(possible?'':' Bu temsili modelde bu küçük değişim ayrıca gösterilmez.'):' Bu çiftte, bu koşullarda belirgin bir değişim beklenmez.')+'</p>'+possibleHTML+'</details>';
@@ -328,7 +328,7 @@
     var reviewModal = (window.MebiObservation && window.MebiObservation.reviewModalHTML) ? window.MebiObservation.reviewModalHTML(state) : '';
 
     return '<section class="prediction-card explanation-card explanation-unified nr-card nrx-card'+(d.changeType==='unsure'?' needs-evidence':'')+'" id="explanationCard" data-nr-root aria-labelledby="explanationTitle">' +
-      header(state,'4. Açıkla','Gözlemim neyi destekliyor?','Gözlediğin durumla yorumunu ayır; kararını gerekçelendir.') +
+      header(state,'4. Açıkla','Gözlemim neyi destekliyor?','Gözlemlerini kullanarak değişimi açıkla. Hangi taneciklerin değiştiğini veya değişmeden kaldığını belirt.') +
       '<div class="prediction-content explanation-content nr-body">' +
         '<div class="nrx-layout">' +
           '<div class="nrx-left">' +

@@ -69,14 +69,14 @@ for (const pair of [['HCl','NaHCO3'], ['NaHCO3','HCl']]) {
  assert.equal(state.activeReaction.hasTempRise,false);
  assert.equal(state.activeReaction.hasTempFall,true);
  assert.doesNotMatch(state.activeReaction.eq + state.activeReaction.products, /[Iı]s[ıI]/);
- assert.doesNotMatch(state.activeReaction.netIonic, /⁻\(katı\)/);
+ assert.doesNotMatch(state.activeReaction.netIonic, /⁻\(k\)/);
  assert.match(state.activeReaction.macroProductsText, /artan NaHCO₃/);
  assert.equal(e.temperature(state).trend,'↓ Düşüş');
  const html=e.cardHTML(state);
  assert(html.includes('Son (tahmini)')&&html.includes('ΔT ≈ -1,2 °C (model)')&&html.includes('Model tahmini, ±0,5 °C'));
 }
 for (const pair of [['NaHCO3','NaOH'], ['HCl','Na2CO3']]) {
- assert.doesNotMatch(data.getReaction(...pair).netIonic, /[⁻⁺]\(katı\)/);
+ assert.doesNotMatch(data.getReaction(...pair).netIonic, /[⁻⁺]\(k\)/);
 }
 for(const a of data.REAGENTS)for(const b of data.REAGENTS){
  if(a===b)continue;

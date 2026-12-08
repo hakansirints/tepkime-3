@@ -1,7 +1,7 @@
 /* Shared compact learning forms. Card layout never reframes the laboratory. */
-#app .prediction-card > .learning-card-header { display:grid; grid-template-columns:minmax(240px,.9fr) minmax(0,1.1fr); align-items:center; gap:14px; }
+#app .prediction-card > .learning-card-header { display:grid; grid-template-columns:minmax(240px,1fr) auto; align-items:center; gap:14px; }
 .learning-header-copy { min-width:0; }
-.learning-card-header .prediction-pair { min-width:0; width:max-content; max-width:100%; justify-self:start; gap:8px; padding:5px 8px; margin:0; }
+.learning-card-header .prediction-pair { min-width:0; width:max-content; max-width:100%; justify-self:end; gap:8px; padding:5px 8px; margin:0; }
 .learning-card-header .prediction-material { flex:0 1 auto; gap:6px; }
 .learning-card-header .prediction-material > span:last-child { min-width:0; }
 .learning-card-header .prediction-material-image { width:44px; height:32px; }

@@ -1203,7 +1203,7 @@
             '<span class="prediction-eyebrow">' + window.MebiSVG.icon('beakerIc') + ' 5. Model</span>' +
             '<h1 id="modelTitle">Tanecikleri ilişkilendiriyorum</h1>' +
           '</div>' +
-          '<p class="prediction-intro">Hangi tanecikler tepkimeye katıldı, neler oluştu, hangileri değişmeden kaldı?</p>' +
+          '<p class="prediction-intro">Her tanecik türünün süreçteki rolünü belirle. Modelini kontrol et.</p>' +
         '</div>' +
         '<div class="model-header-tools">' +
           window.MebiObservation.pairHTML(state) +

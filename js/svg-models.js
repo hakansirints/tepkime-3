@@ -25,7 +25,7 @@
       '</defs>';
   }
 
-  /* ----------------- 6. REAKTİF HAVUZU GERÇEKÇİ BEHER SVG (REFERANS GÖRSEL STANDARDI) ----------------- */
+  /* ----------------- 6. MADDE HAVUZU GERÇEKÇİ BEHER SVG (REFERANS GÖRSEL STANDARDI) ----------------- */
   function renderBeakerSVG(reagent, isSlotEmpty) {
     var isCu = (!isSlotEmpty && reagent && reagent.id === 'Cu(NO3)2');
     var isSolid = (!isSlotEmpty && reagent && reagent.solid);

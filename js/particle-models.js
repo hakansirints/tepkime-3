@@ -143,7 +143,7 @@ function sectionColumns(kind){const ions=IONIC[kind],c=ions.filter(n=>ionCharge(
 export function ionicEquation(model){
  if(!model?.recipe||!model.events.length)return null;
  const phaseOf=kind=>{const item=model.dissolved.find(p=>p.kind===kind)||model.intermediates?.find(p=>p.kind===kind);return item?.phase||'aqueous'};
- const tag=(kind,phase)=>phase==='solid'?'(katı)':phase==='gas'?'(gaz)':kind==='H2O'?'(sıvı)':'(suda)';
+ const tag=(kind,phase)=>phase==='solid'?'(k)':phase==='gas'?'(g)':kind==='H2O'?'(s)':'(suda)';
  const term=(kind,n,phase)=>(n>1?n:'')+symbol(kind)+tag(kind,phase);
  // Reversible steps (complex formation, HO₂⁻) use the equilibrium arrow, as in the reaction card (data.js).
  const text=(r,reversible=!!r.equilibrium)=>Object.entries(r.consume).map(([kind,n])=>term(kind,n,phaseOf(kind))).join(' + ')+(reversible?' ⇌ ':' → ')+r.produce.map(([kind,n,phase])=>term(kind,n,phase)).join(' + ');

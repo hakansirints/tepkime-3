@@ -156,7 +156,7 @@
     if (!overlay) return;
     pendingResetConfirmCallback = onConfirm;
     if (textEl) {
-      textEl.textContent = 'Bu işlem keşfettiğiniz tüm tepkime kartlarını (' + (count || 0) + ' adet) ve mevcut laboratuvar deney ilerlemesini kalıcı olarak silecektir. Devam etmek istiyor musunuz?';
+      textEl.textContent = 'Bu işlem, bu tarayıcıda kayıtlı deneylerinizi ve mevcut ilerlemenizi siler. Devam etmek istiyor musunuz?';
     }
     overlay.classList.add('is-active');
     overlay.setAttribute('aria-hidden', 'false');

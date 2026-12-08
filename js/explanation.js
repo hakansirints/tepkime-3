@@ -213,7 +213,7 @@
             '<span class="prediction-eyebrow">'+window.MebiSVG.icon('beakerIc')+' 4. Açıkla</span>' +
             '<h1 id="explanationTitle" tabindex="-1">Açıklamamı yazıyorum</h1>' +
           '</div>' +
-          '<p class="prediction-intro">Gözlemini yorumla ve değişimin nedenini tanecik düzeyinde açıkla.</p>' +
+          '<p class="prediction-intro">Gözlemlerini kullanarak değişimi açıkla. Hangi taneciklerin değiştiğini veya değişmeden kaldığını belirt.</p>' +
         '</div>' +
         window.MebiObservation.pairHTML(state) +
       '</header>' +

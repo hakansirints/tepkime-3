@@ -15,7 +15,7 @@ const D = context.MebiData, S = context.MebiStoichiometry;
   let checked = 0;
 
   // 1. No ion with a solid label anywhere in reaction texts.
-  const ionSolid = /[⁺⁻]\s*\((katı|k)[),]/;
+  const ionSolid = /[⁺⁻]\s*\(k\)/;
   for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
     const rx = D.getReaction(ids[i], ids[j]);
     if (!rx) continue;
@@ -49,13 +49,13 @@ const D = context.MebiData, S = context.MebiStoichiometry;
     assert.equal(onto.recipe.step, 'toHCO3', tag + ': acid onto powder → HCO₃⁻');
     assert(count(onto, 'HCO3') > count(onto, 'CO2') && count(onto, 'CO2') > 0, tag + ': acid onto powder shows mostly HCO₃⁻ and a little CO₂');
     assert.match(PM.ionicEquation(onto).equation, /HCO₃⁻\(suda\)/);
-    assert.match(PM.ionicEquation(onto).stepNote, /CO₂\(gaz\)/);
+    assert.match(PM.ionicEquation(onto).stepNote, /CO₂\(g\)/);
     assert.match(PM.ionicEquation(into).stepNote, /HCO₃⁻\(suda\)/);
   }
 
   // 2. Neutralisation.
   const n = D.getReaction('HCl', 'NaOH');
-  assert.equal(n.netIonic, 'H₃O⁺(suda) + OH⁻(suda) → 2H₂O(sıvı)');
+  assert.equal(n.netIonic, 'H₃O⁺(suda) + OH⁻(suda) → 2H₂O(s)');
   assert(!/su ve tuz oluştur/.test(n.pedagogicalNote), 'net ionic does not form a salt');
   assert(/seyirci/.test(n.pedagogicalNote) && /Na⁺/.test(n.pedagogicalNote) && /Cl⁻/.test(n.pedagogicalNote), 'Na⁺/Cl⁻ named as spectators');
   assert(/H⁺\(suda\).*kısa gösterim/.test(n.pedagogicalNote), 'H⁺ shorthand explained once');
@@ -92,8 +92,8 @@ const D = context.MebiData, S = context.MebiStoichiometry;
   }
   {
     const cu = PM.ionicEquation(PM.buildModel('Cu(NO3)2', 'NH3', [{ moles: .005 }, { moles: .025 }], 'excess'));
-    assert(cu.equation.includes('⇌') && /Cu\(OH\)₂\(katı\) \+ 2NH₄⁺\(suda\)/.test(cu.stepNote), 'excess NH₃: net ⇌');
-    assert(/→ Cu\(OH\)₂\(katı\)/.test(cu.stepNote) && /⇌ \[Cu/.test(cu.stepNote), 'precipitation step →, dissolution step ⇌');
+    assert(cu.equation.includes('⇌') && /Cu\(OH\)₂\(k\) \+ 2NH₄⁺\(suda\)/.test(cu.stepNote), 'excess NH₃: net ⇌');
+    assert(/→ Cu\(OH\)₂\(k\)/.test(cu.stepNote) && /⇌ \[Cu/.test(cu.stepNote), 'precipitation step →, dissolution step ⇌');
     assert(!PM.ionicEquation(PM.buildModel('Cu(NO3)2', 'NH3', [{ moles: .005 }, { moles: .005 }], 'limited')).equation.includes('⇌'), 'limited NH₃ precipitate keeps →');
   }
   // H₃O⁺ notation everywhere the particle model uses hydronium.

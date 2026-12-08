@@ -78,7 +78,7 @@ async function run() {
     // 3. Verify Collection screen from stage review and direct (Issue 2)
     await page.evaluate(() => {
       TepkimeArenasi.state.collection = [
-        { r1: 'HCl', r2: 'NaOH', pair: 'HCl|NaOH', type: 'Asit-baz tepkimesi', eq: 'HCl(suda) + NaOH(suda) → NaCl(suda) + H2O(sıvı)' },
+        { r1: 'HCl', r2: 'NaOH', pair: 'HCl|NaOH', type: 'Asit-baz tepkimesi', eq: 'HCl(suda) + NaOH(suda) → NaCl(suda) + H2O(s)' },
         { r1: 'CaCO3', r2: 'HCl', pair: 'CaCO3|HCl', type: 'Asit-baz tepkimesi', eq: 'CaCO3 + 2HCl → CaCl2 + CO2 + H2O' }
       ];
       TepkimeArenasi.dispatch('navigateStage', 0); // Stage review for pool

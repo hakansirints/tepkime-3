@@ -67,9 +67,9 @@ const fs = require('node:fs'), path = require('node:path'), vm = require('node:v
   const ids = data.REAGENTS.map(r => r.id); let solids = 0;
   for (const a of ids) for (const b of ids) { if (a === b) continue; const m = build(a, b); assert(m.balanced); for (const p of m.products) if (p.phase === 'solid' && api.isLattice(p.kind)) solids++; }
   const precipitate = api.ionicEquation(build('KI', 'AgNO3'));
-  assert.equal(precipitate.equation, 'Ag⁺(suda) + I⁻(suda) → AgI(katı)');
+  assert.equal(precipitate.equation, 'Ag⁺(suda) + I⁻(suda) → AgI(k)');
   assert.equal(precipitate.remain, 'K⁺ ve NO₃⁻ çözeltide kalır');
-  assert.equal(api.ionicEquation(build('KI', 'Pb(NO3)2')).equation, 'Pb²⁺(suda) + 2I⁻(suda) → PbI₂(katı)');
+  assert.equal(api.ionicEquation(build('KI', 'Pb(NO3)2')).equation, 'Pb²⁺(suda) + 2I⁻(suda) → PbI₂(k)');
   const catalysis = api.ionicEquation(build('H2O2', 'KI'));
   assert.equal(catalysis.catalyst, 'I⁻ katalizör olarak korunur'); assert(!catalysis.remain.includes('I⁻'), 'catalyst listed as a spectator');
   assert.equal(api.ionicEquation(build('HCl', 'KI')), null);

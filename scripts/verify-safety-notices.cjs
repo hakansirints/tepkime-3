@@ -19,7 +19,7 @@ assert.match(D.safetyNotice('H2O2', 'HCl').lead, /gerçek ortamda denenmemelidir
 const chlorineRx = D.getReaction('H2O2', 'HCl');
 assert.equal(chlorineRx.typeCategory, 'none');
 assert.deepEqual([...chlorineRx.obs], ['none']);
-assert.match(chlorineRx.possibleEq, /Cl₂\(gaz\)/);
+assert.match(chlorineRx.possibleEq, /Cl₂\(g\)/);
 assert.doesNotMatch(chlorineRx.macroProductsText, /kabarcık çıkışı gerçekleşir/);
 for (const other of ['KI', 'HCl', 'CaCl2', 'NaOH', 'NH3', 'Na2CO3', 'NaHCO3']) {
   const n = D.safetyNotice('Pb(NO3)2', other);

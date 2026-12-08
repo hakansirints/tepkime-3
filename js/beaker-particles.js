@@ -1,4 +1,4 @@
-import {buildModel,template,COLORS,CHARGES,symbol,unique,isLattice,ionSlices,NAMES,ionicEquation,complexInfo} from './particle-models.js?v=1ee39bfcf1da';
+import {buildModel,template,COLORS,CHARGES,symbol,unique,isLattice,ionSlices,NAMES,ionicEquation,complexInfo} from './particle-models.js?v=bddba33ef0f3';
 
 /* Particle card: the lab stays macroscopic (the real beakers replay the pour and show the real
    effects) while a light 2D canvas inside the side card draws the particles. Every count comes
@@ -221,7 +221,7 @@ export function createBeakerParticles({THREE,camera,main,secondary,secondaryHome
    labelBoxes=[];
    for(const[k,items]of groups){const[role,kind]=k.split('|'),r=extentOf(items[0].kind)*K*G.sc+3*G.sc;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of items){const rr=extentOf(p.kind)*K*G.sc;x0=Math.min(x0,p.x-rr);y0=Math.min(y0,p.y-rr);x1=Math.max(x1,p.x+rr);y1=Math.max(y1,p.y+rr)}
      const[fill,stroke,word]=look(kind),m=5*G.sc;g.globalAlpha=focusKind&&focusKind!==kind?.35:1;g.fillStyle=fill+(role==='transient'?'44':'66');g.strokeStyle=stroke+'99';g.lineWidth=1.2;g.setLineDash(role==='transient'?[4,3]:[]);g.beginPath();g.roundRect(x0-m,y0-m,x1-x0+2*m,y1-y0+2*m,7*G.sc);g.fill();g.stroke();g.setLineDash([]);g.globalAlpha=1;
-     const text=symbol(kind)+'(katı) · '+(role==='transient'?'ara çökelti':role==='product'?word+(METAL_SOLIDS.has(kind)?' metal katı':' çökelti'):word+' katı');labelBoxes.push({text,x:(x0+x1)/2,y:y0-m,stroke,fill,kind});void r}
+     const text=symbol(kind)+'(k) · '+(role==='transient'?'ara çökelti':role==='product'?word+(METAL_SOLIDS.has(kind)?' metal katı':' çökelti'):word+' katı');labelBoxes.push({text,x:(x0+x1)/2,y:y0-m,stroke,fill,kind});void r}
    // particles: water first, then ions; a focused species stays bright
    list.sort((a,b)=>(a.water?0:1)-(b.water?0:1));drawn=0;
    for(const p of list){if(p.water&&!showWater)continue;if(p.alpha<=.01)continue;
@@ -239,7 +239,7 @@ export function createBeakerParticles({THREE,camera,main,secondary,secondaryHome
  }
 
  /* ---------- card DOM ---------- */
- const reagentLine=(id)=>{const r=window.MebiData.getReagent(id);return r?r.f+(r.solid?'(katı)':'(suda)'):id};
+ const reagentLine=(id)=>{const r=window.MebiData.getReagent(id);return r?r.f+(r.solid?'(k)':'(suda)'):id};
  function stepOf(){return view==='before'?'before':time>=15.95?'after':'reaction'}
  function buildStage(){
    const stage=host.querySelector('#particleStage');if(!stage)return;

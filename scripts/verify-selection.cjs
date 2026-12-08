@@ -117,7 +117,7 @@ assert(safetyOpen()&&appElement.innerHTML.includes('safety-sheet is-chlorine'),'
 app.dispatch('resetPool');advance(810);
 app.dispatch('setFilter','acid');assert.equal(galleryCount(),2);
 app.dispatch('setFilter','all');app.state.searchQuery='bakır';app.render(false);assert.equal(galleryCount(),1);
-app.state.searchQuery='H2O2';app.render(false);assert.equal(galleryCount(),1);assert(appElement.innerHTML.includes('Hidrojen Peroksit'));
+app.state.searchQuery='H2O2';app.render(false);assert.equal(galleryCount(),1);assert(appElement.innerHTML.includes('Hidrojen peroksit'));
 app.state.searchQuery='eşleşmeyen-madde';app.render(false);assert.equal(galleryCount(),0);assert(appElement.innerHTML.includes('Bu aramada madde bulunamadı.'));
 app.state.searchQuery='';app.render(false);assert.equal(galleryCount(),12);
 // The random test-pair action and its gallery button were removed (4a9b924); make sure neither comes back.
