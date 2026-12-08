@@ -151,7 +151,7 @@ async function run() {
     const reflectionHeight = await reflectionTextarea.evaluate(el => el.clientHeight);
     assert(reflectionHeight <= 80 && reflectionHeight >= 50, 'Tahmininde ne değişti metin kutusunun yüksekliği yarıya indirilmiş olmalı');
 
-    const compareText = await page.locator('.observation-notes.comparison-evidence').innerText();
+    /* Layout A: the temperature sits in the scientific observation column */const compareText = await page.locator('.observation-notes.comparison-science').innerText();
     assert.equal(compareText.includes('Sıcaklıklar sanal deney modeline aittir'), false, 'Sağdaki sıcaklık altında sanal model yazısı bulunmamalı');
     passedChecks.push('İstem 3: Tahmininde ne değişti kutusu yüksekliği yarıya indirildi ve sağdaki sıcaklık altındaki yazı kaldırıldı');
 

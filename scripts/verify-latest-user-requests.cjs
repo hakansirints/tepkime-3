@@ -202,21 +202,19 @@ async function run() {
     const obsMsgText = await page.locator('#observationMessage').innerText();
     assert.equal(obsMsgText, '', 'Hata/mesaj alanında "Gözlem kaydedildi." yazısı olmamalı');
 
-    // 3.4 Sıcaklık bilgileri ile Kaydettiğim gözlem kartı arasındaki boşluk yarıya indirilmiş ve kartlar yukarı taşınmış olmalı
+    // 3.4 Layout A: temperature readings sit with the scientific observation (right column); the saved note and
+    //     the reflection sit under the table (left column), close together.
     const compGaps = await page.evaluate(() => {
-      const temp = document.querySelector('.observation-notes.comparison-evidence .observation-temperature');
-      const saved = document.querySelector('.observation-notes.comparison-evidence .observation-saved-note');
-      const reflect = document.querySelector('.comparison-reflection');
-      const tempRect = temp.getBoundingClientRect();
-      const savedRect = saved.getBoundingClientRect();
-      const reflectRect = reflect.getBoundingClientRect();
-      return {
-        gapTempToSaved: savedRect.top - tempRect.bottom,
-        gapSavedToReflect: reflectRect.top - savedRect.bottom
-      };
+      const temp = document.querySelector('.comparison-science .observation-temperature');
+      const saved = document.querySelector('.comparison-own .observation-saved-note');
+      const reflect = document.querySelector('.comparison-own .comparison-reflection');
+      const table = document.querySelector('.comparison-table-wrap');
+      return { temp: !!temp, gapSavedToReflect: reflect.getBoundingClientRect().top - saved.getBoundingClientRect().bottom,
+        noteUnderTable: saved.getBoundingClientRect().top >= table.getBoundingClientRect().bottom - 1 };
     });
-    assert(compGaps.gapTempToSaved <= 14, `Sıcaklık ve kaydettiğim gözlem arasındaki boşluk yarıya inmiş olmalı (<= 14px), mevcut: ${compGaps.gapTempToSaved}px`);
-    assert.equal(compGaps.gapTempToSaved, compGaps.gapSavedToReflect, 'Kartlar eşit ve dengeli boşlukla yukarı taşınmış olmalı');
+    assert(compGaps.temp, 'Sıcaklık bilgileri bilimsel gözlem sütununda olmalı');
+    assert(compGaps.gapSavedToReflect <= 14, `Gözlem notu ile karşılaştırma notu arasındaki boşluk <= 14px olmalı, mevcut: ${compGaps.gapSavedToReflect}px`);
+    assert(compGaps.noteUnderTable, 'Gözlem notu tablonun altında olmalı');
     passedChecks.push('3. Görsel: Sıcaklık barı ile kaydettiğim gözlem arasındaki boşluk yarıya indi ve kartlar yukarı taşındı');
     passedChecks.push('3. Görsel: Sıcaklık barı aşağıda, tahmininde ne değişti yüksekliği yarıya indi ve "Gözlem kaydedildi." yazısı kaldırıldı');
 

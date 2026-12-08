@@ -107,3 +107,14 @@
 @keyframes key-in { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
 @media (prefers-reduced-motion:reduce) { #app .observation-compare-layout .key-panel { animation:none; } }
 @media (max-width:560px) { #app .observation-compare-layout .key-cta { flex-wrap:wrap; } #app .observation-compare-layout .key-open { width:100%; } }
+/* Layout A: own record left (table, note, reflection), scientific observation alone on the right.
+   DOM order is table → key → own notes; on two columns the key spans both rows. */
+#app .observation-compare-layout .cmp-section-label { margin:0 0 6px; font-size:10px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:var(--cmp-mute); }
+#app .observation-compare-layout .cmp-section-label.is-key { color:var(--key); margin:0; }
+#app .observation-compare-layout .comparison-science .key-cta { flex-direction:column; align-items:flex-start; margin-top:0; padding:18px; }
+#app .observation-compare-layout .comparison-science .key-cta p { flex:none; }
+@media (min-width:801px) {
+  #app .observation-compare-layout .comparison-table-wrap { grid-column:1; grid-row:1; }
+  #app .observation-compare-layout .comparison-science { grid-column:2; grid-row:1 / span 2; }
+  #app .observation-compare-layout .comparison-own { grid-column:1; grid-row:2; border-left:0 !important; padding-left:0 !important; }
+}
