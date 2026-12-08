@@ -89,6 +89,7 @@ html body #app .collection-shell.is-log .collection-detail-list.is-stacked { gri
 html body #app .collection-shell.is-log .collection-detail-list.is-stacked dd { margin-bottom:8px; }
 html body #app .collection-shell.is-log .collection-detail-text { margin:0; font-size:13px; color:#475569; }
 html body #app .collection-shell.is-log .collection-detail-eq { margin:0; padding:8px 10px; border-radius:10px; background:var(--log-bg); font-size:13px; font-weight:600; color:var(--log-ink); }
+html body #app .collection-shell.is-log .collection-detail-callout { margin:0 0 10px; padding:8px 10px; border-left:3px solid var(--log-soft); border-radius:0 8px 8px 0; background:var(--log-bg); font-size:12.5px; line-height:1.45; color:var(--log-ink); }
 html body #app .collection-shell.is-log .collection-detail-note { margin:0; font-size:11.5px; color:var(--log-soft); }
 html body #app .collection-shell.is-log .collection-detail-actions { margin-top:auto; display:flex; gap:8px; flex-wrap:wrap; padding-top:6px; }
 html body #app .collection-shell.is-log .collection-detail-actions .mebi-btn { flex:1 1 auto; justify-content:center; }

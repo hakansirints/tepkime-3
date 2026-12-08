@@ -423,7 +423,7 @@
       title: '"Altın Yağmuru" Kurşun(II) İyodür Çökelmesi',
       canonical: 'A — Çökelme tepkimesi',
       typeCategories: ["ppt"],
-      pedagogicalNote: "Pb²⁺ ve I⁻ iyonları birleşerek sarı kurşun(II) iyodür (PbI₂) katısını çöktürür.",
+      pedagogicalNote: "Pb²⁺ ve I⁻ iyonları birleşerek sarı kurşun(II) iyodür (PbI₂) katısını çöktürür. PbI₂ suda az çözünür: çökeltinin bir bölümü çözünmüş iyonlar hâlinde çözeltide bulunur.",
       typeCategory: 'ppt',
       eq: 'Pb(NO₃)₂(suda) + 2KI(suda) → PbI₂(katı, sarı)↓ + 2KNO₃(suda)',
       netIonic: 'Pb²⁺(suda) + 2I⁻(suda) → PbI₂(katı, sarı)↓',
@@ -481,7 +481,7 @@
       title: 'Kurşun(II) Klorür Beyaz Çökelmesi',
       canonical: 'A — Çökelme tepkimesi',
       typeCategories: ["ppt"],
-      pedagogicalNote: "Klorür (Cl⁻) ve kurşun (Pb²⁺) iyonları suda az çözünen beyaz PbCl₂ katısını çöktürür. PbCl₂ soğuk suda az, sıcak suda belirgin biçimde çözünür; çökelti ancak Pb²⁺ ve Cl⁻ derişimleri yeterince yüksekse oluşur ve katının bir kısmı çözeltide kalır.",
+      pedagogicalNote: "Klorür (Cl⁻) ve kurşun (Pb²⁺) iyonları suda az çözünen beyaz PbCl₂ katısını çöktürür. PbCl₂ soğuk suda az, sıcak suda belirgin biçimde çözünür; çökelti ancak Pb²⁺ ve Cl⁻ derişimleri yeterince yüksekse oluşur. Çökeltinin bir bölümü çözünmüş iyonlar hâlinde çözeltide bulunur; iyon derişimi değişince (örneğin seyreltilince) çökelti miktarı artabilir veya azalabilir.",
       typeCategory: 'ppt',
       eq: 'Pb(NO₃)₂(suda) + 2HCl(suda) → PbCl₂(katı, beyaz)↓ + 2HNO₃(suda)',
       netIonic: 'Pb²⁺(suda) + 2Cl⁻(suda) → PbCl₂(katı, beyaz)↓',
@@ -499,7 +499,7 @@
       title: 'Kalsiyum Klorür ile Kurşun(II) Klorür Çökelmesi',
       canonical: 'A — Çökelme tepkimesi',
       typeCategories: ["ppt"],
-      pedagogicalNote: "Pb²⁺ ve Cl⁻ iyonları bir araya gelerek beyaz PbCl₂ kristallerini çöktürür. PbCl₂ suda az çözünür ve çözünürlüğü sıcaklıkla artar; çökelme için iyon derişimlerinin yeterince yüksek olması gerekir.",
+      pedagogicalNote: "Pb²⁺ ve Cl⁻ iyonları bir araya gelerek beyaz PbCl₂ kristallerini çöktürür. PbCl₂ suda az çözünür ve çözünürlüğü sıcaklıkla artar; çökelme için iyon derişimlerinin yeterince yüksek olması gerekir. Çökeltinin bir bölümü çözünmüş iyonlar hâlinde çözeltide bulunur.",
       typeCategory: 'ppt',
       eq: 'Pb(NO₃)₂(suda) + CaCl₂(suda) → PbCl₂(katı, beyaz)↓ + Ca(NO₃)₂(suda)',
       netIonic: 'Pb²⁺(suda) + 2Cl⁻(suda) → PbCl₂(katı, beyaz)↓',
@@ -696,16 +696,19 @@
       title: 'Asit - Karbonat Gaz Çıkışı ve Nötrleşme',
       canonical: 'B — Asit–baz tepkimesi',
       typeCategories: ["acidbase"],
-      pedagogicalNote: "Na₂CO₃ fazladadır ({start:Na2CO3} mmol karbonat, {start:HCl} mmol H⁺), HCl sınırlayıcıdır. Karbonat iki basamakta proton alır: önce CO₃²⁻ + H⁺ → HCO₃⁻, asit hâlâ fazlaysa HCO₃⁻ + H⁺ → CO₂ + H₂O. Toz asidin içine döküldüğünde her tutam karbonat asit fazlası içine düşer ve iki basamağı da tamamlar: H⁺ iyonlarının neredeyse tamamı CO₂ oluşturur (≈ {gas} mmol). Asit bitince gaz çıkışı durur; artan {free:Na2CO3} mmol Na₂CO₃ çözünür ve çözeltide kalır. Dökme sırası önemlidir: asit karbonatın üzerine dökülürse karbonat fazlada kalır, H⁺ iyonlarının çoğu yalnızca HCO₃⁻ oluşturur ve çok daha az CO₂ çıkar.",
+      pedagogicalNote: "Karbonat, asitten proton alarak hidrojen karbonat iyonuna dönüşür. Yeterli asit bulunan bölgelerde CO₂ oluşabilir. Son karışımda kalan CO₃²⁻ ve oluşan HCO₃⁻ miktarları aktarım koşullarına bağlıdır. Bu sırada Na₂CO₃ tozu asidin içine döküldü: her tutam karbonat önce asit fazlası içine düşer ve iki basamak da yürür (CO₃²⁻ + H⁺ → HCO₃⁻, ardından HCO₃⁻ + H⁺ → CO₂ + H₂O). Oluşan CO₂'nin bir kısmı gaz olarak çıkar, bir kısmı çözeltide kalabilir. Asit bitince gaz çıkışı durur; artan karbonat çözünür ve CO₃²⁻ olarak çözeltide kalır.",
+      // Pouring order changes the products: the other order has its own card (ORDER_CARDS).
+      orderText: 'Na₂CO₃ tozu asidin içine döküldü · asit fazla olan bölgelerde CO₂ oluşur',
+      orderNote: 'Karbonat, asitten proton alarak hidrojen karbonat iyonuna dönüşür. Yeterli asit bulunan bölgelerde CO₂ oluşabilir. Son karışımda kalan CO₃²⁻ ve oluşan HCO₃⁻ miktarları aktarım koşullarına bağlıdır.',
       typeCategory: 'acidbase',
       eq: 'Na₂CO₃(katı) + HCl(suda) → NaHCO₃(suda) + NaCl(suda);  NaHCO₃(suda) + HCl(suda) → NaCl(suda) + H₂O(sıvı) + CO₂(gaz)↑',
       netIonic: 'CO₃²⁻(suda) + H₃O⁺(suda) → HCO₃⁻(suda) + H₂O(sıvı);  HCO₃⁻(suda) + H₃O⁺(suda) → CO₂(gaz)↑ + 2H₂O(sıvı)',
       spectators: 'Na⁺(suda) ve Cl⁻(suda)',
-      products: 'NaCl(suda) + CO₂(gaz) + H₂O(sıvı); artan Na₂CO₃(suda)',
+      products: 'CO₂(gaz, bir kısmı çözeltide kalır) + NaCl(suda) + H₂O(sıvı); artan CO₃²⁻(suda)',
       mainProductSymbol: 'NaCl + CO₂ + H₂O',
       obs: ['gas'],
       macroReactantsText: 'Renksiz berrak hidroklorik asit ile beyaz kristal toz formundaki sodyum karbonat hazır bekler.',
-      macroProductsText: 'Toz asitle temas ettiği anda canlı kabarcıklar çıkar ve toz döküldükçe sürer. Asit tükenince gaz çıkışı durur; fazla karbonat çözünür ve toz tamamen kaybolur.',
+      macroProductsText: 'Toz asitle temas ettiği anda canlı kabarcıklar çıkar ve toz döküldükçe sürer. Oluşan CO₂’nin bir kısmı çözeltide kalabilir. Asit tükenince gaz çıkışı durur; fazla karbonat çözünür ve toz tamamen kaybolur.',
     },
 
     // 28. CaCl2 + NaOH
@@ -713,7 +716,7 @@
       title: 'Kalsiyum Hidroksit Çökelmesi',
       canonical: 'A — Çökelme tepkimesi',
       typeCategories: ["ppt"],
-      pedagogicalNote: "Ca²⁺ iyonları hidroksit (OH⁻) iyonlarıyla birleşerek beyaz Ca(OH)₂ katısını çöktürür (Çökelme); proton aktarımı olmadığı için asit–baz tepkimesi sayılmaz. Ca(OH)₂ suda az çözünür: çökelti ancak Ca²⁺ ve OH⁻ derişimleri yeterince yüksekse oluşur ve katının bir kısmı çözeltide kalır. Çok seyreltik çözeltilerde bulanıklık görülmeyebilir.",
+      pedagogicalNote: "Ca²⁺ iyonları hidroksit (OH⁻) iyonlarıyla birleşerek beyaz Ca(OH)₂ katısını çöktürür (Çökelme); proton aktarımı olmadığı için asit–baz tepkimesi sayılmaz. Ca(OH)₂ suda az çözünür: çökelti ancak Ca²⁺ ve OH⁻ derişimleri yeterince yüksekse oluşur. Çökeltinin bir bölümü çözünmüş iyonlar hâlinde çözeltide bulunur; iyon derişimi değişince çökelti miktarı artabilir veya azalabilir. Çok seyreltik çözeltilerde bulanıklık görülmeyebilir.",
       typeCategory: 'ppt',
       eq: 'CaCl₂(suda) + 2NaOH(suda) → Ca(OH)₂(katı, beyaz)↓ + 2NaCl(suda)',
       netIonic: 'Ca²⁺(suda) + 2OH⁻(suda) → Ca(OH)₂(katı, beyaz)↓',
@@ -887,7 +890,7 @@
         title: 'Bakır(II) Hidroksit Çökelmesi (Sınırlı Amonyak)',
         canonical: 'A — Çökelme tepkimesi',
         typeCategories: ['ppt'], typeCategory: 'ppt',
-        pedagogicalNote: 'Amonyak zayıf bir bazdır (NH₃ + H₂O ⇌ NH₄⁺ + OH⁻). Kompleks için Cu²⁺ : NH₃ = 1 : 4 gerekir; beherde ise {start:Cu(NO3)2} mmol Cu²⁺ ve yalnızca {start:NH3} mmol NH₃ vardır, yani NH₃ sınırlayıcıdır. Oluşan OH⁻ iyonları Cu²⁺ ile açık mavi Cu(OH)₂ çökeltisi verir ({ppt} mmol); {free:Cu(NO3)2} mmol Cu²⁺ çözeltide kalır. Koyu mavi [Cu(NH₃)₄]²⁺ yalnızca NH₃ fazlasında oluşur (Fazla NH₃ koşulu).',
+        pedagogicalNote: 'Amonyak zayıf bir bazdır (NH₃ + H₂O ⇌ NH₄⁺ + OH⁻). Kompleks için Cu²⁺ : NH₃ = 1 : 4 gerekir; beherde ise {start:Cu(NO3)2} mmol Cu²⁺ ve yalnızca {start:NH3} mmol NH₃ vardır, yani NH₃ sınırlayıcıdır. Oluşan OH⁻ iyonları Cu²⁺ ile açık mavi Cu(OH)₂ çökeltisi verir; Cu²⁺ iyonlarının bir kısmı çözeltide kalır. Amonyak miktarı arttıkça çökelti kısmen veya büyük ölçüde çözünerek koyu mavi kompleks iyon oluşturabilir (Fazla NH₃ koşulu). Gerçek dağılım çökelme, asit–baz ve kompleksleşme dengelerine bağlıdır; gösterilen miktarlar öğretim modeline aittir.',
         eq: 'Cu(NO₃)₂(suda) + 2NH₃(suda) + 2H₂O(sıvı) → Cu(OH)₂(katı, açık mavi)↓ + 2NH₄NO₃(suda)',
         netIonic: 'Cu²⁺(suda) + 2NH₃(suda) + 2H₂O(sıvı) → Cu(OH)₂(katı)↓ + 2NH₄⁺(suda)',
         spectators: 'NO₃⁻(suda)',
@@ -901,7 +904,7 @@
         title: 'Tetraaminbakır(II) Kompleks İyon Oluşumu (Fazla Amonyak)',
         canonical: 'D — Kompleksleşme tepkimesi ve A — Çökelme tepkimesi',
         typeCategories: ['complex', 'ppt'], typeCategory: 'complex',
-        pedagogicalNote: 'Bu sanal koşulda amonyak 0,50 M’dir: {start:NH3} mmol NH₃, {start:Cu(NO3)2} mmol Cu²⁺ için gereken 20 mmol’ü aşar. İlk eklenen NH₃ önce açık mavi Cu(OH)₂ çöktürür (çökelme); NH₃ miktarı Cu²⁺’nin 2 katını aştıkça çökelti çözünür ve koyu mavi [Cu(NH₃)₄]²⁺ oluşur (kompleksleşme). Sonunda {complex} mmol kompleks oluşur ve {free:NH3} mmol NH₃ artar. Kompleksleşme bir dengedir; seyreltme ya da asit eklenmesi dengeyi geri kaydırır.',
+        pedagogicalNote: 'Bu sanal koşulda amonyak 0,50 M’dir: {start:NH3} mmol NH₃, {start:Cu(NO3)2} mmol Cu²⁺ için gereken 20 mmol’ü aşar. İlk eklenen NH₃ önce açık mavi Cu(OH)₂ çöktürür (çökelme). Amonyak miktarı arttıkça çökelti kısmen veya büyük ölçüde çözünerek koyu mavi kompleks iyon oluşturabilir (kompleksleşme); artan NH₃ çözeltide kalır. [Cu(NH₃)₄]²⁺, hidratlı [Cu(NH₃)₄(H₂O)₂]²⁺ kompleksinin sadeleştirilmiş gösterimidir. Kompleksleşme bir dengedir; seyreltme ya da asit eklenmesi dengeyi geri kaydırır. Gösterilen miktarlar öğretim modeline aittir; ölçülmüş denge değeri değildir.',
         eq: 'Cu(NO₃)₂(suda) + 4NH₃(suda) ⇌ [Cu(NH₃)₄](NO₃)₂(suda, koyu mavi)',
         netIonic: 'Cu²⁺(suda) + 4NH₃(suda) ⇌ [Cu(NH₃)₄]²⁺(suda)  (ara basamak: Cu²⁺ + 2NH₃ + 2H₂O → Cu(OH)₂↓ + 2NH₄⁺)',
         spectators: 'NO₃⁻(suda)',
@@ -914,7 +917,7 @@
         whenFirst: { NH3: {
           canonical: 'D — Kompleksleşme tepkimesi',
           typeCategories: ['complex'], typeCategory: 'complex',
-          pedagogicalNote: 'Bu sanal koşulda amonyak 0,50 M’dir: {start:NH3} mmol NH₃, {start:Cu(NO3)2} mmol Cu²⁺ için gereken 20 mmol’ü aşar. Cu(NO₃)₂ çözeltisi fazla amonyağın içine döküldüğü için her damla NH₃ fazlasıyla karşılaşır; Cu(OH)₂ çökeltisi oluşmaz ve Cu²⁺ doğrudan koyu mavi [Cu(NH₃)₄]²⁺ kompleksine dönüşür. Sonunda {complex} mmol kompleks oluşur ve {free:NH3} mmol NH₃ artar. Dökme sırası ters olsaydı (NH₃ Cu²⁺ üzerine) önce geçici bir çökelti görülürdü. Kompleksleşme bir dengedir; seyreltme ya da asit eklenmesi dengeyi geri kaydırır.',
+          pedagogicalNote: 'Bu sanal koşulda amonyak 0,50 M’dir: {start:NH3} mmol NH₃, {start:Cu(NO3)2} mmol Cu²⁺ için gereken 20 mmol’ü aşar. Cu(NO₃)₂ çözeltisi fazla amonyağın içine döküldüğü için her damla NH₃ fazlasıyla karşılaşır; belirgin Cu(OH)₂ çökeltisi oluşmaz ve Cu²⁺ büyük ölçüde koyu mavi kompleks iyona dönüşür; artan NH₃ çözeltide kalır. [Cu(NH₃)₄]²⁺, hidratlı [Cu(NH₃)₄(H₂O)₂]²⁺ kompleksinin sadeleştirilmiş gösterimidir. Dökme sırası ters olsaydı (NH₃ Cu²⁺ üzerine) önce geçici bir çökelti görülürdü. Kompleksleşme bir dengedir; seyreltme ya da asit eklenmesi dengeyi geri kaydırır. Gösterilen miktarlar öğretim modeline aittir.',
           netIonic: 'Cu²⁺(suda) + 4NH₃(suda) ⇌ [Cu(NH₃)₄]²⁺(suda)',
           obs: ['color'], precipColor: null,
           macroProductsText: 'Cu(NO₃)₂ çözeltisi amonyağın içine damladıkça her damla hemen koyu maviye döner. NH₃ fazlası olduğu için çökelti görülmez; çözelti berrak ve koyu mavidir.'
@@ -926,7 +929,7 @@
         title: 'Gümüş(I) Oksit Çökelmesi (Sınırlı Amonyak)',
         canonical: 'A — Çökelme tepkimesi',
         typeCategories: ['ppt'], typeCategory: 'ppt',
-        pedagogicalNote: 'Amonyak çözeltisindeki OH⁻ iyonları Ag⁺ ile kahverengi Ag₂O çökeltisi verir. Berrak [Ag(NH₃)₂]⁺ kompleksi için Ag⁺ : NH₃ = 1 : 2 gerekir; beherde ise {start:AgNO3} mmol Ag⁺ ve {start:NH3} mmol NH₃ vardır (1 : 1). NH₃ yetmediği için {ppt} mmol Ag₂O çökeltisi kalır ve çözelti berraklaşmaz.',
+        pedagogicalNote: 'Amonyak çözeltisindeki OH⁻ iyonları Ag⁺ ile kahverengi Ag₂O çökeltisi verir. Berrak [Ag(NH₃)₂]⁺ kompleksi için Ag⁺ : NH₃ = 1 : 2 gerekir; beherde ise {start:AgNO3} mmol Ag⁺ ve {start:NH3} mmol NH₃ vardır (1 : 1). NH₃ yetmediği için Ag₂O çökeltisi kalır ve çözelti berraklaşmaz. Amonyak miktarı arttıkça çökelti kısmen veya büyük ölçüde çözünerek kompleks iyon oluşturabilir (Fazla NH₃ koşulu). Gösterilen miktarlar öğretim modeline aittir.',
         eq: '2AgNO₃(suda) + 2NH₃(suda) + H₂O(sıvı) → Ag₂O(katı, kahverengi)↓ + 2NH₄NO₃(suda)',
         netIonic: '2Ag⁺(suda) + 2NH₃(suda) + H₂O(sıvı) → Ag₂O(katı)↓ + 2NH₄⁺(suda)',
         spectators: 'NO₃⁻(suda)',
@@ -940,7 +943,7 @@
         title: 'Diammingümüş(I) Kompleks İyon Oluşumu (Fazla Amonyak)',
         canonical: 'D — Kompleksleşme tepkimesi ve A — Çökelme tepkimesi',
         typeCategories: ['complex', 'ppt'], typeCategory: 'complex',
-        pedagogicalNote: 'Bu sanal koşulda amonyak 0,50 M’dir: {start:NH3} mmol NH₃, {start:AgNO3} mmol Ag⁺ için gereken 10 mmol’ü aşar. İlk damlalarda kahverengi Ag₂O çöker (çökelme); NH₃ arttıkça çökelti çözünerek berrak ve renksiz [Ag(NH₃)₂]⁺ kompleksine dönüşür (kompleksleşme). Sonunda {complex} mmol kompleks oluşur ve {free:NH3} mmol NH₃ artar.',
+        pedagogicalNote: 'Bu sanal koşulda amonyak 0,50 M’dir: {start:NH3} mmol NH₃, {start:AgNO3} mmol Ag⁺ için gereken 10 mmol’ü aşar. İlk damlalarda kahverengi Ag₂O çöker (çökelme). Amonyak miktarı arttıkça çökelti kısmen veya büyük ölçüde çözünerek berrak ve renksiz [Ag(NH₃)₂]⁺ kompleks iyonunu oluşturabilir (kompleksleşme); artan NH₃ çözeltide kalır. Gösterilen miktarlar öğretim modeline aittir; ölçülmüş denge değeri değildir.',
         eq: 'AgNO₃(suda) + 2NH₃(suda) ⇌ [Ag(NH₃)₂]NO₃(suda)',
         netIonic: 'Ag⁺(suda) + 2NH₃(suda) ⇌ [Ag(NH₃)₂]⁺(suda)  (ara basamak: 2Ag⁺ + 2NH₃ + H₂O → Ag₂O↓ + 2NH₄⁺)',
         spectators: 'NO₃⁻(suda)',
@@ -953,7 +956,7 @@
         whenFirst: { NH3: {
           canonical: 'D — Kompleksleşme tepkimesi',
           typeCategories: ['complex'], typeCategory: 'complex',
-          pedagogicalNote: 'Bu sanal koşulda amonyak 0,50 M’dir: {start:NH3} mmol NH₃, {start:AgNO3} mmol Ag⁺ için gereken 10 mmol’ü aşar. AgNO₃ çözeltisi fazla amonyağın içine döküldüğü için her damla NH₃ fazlasıyla karşılaşır; Ag₂O çökeltisi oluşmaz ve Ag⁺ doğrudan berrak, renksiz [Ag(NH₃)₂]⁺ kompleksine dönüşür. Sonunda {complex} mmol kompleks oluşur ve {free:NH3} mmol NH₃ artar. Gözle görülen bir değişim olmaması tepkime olmadığı anlamına gelmez. Dökme sırası ters olsaydı (NH₃ Ag⁺ üzerine) önce geçici kahverengi bir çökelti görülürdü.',
+          pedagogicalNote: 'Bu sanal koşulda amonyak 0,50 M’dir: {start:NH3} mmol NH₃, {start:AgNO3} mmol Ag⁺ için gereken 10 mmol’ü aşar. AgNO₃ çözeltisi fazla amonyağın içine döküldüğü için her damla NH₃ fazlasıyla karşılaşır; belirgin Ag₂O çökeltisi oluşmaz ve Ag⁺ büyük ölçüde berrak, renksiz [Ag(NH₃)₂]⁺ kompleks iyonuna dönüşür; artan NH₃ çözeltide kalır. Gösterilen miktarlar öğretim modeline aittir. Gözle görülen bir değişim olmaması tepkime olmadığı anlamına gelmez. Dökme sırası ters olsaydı (NH₃ Ag⁺ üzerine) önce geçici kahverengi bir çökelti görülürdü.',
           netIonic: 'Ag⁺(suda) + 2NH₃(suda) ⇌ [Ag(NH₃)₂]⁺(suda)',
           obs: ['none'], precipColor: null,
           macroProductsText: 'AgNO₃ çözeltisi amonyağın içine damladığında bulanıklık veya renk oluşmaz; karışım berrak ve renksiz kalır. Değişim gözle görülmese de Ag⁺ iyonları kompleks iyona dönüşür.'
@@ -992,6 +995,34 @@
       }
     }
   };
+  /* Pairs without virtual conditions whose products depend on the pouring order. Keyed by the
+     reagent in beaker 1 when it is NOT the default first one; fields override the pair's card. */
+  var ORDER_CARDS = {
+    'HCl|Na2CO3': {
+      // HCl poured onto the solid carbonate: carbonate stays in excess, mostly HCO₃⁻ forms.
+      Na2CO3: {
+        pedagogicalNote: 'Karbonat, asitten proton alarak hidrojen karbonat iyonuna dönüşür. Yeterli asit bulunan bölgelerde CO₂ oluşabilir. Son karışımda kalan CO₃²⁻ ve oluşan HCO₃⁻ miktarları aktarım koşullarına bağlıdır. Bu sırada HCl karbonatın üzerine döküldü: karbonat fazlada kaldığı için H⁺ iyonlarının çoğu yalnızca birinci basamağı yürütür (CO₃²⁻ + H⁺ → HCO₃⁻) ve oluşan HCO₃⁻ çözeltide kalır. Yalnızca asidin döküldüğü noktada, asit kısa süre fazla olduğu için az miktarda CO₂ çıkar.',
+        orderText: 'HCl karbonatın üzerine döküldü · karbonat fazla, çoğunlukla HCO₃⁻ oluşur',
+        eq: 'Na₂CO₃(katı) + HCl(suda) → NaHCO₃(suda) + NaCl(suda);  asidin döküldüğü yerde az miktarda: NaHCO₃(suda) + HCl(suda) → NaCl(suda) + H₂O(sıvı) + CO₂(gaz)↑',
+        products: 'HCO₃⁻(suda) + NaCl(suda); az CO₂(gaz); artan CO₃²⁻(suda)',
+        mainProductSymbol: 'NaHCO₃ + NaCl',
+        macroProductsText: 'Asit tozun üzerine döküldüğünde yalnızca kısa ve zayıf bir kabarma görülür; toz çözünür. Karbonat fazla olduğu için oluşan HCO₃⁻ çözeltide kalır ve çok az CO₂ çıkar.'
+      }
+    }
+  };
+  var orderCache = {};
+  function orderCard(key, first) {
+    var spec = ORDER_CARDS[key], order = defaultOrder(key);
+    if (!spec || !first || first === order[0] || !spec[first]) return null;
+    var cacheKey = key + '|' + first;
+    if (!orderCache[cacheKey]) {
+      var rest = order[0], rx = Object.assign({}, REACTION_PAIRS[key], spec[first], { pourFirst: first });
+      delete rx._tpl; delete rx.macroProductsBase;   // re-template from this order's own texts
+      orderCache[cacheKey] = rx;   // cached first: the temperature pass reads the card back
+      applyTemperature(rx, first, rest);
+    }
+    return orderCache[cacheKey];
+  }
   var PRISTINE_PAIRS = {};
   Object.keys(REACTION_VARIANTS).forEach(function(key) { PRISTINE_PAIRS[key] = REACTION_PAIRS[key]; });
   var variantCache = {};
@@ -1087,7 +1118,7 @@
       return buildVariant(key, ids.indexOf(condition) > -1 ? condition : (reactionCondition(id1, id2) || ids[0]), id1);
     }
     if (REACTION_PAIRS[key]) {
-      return REACTION_PAIRS[key];
+      return orderCard(key, id1) || REACTION_PAIRS[key];
     }
 
     var r1 = getReagent(r1Id);
@@ -1194,7 +1225,7 @@
   // Recomputes every card (temperatures and amount texts). Pairs with virtual conditions
   // are rebuilt; REACTION_PAIRS holds their default condition.
   function refreshCards() {
-    variantCache = {};
+    variantCache = {}; orderCache = {};
     Object.keys(REACTION_PAIRS).forEach(function(key) {
       if (REACTION_VARIANTS[key]) { REACTION_PAIRS[key] = buildVariant(key, variantIds(key)[0]); return; }
       var order = defaultOrder(key);

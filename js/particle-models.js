@@ -210,16 +210,16 @@ reaction('CaCl2','AgNO3',{Ag:1,Cl:1},[['AgCl',1,solid]]);
 reaction('CaCl2','Na2CO3',{Ca:1,CO3:1},[['CaCO3',1,solid]]);
 reaction('NaOH','AgNO3',{Ag:2,OH:2},[['Ag2O',1,solid],['H2O',1,aq]]);
 reaction('NaOH','Cu(NO3)2',{Cu:1,OH:2},[['Cu(OH)2',1,solid]]);
-reaction('NH3','AgNO3',{Ag:1,NH3:2},[['AgNH3',1,aq]],{equilibrium:true});
-reaction('NH3','Cu(NO3)2',{Cu:1,NH3:4,H2O:2},[['CuNH3',1,aq]],{equilibrium:true,condition:'Fazla NH₃ varlığında [Cu(NH₃)₄(H₂O)₂]²⁺ kompleksi oluşur (az NH₃ ortamında geçici Cu(OH)₂ çökeleği oluşabilir). Lise düzeyinde [Cu(NH₃)₄]²⁺ şeklinde kısaltılır; Bu model, taneciklerin yapısını ve değişimini temsil eder; ölçekli değildir.'});
+reaction('NH3','AgNO3',{Ag:1,NH3:2},[['AgNH3',1,aq]],{equilibrium:true,teachingModel:true});
+reaction('NH3','Cu(NO3)2',{Cu:1,NH3:4,H2O:2},[['CuNH3',1,aq]],{equilibrium:true,teachingModel:true,condition:'Fazla NH₃ varlığında [Cu(NH₃)₄(H₂O)₂]²⁺ kompleksi oluşur (az NH₃ ortamında geçici Cu(OH)₂ çökeleği oluşabilir). Lise düzeyinde [Cu(NH₃)₄]²⁺ şeklinde kısaltılır; Bu model, taneciklerin yapısını ve değişimini temsil eder; ölçekli değildir.'});
 // Virtual conditions (stoichiometry.js): a recipe keyed "pair#condition" replaces the pair recipe;
 // null means no reaction under that condition. Amounts come from the caller (initialAmount).
 const conditionRecipes={};
 function conditional(a,b,condition,consume,produce,options={}){conditionRecipes[key(a,b)+'#'+condition]=consume?{consume,produce,...options}:null}
-conditional('NH3','Cu(NO3)2','limited',{Cu:1,NH3:2,H2O:2},[['Cu(OH)2',1,solid],['NH4',2,aq]],{condition:'Sınırlı NH₃ (1 : 1): amonyak kompleks için yetmez; açık mavi Cu(OH)₂ çöker ve Cu²⁺ iyonlarının bir kısmı çözeltide kalır.'});
-conditional('NH3','Cu(NO3)2','excess',{Cu:1,NH3:4,H2O:2},[['CuNH3',1,aq]],{equilibrium:true,condition:'Fazla NH₃ (0,50 M): önce oluşan Cu(OH)₂ çözünür ve [Cu(NH₃)₄(H₂O)₂]²⁺ kompleksi oluşur. Lise düzeyinde [Cu(NH₃)₄]²⁺ şeklinde kısaltılır; Bu model, taneciklerin yapısını ve değişimini temsil eder; ölçekli değildir. Artan NH₃ molekülleri çözeltide kalır.'});
-conditional('NH3','AgNO3','limited',{Ag:2,NH3:2,H2O:1},[['Ag2O',1,solid],['NH4',2,aq]],{condition:'Sınırlı NH₃ (1 : 1): amonyak kompleks için yetmez; kahverengi Ag₂O çöker ve çökelti çözünmez.'});
-conditional('NH3','AgNO3','excess',{Ag:1,NH3:2},[['AgNH3',1,aq]],{equilibrium:true,condition:'Fazla NH₃ (0,50 M): önce oluşan Ag₂O çözünür ve berrak [Ag(NH₃)₂]⁺ kompleksi oluşur; artan NH₃ molekülleri çözeltide kalır.'});
+conditional('NH3','Cu(NO3)2','limited',{Cu:1,NH3:2,H2O:2},[['Cu(OH)2',1,solid],['NH4',2,aq]],{teachingModel:true,condition:'Sınırlı NH₃ (1 : 1): amonyak kompleks için yetmez; açık mavi Cu(OH)₂ çöker ve Cu²⁺ iyonlarının bir kısmı çözeltide kalır.'});
+conditional('NH3','Cu(NO3)2','excess',{Cu:1,NH3:4,H2O:2},[['CuNH3',1,aq]],{equilibrium:true,teachingModel:true,condition:'Fazla NH₃ (0,50 M): önce oluşan Cu(OH)₂ çözünür ve [Cu(NH₃)₄(H₂O)₂]²⁺ kompleksi oluşur. Lise düzeyinde [Cu(NH₃)₄]²⁺ şeklinde kısaltılır; Bu model, taneciklerin yapısını ve değişimini temsil eder; ölçekli değildir. Artan NH₃ molekülleri çözeltide kalır.'});
+conditional('NH3','AgNO3','limited',{Ag:2,NH3:2,H2O:1},[['Ag2O',1,solid],['NH4',2,aq]],{teachingModel:true,condition:'Sınırlı NH₃ (1 : 1): amonyak kompleks için yetmez; kahverengi Ag₂O çöker ve çökelti çözünmez.'});
+conditional('NH3','AgNO3','excess',{Ag:1,NH3:2},[['AgNH3',1,aq]],{equilibrium:true,teachingModel:true,condition:'Fazla NH₃ (0,50 M): önce oluşan Ag₂O çözünür ve berrak [Ag(NH₃)₂]⁺ kompleksi oluşur; artan NH₃ molekülleri çözeltide kalır.'});
 conditional('HCl','Cu(NO3)2','dilute',null);
 conditional('HCl','Cu(NO3)2','concentrated',{Cu:1,Cl:4},[['CuCl4',1,aq]],{fraction:.6,equilibrium:true,condition:'Derişik HCl (karışımda Cl⁻ ≈ 3 M): Cu²⁺ iyonlarının bir kısmı [CuCl₄]²⁻ klorokompleksine dönüşür; denge tersinirdir.'});
 reaction('Na2CO3','AgNO3',{Ag:2,CO3:1},[['Ag2CO3',1,solid]]);

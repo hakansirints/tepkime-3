@@ -171,7 +171,8 @@ for (const a of D.REAGENTS) for (const b of D.REAGENTS) {
   const ca = D.getReaction('CaCO3', 'HCl');
   assert(/7,5 mmol \(≈ 0,75 g\)/.test(ca.pedagogicalNote), 'CaCO3 left in text: ' + ca.pedagogicalNote);
   assert(/2,5 mmol CaCO₃/.test(ca.pedagogicalNote));
-  assert(/2,5 mmol Cu²⁺ çözeltide kalır/.test(D.getReaction('Cu(NO3)2', 'NH3', 'limited').pedagogicalNote));
+  // Ammine texts keep only the given starting amounts (teaching model, no exact split).
+  assert(/5,0 mmol NH₃ vardır/.test(D.getReaction('Cu(NO3)2', 'NH3', 'limited').pedagogicalNote));
   assert(/25,0 mmol NH₃/.test(D.getReaction('Cu(NO3)2', 'NH3', 'excess').pedagogicalNote));
   for (const key of Object.keys(D.REACTION_PAIRS)) {
     const rx = D.REACTION_PAIRS[key];
@@ -210,6 +211,47 @@ for (const a of D.REAGENTS) for (const b of D.REAGENTS) {
   assert(/Koşullara bağlı/.test(rx.macroProductsText) && /yavaş/.test(rx.macroProductsText));
   assert.equal(rx.solidLabel, 'Yeni katı oluşumu');
   assert(S.profile('AgNO3', 'H2O2').kinetics, 'slow, time-compressed');
+}
+// HCl–Na₂CO₃: one card per pouring order (products, order line, teacher's note).
+{
+  const intoAcid = D.getReaction('HCl', 'Na2CO3'), ontoSolid = D.getReaction('Na2CO3', 'HCl');
+  assert(/bir kısmı çözeltide kalır/.test(intoAcid.products) && /CO₃²⁻/.test(intoAcid.products), intoAcid.products);
+  assert(/^HCO₃⁻/.test(ontoSolid.products) && /az CO₂/.test(ontoSolid.products), ontoSolid.products);
+  assert(/asidin içine/.test(intoAcid.orderText) && /üzerine/.test(ontoSolid.orderText));
+  assert.equal(ontoSolid.pourFirst, 'Na2CO3'); assert(!intoAcid.pourFirst);
+  assert(/hidrojen karbonat iyonuna dönüşür/.test(ontoSolid.orderNote) && /aktarım koşullarına bağlıdır/.test(intoAcid.pedagogicalNote));
+  assert(/az CO₂/.test(ontoSolid.macroProductsText) && !/Toz asitle temas/.test(ontoSolid.macroProductsText));
+  assert.equal(D.getReaction('Na2CO3', 'HCl'), ontoSolid, 'order card is cached');
+}
+// Ammine complexes: teaching model, no exact precipitate/complex amounts in the texts.
+for (const [m, c] of [['Cu(NO3)2', 'limited'], ['Cu(NO3)2', 'excess'], ['AgNO3', 'limited'], ['AgNO3', 'excess']]) {
+  for (const first of [m, 'NH3']) {
+    const rx = D.getReaction(first, first === m ? 'NH3' : m, c);
+    assert(/öğretim modeline aittir/.test(rx.pedagogicalNote), m + ' ' + c + ' ' + first);
+    assert(!/\d mmol (kompleks|Ag₂O|Cu²⁺ çözeltide|NH₃ artar)/.test(rx.pedagogicalNote), 'exact amount left: ' + rx.pedagogicalNote);
+  }
+  assert.equal(S.finalAmounts(m, 'NH3', c).qualitative, true);
+}
+assert(/hidratlı \[Cu\(NH₃\)₄\(H₂O\)₂\]²⁺/.test(D.getReaction('Cu(NO3)2', 'NH3', 'excess').pedagogicalNote));
+// Ksp is two-way: dilution dissolves part of the precipitate; atoms stay balanced throughout.
+for (const [a, b] of [['HCl', 'Pb(NO3)2'], ['CaCl2', 'NaOH'], ['Pb(NO3)2', 'KI']]) {
+  const t = S.createTracker({ r1: a, r2: b }), p = t.profile, k = p.ppt.ksp;
+  const balanced = () => {
+    const s = t.state();
+    for (const id of Object.keys(p.nu)) {
+      near((s.free[id] || 0) + (s.consumed[id] || 0), id === a ? S.startMmol(D.getReagent(a)) : s.added2 - s.unmixed, 1e-6, a + '/' + b + ' ' + id + ' atoms');
+      near(s.consumed[id] || 0, p.nu[id] * s.extent, 1e-6, a + '/' + b + ' ' + id + ' consumed');
+    }
+    near(s.pptFormed, p.ppt.coef * s.extent, 1e-6, a + '/' + b + ' precipitate');
+  };
+  for (let i = 0; i < 20; i++) { t.step(.05, (i + 1) / 20); balanced(); }
+  t.settle(30, 1); balanced();
+  const before = t.state().pptFormed;
+  t.addWater(400); t.settle(30, 1); balanced();
+  const after = t.state().pptFormed;
+  assert(after < before - 1e-3, a + '/' + b + ' dilution dissolves precipitate: ' + before + ' → ' + after);
+  const s = t.state(), V = 500, tot = id => (s.free[id] || 0) + (s.consumed[id] || 0);
+  near(s.extent, S.kspExtent(k, tot(k.cation), tot(k.anion) * k.anionPer, V), 1e-6, a + '/' + b + ' Ksp equilibrium after dilution');
 }
 // No liquid → no reaction (dry solid on dry solid).
 assert.equal(run('NaHCO3', 'Na2CO3').snapshot().extent, 0);

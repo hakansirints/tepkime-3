@@ -107,12 +107,14 @@
     'AgNO3|NaOH': P({ nu: { AgNO3: 2, NaOH: 2 }, ppt: { species: 'Ag₂O', coef: 1, type: 'dark' } }),
     'Cu(NO3)2|NaOH': P({ nu: { 'Cu(NO3)2': 1, NaOH: 2 }, ppt: { species: 'Cu(OH)₂', coef: 1, type: 'gel' } }),
     // Ag⁺ : NH₃ kompleks için 1 : 2 gerekir (5 mmol Ag⁺ → en az 10 mmol NH₃).
-    'AgNO3|NH3': P({ nu: { AgNO3: 1, NH3: 2 }, special: 'ammineAg', ppt: { species: 'Ag₂O', coef: 1, type: 'dark' },
+    // Ammine pairs split precipitate/complex by sharp mole-ratio thresholds: a teaching model,
+    // not a measured equilibrium, so the cards show no exact amounts (`qualitative`).
+    'AgNO3|NH3': P({ nu: { AgNO3: 1, NH3: 2 }, special: 'ammineAg', qualitative: true, ppt: { species: 'Ag₂O', coef: 1, type: 'dark' },
       conditions: [
         { id: 'limited', short: 'Sınırlı NH₃', label: 'Sınırlı NH₃ · 50 mL × 0,10 M', molarity: {} },
         { id: 'excess', short: 'Fazla NH₃', label: 'Fazla NH₃ · 50 mL × 0,50 M (sanal)', molarity: { NH3: 0.5 } }] }),
     // Cu²⁺ : NH₃ kompleks için 1 : 4 gerekir (5 mmol Cu²⁺ → en az 20 mmol NH₃).
-    'Cu(NO3)2|NH3': P({ nu: { 'Cu(NO3)2': 1, NH3: 4 }, colorProduct: true, special: 'ammineCu', ppt: { species: 'Cu(OH)₂', coef: 1, type: 'gel' },
+    'Cu(NO3)2|NH3': P({ nu: { 'Cu(NO3)2': 1, NH3: 4 }, colorProduct: true, special: 'ammineCu', qualitative: true, ppt: { species: 'Cu(OH)₂', coef: 1, type: 'gel' },
       conditions: [
         { id: 'limited', short: 'Sınırlı NH₃', label: 'Sınırlı NH₃ · 50 mL × 0,10 M', molarity: {} },
         { id: 'excess', short: 'Fazla NH₃', label: 'Fazla NH₃ · 50 mL × 0,50 M (sanal)', molarity: { NH3: 0.5 } }] }),
@@ -208,7 +210,8 @@
     var rx = data() ? data().getReaction(id1, id2, cond) : null;
     var obs = rx && rx.typeCategory !== 'none' && rx.obs || [];
     var p = { key: key, rx: rx, nu: base.nu, catalyst: base.catalyst || null, special: base.special || null,
-      surface: base.surface || null, kinetics: base.kinetics || null, equilibrium: base.equilibrium || null, note: base.note || '',
+      surface: base.surface || null, kinetics: base.kinetics || null, equilibrium: base.equilibrium || null,
+      qualitative: !!(base.qualitative || (base.equilibrium && base.equilibrium.qualitative)), note: base.note || '',
       conditions: base.conditions || null, condition: cond, conditionSpec: spec, active: !!(rx && rx.typeCategory !== 'none') };
     p.gas = base.gas && obs.indexOf('gas') > -1 ? base.gas : null;
     if (base.ppt && obs.indexOf('precipitate') > -1) {
@@ -258,7 +261,7 @@
       pptFormed: 0, pptVisible: 0, pptSettled: 0, complex: 0, localPlume: 0, history: [] };
     function addTo(map, id, v) { map[id] = (map[id] || 0) + v; }
     if (r1) { if (r1.solid) addTo(s.solid, r1.id, n1); else addTo(s.free, r1.id, n1); }
-    var liquidMl = function () { return (r1 && !r1.solid ? 50 : 0) + (r2 && !r2.solid ? 50 * s.transfer : 0); };
+    var liquidMl = function () { return (r1 && !r1.solid ? 50 : 0) + (r2 && !r2.solid ? 50 * s.transfer : 0) + (s.waterMl || 0); };
     function soluble(id) { return id !== 'CaCO3'; }
     function avail(id) { return (s.free[id] || 0) + (p && p.surface === id ? (s.solid[id] || 0) : 0); }
     function take(id, v) {
@@ -274,6 +277,17 @@
       if (p.special === 'carbonate') return carbonate(local);
       if (p.special === 'ammineCu' || p.special === 'ammineAg' || p.special === 'chlorido') return complexation();
       if (p.catalyst && !(avail(p.catalyst) > 0)) return 0;
+      // Ksp is two-way: when the ion product falls below Ksp (dilution, fewer ions) part of the
+      // precipitate dissolves back into its ions (negative extent), keeping atoms balanced.
+      if (p.ppt && p.ppt.ksp && s.extent > 1e-9) {
+        var kk = p.ppt.ksp, tot = function (id) { return avail(id) + (s.consumed[id] || 0); };
+        var back = s.extent - kspExtent(kk, tot(kk.cation), tot(kk.anion) * kk.anionPer, liquidMl());
+        if (back > 1e-9) {
+          ids.forEach(function (id) { s.free[id] = (s.free[id] || 0) + p.nu[id] * back; s.consumed[id] -= p.nu[id] * back; });
+          s.extent -= back;
+          return -back;
+        }
+      }
       if (!ids.every(function (id) { return avail(id) > 0; })) return 0;
       var xiMax = Math.min.apply(null, ids.map(function (id) { return avail(id) / p.nu[id]; }));
       if (p.ppt && p.ppt.ksp) {
@@ -435,7 +449,9 @@
       var ids = reactants();
       return st.extent + Math.min.apply(null, ids.map(function (id) { return ((st.free[id] || 0) + (p.surface === id ? (st.solid[id] || 0) : 0)) / p.nu[id]; }));
     }
-    return { step: step, settle: settle, snapshot: snapshot, profile: p, state: function () { return s; },
+    // Dilution with pure water (mL): the Ksp equilibrium follows on the next step.
+    function addWater(ml) { s.waterMl = (s.waterMl || 0) + Math.max(0, ml || 0); }
+    return { step: step, settle: settle, snapshot: snapshot, addWater: addWater, profile: p, state: function () { return s; },
       reagents: [r1 && r1.id, r2 && r2.id] };
   }
 
@@ -526,7 +542,7 @@
     var left = snap.solid ? snap.solid.inBeaker : 0;
     return (amountCache[cacheKey] = { start: start, free: Object.assign({}, s.free), consumed: Object.assign({}, s.consumed),
       ppt: s.pptFormed, complex: s.complex, gas: s.gasProduced, hco3: s.hco3 || 0, solidLeft: left,
-      qualitative: !!(t.profile && t.profile.equilibrium && t.profile.equilibrium.qualitative),
+      qualitative: !!(t.profile && t.profile.qualitative),
       solidLeftG: snap.solid && MOLAR_MASS[snap.solid.id] ? left * MOLAR_MASS[snap.solid.id] / 1000 : 0 });
   }
 
