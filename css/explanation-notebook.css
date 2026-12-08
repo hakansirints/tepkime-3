@@ -44,7 +44,7 @@
 #app #explanationCard.nrx-card .nrx-glyph { width:17px; height:17px; border-radius:50%; display:grid; place-items:center; font-size:9.5px; font-weight:800; line-height:1; color:#fff; background:#0f172a; }
 #app #explanationCard.nrx-card .nrx-glyph:is([data-v="no"],[data-v="flat"]) { background:#0f172a; }
 #app #explanationCard.nrx-card .nrx-glyph[data-v="flat"] { background:#fff; color:#0f172a; box-shadow:inset 0 0 0 1.5px #0f172a; }
-#app #explanationCard.nrx-card .nrx-glyph[data-v="yes"] { background:#059669; }
+#app #explanationCard.nrx-card .nrx-glyph[data-v="yes"] { background:#475569; }
 #app #explanationCard.nrx-card .nrx-glyph[data-v="unsure"] { background:#d97706; }
 #app #explanationCard.nrx-card .nrx-glyph[data-v="up"] { background:#e11d48; }
 #app #explanationCard.nrx-card .nrx-glyph[data-v="down"] { background:#2563eb; }

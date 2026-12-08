@@ -472,7 +472,7 @@
       eq: '2Cu(NO₃)₂(suda) + 4KI(suda) → 2CuI(k)↓ · beyaz + I₂(suda) · kahverengi + 4KNO₃(suda)',
       netIonic: '2Cu²⁺(suda) + 4I⁻(suda) → 2CuI(k)↓ + I₂(suda)',
       spectators: 'K⁺(suda) ve NO₃⁻(suda)',
-      products: '2CuI(k) · çökelti + I₂(suda) · kahverengirengi çözelti + 4KNO₃(suda)',
+      products: '2CuI(k) · çökelti + I₂(suda) · kahverengi çözelti + 4KNO₃(suda)',
       mainProductSymbol: 'CuI(k) + I₂',
       obs: ['precipitate', 'color'],
       colorWhere: ['solution'],   // the colour is the I₂ in the solution; CuI is white-cream

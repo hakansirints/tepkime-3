@@ -1,6 +1,7 @@
 /* C style for the prediction and observation sign tables: round choice buttons (✓ ✕ ? / ↑ ↓ ≈ ?),
    quiet rows and notebook-line reasons. Loaded last so it wins over the older tick-box rules. */
-#app .prediction-card :is(.prediction-matrix,.observation-matrix) { --sign-line:#e8edf3; --sign-mute:#94a3b8; --sign-ok:#059669; --sign-ink:#0f172a; --sign-q:#d97706; --sign-hot:#e11d48; --sign-cold:#2563eb; }
+/* "Evet / Gözledim" (--sign-ok) is a neutral dark grey, not green: an answer, not a verdict. */
+#app .prediction-card :is(.prediction-matrix,.observation-matrix) { --sign-line:#e8edf3; --sign-mute:#94a3b8; --sign-ok:#475569; --sign-ink:#0f172a; --sign-q:#d97706; --sign-hot:#e11d48; --sign-cold:#2563eb; }
 #app .prediction-card .prediction-matrix .learning-choice-col { width:64px; }
 #app .prediction-card :is(.prediction-matrix,.observation-matrix) thead th { font-size:10px; font-weight:600 !important; letter-spacing:.05em; text-transform:uppercase; color:var(--sign-mute) !important; border-bottom:0 !important; padding-bottom:4px; }
 #app .prediction-card :is(.prediction-matrix,.observation-matrix) thead th small { text-transform:none; letter-spacing:0; font-weight:400; }
@@ -100,7 +101,7 @@
 [data-theme="dark"] #app .prediction-pair.is-chips .prediction-material strong { color:#f1f5f9 !important; }
 [data-theme="dark"] #app .prediction-pair.is-chips .reagent-chip-icon { background:#1f3346; color:#7dd3fc; }
 [data-theme="dark"] #app .prediction-card .observation-hint { border-color:#55657f; color:#cbd5e1; }
-[data-theme="dark"] #app .prediction-card :is(.prediction-matrix,.observation-matrix) { --sign-line:#343947; --sign-ink:#e2e8f0; }
+[data-theme="dark"] #app .prediction-card :is(.prediction-matrix,.observation-matrix) { --sign-line:#343947; --sign-ink:#e2e8f0; --sign-ok:#64748b; }
 [data-theme="dark"] #app .prediction-card .sign-choice { background:#262c38 !important; border-color:#55657f !important; }
 [data-theme="dark"] #app .prediction-card .sign-choice:hover { border-color:#94a3b8 !important; color:#64748b; }
 [data-theme="dark"] #app .prediction-card .sign-choice[aria-pressed="true"]:is([data-v="no"],[data-v="flat"]) { background:#e2e8f0 !important; border-color:#e2e8f0 !important; color:#0f172a; }
@@ -124,7 +125,7 @@
 #app .prediction-card .observation-where-chip { display:inline-flex; align-items:center; gap:6px; min-height:30px; padding:4px 11px; border-radius:999px; border:1.5px solid #cbd5e1; background:#fff; color:#334155; font:inherit; font-size:12.5px; cursor:pointer; text-transform:none; }
 #app .prediction-card .observation-where-chip:hover { border-color:#94a3b8; }
 #app .prediction-card .observation-where-chip:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
-#app .prediction-card .observation-where-chip.is-on { border-color:var(--sign-ok); background:#ecfdf5; color:#065f46; font-weight:600; }
+#app .prediction-card .observation-where-chip.is-on { border-color:var(--sign-ok); background:#f1f5f9; color:#1e293b; font-weight:600; }
 #app .prediction-card .observation-where-chip[data-where="unsure"].is-on { border-color:var(--sign-q); background:#fffbeb; color:#92400e; }
 #app .prediction-card .observation-where-dot { width:10px; height:10px; border-radius:50%; border:1px solid rgba(15,23,42,.18); background:linear-gradient(135deg,#60a5fa,#a78bfa); }
 #app .prediction-card .observation-where-chip[data-where="precipitate"] .observation-where-dot { border-radius:2px; background:linear-gradient(135deg,#fde047,#38bdf8); }
@@ -139,7 +140,7 @@
 [data-theme="dark"] #app .prediction-card .observation-where { background:#16263a; }
 [data-theme="dark"] #app .prediction-card .observation-where-q { color:#e2e8f0; }
 [data-theme="dark"] #app .prediction-card .observation-where-chip { background:#0f1b2b; border-color:#334155; color:#e2e8f0; }
-[data-theme="dark"] #app .prediction-card .observation-where-chip.is-on { background:#063b2c; border-color:#34d399; color:#d1fae5; }
+[data-theme="dark"] #app .prediction-card .observation-where-chip.is-on { background:#334155; border-color:#94a3b8; color:#f1f5f9; }
 [data-theme="dark"] #app .prediction-card .observation-where-chip[data-where="unsure"].is-on { background:#3b2a06; border-color:#fbbf24; color:#fef3c7; }
 [data-theme="dark"] #app .prediction-card .observation-where-row.has-error .observation-where { background:#41222c; outline-color:#fb7185; }
 [data-theme="dark"] #app .observation-compare-layout .cmp-where { color:#94a3b8; }

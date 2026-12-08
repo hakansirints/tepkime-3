@@ -50,8 +50,10 @@ async function observe(page, a, b, animate = false) {
     window.MebiObservation.reset(s); window.TepkimeArenasi.render(false);
   });
   await enterStudentInputs(page, 'observation');
-  if (animate) await advance(page, '[data-action="saveObservationAndProceed"]', () => window.TepkimeArenasi.state.screen === 'card');
-  else { await dispatch(page, 'saveObservationAndProceed'); }
+  // Saving opens the comparison view first; its footer goes on to the explanation card.
+  if (animate) await advance(page, '[data-action="saveObservationAndProceed"]', () => window.TepkimeArenasi.state.observation.tab === 'compare' && !window.TepkimeArenasi.state.saveTransition);
+  else { await dispatch(page, 'saveObservationAndProceed'); await page.waitForFunction(() => window.TepkimeArenasi.state.observation.tab === 'compare' && !window.TepkimeArenasi.state.saveTransition); }
+  await dispatch(page, 'toCard'); await page.waitForFunction(() => window.TepkimeArenasi.state.screen === 'card');
 }
 async function toModel(page, animate = false) {
   await enterStudentInputs(page, 'explanation');
@@ -78,7 +80,8 @@ async function shot(page, name) { await page.screenshot({ path: path.join(out, n
   await page.locator('[data-action="backToObservation"]').click();
   assert.equal(await page.evaluate(() => window.MebiObservation.get(window.TepkimeArenasi.state).tab), 'observe');
   assert(await page.locator('.observation-card:not(.is-comparing)').isVisible());
-  await advance(page, '[data-action="saveObservationAndProceed"]', () => window.TepkimeArenasi.state.screen === 'card');
+  await advance(page, '[data-action="saveObservationAndProceed"]', () => window.TepkimeArenasi.state.observation.tab === 'compare' && !window.TepkimeArenasi.state.saveTransition);
+  await dispatch(page, 'toCard'); await page.waitForFunction(() => window.TepkimeArenasi.state.screen === 'card');
   await toModel(page, true);
   await enterStudentInputs(page, 'model');
   await dispatch(page, 'closeModelHelpModal');

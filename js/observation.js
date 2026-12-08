@@ -64,7 +64,7 @@
   function tempChoiceLabel(value) { var c = tempChoices.find(function(choice) { return choice.value === value; }); return c ? c.label : 'Yanıt yok'; }
   function reset(state) {
     state.observation = { attemptId:window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : Date.now() + '-observation-' + (++serial),
-      answers:empty(), note:'', record:null, tab:'observe', labVisible:false, reflection:'', savedReflection:'', reflectionSaved:false, message:'', storageError:false, errors:{ rows:{}, note:false } };
+      answers:empty(), note:'', record:null, tab:'observe', labVisible:false, keyOpen:false, reflection:'', savedReflection:'', reflectionSaved:false, message:'', storageError:false, errors:{ rows:{}, note:false } };
     return state.observation;
   }
   function validRecord(record) {
@@ -88,6 +88,7 @@
     if (!observation.answers.temp) observation.answers.temp = tempOf(observation.answers);
     observation.reflection = typeof entry.reflection === 'string' ? entry.reflection.slice(0,400) : '';
     observation.savedReflection = observation.reflection; observation.reflectionSaved = !!entry.reflectionUpdatedAt;
+    observation.keyOpen = !!entry.keyOpenedAt;
   }
   function get(state) {
     var observation = state.observation || reset(state);
@@ -142,7 +143,8 @@
     try {
       var entries = readEntries(), index = entries.findIndex(function(entry) { return entry.record.id === o.record.id; });
       var entry = index < 0 ? { record:copy(o.record), reflection:'', reflectionUpdatedAt:null } : entries[index];
-      if (reflectionOnly) { entry.reflection = o.reflection.trim(); entry.reflectionUpdatedAt = new Date().toISOString(); }
+      if (reflectionOnly === 'key') { entry.keyOpenedAt = entry.keyOpenedAt || new Date().toISOString(); }
+      else if (reflectionOnly) { entry.reflection = o.reflection.trim(); entry.reflectionUpdatedAt = new Date().toISOString(); }
       else { entry.record = copy(o.record); }
       if (index < 0) entries.push(entry); else entries[index] = entry;
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); o.storageError = false;
@@ -185,6 +187,64 @@
     if (!canObserve(state) || !get(state).record) return false;
     var o = get(state); if (!o.reflection.trim()) { o.message = 'Not eklemek istersen düşünceni yaz; bu alanı boş bırakarak da devam edebilirsin.'; return false; }
     o.reflection = o.reflection.trim(); o.savedReflection = o.reflection; o.reflectionSaved = true; o.message = ''; writeEntry(state, true); return true;
+  }
+  // The scientific observation opens only after the student's own record is saved, so it cannot
+  // shape that record; once opened it stays open for this attempt (stored with the record).
+  function openKey(state) {
+    // Also from the explanation step's "Tahminim ve Gözlemim" dialog: only a saved record is needed.
+    if (!get(state).record) return false;
+    var o = get(state); o.keyOpen = true; writeEntry(state, 'key'); return true;
+  }
+  function capital(text) { return text.charAt(0).toLocaleUpperCase('tr-TR') + text.slice(1); }
+  // The new solid as an observer describes it, read from the products ("PbI₂(k) · sarı çökelti"):
+  // colour and kind only, without formula or substance names (those belong to the explanation).
+  function solidLook(rx) {
+    var m = /\(k\)\s*·\s*([^+]+)/.exec(String(rx.products || ''));
+    var look = m ? m[1].trim().replace(/;.*$/, '').replace(/\s*malahit çökeltisi/, ' çökelti').replace(/metalik gümüş/, 'metalik katı') : '';
+    // A bare colour ("açık mavi") still needs its noun.
+    if (look && !/(çökelti|çökeltisi|tortu|katı)$/.test(look)) look += ' çökelti';
+    return look || 'katı';
+  }
+  // One row per sign: what a careful observer sees in this virtual experiment, the reading behind it,
+  // and whether it differs from the student's own record. Same / different, never right / wrong.
+  function scienceKeyRows(state, record) {
+    var rx = state.activeReaction, D = window.MebiData, P = window.MebiPrediction, out = P.outcomes(rx);
+    var where = D.colorWhere ? D.colorWhere(rx) : [], T = D.temperature || { noticeable:1 };
+    var t = record.temperature, delta = Math.round((t.final - t.initial) * 10) / 10;
+    var tempKey = D.isNoticeableTemperatureChange ? (D.isNoticeableTemperatureChange(delta) ? (delta > 0 ? 'up' : 'down') : 'flat') : (Math.abs(delta) >= T.noticeable ? (delta > 0 ? 'up' : 'down') : 'flat');
+    var signed = (delta > 0 ? '+' : delta < 0 ? '−' : '') + number(Math.abs(delta)) + ' °C';
+    var r1 = D.getReagent(state.selectedSlot1), r2 = D.getReagent(state.selectedSlot2);
+    var dilution = rx.typeCategory === 'none' && r1 && r2 && !r1.solid && !r2.solid && (r1.id === 'Cu(NO3)2' || r2.id === 'Cu(NO3)2');
+    var colorText = !out.color ? (dilution ? 'Mavi renk yalnızca biraz açılır; bu seyrelmedir, yeni bir renk oluşmaz.' : 'Belirgin renk değişimi olmaz.') :
+      where.indexOf('solution') > -1 && where.indexOf('precipitate') > -1 ? 'Hem çözeltinin rengi değişir hem de renkli bir katı oluşur.' :
+      where.indexOf('precipitate') > -1 ? 'Değişen renk oluşan katının rengidir' + (function(c) { return c ? ': ' + c : ''; })(solidLook(rx).replace(/\s*(yüzey\s+)?(çökeltisi|çökelti|tortu|metalik katı|katı)$/, '')) + '.' :
+      'Çözeltinin rengi değişir.';
+    var list = [
+      { key:'gas', value:out.gas ? 'yes' : 'no', text:out.gas ? 'Gaz kabarcıkları çıkar.' + (rx.gasNote ? ' Kabarcıklar geç ve seyrek görünebilir.' : '') : 'Kabarcık oluşmaz.' },
+      { key:'precipitate', value:out.precipitate ? 'yes' : 'no', text:out.precipitate ? capital(solidLook(rx)) + ' oluşur.' : 'Yeni bir katı oluşmaz.' },
+      { key:'color', value:out.color ? 'yes' : 'no', text:colorText },
+      { key:'temp', value:tempKey, text:'ΔT ≈ ' + signed + ' · ' + (tempKey === 'up' ? 'belirgin artış' : tempKey === 'down' ? 'belirgin azalma' : 'belirgin değişim yok') + ' (' + (tempKey === 'flat' ? '<' : '≥') + ' ' + number(T.noticeable) + ' °C).' }
+    ];
+    return list.map(function(row) {
+      var mine = row.key === 'temp' ? tempOf(record.answers) : record.answers[row.key];
+      row.relation = mine === 'unsure' || !mine ? 'unsure' : mine === row.value ? 'same' : 'different';
+      return row;
+    });
+  }
+  var KEY_NAMES = { gas:'Gaz', precipitate:'Çökelti', color:'Renk', temp:'Sıcaklık' };
+  var KEY_VALUES = { yes:{ glyph:'✓', label:'Var' }, no:{ glyph:'✕', label:'Yok' }, up:{ glyph:'↑', label:'Arttı' }, down:{ glyph:'↓', label:'Azaldı' }, flat:{ glyph:'≈', label:'Değişmedi' } };
+  function scienceKeyHTML(state, record) {
+    var rows = scienceKeyRows(state, record);
+    return '<section class="key-panel" aria-labelledby="scienceKeyTitle"><h3 id="scienceKeyTitle" tabindex="-1">Bilimsel gözlem</h3><p class="key-lead">Bu deneyde dikkatli bir gözlemci şunları görür:</p><ul>' + rows.map(function(row) {
+      var v = KEY_VALUES[row.value], name = row.key === 'precipitate' && solidRx(state) ? 'Yeni katı' : KEY_NAMES[row.key];
+      var tag = row.relation === 'different' ? '<span class="key-diff">Gözleminden farklı</span>' : row.relation === 'unsure' ? '<span class="key-unsure">Gözleminde emin değildin</span>' : '';
+      return '<li data-key="' + row.key + '" data-relation="' + row.relation + '"><b>' + esc(name) + '</b><span><span class="key-value"><i data-v="' + row.value + '" aria-hidden="true">' + v.glyph + '</i>' + v.label + '</span>' + tag + '<span class="key-note">' + esc(row.text) + '</span></span></li>';
+    }).join('') + '</ul>' + thresholdHTML() + '</section>';
+  }
+  var LOCK = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+  function keyCtaHTML() {
+    return '<div class="key-cta"><span class="key-lock">' + LOCK + '</span><p><b>Gözlemin kaydedildi</b>Şimdi kendi gözlemini bilimsel gözlemle karşılaştır. Bu bölüm, gözlemini etkilemesin diye kaydettikten sonra açılır.</p>' +
+      '<button type="button" class="key-open" data-action="openScienceKey">Bilimsel gözlemle karşılaştır →</button></div>';
   }
   function number(value) { return Number(value).toLocaleString('tr-TR', { minimumFractionDigits:1, maximumFractionDigits:1 }); }
   function temperatureHTML(state) {
@@ -233,30 +293,37 @@
   function comparisonHTML(state, reviewOnly) {
     var o = get(state), record = o.record, P = window.MebiPrediction;
     // A prediction made with the single temperature question is compared on one temperature row.
-    var compared = record.prediction.answers.temp ? rows() : items(), matches = 0;
+    var compared = record.prediction.answers.temp ? rows() : items();
+    // Same / different / undecided, never right / wrong: two wrong answers that agree are not a success,
+    // so there is no score, and a difference is marked as something to look into, not as an error.
+    var statusIcons = {
+      match: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+      different: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h14M16 4 8 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+      uncertain: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 9a3 3 0 1 1 4.2 2.8c-.9.4-1.4 1.1-1.4 2v.7M12 18h.01" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'
+    };
     var t = record.temperature, delta = number(t.final - t.initial);
     var body = compared.map(function(item) {
       var temp = item.key === 'temp';
       var prediction = record.prediction.answers[item.key], answer = temp ? tempOf(record.answers) : record.answers[item.key];
-      var result = prediction.choice === 'unsure' ? 'İlk tahminimde kararsızdım' : answer === 'unsure' ? 'Gözlemimden emin değilim' : prediction.choice === answer ? 'Tahminimle uyumlu' : 'Tahminimden farklı';
+      var result = prediction.choice === 'unsure' ? 'İlk tahminimde kararsızdım' : answer === 'unsure' ? 'Gözlemimden emin değilim' : prediction.choice === answer ? 'Tahminimle aynı' : 'Tahminimden farklı';
       var predictionOption = (temp ? P.tempOptions : [{value:'yes',label:'Evet',glyph:'✓'},{value:'no',label:'Hayır',glyph:'✕'},{value:'unsure',label:'Kararsızdım',glyph:'?'}]).find(function(option) { return option.value === prediction.choice; }) || { label:'—', glyph:'–' };
       var predictionLabel = prediction.choice === 'unsure' ? 'Kararsızdım' : temp ? (predictionOption.short || predictionOption.label) : predictionOption.label;
       var observed = (temp ? tempChoices : choices).find(function(choice) { return choice.value === answer; }) || { label:'Yanıt yok', glyph:'–' };
       var observedLabel = temp ? observed.short || observed.label : observationLabel(answer);
       var status = prediction.choice === 'unsure' || answer === 'unsure' ? 'uncertain' : prediction.choice === answer ? 'match' : 'different';
-      if (status === 'match') matches++;
-      var statusLabel = status === 'match' ? 'Uyumlu' : status === 'different' ? 'Farklı' : 'Kararsız';
-      var statusIcon = status === 'different' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>' : window.MebiSVG.icon(status === 'match' ? 'check' : 'helpCircle');
+      var statusLabel = status === 'match' ? 'Aynı' : status === 'different' ? 'Farklı' : 'Kararsız';
+      var statusIcon = statusIcons[status];
+      // A different row points to the reflection field below ("Neden farklı olabilir?").
+      var look = status === 'different' && !reviewOnly ? '<label class="cmp-look" for="observationReflection">Neden farklı olabilir? ↓</label>' : '';
       var solid = item.key === 'precipitate' && solidRx(state);
       return '<tr class="observation-comparison-row" data-comparison="' + status + '"><th scope="row"><span class="cmp-name">' + esc(rowLabel(state, item)) + '</span>' + (temp ? '<small class="cmp-delta">ΔT ' + delta + ' °C</small>' : '') + reasonQuoteHTML(prediction.reason) + '</th>' +
         '<td>' + compareSignHTML(prediction.choice, predictionOption.glyph, predictionLabel, temp) + '</td><td>' + compareSignHTML(answer, observed.glyph, observedLabel, temp) + (item.key === 'color' && answer === 'yes' && whereText(record.answers) ? '<small class="cmp-where">' + esc(whereText(record.answers, state)) + '</small>' : '') + '</td>' +
-        '<td><span class="comparison-result is-' + status + '" aria-label="' + esc(result) + '" title="' + esc(result) + '">' + statusIcon + '<span>' + statusLabel + '</span></span></td></tr>' +
+        '<td><span class="comparison-result is-' + status + '" aria-label="' + esc(result) + '" title="' + esc(result) + '">' + statusIcon + '<span>' + statusLabel + '</span></span>' + look + '</td></tr>' +
         (solid && solid.solidNote ? '<tr class="cmp-solid-note-row"><td colspan="4"><p class="cmp-solid-note">' + esc(solid.solidNote) + '</p></td></tr>' : '');
     }).join('');
-    var all = matches === compared.length;
-    return '<div class="observation-compare-layout"><div class="comparison-table-wrap"><div class="comparison-title-row"><h2 class="comparison-section-title">Tahminim ve Gözlemim</h2><span class="comparison-score' + (all ? ' is-all' : '') + '">' + (all ? window.MebiSVG.icon('check') : '') + matches + ' / ' + compared.length + ' uyumlu</span></div><table class="learning-matrix observation-comparison-table"><caption class="sr-only">İlk tahminin ve kaydettiğin gözlemin karşılaştırması.</caption><thead><tr><th scope="col">Değişim</th><th scope="col">Tahminim</th><th scope="col">Gözlemim</th><th scope="col"><span class="sr-only">Karşılaştırma</span></th></tr></thead><tbody>' + body +
-      '</tbody></table></div><div class="observation-notes comparison-evidence">' + temperatureHTML(state) + timeNoteHTML(state) + '<div class="observation-saved-note"><strong>Gözlem notum</strong><blockquote>' + esc(record.note) + '</blockquote></div>' +
-      (reviewOnly ? '' : '<div class="comparison-reflection"><label class="observation-label" for="observationReflection">' + window.MebiSVG.icon('helpCircle') + 'Tahminimde Ne Değişti? <span>(İsteğe bağlı)</span></label><textarea id="observationReflection" class="observation-textarea" rows="3" maxlength="400" data-observation-control="reflection" placeholder="Hangi tahmininle gözlemin farklıydı? Hangi bulguya dayandın?">' + esc(o.reflection) + '</textarea>' +
+    return '<div class="observation-compare-layout"><div class="comparison-table-wrap"><div class="comparison-title-row"><h2 class="comparison-section-title">Tahminim ve Gözlemim</h2></div><table class="learning-matrix observation-comparison-table"><caption class="sr-only">İlk tahminin ve kaydettiğin gözlemin karşılaştırması.</caption><thead><tr><th scope="col">Değişim</th><th scope="col">Tahminim</th><th scope="col">Gözlemim</th><th scope="col"><span class="sr-only">Karşılaştırma</span></th></tr></thead><tbody>' + body +
+      '</tbody></table>' + (!o.keyOpen ? keyCtaHTML() : '') + '</div><div class="observation-notes comparison-evidence">' + (o.keyOpen ? scienceKeyHTML(state, record) : temperatureHTML(state)) + timeNoteHTML(state) + '<div class="observation-saved-note"><strong>Gözlem notum</strong><blockquote>' + esc(record.note) + '</blockquote></div>' +
+      (reviewOnly ? '' : '<div class="comparison-reflection"><label class="observation-label" for="observationReflection">' + window.MebiSVG.icon('helpCircle') + 'Farklı çıkan belirtiyi incele: Tahminimde ne değişti? <span>(İsteğe bağlı)</span></label><textarea id="observationReflection" class="observation-textarea" rows="3" maxlength="400" data-observation-control="reflection" placeholder="Hangi tahmininle gözlemin farklıydı? Hangi bulguya dayandın?">' + esc(o.reflection) + '</textarea>' +
       '<p class="observation-saved" id="observationReflectionStatus" role="status">' + (o.reflectionSaved ? 'Karşılaştırma notun kaydedildi.' : '') + '</p></div>') + '</div></div>';
   }
   var notePlaceholder = 'Yalnızca gördüğünü yaz (renk, katı, kabarcık, sıcaklık). Nedenini Açıkla adımında yazacaksın.';
@@ -346,7 +413,7 @@
     var rightActions = comparing ?
       '<div class="prediction-actions"><button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="setObservationTab" data-arg="observe" data-observation-control="back-observe">Gözlem Kartına Dön</button>' +
       '<button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="toCard">Açıklama Aşamasına Devam Et</button></div>' :
-      '<div class="prediction-actions"><span id="observationSavedStatus" class="prediction-saved-status" role="status" aria-live="polite"></span><button type="button" id="saveAndProceedButton" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="saveObservationAndProceed">' + window.MebiSVG.icon('save') + ' Gözlemi Kaydet ve Açıkla Aşamasına Geç →</button></div>';
+      '<div class="prediction-actions"><span id="observationSavedStatus" class="prediction-saved-status" role="status" aria-live="polite"></span><button type="button" id="saveAndProceedButton" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="saveObservationAndProceed">' + window.MebiSVG.icon('save') + ' Gözlemi Kaydet ve Karşılaştır →</button></div>';
     var centerInfo = !comparing && o.storageError ?
       '<div><p class="is-storage-error">Bu oturumda kaydedildi; tarayıcıda kalıcı kayıt yapılamadı.</p></div>' : '';
 
@@ -389,5 +456,5 @@
   }
 
   window.MebiObservation = { pairHTML:pairHTML, answerSummary:answerSummary, reset:reset, get:get, editable:editable, complete:complete, setChoice:setChoice, setNote:setNote, save:save,
-    setTab:setTab, showLab:showLab, setReflection:setReflection, saveReflection:saveReflection, render:render, deskHTML:deskHTML, reviewModalHTML:reviewModalHTML, wireInputs:wireInputs };
+    setTab:setTab, openKey:openKey, scienceKeyRows:scienceKeyRows, showLab:showLab, setReflection:setReflection, saveReflection:saveReflection, render:render, deskHTML:deskHTML, reviewModalHTML:reviewModalHTML, reviewBodyHTML:function(state) { return comparisonHTML(state, true); }, wireInputs:wireInputs };
 })(window);

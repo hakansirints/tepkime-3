@@ -1,15 +1,12 @@
 /* "Tahminim ve Gözlemim" (observation compare view and the explanation card's dialog), option A:
-   one quiet table with the same round signs as the prediction and observation cards, a status dot
-   per row, a "n / 4 uyumlu" score, and calm evidence on the side. Loaded last. */
-#app .observation-compare-layout { --cmp-line:#eef2f6; --cmp-mute:#94a3b8; --cmp-ink:#0f172a; --cmp-ok:#047857; --cmp-bad:#b91c1c; --cmp-q:#b45309; }
+   one quiet table with the same round signs as the prediction and observation cards, a neutral
+   status per row (no score), and calm evidence on the side. Loaded last. */
+#app .observation-compare-layout { --cmp-line:#eef2f6; --cmp-mute:#94a3b8; --cmp-ink:#0f172a; --cmp-yes:#475569; --cmp-quiet:#475569; --cmp-diff:#1d4ed8; --cmp-diff-bg:#eff6ff; --cmp-diff-bar:#93c5fd; }
 #app .observation-compare-layout .comparison-title-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:0 0 8px; }
 #app .observation-compare-layout .comparison-title-row .comparison-section-title { margin:0 !important; font-size:15px !important; font-weight:800 !important; letter-spacing:-.01em; color:var(--cmp-ink) !important; }
-/* The card and dialog headers already say "Tahminim ve Gözlemim": keep only the score there */
-#app .observation-card.is-comparing .observation-compare-layout .comparison-title-row { justify-content:flex-end; margin-bottom:4px; }
+/* The card header already says "Tahminim ve Gözlemim": the table's own title stays for screen readers only */
+#app .observation-card.is-comparing .observation-compare-layout .comparison-title-row { margin:0; }
 #app .observation-card.is-comparing .observation-compare-layout .comparison-title-row .comparison-section-title { position:absolute !important; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-#app .observation-compare-layout .comparison-score { display:inline-flex; align-items:center; gap:5px; flex:none; padding:4px 10px; border-radius:999px; background:#fff7ed; color:var(--cmp-q); font-size:12px; font-weight:700; white-space:nowrap; }
-#app .observation-compare-layout .comparison-score.is-all { background:#ecfdf5; color:var(--cmp-ok); }
-#app .observation-compare-layout .comparison-score svg { width:13px; height:13px; }
 
 /* The table: no cell frames, thin row lines, centred signs */
 #app .observation-compare-layout .observation-comparison-table { border:0 !important; border-collapse:collapse !important; background:transparent !important; box-shadow:none !important; width:100%; }
@@ -40,22 +37,25 @@
 /* Round signs */
 #app .observation-compare-layout .cmp-sign { display:inline-flex; flex-direction:column; align-items:center; gap:3px; }
 #app .observation-compare-layout .cmp-glyph { width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font-size:12px; font-weight:800; line-height:1; color:#fff; background:var(--cmp-ink); }
-#app .observation-compare-layout .cmp-glyph[data-v="yes"] { background:#059669; }
+/* "Evet / Gözledim" is a neutral dark grey: a green tick would read as "correct". */
+#app .observation-compare-layout .cmp-glyph[data-v="yes"] { background:var(--cmp-yes); }
 #app .observation-compare-layout .cmp-glyph[data-v="unsure"] { background:#d97706; }
 #app .observation-compare-layout .cmp-glyph[data-v="up"] { background:#e11d48; }
 #app .observation-compare-layout .cmp-glyph[data-v="down"] { background:#2563eb; }
 #app .observation-compare-layout .cmp-glyph[data-v="flat"] { background:#fff; color:var(--cmp-ink); box-shadow:inset 0 0 0 1.5px var(--cmp-ink); }
 #app .observation-compare-layout .cmp-sign small { font-size:10.5px; color:#64748b; white-space:nowrap; }
 
-/* Status: a coloured dot and a word, no pill */
+/* Status: "= Aynı", "≠ Farklı", "? Kararsız" — no right/wrong colours. Same and undecided stay a quiet
+   grey; only a difference is lifted in blue, as something to look into, with a link to the reflection. */
 #app .observation-compare-layout .comparison-result { display:inline-flex !important; align-items:center; gap:6px; padding:0 !important; background:transparent !important; border:0 !important; font-size:12px; font-weight:700; }
-#app .observation-compare-layout .comparison-result svg { display:none; }
-#app .observation-compare-layout .comparison-result::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; }
-#app .observation-compare-layout .comparison-result.is-match { color:var(--cmp-ok) !important; }
-#app .observation-compare-layout .comparison-result.is-different { color:var(--cmp-bad) !important; }
-#app .observation-compare-layout .comparison-result.is-uncertain { color:var(--cmp-q) !important; }
-#app .observation-compare-layout tr[data-comparison="different"] :is(th,td) { background:#fff7ed !important; }
-#app .observation-compare-layout tr[data-comparison="different"] th { box-shadow:inset 3px 0 0 #fdba74; padding-left:8px !important; }
+#app .observation-compare-layout .comparison-result svg { display:block; width:16px; height:16px; flex:none; }
+#app .observation-compare-layout .comparison-result.is-match,
+#app .observation-compare-layout .comparison-result.is-uncertain { color:var(--cmp-quiet) !important; }
+#app .observation-compare-layout .comparison-result.is-different { color:var(--cmp-diff) !important; }
+#app .observation-compare-layout tr[data-comparison="different"] :is(th,td) { background:var(--cmp-diff-bg) !important; }
+#app .observation-compare-layout tr[data-comparison="different"] th { box-shadow:inset 3px 0 0 var(--cmp-diff-bar); padding-left:8px !important; }
+#app .observation-compare-layout .cmp-look { display:block; margin-top:3px; font-size:11px; font-weight:600; color:var(--cmp-diff); cursor:pointer; white-space:nowrap; }
+#app .observation-compare-layout .cmp-look:hover { text-decoration:underline; }
 
 /* Evidence side: temperature as a line, the note as a soft grey box, the reflection in the shared field style */
 #app .observation-compare-layout .comparison-evidence .observation-temperature { background:transparent !important; border:0 !important; border-bottom:1px solid var(--cmp-line) !important; border-radius:0 !important; padding:0 0 10px !important; }
@@ -67,13 +67,43 @@
 #app .observation-compare-layout .comparison-reflection > .observation-label svg { color:#0284c7 !important; }
 
 /* Dark theme */
-[data-theme="dark"] #app .observation-compare-layout { --cmp-line:#343947; --cmp-ink:#f1f5f9; --cmp-ok:#34d399; --cmp-bad:#f87171; --cmp-q:#fbbf24; }
+[data-theme="dark"] #app .observation-compare-layout { --cmp-line:#343947; --cmp-ink:#f1f5f9; --cmp-yes:#64748b; --cmp-quiet:#cbd5e1; --cmp-diff:#93c5fd; --cmp-diff-bg:#172554; --cmp-diff-bar:#3b82f6; }
 [data-theme="dark"] #app .observation-compare-layout .cmp-glyph[data-v="no"] { background:#e2e8f0; color:#0f172a; }
 [data-theme="dark"] #app .observation-compare-layout .cmp-glyph[data-v="flat"] { background:transparent; color:#e2e8f0; box-shadow:inset 0 0 0 1.5px #e2e8f0; }
-[data-theme="dark"] #app .observation-compare-layout .comparison-score { background:#3b2a12; }
-[data-theme="dark"] #app .observation-compare-layout .comparison-score.is-all { background:#123b2e; }
-[data-theme="dark"] #app .observation-compare-layout tr[data-comparison="different"] :is(th,td) { background:#3a2614 !important; }
 [data-theme="dark"] #app .observation-compare-layout .comparison-evidence .observation-saved-note { background:#2b3140 !important; }
 [data-theme="dark"] #app .observation-compare-layout .comparison-evidence .observation-saved-note blockquote { color:#cbd5e1 !important; }
 [data-theme="dark"] #app .observation-compare-layout .cmp-sign small { color:#94a3b8; }
 [data-theme="dark"] #app .observation-compare-layout .comparison-result { background:transparent !important; border:0 !important; box-shadow:none !important; }
+
+/* Scientific observation (teacher review): locked until the student's own record is saved, then a
+   separate teal panel at the top of the evidence column. Teal is the key's own colour, so it is not
+   read as right (green) or wrong (red); a difference keeps the table's blue. */
+#app .observation-compare-layout { --key:#0f766e; --key-bg:#f0fdfa; --key-line:#99f6e4; --key-lock:#ccfbf1; }
+[data-theme="dark"] #app .observation-compare-layout { --key:#5eead4; --key-bg:#0f2a2a; --key-line:#134e4a; --key-lock:#134e4a; }
+#app .observation-compare-layout .key-cta { display:flex; align-items:center; gap:12px; margin-top:12px; padding:12px 14px; border-radius:14px; background:var(--key-bg); box-shadow:inset 0 0 0 1.5px var(--key-line); }
+#app .observation-compare-layout .key-cta p { margin:0; flex:1; min-width:0; font-size:12px; line-height:1.45; color:#64748b; }
+#app .observation-compare-layout .key-cta p b { display:block; font-size:13px; color:var(--cmp-ink); }
+#app .observation-compare-layout .key-lock { display:inline-grid; place-items:center; width:30px; height:30px; flex:none; border-radius:50%; background:var(--key-lock); color:var(--key); }
+#app .observation-compare-layout .key-open { flex:none; border:0; border-radius:999px; background:#0f766e; color:#fff; font:inherit; font-weight:700; font-size:13px; padding:10px 15px; min-height:42px; cursor:pointer; }
+#app .observation-compare-layout .key-open:hover { background:#115e59; }
+#app .observation-compare-layout .key-open:focus-visible { outline:3px solid #38bdf8; outline-offset:2px; }
+#app .observation-compare-layout .key-panel { border-radius:14px; background:var(--key-bg); box-shadow:inset 0 0 0 1.5px var(--key-line); padding:12px 14px; animation:key-in .35s ease-out; }
+#app .observation-compare-layout .key-panel h3 { margin:0; font-size:13px; font-weight:800; color:var(--key); outline:none; }
+#app .observation-compare-layout .key-panel .key-lead { margin:0 0 8px; font-size:11px; color:#64748b; }
+#app .observation-compare-layout .key-panel ul { list-style:none; margin:0; padding:0; }
+#app .observation-compare-layout .key-panel li { display:grid; grid-template-columns:72px minmax(0,1fr); gap:8px; padding:7px 0; border-top:1px solid var(--key-line); font-size:12px; color:var(--cmp-ink); }
+#app .observation-compare-layout .key-panel li:first-child { border-top:0; padding-top:0; }
+#app .observation-compare-layout .key-value { display:inline-flex; align-items:center; gap:5px; font-weight:700; color:var(--key); margin-right:6px; }
+#app .observation-compare-layout .key-value i { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; font-style:normal; font-size:10px; font-weight:800; color:#fff; background:var(--key); }
+#app .observation-compare-layout .key-value i:is([data-v="no"],[data-v="flat"]) { background:none; color:var(--key); box-shadow:inset 0 0 0 1.5px var(--key); }
+[data-theme="dark"] #app .observation-compare-layout .key-value i { color:#0f2a2a; }
+[data-theme="dark"] #app .observation-compare-layout .key-value i:is([data-v="no"],[data-v="flat"]) { color:var(--key); }
+#app .observation-compare-layout .key-diff { display:inline-block; padding:1px 7px; border-radius:999px; background:var(--cmp-diff-bg); color:var(--cmp-diff); font-size:10px; font-weight:700; vertical-align:1px; }
+#app .observation-compare-layout .key-unsure { display:inline-block; font-size:10px; color:#64748b; }
+#app .observation-compare-layout .key-note { display:block; margin-top:2px; font-size:11px; line-height:1.4; color:#64748b; }
+#app .observation-compare-layout .key-panel .observation-temperature-rule { display:block; margin-top:8px; font-size:10.5px; color:#64748b; }
+#app .observation-compare-layout .key-panel .observation-temperature-rule + .observation-temperature-rule { margin-top:3px; }
+[data-theme="dark"] #app .observation-compare-layout :is(.key-cta p, .key-lead, .key-note, .key-unsure, .key-panel .observation-temperature-rule) { color:#94a3b8; }
+@keyframes key-in { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
+@media (prefers-reduced-motion:reduce) { #app .observation-compare-layout .key-panel { animation:none; } }
+@media (max-width:560px) { #app .observation-compare-layout .key-cta { flex-wrap:wrap; } #app .observation-compare-layout .key-open { width:100%; } }

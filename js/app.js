@@ -409,7 +409,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=78e96f74fcf0)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=ad5de7561ca0)"></span>';
   }
 
   function screenMenu() {
@@ -586,7 +586,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=78e96f74fcf0" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=ad5de7561ca0" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -1559,13 +1559,10 @@
     showObservationDesk: function() {
       if (window.MebiObservation.showLab(S, true)) render(false);
     },
+    // Saving leads to "Tahminim ve Gözlemim" first (teacher review: the scientific observation is shown
+    // after the record is saved and before the explanation); its footer then goes on to the explanation.
     saveObservationAndProceed: function(arg, btn) {
-      var saved = window.MebiObservation.save(S);
-      if (saved) {
-        animateSave(btn, function() { S.screen = 'card'; render(false); });
-      } else {
-        render(false);
-      }
+      actions.setObservationTab('compare', btn || document.getElementById('saveAndProceedButton'));
     },
     openPredictionDialog: function() {
       var dlg = document.getElementById('explanationPredictionDialog');
@@ -1637,6 +1634,15 @@
       if (dock) dock.scrollTop = 0;
       var panel = document.getElementById('observationPanel');
       if (panel) panel.scrollTop = 0;
+    },
+    openScienceKey: function() {
+      if (!window.MebiObservation.openKey(S)) return;
+      // In the open review dialog, swap its body in place so the dialog stays open.
+      var dlg = document.getElementById('explanationPredictionDialog'), body = document.getElementById('observationPanelModal');
+      if (dlg && dlg.open && body) body.innerHTML = window.MebiObservation.reviewBodyHTML(S);
+      else render(false);
+      var title = document.getElementById('scienceKeyTitle');
+      if (title) { title.focus({ preventScroll:true }); if (title.scrollIntoView) title.scrollIntoView({ block:'nearest' }); }
     },
     saveObservationReflection: function() {
       window.MebiObservation.saveReflection(S);
@@ -2045,9 +2051,9 @@
   // Saving is a note, not a verdict (teacher feedback): a neutral grey ring, the same for every
   // answer, and a line that says where the answer will be tested.
   var SAVE_TEST_NOTE = {
-    beginExperiment: 'Doğruluğunu deneyde sınayacaksın',
-    saveObservationAndProceed: 'Açıklama adımında tahmininle karşılaştıracaksın',
-    saveObservation: 'Açıklama adımında tahmininle karşılaştıracaksın',
+    beginExperiment: 'Deneyde gözleminle karşılaştıracaksın',
+    saveObservationAndProceed: 'Şimdi tahmininle ve bilimsel gözlemle karşılaştıracaksın',
+    saveObservation: 'Şimdi tahmininle ve bilimsel gözlemle karşılaştıracaksın',
     toCard: 'Açıklama adımında tahmininle karşılaştıracaksın',
     toModel: 'Modelde taneciklerle sınayacaksın',
     saveModelAndToEquation: 'Denklemde atom ve yük korunumuyla sınayacaksın',

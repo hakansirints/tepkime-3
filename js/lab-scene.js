@@ -1,17 +1,22 @@
 import * as THREE from 'three';
 window.THREE = THREE;
 globalThis.THREE = THREE;
-import { OrbitControls } from './vendor/three/OrbitControls.js?v=78e96f74fcf0';
-import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=78e96f74fcf0';
-import { createPowderMotion } from './powder-motion.js?v=78e96f74fcf0';
-import { createLiquidSurface } from './liquid-surface.js?v=78e96f74fcf0';
-import { createPourStream } from './pour-stream.js?v=78e96f74fcf0';
-import { createPowderPour } from './powder-pour.js?v=78e96f74fcf0';
-import { createGasEmitter } from './gas-emitter.js?v=78e96f74fcf0';
-import { createPrecipitate } from './precipitate.js?v=78e96f74fcf0';
-import { createColorField } from './color-field.js?v=78e96f74fcf0';
+import { OrbitControls } from './vendor/three/OrbitControls.js?v=ad5de7561ca0';
+import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=ad5de7561ca0';
+import { createPowderMotion } from './powder-motion.js?v=ad5de7561ca0';
+import { createLiquidSurface } from './liquid-surface.js?v=ad5de7561ca0';
+import { createPourStream } from './pour-stream.js?v=ad5de7561ca0';
+import { createPowderPour } from './powder-pour.js?v=ad5de7561ca0';
+import { createGasEmitter } from './gas-emitter.js?v=ad5de7561ca0';
+import { createPrecipitate } from './precipitate.js?v=ad5de7561ca0';
+import { createColorField } from './color-field.js?v=ad5de7561ca0';
+
+// Real load stages move the loading screen's progress (see the controller in index.html).
+function loaderProgress(value) { if (window.MebiLoader) window.MebiLoader.set(value); }
+loaderProgress(0.5);
 
 function dismissLabLoader() {
+  if (window.MebiLoader) { window.MebiLoader.finish(); return; }
   const loader = document.getElementById('mebiLabLoader');
   if (!loader) return;
   loader.classList.add('is-hidden');
@@ -357,7 +362,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   let particleLoadError = false;
   function ensureParticleLayer() {
     if (particleLayer || particleLoading || particleLoadError) return;
-    particleLoading = import('./beaker-particles.js?v=78e96f74fcf0').then(module => {
+    particleLoading = import('./beaker-particles.js?v=ad5de7561ca0').then(module => {
       particleLayer = module.createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature});
       particleLayer.sync(state);resize();if (labHidden()) renderParticlesOnly(); else renderFrame();
     }).catch(error => {
@@ -1376,6 +1381,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     getRenderMode: () => renderMode()
   };
   document.body.classList.add('lab-3d-active');
+  loaderProgress(0.75);
   resize();
   setTemperature(22);
   if (window.TepkimeArenasi) sync(window.TepkimeArenasi.state, window.TepkimeArenasi.dispatch);

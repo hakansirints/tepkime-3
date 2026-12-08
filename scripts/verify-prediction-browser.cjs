@@ -115,7 +115,7 @@ const output=path.join(os.tmpdir(),'tepkime-prediction-qa');fs.mkdirSync(output,
   assert.equal(await page.locator('#savePredictionButton').count(),0);
   await page.evaluate(()=>TepkimeArenasi.dispatch('savePrediction'));
   assert.equal(await page.locator('.prediction-row').count(),4);
-  assert.equal(await page.locator('#predictionSavedStatus').textContent(),' Tahminin kaydedildi. Doğruluğu deneyden sonra karşılaştırılacak.');
+  assert.equal(await page.locator('#predictionSavedStatus').textContent(),' Tahminin kaydedildi. Deneyden sonra kendi gözleminle karşılaştıracaksın.');
   assert(await page.locator('#beginExperimentButton').isEnabled());
   assert.deepEqual(await page.locator('.prediction-reason').evaluateAll(inputs=>inputs.map(input=>input.value)),before);
   await page.locator('[data-reason-key="gas"]').fill(before[0]+' ');

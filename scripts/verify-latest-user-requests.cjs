@@ -164,8 +164,8 @@ async function run() {
     passedChecks.push('2. Görsel: Gözlemde sıcaklık tek soru, seçimler birbirini kaldırıyor ve gözlem notuna soft kırmızı uygulanıyor');
 
     // 2.5 Since 4a9b924 the observation footer button is "save and proceed": it shows the shared saving ring and then
-    //     moves on to the explanation card (js/app.js saveObservationAndProceed). The comparison view is still reachable
-    //     through setObservationTab, which is what section 3 below inspects.
+    //     moves on to the comparison view first (js/app.js saveObservationAndProceed); its footer then goes to the explanation card. Section 3 below
+    //     inspects that comparison view.
     await page.evaluate(() => {
       MebiPrediction.items.forEach(i=>MebiObservation.setChoice(TepkimeArenasi.state,i.key+':no'));MebiObservation.setNote(TepkimeArenasi.state,'Karışımın görünüşünü ve termometreyi gözlemledim.');TepkimeArenasi.render(false);
     });
@@ -177,11 +177,10 @@ async function run() {
     assert.equal(await page.locator('#observationCard .mebi-saving-indicator').count(), 1, 'Kaydet ve ilerle tıklandığında kaydetme göstergesi görünmeli');
     assert.equal(await proceedBtn.isDisabled(), true, 'Geçiş süresince buton pasif olmalı');
     assert(await page.evaluate(() => !!TepkimeArenasi.state.observation.record), 'Gözlem tıklama anında kaydedilmeli');
-    await page.waitForFunction(() => TepkimeArenasi.state.screen === 'card', null, { timeout: 4000 });
-    await page.evaluate(() => { TepkimeArenasi.dispatch('backToObservation'); TepkimeArenasi.dispatch('setObservationTab', 'compare'); });
+    await page.waitForFunction(() => TepkimeArenasi.state.screen === 'lab', null, { timeout: 4000 });
     await page.waitForFunction(() => TepkimeArenasi.state.observation.tab === 'compare', null, { timeout: 4000 });
     if (await page.locator('#observationCard.is-collapsed').count()) { await page.click('#observationCard .observation-peek-toggle'); await page.waitForTimeout(450); }
-    passedChecks.push('2. Görsel: Kaydet ve ilerle butonu kaydetme göstergesiyle gözlemi kaydedip açıklama kartına geçti');
+    passedChecks.push('2. Görsel: Kaydet ve ilerle butonu kaydetme göstergesiyle gözlemi kaydedip karşılaştırma ekranına geçti');
     // ==========================================
     // 3. GÖRSEL 3 KONTROLLERİ (Karşılaştırma Ekranı)
     // ==========================================

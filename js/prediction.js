@@ -17,7 +17,7 @@
   // "Son sıcaklık ilk sıcaklığa göre?" Artar / Azalır / Belirgin değişmez / Kararsızım.
   // `items` stays the five observable signs; a saved record also carries tempRise / tempFall
   // derived from this one answer. The observation card asks the same single question.
-  var SAVED_TEXT = 'Tahminin kaydedildi. Doğruluğu deneyden sonra karşılaştırılacak.';
+  var SAVED_TEXT = 'Tahminin kaydedildi. Deneyden sonra kendi gözleminle karşılaştıracaksın.';
   var tempOptions = [{value:'up',label:'Artar',short:'Artar',glyph:'↑'},{value:'down',label:'Azalır',short:'Azalır',glyph:'↓'},{value:'flat',label:'Belirgin değişmez',short:'Değişmez',glyph:'≈'},{value:'unsure',label:'Kararsızım',short:'Kararsız',glyph:'?'}];
   var tempQuestion = { key:'temp', label:'Sıcaklık değişimi', detail:'Son sıcaklık ilk sıcaklığa göre?', icon:'temp', prompt:'Sıcaklığın nasıl değişeceğini neden böyle düşünüyorsun?' };
   // Round choice button shared by the prediction and observation cards (C style).
