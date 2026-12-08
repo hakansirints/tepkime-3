@@ -111,7 +111,7 @@ assert(appElement.innerHTML.includes('class="gallery-safety-chip is-lead"'),'Chi
 app.dispatch('closeSafetyNotice');assert(!safetyOpen());assert(appElement.innerHTML.includes('gallery-safety-chip'));
 app.dispatch('clickReagent','Pb(NO3)2');app.dispatch('clickReagent','Pb(NO3)2');assert(!safetyOpen(),'Seen pair does not reopen by itself');
 app.dispatch('openSafetyNotice');assert(safetyOpen(),'Chip reopens the card');app.dispatch('closeSafetyNotice');
-app.dispatch('resetPool');app.dispatch('clickReagent','KI');app.dispatch('clickReagent','HCl');assert(!safetyOpen()&&!appElement.innerHTML.includes('gallery-safety-chip'),'Plain pair: no card, no chip');
+app.dispatch('resetPool');app.dispatch('clickReagent','KI');app.dispatch('clickReagent','CaCl2');assert(!safetyOpen()&&!appElement.innerHTML.includes('gallery-safety-chip'),'Plain pair: no card, no chip');
 app.dispatch('resetPool');app.dispatch('clickReagent','HCl');app.dispatch('clickReagent','H2O2');
 assert(safetyOpen()&&appElement.innerHTML.includes('safety-sheet is-chlorine'),'Chlorine pair opens its own card');app.dispatch('closeSafetyNotice');
 app.dispatch('resetPool');advance(810);

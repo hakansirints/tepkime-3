@@ -124,13 +124,14 @@
   };
   /* ---------- Isı modeli: tüm çiftler için tek model ----------
    * q = Σ ξ·ΔrH  +  n(çözünen katı)·ΔçözH  +  n(çözeltide kalan gaz)·ΔçözH(gaz)      (mmol × kJ/mol = J)
-   * ΔT = −q / (V · 4,18 J g⁻¹ °C⁻¹). Kabın ısı kapasitesi ihmal edilir; çevreye ısı kaybı
+   * ΔT = −q / (m · c), m ≈ V · 1 g/mL, c = 4,18 J g⁻¹ °C⁻¹ (suyun özgül ısısı; m·c çözeltinin ısı kapasitesi). Kabın ısı kapasitesi ihmal edilir; çevreye ısı kaybı
    * yalnızca yavaş (kinetik) tepkimelerde Newton soğumasıyla (τ) hesaba katılır; bunlarda termometre
    * ulaşılan en uç değeri, hızlı süreçlerde ise tamamlanmış son değeri gösterir. ξ, gaz ve çözünen katı miktarları yukarıdaki
    * izleyiciden (createTracker) gelir; miktar/denge kuralları değişince sıcaklık da kendiliğinden değişir.
    * ΔrH: 25 °C standart oluşum entalpilerinden (NBS/CRC tabloları, sonsuz seyreltik sulu çözelti),
    * gaz ürünler gaz hâlinde; çözeltide kalan gaz için GAS_DISSOLVED_H düzeltmesi eklenir. */
-  var HEAT = { cp: 4.18, lossTau: 900, observeSeconds: 90, pourSteps: 20, dt: 0.05 };
+  var HEAT = { cp: 4.18, // özgül ısı, J/(g·°C)
+ lossTau: 900, observeSeconds: 90, pourSteps: 20, dt: 0.05 };
   var DISSOLUTION_H = { NaHCO3: 18.7, Na2CO3: -26.6 };           // kJ/mol, katı → suda (CaCO₃ çözünmez)
   var GAS_DISSOLVED_H = { CO2: -20.3, O2: -12.1, Cl2: -23.4 };   // kJ/mol, gaz → suda
   // kJ/mol per unit extent ξ of the profile (same stoichiometry as `nu`).

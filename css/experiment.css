@@ -639,7 +639,7 @@
   grid-column:1 / -1; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:start; gap:14px;
   padding:14px 16px; border-radius:16px; border:0 !important; background:var(--spec-tint) !important;
   box-shadow:inset 0 0 0 2px var(--spec-tone), 0 8px 20px -12px var(--spec-tone) !important; }
-#app .experiment-safety-row.is-specific.is-lead { --spec-tone:#b45309; --spec-tint:#fffbeb; --spec-ink:#451a03; --spec-line:#fcd34d; }
+#app .experiment-safety-row.is-specific:is(.is-lead,.is-caution) { --spec-tone:#b45309; --spec-tint:#fffbeb; --spec-ink:#451a03; --spec-line:#fcd34d; }
 #app .experiment-safety-row.is-specific:hover { filter:brightness(.99); }
 .experiment-safety-specific-icon { width:50px; height:50px; border-radius:14px; display:grid; place-items:center; background:var(--spec-tone); color:#fff; }
 .experiment-safety-specific-eyebrow { display:flex; align-items:center; gap:6px; margin:0 0 2px !important; font-size:10.5px !important; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:var(--spec-tone) !important; }
@@ -655,7 +655,7 @@
 /* Read: the same green as the other reminders, the words stay. */
 #app .experiment-safety-row.is-specific.is-checked { --spec-tone:#0f766e; --spec-tint:#ecfdf5; --spec-ink:#134e4a; --spec-line:#99f6e4; }
 [data-theme="dark"] #app .experiment-safety-row.is-specific { --spec-tone:#fb7185; --spec-tint:#3b1620; --spec-ink:#ffe4e6; --spec-line:#9f1239; }
-[data-theme="dark"] #app .experiment-safety-row.is-specific.is-lead { --spec-tone:#fbbf24; --spec-tint:#2b2414; --spec-ink:#fef3c7; --spec-line:#92400e; }
+[data-theme="dark"] #app .experiment-safety-row.is-specific:is(.is-lead,.is-caution) { --spec-tone:#fbbf24; --spec-tint:#2b2414; --spec-ink:#fef3c7; --spec-line:#92400e; }
 [data-theme="dark"] #app .experiment-safety-row.is-specific.is-checked { --spec-tone:#5eead4; --spec-tint:#10302d; --spec-ink:#ccfbf1; --spec-line:#115e59; }
 [data-theme="dark"] .experiment-safety-specific-icon { color:#1c1917; }
 [data-theme="dark"] .experiment-safety-specific-rules li,

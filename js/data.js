@@ -82,7 +82,8 @@
       category: 'acid',
       solid: false,
       beakerColor: 'rgba(232, 244, 253, 0.45)',
-      desc: 'Oksijenli su çözeltisi; renksiz berrak sıvı, katalizör varlığında hızla O₂ gazı ve ısı üretir.'
+      desc: 'Oksijenli su çözeltisi; renksiz berrak sıvı, katalizör varlığında hızla O₂ gazı ve ısı üretir.',
+      hazard: 'Yükseltgen'
     },
     {
       id: 'KI',
@@ -155,7 +156,8 @@
       category: 'base',
       solid: false,
       beakerColor: 'rgba(232, 244, 253, 0.45)',
-      desc: 'Zayıf baz çözeltisi; renksiz berrak sıvı, bakır iyonlarıyla koyu mavi tetraamin kompleksi oluşturur.'
+      desc: 'Zayıf baz çözeltisi; renksiz berrak sıvı, bakır iyonlarıyla koyu mavi tetraamin kompleksi oluşturur.',
+      hazard: 'Tahriş edici'
     },
     {
       id: 'AgNO3',
@@ -165,7 +167,8 @@
       category: 'salt',
       solid: false,
       beakerColor: 'rgba(232, 244, 253, 0.45)',
-      desc: 'Gümüş tuzu çözeltisi; renksiz şeffaf sıvı, klorür iyonuyla beyaz AgCl çökeltisi oluşturur.'
+      desc: 'Gümüş tuzu çözeltisi; renksiz şeffaf sıvı, klorür iyonuyla beyaz AgCl çökeltisi oluşturur.',
+      hazard: 'Aşındırıcı'
     },
     {
       id: 'Cu(NO3)2',
@@ -175,7 +178,8 @@
       category: 'salt',
       solid: false,
       beakerColor: '#0284c7',
-      desc: 'Açık mavi bakır çözeltisi; bazla mavi çökelti, fazla amonyakla koyu mavi çözelti oluşturur.'
+      desc: 'Açık mavi bakır çözeltisi; bazla mavi çökelti, fazla amonyakla koyu mavi çözelti oluşturur.',
+      hazard: 'Zararlı'
     },
     {
       id: 'Na2CO3',
@@ -394,6 +398,7 @@
       obs: ['precipitate', 'color', 'gas'],
       solidLabel: 'Yeni katı oluşumu',
       solidNote: 'Oluşan katı bir çökelti değil, metalik gümüştür: Ag⁺ iyonları elektron alarak Ag katısına indirgenir.',
+      gasNote: 'O₂ oluşur, ancak ilk kısmı çözeltide çözünür; kabarcıklar geç ve seyrek görünür. Kısa sürede kabarcık görmemek, gaz oluşmadığı anlamına gelmez.',
       precipColor: '#475569',
       toColor: '#334155',
       macroReactantsText: 'İki tamamen berrak, renksiz tuz ve peroksit çözeltisi masadadır.',
@@ -403,6 +408,7 @@
     // 11. Cu(NO3)2 + H2O2
     'Cu(NO3)2|H2O2': {
       title: 'Bakır(II) Katalizli Peroksit Bozunması',
+      gasNote: 'O₂ oluşur, ancak ilk kısmı çözeltide çözünür; kabarcıklar geç ve seyrek görünür. Kısa sürede kabarcık görmemek, gaz oluşmadığı anlamına gelmez.',
       canonical: 'C — Yükseltgenme–indirgenme tepkimesi',
       typeCategories: ["redox"],
       pedagogicalNote: "Cu²⁺ iyonları katalizörlüğünde hidrojen peroksit yükseltgenme–indirgenme basamaklarıyla oksijen gazı ve suya ayrışır. Cu²⁺ katalizördür; tepkime sonunda çözeltide korunur ve ürün olarak sayılmaz.",
@@ -1062,7 +1068,7 @@
   var NO_VISIBLE_CHANGE_NOTES = {
     'NH3|NaHCO3': 'NH₃ ile HCO₃⁻ arasında koşula bağlı bir proton aktarımı dengesi vardır: NH₃ + HCO₃⁻ ⇌ NH₄⁺ + CO₃²⁻. Denge tamamlanmaz ve konumu derişime bağlıdır; tepkenlerin yalnızca bir kısmı dönüşür. Bu değişim gaz, çökelti veya renk oluşturmadığı için gözle fark edilmez.',
     'CaCl2|NH3': 'Amonyak suda az miktarda OH⁻ oluşturur (NH₃ + H₂O ⇌ NH₄⁺ + OH⁻). Bu derişimde OH⁻ miktarı Ca(OH)₂ çökmesine yetmez; çökelme için iyon derişimlerinin yeterince yüksek olması gerekir. Çok derişik çözeltilerde hafif bulanıklık görülebilir.',
-    'NH3|NaOH': 'NaOH’ten gelen OH⁻ iyonları NH₃ + H₂O ⇌ NH₄⁺ + OH⁻ dengesini sola kaydırır. Gözle görülür bir belirti oluşmaz; yalnızca amonyak kokusu belirginleşebilir.',
+    'NH3|NaOH': 'NaOH’ten gelen OH⁻ iyonları NH₃ + H₂O ⇌ NH₄⁺ + OH⁻ dengesini sola kaydırır. Gözle görülür bir belirti oluşmaz; çözeltide daha fazla NH₃ molekülü hâlinde kalır.',
     'CaCO3|Pb(NO3)2': 'PbCO₃, CaCO₃’ten çok daha az çözündüğü için katı yüzeyinde Pb²⁺ iyonları yavaşça PbCO₃’e dönüşebilir (Pb²⁺ + CaCO₃(k) ⇌ PbCO₃(k) + Ca²⁺). İki katı da beyaz olduğundan bu değişim gözle ayırt edilemez.',
     'HCl|KI': 'Asidik iyodür çözeltisi havadaki O₂ ile çok yavaş yükseltgenebilir ve saatler içinde hafifçe sararabilir. Deney süresinde belirgin bir değişim gözlenmez.',
     'H2O2|NH3': 'Bazik ortam H₂O₂’nin O₂ ve suya bozunmasını yavaşça hızlandırabilir. Bu senaryonun süresinde belirgin kabarcık oluşmaz.',
@@ -1083,7 +1089,7 @@
       rules: [['screen', 'Burada seyreltik çözeltilerle incelenir'],['gas', 'Öğrenci deneyi değil; gaz solunmaz'], ['home', 'Evde asla denenmez']] },
     lead: { kind: 'lead', title: 'Kurşun bileşiği: toksik',
       text: 'Kurşun bileşikleri zehirlidir. Gerçek laboratuvarda yalnızca öğretmen gözetiminde, eldivenle çalışılır; atıklar lavaboya dökülmez, tehlikeli atık kabında toplanır. Evde denenmez.',
-      eyebrow: 'Bu deneye özel güvenlik', heading: 'Kurşun bileşiği: toksik',
+      eyebrow: 'Yalnızca sanal deney', heading: 'Kurşun bileşiği: toksik',
       lead: 'Kurşun bileşikleri zehirlidir. Burada sanal olarak güvenle çalışıyorsun; gerçek laboratuvarda:',
       rules: [['teacher', 'Yalnızca öğretmen gözetiminde çalışılır'], ['glove', 'Eldivenle çalışılır; maddeye dokunulmaz'], ['bin', 'Atık lavaboya değil, tehlikeli atık kabına'], ['home', 'Evde asla denenmez']] }
   };
@@ -1092,7 +1098,36 @@
     var key = [r1Id, r2Id].sort().join('|');
     if (key === 'H2O2|HCl') return SAFETY_NOTICES.chlorine;
     if (r1Id === 'Pb(NO3)2' || r2Id === 'Pb(NO3)2') return SAFETY_NOTICES.lead;
-    return null;
+    return cautionNotice(key);
+  }
+  /* Teacher review: every hazardous substance gets its warning, not only lead and chlorine.
+     Each one adds a sentence and at most one short rule; a pair with two of them gets one
+     combined card (still a single fifth reminder), at most four rules, "never at home" last. */
+  var HAZARD_PARTS = {
+    'HCl': { name: 'Hidroklorik asit', text: 'Hidroklorik asit aşındırıcıdır; cilde veya göze sıçrarsa yakar.' },
+    'NaOH': { name: 'Sodyum hidroksit', text: 'Sodyum hidroksit aşındırıcıdır; cilde veya göze sıçrarsa yakar.' },
+    'NH3': { name: 'Amonyak çözeltisi', text: 'Amonyak çözeltisinin buharı göz ve solunum yolunu tahriş eder.', rule: ['gas', 'Çeker ocakta çalışılır; buhar koklanmaz'] },
+    'AgNO3': { name: 'Gümüş nitrat', text: 'Gümüş nitrat cildi ve gözü yakar, cildi koyu renkte lekeler; çevreye zararlıdır.', rule: ['bin', 'Gümüşlü atık lavaboya değil, atık kabına'], metal: true },
+    'Cu(NO3)2': { name: 'Bakır(II) nitrat', text: 'Bakır(II) nitrat yutulursa zararlıdır ve sudaki canlılar için zehirlidir.', rule: ['bin', 'Bakırlı atık lavaboya değil, atık kabına'], metal: true },
+    'H2O2': { name: 'Hidrojen peroksit', text: 'Hidrojen peroksit yükseltgendir; göz ve cildi tahriş eder.' }
+  };
+  var cautionCache = {};
+  function cautionNotice(key) {
+    if (key in cautionCache) return cautionCache[key];
+    var parts = key.split('|').map(function(id) { return HAZARD_PARTS[id]; }).filter(Boolean);
+    if (!parts.length) return (cautionCache[key] = null);
+    var heading = parts.map(function(p, i) { return i ? p.name.charAt(0).toLocaleLowerCase('tr') + p.name.slice(1) : p.name; }).join(' ve ');
+    var text = parts.map(function(p) { return p.text; }).join(' ');
+    var rules = [['glove', 'Gözlük ve eldivenle çalışılır']];
+    var metals = parts.filter(function(p) { return p.metal; });
+    parts.forEach(function(p) { if (p.rule && !p.metal) rules.push(p.rule); });
+    if (metals.length) rules.push(metals.length > 1 ? ['bin', 'Metal atığı lavaboya değil, atık kabına'] : metals[0].rule);
+    if (rules.length < 3) rules.unshift(['teacher', 'Yalnızca öğretmen gözetiminde çalışılır']);
+    rules.push(['home', 'Evde asla denenmez']);
+    return (cautionCache[key] = { kind: 'caution', title: heading, heading: heading, eyebrow: 'Yalnızca sanal deney',
+      text: text + ' Gerçek laboratuvarda yalnızca öğretmen gözetiminde çalışılır; atıklar okulun kurallarına göre toplanır. Evde denenmez.',
+      lead: text + ' Burada sanal olarak güvenle çalışıyorsun; gerçek laboratuvarda:',
+      rules: rules });
   }
 
   // Where a colour change is seen: 'solution' (the liquid itself) and/or 'precipitate' (a coloured solid).
@@ -1212,7 +1247,7 @@
     rx.temperatureModelNote = m ? 'Model tahmini, ±' + formatNumber(TEMPERATURE.uncertainty) + ' °C' + (m.lossIncluded ? '; ısı kaybı dahil' : '') : '';
     rx.temperatureText = temperatureSentence(rx);
     rx.macroProductsText = (rx.macroProductsBase ? rx.macroProductsBase + ' ' : '') + rx.temperatureText;
-    rx.scenarioNote = (m ? 'Sıcaklıklar tüm çiftlerde aynı ısı modeliyle hesaplanan tahminlerdir: tepkimeye giren ve çözünen miktarlar, 25 °C standart oluşum entalpilerinden tepkime/çözünme entalpileri ve çözeltinin ısı kapasitesi (4,18 J/(g·°C)) kullanılır; kabın ısı kapasitesi ihmal edilir' +
+    rx.scenarioNote = (m ? 'Sıcaklıklar tüm çiftlerde aynı ısı modeliyle hesaplanan tahminlerdir: tepkimeye giren ve çözünen miktarlar, 25 °C standart oluşum entalpilerinden tepkime/çözünme entalpileri kullanılır. Model, karışımın yoğunluğunu yaklaşık 1 g/mL ve özgül ısısını suyunkine yakın (4,18 J/(g·°C)) kabul eder; çözeltinin ısı kapasitesi kütle × özgül ısı ile bulunur (100 mL için ≈ 418 J/°C). Kabın ısı kapasitesi ihmal edilir' +
       (m.slow ? ', yavaş tepkimede çevreye ısı kaybı hesaba katılır ve ulaşılan en uç değer gösterilir' : '') + '. ' : 'Sıcaklık modeli yüklenmedi. ') +
       'Termometre belirsizliği ±' + formatNumber(TEMPERATURE.uncertainty) + ' °C; |ΔT| < ' + formatNumber(TEMPERATURE.noticeable) + ' °C ise “belirgin değişim yok” sayılır.' +
       (SCENARIO_EXTRA[[id1, id2].sort().join('|')] ? ' ' + SCENARIO_EXTRA[[id1, id2].sort().join('|')] : '') +

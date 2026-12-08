@@ -442,7 +442,7 @@
                 '<span class="mebi-badge-sunken mebi-badge-warning">' + safetyIconSVG('miniWarn') + '<span>LABORATUVAR GÜVENLİK PROTOKOLÜ</span></span>' +
                 '<span id="experimentSafetyProgress" role="status" class="experiment-safety-progress-pill' + (allDone ? ' is-complete' : '') + '">' + checkedCount + ' / ' + total + ' Okundu</span>' +
               '</div>' +
-              '<h2 id="experimentSafetyTitle">Deneyden Önce Güvenlik</h2><p class="experiment-safety-intro" id="experimentSafetyNote">' + (total === 5 ? 'Beş' : 'Dört') + ' hatırlatmayı oku ve işaretle. Bu deney sanaldır; gerçek laboratuvar izni yerine geçmez ve evde denenmez.</p>' +
+              '<h2 id="experimentSafetyTitle">Deneyden Önce Güvenlik</h2><p class="experiment-safety-intro" id="experimentSafetyNote">' + (total === 5 ? 'Beş' : 'Dört') + ' hatırlatmayı oku ve işaretle. Bu sanal etkinlik gerçek deney yönergesi değildir. Maddeler evde karıştırılmamalıdır. Tehlikeli maddeler ve atıklar okulun laboratuvar güvenliği kurallarına göre yönetilir.</p>' +
             '</div>' +
           '</div>' +
           '<button type="button" class="experiment-safety-check-all' + (allDone ? ' is-all-checked' : '') + '" data-action="toggleAllSafetyChecks" data-safety-control="check-all">' +

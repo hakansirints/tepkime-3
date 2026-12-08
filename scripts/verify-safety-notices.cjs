@@ -1,5 +1,6 @@
-/* Substance-specific safety: lead salts and the chlorine pair get their own warning and a fifth
- * safety-card reminder that must be read before pouring; other pairs keep the four general ones. */
+/* Substance-specific safety: lead salts, the chlorine pair and every pair with a hazardous substance
+ * get their own warning and a fifth safety-card reminder that must be read before pouring; pairs of
+ * harmless substances keep the four general ones. */
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), assert = require('node:assert/strict');
 const c = { localStorage:{ removeItem(){}, getItem(){ return null; }, setItem(){} }, MebiSVG:{ icon:() => '' }, console };
 c.window = c;
@@ -36,7 +37,24 @@ for (const [a, b, count] of [['Pb(NO3)2', 'KI', 4], ['H2O2', 'HCl', 3]]) {
   assert.ok(n.rules.some(r => /Evde asla denenmez/.test(r[1])), a + ' says never at home');
 }
 assert.ok(D.safetyNotice('Pb(NO3)2', 'KI').rules.some(r => /tehlikeli atık/.test(r[1])));
-assert.equal(D.safetyNotice('NaOH', 'HCl'), null);
+// Teacher review: every hazardous substance has its tag and its warning; two of them share one card.
+for (const [id, tag] of [['NH3', 'Tahriş edici'], ['AgNO3', 'Aşındırıcı'], ['Cu(NO3)2', 'Zararlı'], ['H2O2', 'Yükseltgen'], ['NaOH', 'Aşındırıcı']]) assert.equal(D.getReagent(id).hazard, tag, id);
+assert.equal(D.safetyNotice('Pb(NO3)2', 'KI').eyebrow, 'Yalnızca sanal deney');
+for (const [a, b] of [['NaOH', 'HCl'], ['AgNO3', 'NH3'], ['Cu(NO3)2', 'AgNO3'], ['H2O2', 'KI'], ['NH3', 'NaOH'], ['Cu(NO3)2', 'Na2CO3']]) {
+  const n = D.safetyNotice(a, b);
+  assert.equal(n.kind, 'caution', a + b);
+  assert.ok(n.rules.length >= 3 && n.rules.length <= 4, a + b + ' rule count');
+  assert.equal(n.rules[n.rules.length - 1][1], 'Evde asla denenmez');
+  for (const [icon, text] of n.rules) { assert.ok(ICONS.includes(icon), icon); assert.ok(text.length <= 48, 'short rule: ' + text); }
+  assert.equal(new Set(n.rules.map(r => r[0])).size, n.rules.length, a + b + ' no repeated rule');
+  assert.match(n.text, /Evde denenmez/);
+}
+const agNh3 = D.safetyNotice('NH3', 'AgNO3');
+assert.equal(agNh3.heading, 'Gümüş nitrat ve amonyak çözeltisi');
+assert.ok(agNh3.rules.some(r => r[0] === 'gas') && agNh3.rules.some(r => /Gümüşlü atık/.test(r[1])));
+assert.ok(D.safetyNotice('Cu(NO3)2', 'AgNO3').rules.some(r => /Metal atığı/.test(r[1])));
+assert.equal(D.safetyNotice('KI', 'CaCl2'), null);
+assert.equal(D.safetyNotice('Na2CO3', 'CaCO3'), null);
 assert.equal(D.safetyNotice('Pb(NO3)2', null), null);
 
 function card(a, b) {
@@ -69,11 +87,16 @@ assert.match(html, /is-specific is-chlorine[^>]*data-arg="4"/);
 assert.match(html, /Klor gazı oluşabilir/);
 assert.match(html, /Evde asla denenmez/);
 assert.doesNotMatch(html, /experiment-safety-note/);
-assert.match(html, /Bu deney sanaldır; gerçek laboratuvar izni yerine geçmez ve evde denenmez/);
+assert.match(html, /Bu sanal etkinlik gerçek deney yönergesi değildir\. Maddeler evde karıştırılmamalıdır\. Tehlikeli maddeler ve atıklar okulun laboratuvar güvenliği kurallarına göre yönetilir\./);
 X.toggleAllSafetyItems(chlorine);
 assert.equal(X.allSafetyChecked(chlorine), true);
 
-const plain = card('NaOH', 'HCl');
+const corrosive = card('NaOH', 'HCl');
+html = X.safetyHTML(corrosive);
+assert.equal(rows(html), 5);
+assert.match(html, /is-specific is-caution/);
+
+const plain = card('KI', 'CaCl2');
 html = X.safetyHTML(plain);
 assert.equal(rows(html), 4);
 assert.match(html, /0 \/ 4 Okundu/);

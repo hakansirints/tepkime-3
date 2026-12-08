@@ -34,6 +34,10 @@
 .observation-temperature { display:flex; align-items:center; justify-content:space-between; gap:5px; flex-wrap:wrap; font-size:11px; color:var(--mebi-text-secondary); margin:10px 0 3px; }
 .observation-temperature strong { color:var(--mebi-text-main); font-variant-numeric:tabular-nums; white-space:nowrap; }
 .observation-temperature .observation-temperature-rule { flex-basis:100%; font-size:10px; line-height:1.35; opacity:.85; }
+.observation-time-note { margin:8px 0 4px; padding:7px 10px; border-left:3px solid #64748b; border-radius:0 8px 8px 0; background:#f1f5f9; color:#334155; font-size:11.5px; line-height:1.45; }
+.observation-time-note p { margin:0; }
+.observation-time-note p + p { margin-top:3px; }
+[data-theme="dark"] .observation-time-note { background:#1e293b; border-left-color:#94a3b8; color:#e2e8f0; }
 .observation-model-note { color:var(--mebi-text-secondary); font-size:10px; margin:0 0 8px; line-height:1.4; }
 .observation-label { display:block; margin:10px 0 5px; font-size:12px; font-weight:700; }
 .observation-label span { font-weight:400; }

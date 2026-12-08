@@ -194,10 +194,26 @@
     var finalLabel = t.estimated ? 'Son (tahmini)' : 'Son';
     return '<div class="observation-temperature" aria-label="Sanal deney sıcaklık verileri"><span>İlk: <strong>' + number(t.initial) + ' °C</strong></span><span>' + finalLabel + ': <strong>' + number(t.final) + ' °C</strong></span><span>ΔT: <strong>' + number(t.final - t.initial) + ' °C</strong></span>' + thresholdHTML() + '</div>';
   }
+  // Slow pairs run accelerated (teacher review): say by how much, that times are representative,
+  // and, where the gas first dissolves, why few bubbles show early on.
+  function seconds(value) {
+    if (value < 60) return Math.round(value) + ' s';
+    var min = value / 60;
+    return (min === Math.round(min) ? String(min) : min.toLocaleString('tr-TR', { maximumFractionDigits:1 })) + ' dk';
+  }
+  function timeNoteHTML(state) {
+    var rx = state.activeReaction || {}, St = window.MebiStoichiometry;
+    var p = St && St.profile ? St.profile(state.selectedSlot1, state.selectedSlot2, rx.condition) : null;
+    var scale = p && p.kinetics ? p.kinetics.timeScale : 1, rows = [];
+    if (scale > 1) rows.push('<p><strong>Zaman</strong> · Gösterim hızlandırılmıştır (×' + scale + '): ekranda izlenen 10 s ≈ gerçekte ' + seconds(10 * scale) + '. Süreler ve tanecik hareketleri temsili değerlerdir.</p>');
+    if (rx.gasNote) rows.push('<p><strong>Gaz</strong> · ' + esc(rx.gasNote) + '</p>');
+    return rows.length ? '<div class="observation-time-note" role="note">' + rows.join('') + '</div>' : '';
+  }
   // Measurement rule shown with the readings, so 22,0 → 22,5 °C is not silently read as "no change".
   function thresholdHTML() {
     var T = window.MebiData.temperature || { uncertainty:0.5, noticeable:1 };
-    return '<small class="observation-temperature-rule">Termometre ±' + number(T.uncertainty) + ' °C · |ΔT| < ' + number(T.noticeable) + ' °C ise belirgin değişim yok sayılır</small>';
+    return '<small class="observation-temperature-rule">Termometre ±' + number(T.uncertainty) + ' °C · |ΔT| < ' + number(T.noticeable) + ' °C ise belirgin değişim yok sayılır</small>' +
+      '<small class="observation-temperature-rule is-evidence">Sıcaklık değişimi tek başına kimyasal tepkime kanıtı değildir; çözünme de ısı alıp verebilir.</small>';
   }
   function observationLabel(value) { return value === 'yes' ? 'Gözledim' : value === 'no' ? 'Gözlemedim' : 'Emin Değilim'; }
   // A round sign (same glyphs and colours as the prediction and observation cards); temperature keeps a word under it.
@@ -235,7 +251,7 @@
     }).join('');
     var all = matches === compared.length;
     return '<div class="observation-compare-layout"><div class="comparison-table-wrap"><div class="comparison-title-row"><h2 class="comparison-section-title">Tahminim ve Gözlemim</h2><span class="comparison-score' + (all ? ' is-all' : '') + '">' + (all ? window.MebiSVG.icon('check') : '') + matches + ' / ' + compared.length + ' uyumlu</span></div><table class="learning-matrix observation-comparison-table"><caption class="sr-only">İlk tahminin ve kaydettiğin gözlemin karşılaştırması.</caption><thead><tr><th scope="col">Değişim</th><th scope="col">Tahminim</th><th scope="col">Gözlemim</th><th scope="col"><span class="sr-only">Karşılaştırma</span></th></tr></thead><tbody>' + body +
-      '</tbody></table></div><div class="observation-notes comparison-evidence">' + temperatureHTML(state) + '<div class="observation-saved-note"><strong>Gözlem notum</strong><blockquote>' + esc(record.note) + '</blockquote></div>' +
+      '</tbody></table></div><div class="observation-notes comparison-evidence">' + temperatureHTML(state) + timeNoteHTML(state) + '<div class="observation-saved-note"><strong>Gözlem notum</strong><blockquote>' + esc(record.note) + '</blockquote></div>' +
       (reviewOnly ? '' : '<div class="comparison-reflection"><label class="observation-label" for="observationReflection">' + window.MebiSVG.icon('helpCircle') + 'Tahminimde Ne Değişti? <span>(İsteğe bağlı)</span></label><textarea id="observationReflection" class="observation-textarea" rows="3" maxlength="400" data-observation-control="reflection" placeholder="Hangi tahmininle gözlemin farklıydı? Hangi bulguya dayandın?">' + esc(o.reflection) + '</textarea>' +
       '<p class="observation-saved" id="observationReflectionStatus" role="status">' + (o.reflectionSaved ? 'Karşılaştırma notun kaydedildi.' : '') + '</p></div>') + '</div></div>';
   }
@@ -265,7 +281,7 @@
         return '<td class="sign-cell">' + P.choiceButtonHTML({ value:choice.value, action:'setObservationChoice', arg:item.key + ':' + choice.value, controlAttr:'data-observation-control', control:item.key + '-' + choice.value,
           aria:label + ': ' + choice.label, title:choice.label, glyph:choice.glyph, pressed:o.answers[item.key] === choice.value }) + '</td>';
       }).join('') + '</tr>' + (item.key === 'color' && whereNeeded(o.answers) ? whereRowHTML(o, rowError, state) : '');
-    }).join('') + '</tbody></table></div><div class="observation-notes">' + temperatureHTML(state) + '<label class="observation-label" for="observationNote">Gözlem Notum</label><textarea class="observation-textarea' + (errNote ? ' has-error' : '') + '" id="observationNote" data-observation-control="note" rows="4" maxlength="400" placeholder="' + esc(notePlaceholder) + '" aria-describedby="observationNoteHint">' + esc(o.note) + '</textarea>' +
+    }).join('') + '</tbody></table></div><div class="observation-notes">' + temperatureHTML(state) + timeNoteHTML(state) + '<label class="observation-label" for="observationNote">Gözlem Notum</label><textarea class="observation-textarea' + (errNote ? ' has-error' : '') + '" id="observationNote" data-observation-control="note" rows="4" maxlength="400" placeholder="' + esc(notePlaceholder) + '" aria-describedby="observationNoteHint">' + esc(o.note) + '</textarea>' +
       '<div class="observation-note-meta"><span id="observationNoteHint" class="' + (interpretationWarning(o.note) ? 'is-warning' : '') + '" role="status" aria-live="polite">' + esc(interpretationWarning(o.note) || noteHelp) + '</span><span id="observationNoteCount">' + o.note.length + ' / 400</span></div>' + hintChipsHTML() + '</div></div>';
   }
   // Opens under "Renk değişimi" once it is "Gözledim": where the colour was seen (more than one allowed).
