@@ -130,6 +130,10 @@
 #app .prediction-card .observation-where-chip[data-where="precipitate"] .observation-where-dot { border-radius:2px; background:linear-gradient(135deg,#fde047,#38bdf8); }
 #app .prediction-card .observation-where-row.has-error .observation-where { background:#fef2f2; outline:1.5px solid #fca5a5; }
 #app .observation-compare-layout .cmp-where { display:block; margin-top:2px; font-size:10.5px; color:#64748b; white-space:nowrap; }
+/* A new solid that is not a precipitate (metallic Ag): one full-width note under its row. */
+#app .observation-compare-layout .cmp-solid-note-row td { padding:0 0 6px !important; border-top:0 !important; }
+#app .observation-compare-layout .cmp-solid-note { margin:0; padding:5px 10px; border-radius:0 8px 8px 0; background:#f1f5f9; border-left:3px solid #64748b; font-size:11.5px; line-height:1.4; color:#334155; text-align:left; white-space:normal; }
+[data-theme="dark"] #app .observation-compare-layout .cmp-solid-note { background:#1e293b; border-left-color:#94a3b8; color:#e2e8f0; }
 @keyframes obs-where-in { from { opacity:0; transform:translateY(-3px); } to { opacity:1; transform:none; } }
 @media (prefers-reduced-motion:reduce) { #app .prediction-card .observation-where { animation:none; } }
 [data-theme="dark"] #app .prediction-card .observation-where { background:#16263a; }

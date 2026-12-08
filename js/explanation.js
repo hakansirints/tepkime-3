@@ -15,7 +15,8 @@
   function hints(state,text) {
     var answers=state.observation.record.answers||{}, out=[], change=get(state).changeType;
     var seen=chemicalSigns.filter(function(k){return answers[k]==='yes';});
-    if(change==='physical'&&seen.length)out.push('Fiziksel değişim seçtin ama '+seen.map(function(k){return signName(k);}).join(', ')+' gözlemledin. Bu gözlem kararınla nasıl uyuşuyor?');
+    var metal=state.activeReaction&&state.activeReaction.solidLabel;
+    if(change==='physical'&&seen.length)out.push('Fiziksel değişim seçtin ama '+seen.map(function(k){return metal&&k==='precipitate'?'yeni katı oluşumu':signName(k);}).join(', ')+' gözlemledin. Bu gözlem kararınla nasıl uyuşuyor?');
     if(change==='chemical'&&!seen.length&&answers.tempRise!=='yes'&&answers.tempFall!=='yes')out.push('Kimyasal değişim seçtin ama gaz, çökelti, renk ya da sıcaklık değişimi işaretlemedin. Kararını hangi kanıta dayandırıyorsun?');
     if(change==='unsure')return out;
     if(!Object.keys(signWords).some(function(k){return signWords[k].test(text);}))out.push('Açıklamanı hangi gözlemine dayandırıyorsun?');

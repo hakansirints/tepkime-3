@@ -17,10 +17,15 @@
   var WHERE_VALUE = /^(solution|precipitate|unsure)$/;
   function whereOf(answers) { return answers && Array.isArray(answers.colorWhere) ? answers.colorWhere.filter(function(w) { return WHERE_VALUE.test(w); }) : []; }
   function whereNeeded(answers) { return answers && answers.color === 'yes'; }
-  function whereText(answers) {
-    var list = whereOf(answers);
-    return WHERE.filter(function(w) { return list.indexOf(w.value) > -1; }).map(function(w) { return w.short; }).join(' ve ');
+  function whereText(answers, state) {
+    var list = whereOf(answers), solid = !!(state && state.activeReaction && state.activeReaction.solidLabel);
+    return WHERE.filter(function(w) { return list.indexOf(w.value) > -1; }).map(function(w) { return solid && w.value === 'precipitate' ? 'renkli katı' : w.short; }).join(' ve ');
   }
+  // A pair whose new solid is not a precipitate (metallic Ag) names the row "Yeni katı oluşumu"
+  // and the colour chip "Renkli katı"; the answer key stays `precipitate`.
+  function solidRx(state) { var rx = state && state.activeReaction; return rx && rx.solidLabel ? rx : null; }
+  function rowLabel(state, item) { var rx = item.key === 'precipitate' && solidRx(state); return rx ? rx.solidLabel : item.label; }
+  function whereLabel(state, w) { return w.value === 'precipitate' && solidRx(state) ? 'Renkli katı oluştu' : w.label; }
   function items() { return window.MebiPrediction.items; }
   function rows() { return window.MebiPrediction.questions; }
   function copy(value) { return JSON.parse(JSON.stringify(value)); }
@@ -44,15 +49,16 @@
   function answered(answers, key) { return key === 'temp' ? !!tempOf(answers) : CHOICE.test(answers[key]) && (key !== 'color' || !whereNeeded(answers) || whereOf(answers).length > 0); }
   // One row per question for read-only evidence chips (explanation card): short name, glyph and answer.
   var SHORT = { gas:'Gaz', precipitate:'Çökelti', color:'Renk', temp:'Sıcaklık' };
-  function answerSummary(record) {
+  function answerSummary(record, state) {
     var answers = record && record.answers;
     if (!answers) return [];
     return rows().map(function(item) {
       var temp = item.key === 'temp', value = temp ? tempOf(answers) : answers[item.key];
       var choice = (temp ? tempChoices : choices).find(function(c) { return c.value === value; });
       var brief = !choice ? 'yanıt yok' : temp ? choice.short.toLocaleLowerCase('tr-TR') : { yes:'gördüm', no:'görmedim', unsure:'emin değil' }[value];
-      if (item.key === 'color' && value === 'yes' && whereText(answers)) brief += ' · ' + whereText(answers);
-      return { key:item.key, label:item.label, short:SHORT[item.key] || item.label, value:value || 'none', glyph:choice ? choice.glyph : '–', answer:choice ? choice.label : 'Yanıt yok', brief:brief };
+      if (item.key === 'color' && value === 'yes' && whereText(answers)) brief += ' · ' + whereText(answers, state);
+      var solid = item.key === 'precipitate' && solidRx(state);
+      return { key:item.key, label:rowLabel(state, item), short:solid ? 'Katı' : SHORT[item.key] || item.label, value:value || 'none', glyph:choice ? choice.glyph : '–', answer:choice ? choice.label : 'Yanıt yok', brief:brief };
     });
   }
   function tempChoiceLabel(value) { var c = tempChoices.find(function(choice) { return choice.value === value; }); return c ? c.label : 'Yanıt yok'; }
@@ -221,9 +227,11 @@
       if (status === 'match') matches++;
       var statusLabel = status === 'match' ? 'Uyumlu' : status === 'different' ? 'Farklı' : 'Kararsız';
       var statusIcon = status === 'different' ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>' : window.MebiSVG.icon(status === 'match' ? 'check' : 'helpCircle');
-      return '<tr class="observation-comparison-row" data-comparison="' + status + '"><th scope="row"><span class="cmp-name">' + item.label + '</span>' + (temp ? '<small class="cmp-delta">ΔT ' + delta + ' °C</small>' : '') + reasonQuoteHTML(prediction.reason) + '</th>' +
-        '<td>' + compareSignHTML(prediction.choice, predictionOption.glyph, predictionLabel, temp) + '</td><td>' + compareSignHTML(answer, observed.glyph, observedLabel, temp) + (item.key === 'color' && answer === 'yes' && whereText(record.answers) ? '<small class="cmp-where">' + esc(whereText(record.answers)) + '</small>' : '') + '</td>' +
-        '<td><span class="comparison-result is-' + status + '" aria-label="' + esc(result) + '" title="' + esc(result) + '">' + statusIcon + '<span>' + statusLabel + '</span></span></td></tr>';
+      var solid = item.key === 'precipitate' && solidRx(state);
+      return '<tr class="observation-comparison-row" data-comparison="' + status + '"><th scope="row"><span class="cmp-name">' + esc(rowLabel(state, item)) + '</span>' + (temp ? '<small class="cmp-delta">ΔT ' + delta + ' °C</small>' : '') + reasonQuoteHTML(prediction.reason) + '</th>' +
+        '<td>' + compareSignHTML(prediction.choice, predictionOption.glyph, predictionLabel, temp) + '</td><td>' + compareSignHTML(answer, observed.glyph, observedLabel, temp) + (item.key === 'color' && answer === 'yes' && whereText(record.answers) ? '<small class="cmp-where">' + esc(whereText(record.answers, state)) + '</small>' : '') + '</td>' +
+        '<td><span class="comparison-result is-' + status + '" aria-label="' + esc(result) + '" title="' + esc(result) + '">' + statusIcon + '<span>' + statusLabel + '</span></span></td></tr>' +
+        (solid && solid.solidNote ? '<tr class="cmp-solid-note-row"><td colspan="4"><p class="cmp-solid-note">' + esc(solid.solidNote) + '</p></td></tr>' : '');
     }).join('');
     var all = matches === compared.length;
     return '<div class="observation-compare-layout"><div class="comparison-table-wrap"><div class="comparison-title-row"><h2 class="comparison-section-title">Tahminim ve Gözlemim</h2><span class="comparison-score' + (all ? ' is-all' : '') + '">' + (all ? window.MebiSVG.icon('check') : '') + matches + ' / ' + compared.length + ' uyumlu</span></div><table class="learning-matrix observation-comparison-table"><caption class="sr-only">İlk tahminin ve kaydettiğin gözlemin karşılaştırması.</caption><thead><tr><th scope="col">Değişim</th><th scope="col">Tahminim</th><th scope="col">Gözlemim</th><th scope="col"><span class="sr-only">Karşılaştırma</span></th></tr></thead><tbody>' + body +
@@ -252,22 +260,23 @@
         return '<tr class="observation-row observation-temp-row' + (rowError ? ' has-error' : '') + '"><th scope="row"><div class="prediction-label"><div><strong>' + item.label + '</strong><small>' + esc(item.detail) + '</small></div></div></th>' +
           P.tempChoicesHTML({ key:'temp', rowLabel:item.label, groupLabel:item.label + ': ' + item.detail, current:tempOf(o.answers), action:'setObservationChoice', controlAttr:'data-observation-control', options:tempChoices }) + '</tr>';
       }
-      return '<tr class="observation-row' + (rowError ? ' has-error' : '') + '"><th scope="row">' + item.label + '</th>' + choices.map(function(choice) {
+      var label = rowLabel(state, item);
+      return '<tr class="observation-row' + (rowError ? ' has-error' : '') + '"><th scope="row">' + esc(label) + '</th>' + choices.map(function(choice) {
         return '<td class="sign-cell">' + P.choiceButtonHTML({ value:choice.value, action:'setObservationChoice', arg:item.key + ':' + choice.value, controlAttr:'data-observation-control', control:item.key + '-' + choice.value,
-          aria:item.label + ': ' + choice.label, title:choice.label, glyph:choice.glyph, pressed:o.answers[item.key] === choice.value }) + '</td>';
-      }).join('') + '</tr>' + (item.key === 'color' && whereNeeded(o.answers) ? whereRowHTML(o, rowError) : '');
+          aria:label + ': ' + choice.label, title:choice.label, glyph:choice.glyph, pressed:o.answers[item.key] === choice.value }) + '</td>';
+      }).join('') + '</tr>' + (item.key === 'color' && whereNeeded(o.answers) ? whereRowHTML(o, rowError, state) : '');
     }).join('') + '</tbody></table></div><div class="observation-notes">' + temperatureHTML(state) + '<label class="observation-label" for="observationNote">Gözlem Notum</label><textarea class="observation-textarea' + (errNote ? ' has-error' : '') + '" id="observationNote" data-observation-control="note" rows="4" maxlength="400" placeholder="' + esc(notePlaceholder) + '" aria-describedby="observationNoteHint">' + esc(o.note) + '</textarea>' +
       '<div class="observation-note-meta"><span id="observationNoteHint" class="' + (interpretationWarning(o.note) ? 'is-warning' : '') + '" role="status" aria-live="polite">' + esc(interpretationWarning(o.note) || noteHelp) + '</span><span id="observationNoteCount">' + o.note.length + ' / 400</span></div>' + hintChipsHTML() + '</div></div>';
   }
   // Opens under "Renk değişimi" once it is "Gözledim": where the colour was seen (more than one allowed).
-  function whereRowHTML(o, rowError) {
+  function whereRowHTML(o, rowError, state) {
     var list = whereOf(o.answers);
     return '<tr class="observation-row observation-where-row' + (rowError ? ' has-error' : '') + '"><td colspan="4"><div class="observation-where" role="group" aria-labelledby="observationWhereLabel">' +
       '<span class="observation-where-q" id="observationWhereLabel">Renk nerede değişti? <small>Birden fazla seçebilirsin.</small></span><span class="observation-where-chips">' +
       WHERE.map(function(w) {
         var on = list.indexOf(w.value) > -1;
         return '<button type="button" class="observation-where-chip' + (on ? ' is-on' : '') + '" data-where="' + w.value + '" data-action="setObservationChoice" data-arg="colorWhere:' + w.value + '" data-observation-control="colorWhere-' + w.value + '" aria-pressed="' + on + '" title="' + esc(w.title) + '">' +
-          (w.value === 'unsure' ? '' : '<span class="observation-where-dot" aria-hidden="true"></span>') + esc(w.label) + '</button>';
+          (w.value === 'unsure' ? '' : '<span class="observation-where-dot" aria-hidden="true"></span>') + esc(whereLabel(state, w)) + '</button>';
       }).join('') + '</span></div></td></tr>';
   }
   // Observation-language starters: each chip names a sign to describe, never a cause.

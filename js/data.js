@@ -379,20 +379,25 @@
     // 10. AgNO3 + H2O2
     'AgNO3|H2O2': {
       title: 'Gümüş(I) İndirgenmesi ve Oksijen Gazı Çıkışı',
-      canonical: 'C — Yükseltgenme–indirgenme tepkimesi ve A — Çökelme tepkimesi',
-      typeCategories: ["redox","ppt"],
-      pedagogicalNote: "H₂O₂, Ag⁺ iyonlarını metalik gümüş (Ag) katısına indirgeyerek çöktürür (Çökelme); kendisi O₂ gazına yükseltgenir (Yükseltgenme–indirgenme).",
+      canonical: 'C — Yükseltgenme–indirgenme tepkimesi',
+      typeCategories: ["redox"],
+      // Metal formation is electron transfer, not the precipitation of a sparingly soluble ionic
+      // compound: type is redox only. The observation key stays `precipitate` (a new solid forms);
+      // solidLabel / solidNote name it as a new solid for this pair in the observation cards.
+      pedagogicalNote: "Ag⁺ iyonları elektron alarak Ag katısına indirgenebilir; H₂O₂ yükseltgenir ve O₂ gazı oluşur. Metalik katı oluşumu gözlenebilir. Bu bir çökelme tepkimesi değil, yükseltgenme–indirgenme tepkimesidir. Hız koşullara bağlıdır: nötr ortamda tepkime yavaştır.",
       typeCategory: 'redox',
-      eq: 'H₂O₂(suda) + 2AgNO₃(suda) → 2Ag(katı, gri-siyah)↓ + 2HNO₃(suda) + O₂(gaz)↑',
-      netIonic: 'H₂O₂(suda) + 2Ag⁺(suda) + 2H₂O(sıvı) → 2Ag(katı)↓ + 2H₃O⁺(suda) + O₂(gaz)↑',
+      eq: 'H₂O₂(suda) + 2AgNO₃(suda) → 2Ag(katı, gri-siyah) + 2HNO₃(suda) + O₂(gaz)↑',
+      netIonic: 'H₂O₂(suda) + 2Ag⁺(suda) + 2H₂O(sıvı) → 2Ag(katı) + 2H₃O⁺(suda) + O₂(gaz)↑',
       spectators: 'NO₃⁻(suda)',
-      products: '2Ag(katı, gri-siyah metalik çökelti) + O₂(gaz) + 2HNO₃(suda)',
+      products: '2Ag(katı, gri-siyah metalik gümüş) + O₂(gaz) + 2HNO₃(suda)',
       mainProductSymbol: '2Ag(k) + O₂',
       obs: ['precipitate', 'color', 'gas'],
+      solidLabel: 'Yeni katı oluşumu',
+      solidNote: 'Oluşan katı bir çökelti değil, metalik gümüştür: Ag⁺ iyonları elektron alarak Ag katısına indirgenir.',
       precipColor: '#475569',
       toColor: '#334155',
       macroReactantsText: 'İki tamamen berrak, renksiz tuz ve peroksit çözeltisi masadadır.',
-      macroProductsText: 'Karıştığında çözeltiden O₂ gazı kabarır ve ortamda ince taneli gri-siyah metalik gümüş çökeltisi belirir.',
+      macroProductsText: 'Koşullara bağlı olarak zamanla az miktarda O₂ kabarcığı ve ince taneli gri-siyah metalik gümüş katısı oluşabilir; nötr ortamda tepkime yavaştır.',
     },
 
     // 11. Cu(NO3)2 + H2O2

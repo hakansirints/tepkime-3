@@ -200,6 +200,17 @@ for (const a of D.REAGENTS) for (const b of D.REAGENTS) {
   assert(/dengeye ulaşır/.test(D.getReaction('H2O2', 'NaOH').pedagogicalNote));
   assert.equal(S.finalAmounts('HCl', 'NaOH').qualitative, false);
 }
+// Ag⁺ + H₂O₂: metal formation is redox, not precipitation; slow and condition-dependent wording.
+{
+  const rx = D.getReaction('AgNO3', 'H2O2');
+  assert.equal(JSON.stringify(rx.typeCategories), '["redox"]');
+  assert(!/Çökelme/.test(rx.canonical), rx.canonical);
+  assert(/indirgenebilir/.test(rx.pedagogicalNote) && !/çöktürür/.test(rx.pedagogicalNote));
+  assert(!/↓/.test(rx.netIonic) && !/çökelti/.test(rx.products));
+  assert(/Koşullara bağlı/.test(rx.macroProductsText) && /yavaş/.test(rx.macroProductsText));
+  assert.equal(rx.solidLabel, 'Yeni katı oluşumu');
+  assert(S.profile('AgNO3', 'H2O2').kinetics, 'slow, time-compressed');
+}
 // No liquid → no reaction (dry solid on dry solid).
 assert.equal(run('NaHCO3', 'Na2CO3').snapshot().extent, 0);
 

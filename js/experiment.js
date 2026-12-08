@@ -326,7 +326,7 @@
     var a = window.MebiData.getReagent(state.selectedSlot1), b = window.MebiData.getReagent(state.selectedSlot2);
     var term = function(r) { return '<span class="pour-term"><strong>' + esc(r.f) + '</strong><sub>' + (r.solid ? '(k)' : '(suda)') + '</sub></span>'; };
     var O = window.MebiObservation, record = state.observation && state.observation.record;
-    var rows = O && O.answerSummary ? O.answerSummary(record) : [];
+    var rows = O && O.answerSummary ? O.answerSummary(record, state) : [];
     var replay = state.explanationReview || {}, done = replay.elapsed >= REPLAY_SECONDS;
     var signs = rows.map(function(r) {
       var seen = /^(yes|up|down)$/.test(r.value);

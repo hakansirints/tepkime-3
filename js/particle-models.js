@@ -188,7 +188,7 @@ reaction('H2O2','Cu(NO3)2',{H2O2:2},[['H2O',2,aq],['O2',1,gas]],{catalyst:'Cu',c
 // (qualitative model; no quantitative equilibrium is computed for the student).
 reaction('H2O2','NaOH',{H2O2:1,OH:1},[['HO2',1,aq],['H2O',1,aq]],{fraction:.75,equilibrium:true,qualitative:true,
   equilibriumNote:'Tepkime dengeye ulaşır; çözeltide her iki peroksit türü de (H₂O₂ ve HO₂⁻) bulunabilir.'});
-reaction('H2O2','AgNO3',{H2O2:1,Ag:2,H2O:2},[['AgMetal',2,solid],['H3O',2,aq],['O2',1,gas]]);
+reaction('H2O2','AgNO3',{H2O2:1,Ag:2,H2O:2},[['AgMetal',2,solid],['H3O',2,aq],['O2',1,gas]],{condition:'Ag⁺ iyonları elektron alarak Ag katısına indirgenebilir; H₂O₂ yükseltgenir. Bu bir çökelme değil, yükseltgenme–indirgenmedir. Hız koşullara bağlıdır (nötr ortamda yavaş); model nitel ve ölçeksizdir.'});
 reaction('KI','Pb(NO3)2',{Pb:1,I:2},[['PbI2',1,solid]]);
 reaction('KI','AgNO3',{Ag:1,I:1},[['AgI',1,solid]]);
 reaction('KI','Cu(NO3)2',{Cu:2,I:4},[['CuI',2,solid],['I2',1,aq]],{condition:'Bakır(II)-iyodür yükseltgenme–indirgenme tepkimesinde Cu²⁺ iyonları Cu⁺ katyonuna indirgenir; çöken beyaz-krem CuI katısında bakırın yükseltgenme basamağı +1\'dir (Cu⁺ : I⁻ = 1:1).'});

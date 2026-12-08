@@ -1,4 +1,4 @@
-import {buildModel,template,COLORS,CHARGES,symbol,unique,isLattice,ionSlices,NAMES,ionicEquation,complexInfo} from './particle-models.js?v=7ddf770c7324';
+import {buildModel,template,COLORS,CHARGES,symbol,unique,isLattice,ionSlices,NAMES,ionicEquation,complexInfo} from './particle-models.js?v=70239bfabaf8';
 
 /* Particle card: the lab stays macroscopic (the real beakers replay the pour and show the real
    effects) while a light 2D canvas inside the side card draws the particles. Every count comes
@@ -18,6 +18,8 @@ export function createBeakerParticles({THREE,camera,main,secondary,secondaryHome
  function active(state){return !!(state?.particleInspection&&state.screen==='lab'&&!state.stageReview&&state.labStep==='observed'&&window.MebiParticleInspection.eligible(state))}
 
  /* ---------- look ---------- */
+ // Metals form by reduction (electron transfer), not by precipitation: labelled "metal katı".
+ const METAL_SOLIDS=new Set(['AgMetal']);
  // Precipitate colours follow the reaction cards (data.js); words are for the label and summary.
  const SOLID_LOOK={PbI2:['#facc15','#a16207','sarı'],AgI:['#fde68a','#a16207','açık sarı'],AgCl:['#e2e8f0','#475569','beyaz'],PbCl2:['#e2e8f0','#475569','beyaz'],'Pb(OH)2':['#e2e8f0','#475569','beyaz'],PbCO3:['#e2e8f0','#475569','beyaz'],CaCO3:['#e2e8f0','#475569','beyaz'],'Ca(OH)2':['#e2e8f0','#475569','beyaz'],Ag2CO3:['#fef3c7','#92400e','krem-sarı'],Ag2O:['#a16207','#713f12','kahverengi'],'Cu(OH)2':['#7dd3fc','#0369a1','açık mavi'],malachite:['#5eead4','#0f766e','mavi-yeşil'],CuI:['#fef3c7','#92400e','beyaz-krem'],AgMetal:['#64748b','#1e293b','gri-siyah'],NaHCO3:['#e2e8f0','#475569','beyaz'],Na2CO3:['#e2e8f0','#475569','beyaz']};
  const look=kind=>SOLID_LOOK[kind]||['#e2e8f0','#475569','beyaz'];
@@ -219,7 +221,7 @@ export function createBeakerParticles({THREE,camera,main,secondary,secondaryHome
    labelBoxes=[];
    for(const[k,items]of groups){const[role,kind]=k.split('|'),r=extentOf(items[0].kind)*K*G.sc+3*G.sc;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of items){const rr=extentOf(p.kind)*K*G.sc;x0=Math.min(x0,p.x-rr);y0=Math.min(y0,p.y-rr);x1=Math.max(x1,p.x+rr);y1=Math.max(y1,p.y+rr)}
      const[fill,stroke,word]=look(kind),m=5*G.sc;g.globalAlpha=focusKind&&focusKind!==kind?.35:1;g.fillStyle=fill+(role==='transient'?'44':'66');g.strokeStyle=stroke+'99';g.lineWidth=1.2;g.setLineDash(role==='transient'?[4,3]:[]);g.beginPath();g.roundRect(x0-m,y0-m,x1-x0+2*m,y1-y0+2*m,7*G.sc);g.fill();g.stroke();g.setLineDash([]);g.globalAlpha=1;
-     const text=symbol(kind)+'(katı) · '+(role==='transient'?'ara çökelti':role==='product'?word+' çökelti':word+' katı');labelBoxes.push({text,x:(x0+x1)/2,y:y0-m,stroke,fill,kind});void r}
+     const text=symbol(kind)+'(katı) · '+(role==='transient'?'ara çökelti':role==='product'?word+(METAL_SOLIDS.has(kind)?' metal katı':' çökelti'):word+' katı');labelBoxes.push({text,x:(x0+x1)/2,y:y0-m,stroke,fill,kind});void r}
    // particles: water first, then ions; a focused species stays bright
    list.sort((a,b)=>(a.water?0:1)-(b.water?0:1));drawn=0;
    for(const p of list){if(p.water&&!showWater)continue;if(p.alpha<=.01)continue;
@@ -354,7 +356,7 @@ export function createBeakerParticles({THREE,camera,main,secondary,secondaryHome
      const notes=rolesOpen?[model.events.length&&spect.length?join(spect)+' seyirci: değişmedi':'',freed.length?join(freed)+' katı çözünerek suya geçti':'',made.length?join(made)+' tepkimede oluştu':'',left.length?join(left)+' artan: tamamı tepkimeye girmedi':'',model.recipe?.catalyst?symbol(model.recipe.catalyst)+' katalizör: tükenmedi':'']
       :[freed.length?join(freed)+' katı çözünerek suya geçti':'',made.length?join(made)+' tepkimede oluştu':'',model.events.length?'Hangi tanecikler değişti, hangileri aynı kaldı? Rolleri model adımında sen belirleyeceksin.':''];
      rows.push('<div class="pc-row"><b>Çözeltide</b><div>'+fmt(aq)+'<p>'+notes.filter(Boolean).join(' · ')+'</p></div></div>')}
-   if(solid.size)rows.push('<div class="pc-row is-solid" style="--sw:'+look([...solid.keys()].find(k=>model.products.some(p=>p.kind===k))||[...solid.keys()][0])[0]+'"><b>Dipte</b><div>'+fmt(solid)+'<p>'+[...solid.keys()].map(k=>symbol(k)+(model.products.some(p=>p.kind===k)?' · '+look(k)[2]+' çökelti':' · kalan katı')).join(' · ')+'</p></div></div>');
+   if(solid.size)rows.push('<div class="pc-row is-solid" style="--sw:'+look([...solid.keys()].find(k=>model.products.some(p=>p.kind===k))||[...solid.keys()][0])[0]+'"><b>Dipte</b><div>'+fmt(solid)+'<p>'+[...solid.keys()].map(k=>symbol(k)+(model.products.some(p=>p.kind===k)?' · '+look(k)[2]+(METAL_SOLIDS.has(k)?' metal katı (çökelti değil)':' çökelti'):' · kalan katı')).join(' · ')+'</p></div></div>');
    if(gas.size)rows.push('<div class="pc-row is-gas"><b>Havaya</b><div>'+fmt(gas)+'<p>Kabarcıklarla sıvıdan ayrıldı.</p></div></div>');
    const before=tintWord(model.dissolved),after=tintWord([...model.spectators,...model.products]);
    if(after!==before&&(after||before))rows.push('<div class="pc-row is-color"><b>Renk</b><div><p>'+(before?'Çözelti '+before:'Renksiz çözelti')+' → '+(after?after+' renge döndü':'renksizleşti')+'.</p></div></div>');

@@ -109,7 +109,7 @@ const root=path.resolve(__dirname,'..'),output=path.join(root,'artifacts','beake
     await page.waitForFunction(({a,b})=>{const m=LabScene.getParticleState();return m&&m.pair[0]===a&&m.pair[1]===b&&m.step==='before'&&m.panes?.length},{a,b});let m=await summary();assert(m.drawnParticles>0,'Before: '+a+' / '+b);
     await dispatch('openParticleInspection','after');await page.waitForFunction(()=>{const m=LabScene.getParticleState();return m&&m.step==='after'&&m.panes?.length===1});m=await summary();assert(m.balanced);assert.deepEqual(m.initialInventory,m.finalInventory);
     assert.equal(m.escapedGas,m.gasProducts,'every gas particle has left the liquid: '+a+' / '+b);
-    if(m.solidProducts)assert(m.panes[0].labels.some(L=>L.text.includes('çökelti')),'precipitate label: '+a+' / '+b);
+    if(m.solidProducts)assert(m.panes[0].labels.some(L=>/çökelti|metal katı/.test(L.text)),'solid product label: '+a+' / '+b);
     assert(await page.locator('#particleSummary .pc-eq').isVisible());pairs++;await dispatch('closeParticleInspection');}
   }
   assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,pairs,layouts,output,checks:['particles drawn in the side card, not in the 3D scene','single WebGL canvas; lazy module','counts from the stoichiometry amounts','chips highlight a species; water toggle','Önce / Tepkime / Sonra with summary and net ionic equation','camera and immutable student records preserved','return to Explanation or Model','desktop and landscape mobile in both themes without overlaps','beakers framed beside the card','phone tabs for the two beakers','excess NH₃ transient precipitate, equilibrium and colour change','gas escapes, precipitate labelled for every pair']}));
