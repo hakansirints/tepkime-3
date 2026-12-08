@@ -5,7 +5,7 @@ body #app[data-screen="menu"] .arena-menu-card.entrance-card {
   display:grid; grid-template-columns:minmax(0,1.75fr) minmax(0,1fr); align-items:center;
   gap:clamp(24px,3vw,48px); padding:clamp(28px,3.2vw,44px); min-height:470px;
   border:1px solid #fff; border-radius:24px; text-align:left; overflow:hidden;
-  background:#eff6ff url('../assets/images/entrance-chemistry-bg.png?v=bddba33ef0f3') center / cover no-repeat;
+  background:#eff6ff url('../assets/images/entrance-chemistry-bg.png?v=5b92c6b71c00') center / cover no-repeat;
   box-shadow:0 20px 48px #1e40af1a;
 }
 .entrance-icon { display:block; width:100%; height:100%; background:currentColor; mask:var(--entrance-icon) center / contain no-repeat; -webkit-mask:var(--entrance-icon) center / contain no-repeat; }
@@ -16,7 +16,7 @@ body #app[data-screen="menu"] .arena-menu-card.entrance-card {
 .entrance-brand h1 { margin:0 0 7px; color:var(--mebi-primary); font-size:clamp(26px,3.1vw,40px); font-weight:800; line-height:1.15; letter-spacing:-1.2px; }
 .entrance-brand p { margin:0; color:var(--mebi-primary-hover); font-size:15px; line-height:1.6; max-width:430px; }
 .entrance-journey { list-style:none; padding:0 4% 0 0; margin:0; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); grid-template-rows:repeat(2,116px); gap:30px 54px; position:relative; isolation:isolate; }
-.entrance-journey::before { content:''; position:absolute; z-index:-1; top:14%; right:-2%; width:28%; height:69%; background:url('../assets/images/entrance-journey-turn.png?v=bddba33ef0f3') center / 100% 100% no-repeat; pointer-events:none; }
+.entrance-journey::before { content:''; position:absolute; z-index:-1; top:14%; right:-2%; width:28%; height:69%; background:url('../assets/images/entrance-journey-turn.png?v=5b92c6b71c00') center / 100% 100% no-repeat; pointer-events:none; }
 .entrance-step { position:relative; grid-column:span 2; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:14px 8px 12px; border:1px solid #dbeafe; border-radius:22px; background:var(--mebi-bg-surface); color:var(--mebi-primary); box-shadow:0 8px 18px #1e40af09; }
 .entrance-step-5 .entrance-step-label { max-width:125px; }
 .entrance-step-4 { grid-column:4 / span 2; grid-row:2; }
@@ -136,8 +136,8 @@ body #app[data-screen="menu"] .arena-menu-card.entrance-card {
   .welcome-johnstone-label { display:none !important; }
 }
 
-.entrance-step-1::after,.entrance-step-2::after,.entrance-step-4::after { content:''; position:absolute; width:52px; height:24px; top:calc(50% - 12px); left:calc(100% + 1px); background:#8bb6f5; mask:url('../assets/icons/phosphor/arrow-right.svg?v=bddba33ef0f3') center / 100% 100% no-repeat; -webkit-mask:url('../assets/icons/phosphor/arrow-right.svg?v=bddba33ef0f3') center / 100% 100% no-repeat; pointer-events:none; }
-.entrance-step-4::after { left:auto; right:calc(100% + 1px); mask-image:url('../assets/icons/phosphor/arrow-left.svg?v=bddba33ef0f3'); -webkit-mask-image:url('../assets/icons/phosphor/arrow-left.svg?v=bddba33ef0f3'); }
+.entrance-step-1::after,.entrance-step-2::after,.entrance-step-4::after { content:''; position:absolute; width:52px; height:24px; top:calc(50% - 12px); left:calc(100% + 1px); background:#8bb6f5; mask:url('../assets/icons/phosphor/arrow-right.svg?v=5b92c6b71c00') center / 100% 100% no-repeat; -webkit-mask:url('../assets/icons/phosphor/arrow-right.svg?v=5b92c6b71c00') center / 100% 100% no-repeat; pointer-events:none; }
+.entrance-step-4::after { left:auto; right:calc(100% + 1px); mask-image:url('../assets/icons/phosphor/arrow-left.svg?v=5b92c6b71c00'); -webkit-mask-image:url('../assets/icons/phosphor/arrow-left.svg?v=5b92c6b71c00'); }
 @media (max-width:1100px),(max-height:650px) { .entrance-step-1::after,.entrance-step-2::after,.entrance-step-4::after { width:18px; height:18px; top:calc(50% - 9px); } }
 @media (max-height:350px) { .entrance-step-1::after,.entrance-step-2::after,.entrance-step-4::after { width:12px; height:18px; } }
 
@@ -159,6 +159,23 @@ body #app[data-screen="menu"] .arena-menu-card.entrance-card {
   .welcome-level-chips { gap:4px; }
   .welcome-level-chip { font-size:9.5px; padding:3px 7px; }
 }
+/* Guide, one focus per step: quiet progress dots instead of tabs, a ghost "Önceki",
+   softer level chips; the step card's title and the single primary button carry the step. */
+.welcome-progress { display:flex; align-items:center; justify-content:center; gap:10px; flex-shrink:0; }
+.welcome-progress-dots { display:inline-flex; align-items:center; gap:6px; }
+.welcome-progress-dots i { display:block; width:8px; height:8px; border-radius:999px; background:#cbd5e1; transition:width .2s ease,background .2s ease; }
+.welcome-progress-dots i.is-on { width:22px; background:#0284c7; }
+.welcome-progress-text { font-size:12px; font-weight:600; color:#64748b; }
+.welcome-nav-prev { background:transparent !important; border-color:transparent !important; color:#64748b !important; font-weight:700 !important; }
+.welcome-nav-prev:hover:not(:disabled) { background:#f1f5f9 !important; border-color:transparent !important; }
+.welcome-nav-prev:disabled { visibility:hidden; }
+.welcome-johnstone-tag-wrap { opacity:.75; }
+.welcome-johnstone-tag-wrap .welcome-level-chip { font-size:10.5px; padding:3px 9px; border-width:1px; }
+[data-theme="dark"] .welcome-progress-dots i { background:#475569; }
+[data-theme="dark"] .welcome-progress-dots i.is-on { background:#38bdf8; }
+[data-theme="dark"] .welcome-progress-text { color:#94a3b8; }
+[data-theme="dark"] .welcome-nav-prev { background:transparent !important; color:#94a3b8 !important; }
+[data-theme="dark"] .welcome-nav-prev:hover:not(:disabled) { background:#1e293b !important; color:#e2e8f0 !important; }
 
 /* Entrance A: the same layout, calmer. No corner doodles or winding arrow; the five steps sit in
    one row on a thin line; the menu is a flat column set off by a hairline; "Sıfırla" is quiet. */
@@ -224,4 +241,71 @@ body #app[data-screen="menu"] .arena-menu-card.entrance-card {
   position:fixed; inset:0; z-index:5; margin:auto !important; height:fit-content;
   max-width:calc(100vw - 2 * max(12px,env(safe-area-inset-left)));
   max-height:calc(100dvh - 2 * max(8px,env(safe-area-inset-top))); overflow:auto;
+}
+/* Entrance B, split screen: the whole screen is used. Left, an opaque panel with the title and the
+   five steps as a vertical path; right, the real lab stays visible and the menu floats over it on glass. */
+html body #app[data-screen="menu"] .arena-menu-card.entrance-card {
+  inset:0; margin:0 !important; width:100vw; height:100dvh; max-width:none; max-height:none; min-height:0;
+  display:grid; grid-template-columns:minmax(0,56%) minmax(0,44%); grid-template-rows:100%; align-items:stretch; gap:0;
+  padding:0; border:0; border-radius:0; background:none; box-shadow:none; overflow:hidden;
+}
+html body #app[data-screen="menu"] .entrance-overview {
+  position:relative; z-index:1; height:100%; overflow-y:auto; display:flex; flex-direction:column; justify-content:center;
+  padding:clamp(28px,7vh,90px) clamp(28px,5vw,90px); padding-left:max(clamp(28px,5vw,90px),env(safe-area-inset-left));
+  background:linear-gradient(160deg,#f5f9ff,#ffffff); box-shadow:12px 0 40px #0f172a24;
+}
+html body #app[data-screen="menu"] .entrance-brand { align-items:center; gap:clamp(14px,1.6vw,24px); margin:0 0 clamp(18px,5vh,48px); }
+html body #app[data-screen="menu"] .entrance-brand-icon { width:clamp(56px,5.4vw,84px); height:clamp(56px,5.4vw,84px); border-radius:22px; background:#fff; box-shadow:0 6px 18px #1e3a8a1a; }
+html body #app[data-screen="menu"] .entrance-brand-icon > .entrance-icon { width:56%; height:56%; }
+html body #app[data-screen="menu"] .entrance-brand h1 { font-size:clamp(30px,4.2vw,64px); line-height:1.05; margin:0 0 6px; }
+html body #app[data-screen="menu"] .entrance-brand p { font-size:clamp(13.5px,1.3vw,19px); max-width:none; }
+html body #app[data-screen="menu"] .entrance-journey { grid-template-columns:1fr; grid-template-rows:none; gap:clamp(8px,1.4vh,14px); max-width:580px; padding:0; }
+html body #app[data-screen="menu"] .entrance-journey::before { top:8%; bottom:8%; left:clamp(32px,2.6vw,36px); right:auto; width:2px; height:auto; background:#c7d7f5; }
+html body #app[data-screen="menu"] .entrance-step {
+  grid-column:auto; grid-row:auto; flex-direction:row; justify-content:flex-start; gap:14px; min-height:0;
+  padding:clamp(10px,1.8vh,16px) 18px clamp(10px,1.8vh,16px) 70px; border-radius:16px; text-align:left;
+}
+html body #app[data-screen="menu"] .entrance-step::after { display:none; }
+html body #app[data-screen="menu"] .entrance-step-number { left:21px; top:calc(50% - 12px); width:24px; height:24px; font-size:12px; }
+html body #app[data-screen="menu"] .entrance-step-icon > .entrance-icon { width:26px; height:26px; }
+html body #app[data-screen="menu"] .entrance-step-label { max-width:none; text-align:left; font-size:clamp(14px,1.2vw,17px); }
+html body #app[data-screen="menu"] .entrance-menu {
+  align-self:start; justify-self:center; width:min(380px,36vw); margin-top:clamp(20px,8vh,110px); margin-right:env(safe-area-inset-right);
+  padding:26px; gap:12px; border:1px solid #ffffffb3; border-radius:26px; background:#ffffffc7;
+  -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); box-shadow:0 20px 50px #0f172a33;
+}
+html body #app[data-screen="menu"] .entrance-menu .arena-mint-pill-btn { min-height:60px; }
+html[data-theme="dark"] body #app[data-screen="menu"] .entrance-overview { background:linear-gradient(160deg,#0f1a33,#172554); box-shadow:12px 0 40px #00000059; }
+html[data-theme="dark"] body #app[data-screen="menu"] .entrance-journey::before { background:#334e80; }
+html[data-theme="dark"] body #app[data-screen="menu"] .entrance-menu { background:#0f172acc; border-color:#334e80; }
+/* Landscape phones and short tablets: the same split, tighter. */
+@media (orientation:landscape) and (max-height:650px) {
+  html body #app[data-screen="menu"] .entrance-overview { padding:16px 22px; padding-left:max(22px,env(safe-area-inset-left)); justify-content:center; }
+  html body #app[data-screen="menu"] .entrance-brand { gap:12px; margin-bottom:12px; }
+  html body #app[data-screen="menu"] .entrance-brand-icon { width:44px; height:44px; border-radius:13px; }
+  html body #app[data-screen="menu"] .entrance-brand h1 { font-size:26px; margin-bottom:2px; }
+  html body #app[data-screen="menu"] .entrance-brand p { font-size:11.5px; line-height:1.35; }
+  html body #app[data-screen="menu"] .entrance-journey { gap:6px; }
+  html body #app[data-screen="menu"] .entrance-journey::before { left:22px; }
+  html body #app[data-screen="menu"] .entrance-step { padding:7px 12px 7px 48px; gap:10px; border-radius:12px; }
+  html body #app[data-screen="menu"] .entrance-step-number { left:12px; top:calc(50% - 10px); width:20px; height:20px; font-size:11px; }
+  html body #app[data-screen="menu"] .entrance-step-icon > .entrance-icon { width:20px; height:20px; }
+  html body #app[data-screen="menu"] .entrance-step-label { font-size:12px; }
+  html body #app[data-screen="menu"] .entrance-menu { width:min(300px,38vw); margin-top:12px; padding:16px 14px 10px; gap:9px; border-radius:20px; }
+  html body #app[data-screen="menu"] .entrance-menu .arena-mint-pill-btn { min-height:44px; }
+}
+@media (orientation:landscape) and (max-height:380px) {
+  html body #app[data-screen="menu"] .entrance-brand { margin-bottom:8px; }
+  html body #app[data-screen="menu"] .entrance-brand h1 { font-size:22px; }
+  html body #app[data-screen="menu"] .entrance-brand p { display:none; }
+  html body #app[data-screen="menu"] .entrance-journey { gap:4px; }
+  html body #app[data-screen="menu"] .entrance-step { padding:5px 10px 5px 44px; }
+  html body #app[data-screen="menu"] .entrance-step-label { font-size:11px; }
+  html body #app[data-screen="menu"] .entrance-menu .arena-mint-pill-btn { min-height:40px; }
+}
+/* Narrow portrait screens: panel on top, menu below it over the lab. */
+@media (max-width:700px) and (orientation:portrait) {
+  html body #app[data-screen="menu"] .arena-menu-card.entrance-card { grid-template-columns:1fr; grid-template-rows:auto minmax(0,1fr); overflow-y:auto; }
+  html body #app[data-screen="menu"] .entrance-overview { height:auto; padding:24px 20px; box-shadow:0 12px 30px #0f172a24; }
+  html body #app[data-screen="menu"] .entrance-menu { width:min(380px,calc(100vw - 40px)); margin:20px auto; }
 }

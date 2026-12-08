@@ -1,4 +1,4 @@
-import {buildModel,template,COLORS,CHARGES,symbol,unique,isLattice,ionSlices,NAMES,ionicEquation,complexInfo} from './particle-models.js?v=bddba33ef0f3';
+import {buildModel,template,COLORS,CHARGES,symbol,unique,isLattice,ionSlices,NAMES,ionicEquation,complexInfo} from './particle-models.js?v=5b92c6b71c00';
 
 /* Particle card: the lab stays macroscopic (the real beakers replay the pour and show the real
    effects) while a light 2D canvas inside the side card draws the particles. Every count comes
@@ -7,7 +7,7 @@ import {buildModel,template,COLORS,CHARGES,symbol,unique,isLattice,ionSlices,NAM
 export function createBeakerParticles({THREE,camera,main,secondary,secondaryHome,setTemperature}){
  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)},mix=(a,b,u)=>a+(b-a)*u;
  let model=null,enabled=false,pairKey='',command=-1,time=0,motion=0,last=performance.now(),view='before',lastTemperature=null;
- let host=null,layoutKey='',panes=[],tab=0,showWater=true,focusKind=null,lastDraw=0,phaseText='',chipStamp=[],summaryStamp='',stepNow='',rolesOpen=false,drawn=0,escapedNow=0,labelBoxes=[];
+ let host=null,layoutKey='',panes=[],tab=0,showWater=true,showLabels=false,focusKind=null,lastDraw=0,phaseText='',chipStamp=[],summaryStamp='',stepNow='',rolesOpen=false,drawn=0,escapedNow=0,labelBoxes=[];
  let summary=null;
  const K=270;   // template units (≈ nm/10) → CSS px at scale 1
  const FALL_LIQUID=.55,FALL_SOLID=.8;   // seconds from leaving the second beaker to reaching the surface / the bottom
@@ -228,7 +228,9 @@ export function createBeakerParticles({THREE,camera,main,secondary,secondaryHome
      const hit=!focusKind||p.group===focusKind||p.lattice===focusKind;let a=p.alpha*(hit?1:.14);if(p.water&&!focusKind)a*=.5;g.globalAlpha=a;
      if(p.bubble){g.fillStyle='rgba(255,255,255,.55)';g.strokeStyle='rgba(100,116,139,.8)';g.lineWidth=1.2;g.beginPath();g.arc(p.x,p.y,p.bubble,0,Math.PI*2);g.fill();g.stroke()}
      // Sprites are rendered at the zoomed size so zoomed particles stay sharp.
-     const img=sprite(p.kind,G.sc*zs),R=img.R/zs;g.drawImage(img,p.x-R,p.y-R,R*2,R*2);drawn++}
+     const img=sprite(p.kind,G.sc*zs),R=img.R/zs;g.drawImage(img,p.x-R,p.y-R,R*2,R*2);drawn++;
+     // "Etiketler": formula and charge beside each ion, so colour is never the only cue (they grow only a little when zoomed).
+     if(showLabels&&!p.water&&!p.lattice&&!p.bubble&&p.alpha>.5){const s=symbol(p.kind);g.font='700 '+(9.5*Math.min(G.sc,1.1)/Math.pow(z,.75)).toFixed(2)+'px "Segoe UI",system-ui,sans-serif';g.textAlign='left';g.textBaseline='middle';g.lineWidth=3/z;g.strokeStyle='rgba(255,255,255,.9)';g.strokeText(s,p.x+R+1.5,p.y-R*.55);g.fillStyle='#0f172a';g.fillText(s,p.x+R+1.5,p.y-R*.55)}}
    g.globalAlpha=1;
    // labels last, on their own pill, so a passing ion never hides them
    // Label pills grow only a little when zoomed, so they do not cover the particles.
@@ -277,11 +279,19 @@ export function createBeakerParticles({THREE,camera,main,secondary,secondaryHome
    host.addEventListener('click',e=>{
      const zb=e.target.closest('[data-zoom]');if(zb){const p=paneAt(zb);if(p)setZoom(p,zb.dataset.zoom==='reset'?1:p.z*(zb.dataset.zoom==='in'?1.5:1/1.5));return}
      const chip=e.target.closest('.pc-chip');if(chip){focusKind=focusKind===chip.dataset.kind?null:chip.dataset.kind;chipStamp=[];return}
-     const water=e.target.closest('[data-particle-water]');if(water){showWater=water.dataset.particleWater==='1';host.querySelectorAll('[data-particle-water]').forEach(b=>{const on=b===water;b.classList.toggle('is-on',on);b.setAttribute('aria-pressed',String(on))});chipStamp=[];return}
+     const water=e.target.closest('[data-particle-water]');if(water){showWater=water.dataset.particleWater==='1';syncToggles();chipStamp=[];lastDraw=0;return}
+     const lab=e.target.closest('[data-particle-labels]');if(lab){showLabels=!showLabels;syncToggles();lastDraw=0;return}
      const t=e.target.closest('[data-particle-tab]');if(t){tab=Number(t.dataset.particleTab);host.querySelectorAll('[data-particle-tab]').forEach(b=>{const on=b===t;b.classList.toggle('is-on',on);b.setAttribute('aria-pressed',String(on))});panes.forEach((p,i)=>p.el.classList.toggle('is-on',i===tab));return}
    });
    host.addEventListener('keydown',e=>{if(e.key==='Escape'&&focusKind){focusKind=null;chipStamp=[]}});
+   syncToggles();
+ }
+ // Water / labels toggles and the note under the stage: the model is never presented as real scale,
+ // and when water is hidden the note says that every ion is really surrounded by water molecules.
+ function syncToggles(){
    host.querySelectorAll('[data-particle-water]').forEach(b=>{const on=(b.dataset.particleWater==='1')===showWater;b.classList.toggle('is-on',on);b.setAttribute('aria-pressed',String(on))});
+   host.querySelectorAll('[data-particle-labels]').forEach(b=>{b.classList.toggle('is-on',showLabels);b.setAttribute('aria-pressed',String(showLabels))});
+   const note=host.querySelector('#particleScaleNote');if(note)note.innerHTML=(showWater?'':'<strong>Su molekülleri gizlendi.</strong> Gerçekte her iyon su molekülleriyle çevrilidir. ')+'Temsili model · tanecik sayıları ve boyutları gerçek ölçekte değildir.';
  }
  function ensureHost(){
    const el=document.getElementById('benchDock');if(!el||!el.classList.contains('beaker-particle-panel'))return false;

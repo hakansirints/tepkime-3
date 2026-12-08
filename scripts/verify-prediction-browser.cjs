@@ -140,17 +140,23 @@ const output=path.join(os.tmpdir(),'tepkime-prediction-qa');fs.mkdirSync(output,
   assert.equal(await page.locator('.floating-card-minimize').count(),0);
   await page.evaluate(()=>MebiUI.openWelcomeModal());
   await page.locator('#welcomeStep1').waitFor({state:'visible',timeout:3000});
-  assert.equal(await page.locator('.welcome-tab-btn').count(),5);assert.equal(await page.locator('[data-guide-view]').count(),0);
+  // One focus per step: no tabs and no second close button; dots and "Adım n / 5" only show progress.
+  assert.equal(await page.locator('.welcome-tab-btn').count(),0);assert.equal(await page.locator('[data-guide-view]').count(),0);
+  assert.equal(await page.locator('#btnDismissWelcomeModal').count(),0);
+  assert.equal(await page.locator('.welcome-progress-dots i').count(),5);
   const guideTitles=['Maddeleri seç','Tahmin et ve gerekçelendir','Karıştır','Gözle ve açıkla','Tanecikleri ilişkilendir'];
   for(let i=1;i<=5;i++){
-   await page.locator('.welcome-tab-btn[data-step="'+i+'"]').click();
+   if(i>1)await page.locator('#btnWelcomeNext').click();
    assert.equal(await page.locator('#welcomeStep'+i+' .welcome-step-title').textContent(),guideTitles[i-1]);
    assert(await page.locator('#welcomeStep'+i).isVisible());
+   assert.equal((await page.locator('#welcomeStepCounter').textContent()).trim(),'Adım '+i+' / 5');
+   assert.equal(await page.locator('.welcome-progress-dots i.is-on').count(),1);
+   assert.equal(await page.locator('.welcome-progress-dots i:nth-child('+i+')').evaluate(e=>e.classList.contains('is-on')),true);
   }
   assert.match(await page.locator('#welcomeStep5 .welcome-step-desc').textContent(),/tanecikleri belirle; modelini kaydet/);
+  assert.match(await page.locator('#btnWelcomeNext').textContent(),/Deneye başla/);
   await page.screenshot({path:path.join(output,'guide-667-dark.png')});
-  await page.locator('#welcomeTab5').focus();await page.keyboard.press('ArrowLeft');assert(await page.locator('#welcomeStep4').isVisible());
-  await page.keyboard.press('Home');assert(await page.locator('#welcomeStep1').isVisible());
+  await page.locator('#btnWelcomePrev').click();assert(await page.locator('#welcomeStep4').isVisible());
   await page.setViewportSize({width:1366,height:768});await page.evaluate(()=>MebiUI.applyTheme('light'));await page.waitForTimeout(380);
   await page.screenshot({path:path.join(output,'guide-1366-light.png')});
   await page.locator('#btnCloseWelcomeModal').click();

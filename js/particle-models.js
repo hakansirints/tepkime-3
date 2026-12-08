@@ -2,7 +2,7 @@
  * Net ionic conventions: OpenStax Chemistry 2e, 4.1–4.2, 15.1.
  * Iodide/copper catalysis retains the catalyst; intermediate pathways are omitted.
  */
-export const COLORS={H:'#FFFFFF',O:'#FF0D0D',N:'#3050F8',C:'#333333',Na:'#AB5CF2',K:'#8F40D4',Cl:'#1FF01F',Ca:'#00E676',Ag:'#C0C0C0',Pb:'#575961',Cu:'#C88033',I:'#940094'};
+export const COLORS={H:'#FFFFFF',O:'#FF0D0D',N:'#3050F8',C:'#333333',Na:'#AB5CF2',K:'#EC4899',Cl:'#1FF01F',Ca:'#00E676',Ag:'#C0C0C0',Pb:'#575961',Cu:'#C88033',I:'#940094'};
 const atomicRadii={H:.0090,O:.0165,N:.0170,C:.0175,Cu:.0195,Na:.0240,Cl:.0250,Ca:.0255,Ag:.0288,Pb:.0305,K:.0315,I:.0340};
 export const CHARGES={H3O:1,Na:1,K:1,Cl:-1,I:-1,Ca:2,Ag:1,Pb:2,Cu:2,OH:-1,NO3:-1,HCO3:-1,CO3:-2,NH4:1,HO2:-1,CuCl4:-2,AgNH3:1,CuNH3:2};
 const FORMULAS={AgNH3:'AgN2H6',CuNH3:'CuN4H16O2',CuCl4:'CuCl4',malachite:'Cu2CO5H2',AgMetal:'Ag'};

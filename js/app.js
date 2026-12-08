@@ -309,7 +309,9 @@
           '</button>' +
         '</div>' +
       '</section></div>' : '';
-      var toolsHTML = settingsHTML +
+      var toolsHTML = '<button class="mebi-btn mebi-btn-secondary mebi-btn-sm mebi-btn-icon-only mebi-home-btn" data-action="goHome" title="Ana sayfa" aria-label="Ana sayfa">' +
+          '<span class="mebi-btn-badge">' + window.MebiSVG.icon('home') + '</span>' +
+        '</button>' + settingsHTML +
         '<button class="mebi-btn mebi-btn-secondary mebi-btn-sm mebi-btn-icon-only' + (S.screen === 'collection' ? ' is-active' : '') + '" data-action="goCollection" title="Tepkime Koleksiyonum (' + totalDiscovered + ')" aria-label="Tepkime Koleksiyonum">' +
           '<span class="mebi-btn-badge">' + window.MebiSVG.icon('grid') + '</span>' +
         '</button>';
@@ -407,7 +409,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=bddba33ef0f3)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=5b92c6b71c00)"></span>';
   }
 
   function screenMenu() {
@@ -418,11 +420,12 @@
       ['Gözle ve açıkla', 'eye'],
       ['Tanecikleri ilişkilendir', 'graph']
     ];
-    var actions = [
-      ['goPool', 'Deneye Başla', 'flask', 'is-primary'],
+    var canResume = S.resumeScreen && S.resumeScreen !== 'menu' && S.resumeScreen !== 'collection' && S.selectedSlot1 && S.selectedSlot2;
+    var actions = (canResume ? [['resumeExperiment', 'Kaldığın yerden devam et', 'arrow-right', 'is-primary entrance-resume']] : []).concat([
+      ['goPool', canResume ? 'Yeni deney' : 'Deneye Başla', 'flask', canResume ? 'is-white' : 'is-primary'],
       ['goCollection', 'Tepkime Koleksiyonum', 'graph', 'is-white'],
       ['openGuideDrawer', 'Laboratuvar Rehberi', 'book-open', 'is-white']
-    ];
+    ]);
     return '<section class="mebi-card arena-menu-card entrance-card" aria-labelledby="entranceTitle">' +
       '<div class="entrance-overview"><header class="entrance-brand">' +
         '<span class="entrance-brand-icon" aria-hidden="true">' + entranceIcon('flask') + '</span>' +
@@ -439,7 +442,7 @@
           (action[0] === 'goPool' ? ' data-arg="fromMenu"' : '') + '>' +
           '<span class="pill-btn-icon-wrap mint-icon" aria-hidden="true">' + entranceIcon(action[2]) + '</span>' +
           '<span class="pill-btn-text">' + action[1] + '</span>' +
-          (action[0] === 'goPool' ? '<span class="entrance-go" aria-hidden="true">' + entranceIcon('arrow-right') + '</span>' : '') + '</button>';
+          (action[3].indexOf('is-primary') === 0 && action[0] === 'goPool' ? '<span class="entrance-go" aria-hidden="true">' + entranceIcon('arrow-right') + '</span>' : '') + '</button>';
       }).join('') + '<button type="button" class="arena-mint-reset-link" data-action="resetExperiment">Sıfırla</button></nav>' +
       '</section>';
   }
@@ -583,7 +586,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=bddba33ef0f3" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=5b92c6b71c00" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -1098,6 +1101,24 @@
       if (window.LabScene && typeof window.LabScene.setView === 'function') {
         window.LabScene.setView('desk');
       }
+      render();
+    },
+    goHome: function() {
+      // The header home button keeps the experiment, so the entrance can offer to resume it.
+      if (window.MebiAudio) window.MebiAudio.playClick();
+      if (S.screen === 'menu') return;
+      ++fillToken; S.isFilling = false;
+      if (S.screen === 'lab' || S.screen === 'card' || S.screen === 'model' || S.screen === 'pool') {
+        S.resumeScreen = S.particleInspection ? S.particleInspection.returnScreen : S.explanationReview ? 'card' : S.screen;
+        S.resumeLabStep = S.labStep;
+      }
+      S.stageReview = null;
+      S.particleInspection = null;
+      S.explanationReview = null;
+      S.showCompletionModal = false;
+      S.screen = 'menu';
+      S.labView = 'desk';
+      if (window.LabScene && typeof window.LabScene.setView === 'function') window.LabScene.setView('desk');
       render();
     },
     goPool: function(arg) {
@@ -2002,7 +2023,7 @@
     if (S.saveTransition) return;
     if (/^(startNewExperiment|viewCollectionFromCompletion)$/.test(action) && window.MebiNonReaction && window.MebiNonReaction.scenario(S)) window.MebiNonReaction.get(S).notice=null;
     if (S.pendingRepeatPair && action !== 'confirmRepeatPair' && action !== 'cancelRepeatPair') return;
-    if (/^(goMenu|goPool|changeReactants|resumeExperiment|goCollection|viewCollectionItem|startNewExperiment|viewCollectionFromCompletion)$/.test(action)) S.stageReview = null;
+    if (/^(goMenu|goHome|goPool|changeReactants|resumeExperiment|goCollection|viewCollectionItem|startNewExperiment|viewCollectionFromCompletion)$/.test(action)) S.stageReview = null;
     if (!/^(navigateStage|closeStageReview|toggleStageHeader|cancelExperimentSafety|setObservationChoice|saveObservation|saveObservationAndProceed|openPredictionDialog|closePredictionDialog|setCollectionFilter|setObservationTab|saveObservationReflection|showObservationDesk|openObservationCard|toggleSafetyCheck|toggleAllSafetyChecks|acceptExperimentSafety|openParticleInspection|closeParticleInspection|toggleParticleNormal|seekParticleInspection|backToObservation|saveExplanation|toModel|saveModel|checkModel|checkModelDock|backToExplanation|setExplanationStep|reviewExplanationExperiment|closeExplanationExperiment|setModelSubView|addEquationTerm|removeEquationTerm|stepEquationCoeff|setEquationCoeff|clearEquationDraft|quickAddPlaceholder|checkEquation|saveEquation|saveModelAndToEquation|closeModelHelpModal|dismissBalancedModal|dismissCompletionModal|viewCollectionFromCompletion|startNewExperiment)$/.test(action) && action !== 'undoLast' && action !== 'openSafetyNotice' && action !== 'closeSafetyNotice' && action !== 'toggleTheme' && action !== 'toggleAudio' && action !== 'zoomParticle' && action !== 'toggleFullscreen' && action !== 'testOrientation') {
       HISTORY.push(JSON.stringify(S));
       if (HISTORY.length > 40) HISTORY.shift();

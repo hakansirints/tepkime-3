@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 window.THREE = THREE;
 globalThis.THREE = THREE;
-import { OrbitControls } from './vendor/three/OrbitControls.js?v=bddba33ef0f3';
-import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=bddba33ef0f3';
-import { createPowderMotion } from './powder-motion.js?v=bddba33ef0f3';
-import { createLiquidSurface } from './liquid-surface.js?v=bddba33ef0f3';
-import { createPourStream } from './pour-stream.js?v=bddba33ef0f3';
-import { createPowderPour } from './powder-pour.js?v=bddba33ef0f3';
-import { createGasEmitter } from './gas-emitter.js?v=bddba33ef0f3';
-import { createPrecipitate } from './precipitate.js?v=bddba33ef0f3';
-import { createColorField } from './color-field.js?v=bddba33ef0f3';
+import { OrbitControls } from './vendor/three/OrbitControls.js?v=5b92c6b71c00';
+import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=5b92c6b71c00';
+import { createPowderMotion } from './powder-motion.js?v=5b92c6b71c00';
+import { createLiquidSurface } from './liquid-surface.js?v=5b92c6b71c00';
+import { createPourStream } from './pour-stream.js?v=5b92c6b71c00';
+import { createPowderPour } from './powder-pour.js?v=5b92c6b71c00';
+import { createGasEmitter } from './gas-emitter.js?v=5b92c6b71c00';
+import { createPrecipitate } from './precipitate.js?v=5b92c6b71c00';
+import { createColorField } from './color-field.js?v=5b92c6b71c00';
 
 function dismissLabLoader() {
   const loader = document.getElementById('mebiLabLoader');
@@ -342,7 +342,7 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
   let particleLoadError = false;
   function ensureParticleLayer() {
     if (particleLayer || particleLoading || particleLoadError) return;
-    particleLoading = import('./beaker-particles.js?v=bddba33ef0f3').then(module => {
+    particleLoading = import('./beaker-particles.js?v=5b92c6b71c00').then(module => {
       particleLayer = module.createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature});
       particleLayer.sync(state);resize();if (labHidden()) renderParticlesOnly(); else renderFrame();
     }).catch(error => {
@@ -556,8 +556,30 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
     refreshLayout();
   }
 
+  // Entrance (split screen): the title panel covers the left of the screen. The picture, not the
+  // camera, is shifted so the beakers stand in the middle of the free right side and, where the
+  // height allows, below the menu card. Leaving the entrance restores the plain projection.
+  let menuShifted = false;
+  function applyMenuShift() {
+    const panel = state && state.screen === 'menu' && !state.stageReview ? visibleRect(document.querySelector('#app[data-screen="menu"] .entrance-overview')) : null;
+    const W = innerWidth, H = innerHeight;
+    const side = panel && panel.left <= 1 && panel.right < W * .8 && panel.bottom >= H - 2;
+    if (!side && !menuShifted) return;
+    camera.clearViewOffset(); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    menuShifted = false;
+    if (!side) return;
+    const points = [...vesselCorners(main), ...vesselCorners(secondary)];
+    const box = new THREE.Box3().setFromObject(thermometer);
+    for (const x of [box.min.x,box.max.x]) for (const y of [box.min.y,box.max.y]) for (const z of [box.min.z,box.max.z]) points.push(new THREE.Vector3(x,y,z));
+    const b = projectedBounds(points), menu = visibleRect(document.querySelector('#app[data-screen="menu"] .entrance-menu'));
+    const dx = (panel.right + W) / 2 - (b.left + b.right) / 2;
+    const dy = menu ? Math.max(0, Math.min(menu.bottom + 16 - b.top, H - 10 - b.bottom)) : 0;
+    camera.setViewOffset(W, H, -dx, -dy, W, H); camera.updateProjectionMatrix();
+    menuShifted = true;
+  }
   let particleFramingSnapshot = null, particleFramingSize = "", sideFramingSnapshot = null, sideFramingSize = '';
   function refreshLayout() {
+    applyMenuShift();
     const h = window.innerHeight;
     const dock = document.getElementById('benchDock');
     const left = document.querySelector('.lab-live-card, .lab-reagent-panel');

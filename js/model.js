@@ -1098,7 +1098,7 @@
       : '';
 
     // Atom count for the focused element: each term's coefficient × atoms per particle, as dots.
-    var ATOM_COLORS = {H:'#e2e8f0',O:'#ef4444',N:'#3b82f6',C:'#334155',Cl:'#22c55e',Na:'#a855f7',K:'#8b5cf6',Ca:'#94a3b8',Mg:'#65a30d',Cu:'#c2410c',Ag:'#9ca3af',Fe:'#ea580c',Zn:'#64748b',S:'#eab308',Ba:'#10b981',Pb:'#475569',I:'#7c3aed',Br:'#b91c1c',Al:'#cbd5e1',Mn:'#db2777',Cr:'#0d9488',Co:'#be185d',Ni:'#16a34a'};
+    var ATOM_COLORS = {H:'#e2e8f0',O:'#ef4444',N:'#3b82f6',C:'#334155',Cl:'#22c55e',Na:'#a855f7',K:'#ec4899',Ca:'#94a3b8',Mg:'#65a30d',Cu:'#c2410c',Ag:'#9ca3af',Fe:'#ea580c',Zn:'#64748b',S:'#eab308',Ba:'#10b981',Pb:'#475569',I:'#7c3aed',Br:'#b91c1c',Al:'#cbd5e1',Mn:'#db2777',Cr:'#0d9488',Co:'#be185d',Ni:'#16a34a'};
     function countSideHTML(side, terms){
       var total = 0;
       var groups = (terms || []).map(function(term){

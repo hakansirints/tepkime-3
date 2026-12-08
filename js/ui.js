@@ -282,27 +282,13 @@
     if (stepNum > 5) stepNum = 5;
     currentWelcomeStep = stepNum;
 
-    var tabs = document.querySelectorAll('.welcome-tab-btn');
-    for (var t = 0; t < tabs.length; t++) {
-      var tab = tabs[t];
-      var s = parseInt(tab.getAttribute('data-step'), 10);
-      tab.id = 'welcomeTab' + s;
-      tab.setAttribute('aria-controls', 'welcomeStep' + s);
-      tab.tabIndex = s === currentWelcomeStep ? 0 : -1;
-      if (s === currentWelcomeStep) {
-        tab.classList.add('tab-active');
-        tab.setAttribute('aria-selected', 'true');
-        if (document.getElementById('welcomeModalOverlay').classList.contains('is-active')) tab.scrollIntoView({block:'nearest',inline:'nearest'});
-      } else {
-        tab.classList.remove('tab-active');
-        tab.setAttribute('aria-selected', 'false');
-      }
-    }
+    // One focus per step: the dots only show progress; the step card carries the title.
+    var dots = document.querySelectorAll('.welcome-progress-dots i');
+    for (var t = 0; t < dots.length; t++) dots[t].classList.toggle('is-on', t + 1 === currentWelcomeStep);
 
     for (var i = 1; i <= 5; i++) {
       var panel = document.getElementById('welcomeStep' + i);
       if (panel) {
-        panel.setAttribute('aria-labelledby', 'welcomeTab' + i);
         if (i === currentWelcomeStep) {
           panel.classList.add('is-active');
         } else {
@@ -320,7 +306,7 @@
     }
 
     var counter = document.getElementById('welcomeStepCounter');
-    if (counter) counter.textContent = currentWelcomeStep + ' / 5';
+    if (counter) counter.textContent = 'Adım ' + currentWelcomeStep + ' / 5';
 
     var btnPrev = document.getElementById('btnWelcomePrev');
     if (btnPrev) btnPrev.disabled = (currentWelcomeStep === 1);
@@ -328,7 +314,7 @@
     var btnNext = document.getElementById('btnWelcomeNext');
     if (btnNext) {
       if (currentWelcomeStep === 5) {
-        btnNext.innerHTML = '<span>Başa Dön</span> ↺';
+        btnNext.innerHTML = '<span>Deneye başla</span> →';
       } else {
         btnNext.innerHTML = '<span>Sonraki</span> →';
       }
@@ -349,7 +335,6 @@
     }
 
     setWelcomeStep(1);
-    document.querySelector('.welcome-tabs-track').scrollLeft = 0;
     isWelcomeOpened = true;
     overlay.classList.add('is-active');
     overlay.setAttribute('aria-hidden', 'false');
@@ -386,33 +371,10 @@
 
     // Öğrenci Başlangıç Rehberi Pop-up Kartı butonları
     var closeWelcomeBtn = document.getElementById('btnCloseWelcomeModal');
-    var dismissWelcomeBtn = document.getElementById('btnDismissWelcomeModal');
     var welcomeOverlay = document.getElementById('welcomeModalOverlay');
     var chkWelcome = document.getElementById('chkDoNotShowWelcome');
 
     if (closeWelcomeBtn) closeWelcomeBtn.addEventListener('click', closeWelcomeModal);
-    if (dismissWelcomeBtn) dismissWelcomeBtn.addEventListener('click', closeWelcomeModal);
-
-    // Sekme Butonları Dinleyicileri
-    var tabBtns = document.querySelectorAll('.welcome-tab-btn');
-    for (var b = 0; b < tabBtns.length; b++) {
-      (function(btn) {
-        btn.addEventListener('keydown', function(event) {
-          if (['ArrowLeft','ArrowRight','Home','End'].indexOf(event.key) === -1) return;
-          event.preventDefault();
-          var next = event.key === 'Home' ? 1 : event.key === 'End' ? 5 : (currentWelcomeStep + (event.key === 'ArrowLeft' ? 3 : 5)) % 5 + 1;
-          setWelcomeStep(next);
-          document.getElementById('welcomeTab' + next).focus();
-        });
-        btn.addEventListener('click', function() {
-          var s = parseInt(btn.getAttribute('data-step'), 10);
-          if (s) {
-            setWelcomeStep(s);
-            if (window.MebiAudio) window.MebiAudio.playHover();
-          }
-        });
-      })(tabBtns[b]);
-    }
 
     // İleri / Geri Butonları
     var btnPrev = document.getElementById('btnWelcomePrev');
@@ -430,7 +392,8 @@
         if (currentWelcomeStep < 5) {
           setWelcomeStep(currentWelcomeStep + 1);
         } else {
-          setWelcomeStep(1);
+          closeWelcomeModal();
+          return;
         }
         if (window.MebiAudio) window.MebiAudio.playHover();
       });

@@ -15,19 +15,20 @@
   function item(r) {
     var kind = r.solid ? 'powder' : r.id === 'Cu(NO3)2' ? 'blue' : 'clear';
     var amount = r.solid ? 'katı · 5 g' : 'suda · 50 mL';
-    return '<div class="pair-badge-item"><span class="pair-badge-thumb is-' + kind + '"><img src="image/reagents/' + kind + '.webp?v=bddba33ef0f3" width="640" height="440" alt=""></span><div class="pair-badge-info"><strong class="pair-badge-name">' + r.f + '</strong><span class="pair-badge-desc">' + r.name + ' · ' + amount + '</span></div></div>';
+    return '<div class="pair-badge-item"><span class="pair-badge-thumb is-' + kind + '"><img src="image/reagents/' + kind + '.webp?v=5b92c6b71c00" width="640" height="440" alt=""></span><div class="pair-badge-info"><strong class="pair-badge-name">' + r.f + '</strong><span class="pair-badge-desc">' + r.name + ' · ' + amount + '</span></div></div>';
   }
   return '<div class="beaker-particle-pair-badge" id="beakerParticlePairBadge" aria-label="İncelenen tepkime">' + item(r1) + '<span class="pair-badge-plus" aria-hidden="true">+</span>' + item(r2) + '</div>';
  }
  /* The particle card: the lab keeps the real beakers; this card draws the particles in 2D
     (beaker-particles.js fills #particleStage and #particleSummary). */
- function panelHTML(state){const p=state.particleInspection,step=stepOf(p);return pairBadgeHTML(state)+'<aside class="bench-dock beaker-particle-panel pc-card" id="benchDock" data-step="'+step+'" aria-label="Tanecik görünümü">'+
-  '<header class="pc-head"><details class="pp-head"><summary><span class="pp-kicker">Tanecik görünümü</span><span class="pp-info" aria-label="Model notu" title="Model notu">i</span></summary><p class="pp-note">Tanecikler laboratuvara eklenmez; bu kartta çizilir. Tanecik miktarları deneydeki oranlara göre temsilidir. Boyutlar ve süreler ölçekli değildir; hareketler yavaşlatılmıştır.</p></details>'+
+ function panelHTML(state){const p=state.particleInspection,step=stepOf(p);return pairBadgeHTML(state)+(p.lab?'<span class="pc-lab-label" id="particleLabLabel">Gözlem · gerçek deney</span>':'')+'<aside class="bench-dock beaker-particle-panel pc-card" id="benchDock" data-step="'+step+'" aria-label="Tanecik görünümü">'+
+  '<header class="pc-head"><details class="pp-head"><summary><span class="pp-kicker pc-model-badge">Tanecik modeli · temsili</span><span class="pp-info" aria-label="Model notu" title="Model notu">i</span></summary><p class="pp-note">Tanecikler laboratuvara eklenmez; bu kartta çizilir. Tanecik miktarları deneydeki oranlara göre temsilidir. Boyutlar ve süreler ölçekli değildir; hareketler yavaşlatılmıştır.</p></details>'+
   '<div class="pc-tools"><button type="button" class="pc-lab" data-action="toggleParticleLab" aria-pressed="'+!!p.lab+'" title="'+(p.lab?'Laboratuvarı gizle; tanecik kartı tam ekran olur':'Gerçek beherleri tanecik kartının yanında göster')+'">'+(window.MebiSVG?window.MebiSVG.icon('beakerIc'):'')+'<span>'+(p.lab?'Laboratuvarı gizle':'Laboratuvarı göster')+'</span></button>'+
-  '<div class="pc-water" role="group" aria-label="Su molekülleri"><button type="button" class="is-on" data-particle-water="1" aria-pressed="true">Su</button><button type="button" data-particle-water="0" aria-pressed="false">Yalnız iyonlar</button></div></div></header>'+
+  '<div class="pc-water" role="group" aria-label="Su molekülleri"><button type="button" class="is-on" data-particle-water="1" aria-pressed="true">Su</button><button type="button" data-particle-water="0" aria-pressed="false">Yalnız iyonlar</button></div><button type="button" class="pc-labels" data-particle-labels aria-pressed="false" title="Her iyonun yanında formülünü ve yükünü göster">Etiketler</button></div></header>'+
   '<p class="beaker-particle-phase pp-phase pc-caption" id="particleInspectionPhase" role="status">Tanecik modelleri hazırlanıyor…</p>'+
   '<div class="pc-tabs" id="particleTabs" role="group" aria-label="Beher seç"'+(p.view==='before'?'':' hidden')+'><button type="button" class="is-on" data-particle-tab="0" aria-pressed="true">1. beher</button><button type="button" data-particle-tab="1" aria-pressed="false">2. beher</button></div>'+
   '<div class="pc-stage" id="particleStage"></div>'+
+  '<p class="pc-scale-note" id="particleScaleNote">Temsili model · tanecik sayıları ve boyutları gerçek ölçekte değildir.</p>'+
   '<div class="pc-summary" id="particleSummary"'+(step==='after'?'':' hidden')+'></div>'+
   '<div class="beaker-particle-timeline pp-timeline"'+(p.view==='before'?' hidden':'')+'><input id="particleInspectionTime" type="range" min="0" max="1600" value="'+Math.round((p.time||0)*100)+'" step="1" aria-label="Tepkimeyi incele: tanecik gösteriminin ilerlemesi"><div class="pp-ticks" aria-hidden="true"><span>Aktarım</span><span>Etkileşim</span><span>Son</span></div></div>'+
   segment(step)+
