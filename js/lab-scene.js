@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 window.THREE = THREE;
 globalThis.THREE = THREE;
-import { OrbitControls } from './vendor/three/OrbitControls.js?v=5b92c6b71c00';
-import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=5b92c6b71c00';
-import { createPowderMotion } from './powder-motion.js?v=5b92c6b71c00';
-import { createLiquidSurface } from './liquid-surface.js?v=5b92c6b71c00';
-import { createPourStream } from './pour-stream.js?v=5b92c6b71c00';
-import { createPowderPour } from './powder-pour.js?v=5b92c6b71c00';
-import { createGasEmitter } from './gas-emitter.js?v=5b92c6b71c00';
-import { createPrecipitate } from './precipitate.js?v=5b92c6b71c00';
-import { createColorField } from './color-field.js?v=5b92c6b71c00';
+import { OrbitControls } from './vendor/three/OrbitControls.js?v=78e96f74fcf0';
+import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=78e96f74fcf0';
+import { createPowderMotion } from './powder-motion.js?v=78e96f74fcf0';
+import { createLiquidSurface } from './liquid-surface.js?v=78e96f74fcf0';
+import { createPourStream } from './pour-stream.js?v=78e96f74fcf0';
+import { createPowderPour } from './powder-pour.js?v=78e96f74fcf0';
+import { createGasEmitter } from './gas-emitter.js?v=78e96f74fcf0';
+import { createPrecipitate } from './precipitate.js?v=78e96f74fcf0';
+import { createColorField } from './color-field.js?v=78e96f74fcf0';
 
 function dismissLabLoader() {
   const loader = document.getElementById('mebiLabLoader');
@@ -66,7 +66,7 @@ function initialize() {
   controls.minAzimuthAngle = -1.1;
   controls.maxAzimuthAngle = 1.1;
   controls.rotateSpeed = 0.45;
-  const home = new THREE.Vector3(0.10, 2.40, 2.90);
+  const home = new THREE.Vector3(0, 2.40, 2.90);
   const focus = new THREE.Vector3(0, 1.84, 0.25);
   const closeViewPosition = new THREE.Vector3(-0.03, 2.07, 1.85);
   const closeViewFocus = new THREE.Vector3(-0.02, 1.70, 0.34);
@@ -156,7 +156,10 @@ function initialize() {
   const EPOXY_COLOR = '#25282b';
   let tableSurface;
   const tableY = 1.425;
-const roomMat=(color,roughness=.7)=>new THREE.MeshStandardMaterial({color,roughness});
+// Dark theme: the room turns to slate, with neutral grey tiles behind the beakers so solution colours read true.
+const ROOM_DARK={'#efe1c8':'#1f2628','#c6ad8b':'#23292b','#a6b69a':'#2e3739','#fff2d7':'#3a4244','#aa7a49':'#4a3a2c','#eee7d9':'#2d3234','#76664f':'#3d4446','#c2c9c4':'#1b2022','#b79b79':'#1c2123','#f9f8f0':'#3a4244','#e9f2e4':'#3b4a50','#e7e6dd':'#151b1d'};
+const roomThemed=[];
+const roomMat=(color,roughness=.7)=>{const m=new THREE.MeshStandardMaterial({color,roughness});if(ROOM_DARK[color])roomThemed.push([m,color]);return m;};
 function roomBox(w,h,d,x,y,z,m,parent=room){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function roomCylinder(rt,rb,h,x,y,z,m,parent=room){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,64),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function roomRing(r,t,x,y,z,m,parent){const o=new THREE.Mesh(new THREE.TorusGeometry(r,t,10,80),m);o.rotation.x=Math.PI/2;o.position.set(x,y,z);parent.add(o);return o}
@@ -170,7 +173,7 @@ for(let y of [2.85,3.5]){roomBox(7.8,.075,.36,0,y,-4.48,roomMat(t.wood,.4));for(
 if(selected==='B'){for(let x of [-3,0,3]){roomBox(2.68,.74,.33,x,3.98,-4.49,roomMat(t.cabinet));roomBox(.016,.7,.025,x,3.98,-4.31,roomMat(t.metal));}}
 if(selected==='C'){for(let i=0;i<16;i++)roomBox(.07,2.9,.06,4.75+i*.064,2.45,-4.65,roomMat(t.wood));}
 // Window on the left wall, with a daylight panel and deep frames.
-roomBox(.03,2.05,3.1,-5.905,2.82,-1.2,new THREE.MeshBasicMaterial({color:selected==='C'?'#e9f2e4':'#d5ebf3'}));for(let z of [-2.79,.39])roomBox(.19,2.22,.085,-5.83,2.82,z,roomMat('#f9f8f0'));for(let y of [1.72,3.91])roomBox(.19,.085,3.25,-5.83,y,-1.2,roomMat('#f9f8f0'));roomBox(.19,2.17,.055,-5.81,2.82,-1.2,roomMat('#f9f8f0'));roomBox(.19,.055,3.16,-5.81,2.8,-1.2,roomMat('#f9f8f0'));roomBox(.38,.09,3.4,-5.76,1.68,-1.2,roomMat(t.top));
+const windowMat=new THREE.MeshBasicMaterial({color:selected==='C'?'#e9f2e4':'#d5ebf3'});roomThemed.push([windowMat,'#e9f2e4']);roomBox(.03,2.05,3.1,-5.905,2.82,-1.2,windowMat);for(let z of [-2.79,.39])roomBox(.19,2.22,.085,-5.83,2.82,z,roomMat('#f9f8f0'));for(let y of [1.72,3.91])roomBox(.19,.085,3.25,-5.83,y,-1.2,roomMat('#f9f8f0'));roomBox(.19,2.17,.055,-5.81,2.82,-1.2,roomMat('#f9f8f0'));roomBox(.19,.055,3.16,-5.81,2.8,-1.2,roomMat('#f9f8f0'));roomBox(.38,.09,3.4,-5.76,1.68,-1.2,roomMat(t.top));
 const sign=roomLabel('M E B İ   K İ M Y A   L A B O R A T U V A R I',5.4,.42,selected==='B'?'#44616c':'#536a53',t.wall);sign.position.set(0,4.23,-4.7);room.add(sign);
 // Central island from the warm classroom reference.
 tableSurface=roomBox(7,.15,2.2,0,1.34,0,roomMat(tableColor,.28));roomBox(6.95,.035,2.16,0,1.255,0,roomMat(t.wood,.4));
@@ -179,6 +182,18 @@ else {roomBox(6.5,1.13,1.75,0,.65,0,roomMat(selected==='C'?t.wood:t.cabinet));fo
 // Two interactive experiment beakers replace the six decorative samples.
 // Ceiling pendant fixtures give the room scale without cluttering the table.
 for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.45,.065,.38,x,4.04,.05,roomMat(t.metal));roomBox(1.34,.012,.3,x,4,.05,new THREE.MeshBasicMaterial({color:'#fff9dc'}));}
+const signLight=sign.material.map,signDark=roomLabel('M E B İ   K İ M Y A   L A B O R A T U V A R I',5.4,.42,'#8a9c9e',ROOM_DARK[t.wall]).material.map;
+let roomDark=null;
+function applyRoomTheme(){
+  const dark=document.documentElement.getAttribute('data-theme')==='dark';
+  if(dark===roomDark)return;roomDark=dark;
+  for(const [m,light] of roomThemed)m.color.set(dark?ROOM_DARK[light]:light);
+  scene.background.set(dark?ROOM_DARK['#e7e6dd']:'#e7e6dd');
+  sign.material.map=dark?signDark:signLight;sign.material.needsUpdate=true;
+}
+applyRoomTheme();
+// The first paint renders anyway; later theme switches must wake the on-demand render loop.
+new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)requestFrame();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   // Fixed epoxy bench top (from the tuy laboratory): a dark resin with fine light speckles and a
   // roughness map with faint wipe marks. Both textures are drawn once on a canvas; no image files.
   function epoxyCanvas(size, base, draw) {
@@ -342,7 +357,7 @@ for(let x of [-2,2]){roomBox(.022,.7,.022,x,4.4,.05,roomMat(t.metal));roomBox(1.
   let particleLoadError = false;
   function ensureParticleLayer() {
     if (particleLayer || particleLoading || particleLoadError) return;
-    particleLoading = import('./beaker-particles.js?v=5b92c6b71c00').then(module => {
+    particleLoading = import('./beaker-particles.js?v=78e96f74fcf0').then(module => {
       particleLayer = module.createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature});
       particleLayer.sync(state);resize();if (labHidden()) renderParticlesOnly(); else renderFrame();
     }).catch(error => {
