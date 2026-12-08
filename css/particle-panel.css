@@ -84,6 +84,7 @@ body.lab-3d-active #app[data-screen="lab"] #benchDock.beaker-particle-panel.pc-c
 #app .pc-card .pc-row.is-gas{background:#f1f5f9}
 #app .pc-card .pc-row.is-color{background:#eff6ff}
 #app .pc-card .pc-row.is-eq{background:#f5f3ff}
+#app .pc-card .pc-row .pc-qual{font-size:10.5px;font-weight:650;color:#6d28d9}
 #app .pc-card .pc-tag{font-weight:700;color:var(--pc-ink)}#app .pc-card .pc-tag small{font-weight:600;color:var(--pc-mute)}
 #app .pc-card .pc-eq{padding:6px 9px;border-radius:10px;border:1px dashed #cbd5e1;text-align:center}
 #app .pc-card .pc-eq p{margin:0;font-size:12.5px;font-weight:650;line-height:1.35;color:var(--pc-ink);overflow-wrap:anywhere}
@@ -214,6 +215,7 @@ body[data-particle-lab="hidden"] #app .pc-card .pc-win{min-height:0}
 [data-theme="dark"] #app .pc-card .pc-chip.is-catalyst em{background:#2e1065;color:#ddd6fe}
 [data-theme="dark"] #app .pc-card .pc-row.is-color{background:#0f1f3a}
 [data-theme="dark"] #app .pc-card .pc-row.is-eq{background:#1e1838}
+[data-theme="dark"] #app .pc-card .pc-row .pc-qual{color:#c4b5fd}
 [data-theme="dark"] #app .pc-card .pc-row.is-gas{background:#172033}
 [data-theme="dark"] #app .pc-card :is(.pc-water,.pc-tabs,.pp-seg) button.is-on{background:#334155;color:#f1f5f9;box-shadow:none}
 [data-theme="dark"] #app .pc-card .pc-caption[data-tone="live"]{background:#0c2a3d}[data-theme="dark"] #app .pc-card .pc-caption[data-tone="live"] strong{color:#7dd3fc}

@@ -364,12 +364,12 @@
       title: 'Hidrojen Peroksit - Baz Etkileşimi',
       canonical: 'B — Asit–baz tepkimesi',
       typeCategories: ["acidbase"],
-      pedagogicalNote: "Çok zayıf bir asit gibi davranan H₂O₂, kuvvetli baz NaOH ile proton alışverişi yaparak hidroperoksit iyonu (HO₂⁻) ve su oluşturur.",
+      pedagogicalNote: "Çok zayıf bir asit gibi davranan H₂O₂, kuvvetli baz NaOH ile proton alışverişi yaparak hidroperoksit iyonu (HO₂⁻) ve su oluşturur. Tepkime dengeye ulaşır; çözeltide her iki peroksit türü de (H₂O₂ ve HO₂⁻) bulunabilir. Denge nicel olarak hesaplanmaz; model nitel gösterimdir.",
       typeCategory: 'acidbase',
       eq: 'H₂O₂(suda) + NaOH(suda) ⇌ NaHO₂(suda) + H₂O(sıvı)',
       netIonic: 'H₂O₂(suda) + OH⁻(suda) ⇌ HO₂⁻(suda) + H₂O(sıvı)',
       spectators: 'Na⁺(suda)',
-      products: 'NaHO₂(suda) + H₂O(sıvı)',
+      products: 'HO₂⁻(suda) + H₂O(sıvı) · dengede; çözeltide H₂O₂ de bulunur',
       mainProductSymbol: 'NaHO₂ + H₂O',
       obs: [],
       macroReactantsText: 'İki renksiz, berrak sıvı deney masasında ayrı beherlerde bulunur.',
@@ -1143,6 +1143,8 @@
     if (!text || text.indexOf('{') < 0) return text;
     return text.replace(/\{(start|free|reacted|ppt|complex|gas|solidLeft|solidLeftG)(?::([^}]+))?\}/g, function(all, field, id) {
       if (!a) return '…';
+      // Qualitative equilibrium: no exact conversion amounts, only the starting amounts.
+      if (a.qualitative && field !== 'start') return 'dengeye bağlı bir miktar';
       if (field === 'start') return formatMmol(a.start[id]);
       if (field === 'free') return formatMmol(a.free[id]);
       if (field === 'reacted') return formatMmol(a.consumed[id]);

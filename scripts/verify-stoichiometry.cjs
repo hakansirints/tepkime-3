@@ -188,6 +188,18 @@ for (const a of D.REAGENTS) for (const b of D.REAGENTS) {
   assert.equal(S.profile('AgNO3', 'HCl').timeScale, 8, 'settling compression is reported');
   assert.equal(S.profile('HCl', 'NaOH').timeScale, 1);
 }
+// H₂O₂ + OH⁻ ⇌ HO₂⁻ + H₂O: equilibrium, never full consumption; marked qualitative.
+{
+  const a = S.finalAmounts('H2O2', 'NaOH');
+  assert.equal(a.qualitative, true, 'H2O2/NaOH is a qualitative equilibrium');
+  assert(a.free.H2O2 > 0.5 && a.free.NaOH > 0.5, 'both reactants stay in solution: ' + JSON.stringify(a.free));
+  near(a.consumed.H2O2, 3.75, 0.05, 'representative equilibrium share');
+  const th = S.thermal('H2O2', 'NaOH');
+  assert(Math.abs(th.delta) < 1, 'no noticeable temperature change: ' + th.delta);
+  assert.equal(JSON.stringify(D.getReaction('H2O2', 'NaOH').obs), '["none"]');
+  assert(/dengeye ulaşır/.test(D.getReaction('H2O2', 'NaOH').pedagogicalNote));
+  assert.equal(S.finalAmounts('HCl', 'NaOH').qualitative, false);
+}
 // No liquid → no reaction (dry solid on dry solid).
 assert.equal(run('NaHCO3', 'Na2CO3').snapshot().extent, 0);
 

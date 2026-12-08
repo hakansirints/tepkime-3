@@ -63,7 +63,11 @@
     // no gas, no heat. Kept only to document the possible conversion and its rate.
     'H2O2|HCl': P({ nu: { H2O2: 1, HCl: 2 }, kinetics: { halfLife: 36000, timeScale: 60 },
       note: '0,10 M HCl ile Cl₂ oluşumu pratikte gözlenmez; kart belirgin değişim yok der.' }),
-    'H2O2|NaOH': P({ nu: { H2O2: 1, NaOH: 1 } }),
+    // H₂O₂ is a very weak acid: H₂O₂ + OH⁻ ⇌ HO₂⁻ + H₂O reaches equilibrium (K = Ka/Kw ≈ 250 gives
+    // ≈ %75 at 0,05 M each). The share is a representative, qualitative value: the cards show no
+    // exact conversion amounts for this pair (finalAmounts marks it `qualitative`).
+    'H2O2|NaOH': P({ nu: { H2O2: 1, NaOH: 1 }, equilibrium: { fraction: 0.75, qualitative: true },
+      note: 'Denge tepkimesi: tam dönüşüm yok; çözeltide H₂O₂ ve HO₂⁻ birlikte bulunur. Nicel denge gösterilmez.' }),
     'AgNO3|H2O2': P({ nu: { H2O2: 1, AgNO3: 2 }, gas: { species: 'O2', coef: 1, source: 'wall' },
       ppt: { species: 'Ag', coef: 2, type: 'dark' }, kinetics: { halfLife: 3600, timeScale: 60 },
       note: 'Nötr ortamda çok yavaş.' }),
@@ -137,7 +141,7 @@
     'Cu(NO3)2|NaHCO3': 120.7,     // 2Cu²⁺ + 4HCO₃⁻ → Cu₂CO₃(OH)₂ + 3CO₂(g) + H₂O
     'H2O2|KI': -94.6,             // H₂O₂ → H₂O + ½O₂(g)  (I⁻ katalizör)
     'H2O2|HCl': -46.0,            // H₂O₂ + 2H⁺ + 2Cl⁻ → Cl₂(g) + 2H₂O
-    'H2O2|NaOH': -24.9,           // H₂O₂ + OH⁻ → HO₂⁻ + H₂O
+    'H2O2|NaOH': -24.9,           // H₂O₂ + OH⁻ ⇌ HO₂⁻ + H₂O (applied to the equilibrium extent only)
     'AgNO3|H2O2': -20.0,          // 2Ag⁺ + H₂O₂ → 2Ag + O₂(g) + 2H⁺
     'Cu(NO3)2|H2O2': -94.6,       // H₂O₂ → H₂O + ½O₂(g)  (Cu²⁺ katalizör)
     'KI|Pb(NO3)2': -63.4,         // Pb²⁺ + 2I⁻ → PbI₂
@@ -204,7 +208,7 @@
     var rx = data() ? data().getReaction(id1, id2, cond) : null;
     var obs = rx && rx.typeCategory !== 'none' && rx.obs || [];
     var p = { key: key, rx: rx, nu: base.nu, catalyst: base.catalyst || null, special: base.special || null,
-      surface: base.surface || null, kinetics: base.kinetics || null, note: base.note || '',
+      surface: base.surface || null, kinetics: base.kinetics || null, equilibrium: base.equilibrium || null, note: base.note || '',
       conditions: base.conditions || null, condition: cond, conditionSpec: spec, active: !!(rx && rx.typeCategory !== 'none') };
     p.gas = base.gas && obs.indexOf('gas') > -1 ? base.gas : null;
     if (base.ppt && obs.indexOf('precipitate') > -1) {
@@ -276,6 +280,11 @@
         var k = p.ppt.ksp, total = function (id) { return avail(id) + (s.consumed[id] || 0); };
         var target = kspExtent(k, total(k.cation), total(k.anion) * k.anionPer, liquidMl());
         xiMax = Math.min(xiMax, Math.max(0, target - s.extent));
+      }
+      // Equilibrium: only a share of the mixed limiting amount converts (both sides stay in solution).
+      if (p.equilibrium) {
+        var mixed = Math.min.apply(null, ids.map(function (id) { return (avail(id) + (s.consumed[id] || 0)) / p.nu[id]; }));
+        xiMax = Math.min(xiMax, Math.max(0, p.equilibrium.fraction * mixed - s.extent));
       }
       if (!(xiMax > 1e-9)) return 0;
       dxi = p.kinetics ? xiMax * (1 - Math.exp(-Math.LN2 / p.kinetics.halfLife * dt * p.kinetics.timeScale)) : xiMax;
@@ -517,6 +526,7 @@
     var left = snap.solid ? snap.solid.inBeaker : 0;
     return (amountCache[cacheKey] = { start: start, free: Object.assign({}, s.free), consumed: Object.assign({}, s.consumed),
       ppt: s.pptFormed, complex: s.complex, gas: s.gasProduced, hco3: s.hco3 || 0, solidLeft: left,
+      qualitative: !!(t.profile && t.profile.equilibrium && t.profile.equilibrium.qualitative),
       solidLeftG: snap.solid && MOLAR_MASS[snap.solid.id] ? left * MOLAR_MASS[snap.solid.id] / 1000 : 0 });
   }
 
