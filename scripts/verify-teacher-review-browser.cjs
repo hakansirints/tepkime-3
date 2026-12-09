@@ -87,7 +87,7 @@ function checkDocx(file, expect) {
     });
     assert.equal(audit.count, 66, '66 pairs');
     assert.deepEqual(audit.bad, [], 'every reason is complete and matches the outcome');
-    assert.equal(await page.locator('.tr-row').count(), 264, '264 rows');
+    assert.equal(await page.locator('#trList .tr-row').count(), 264, '264 rows');
     assert.equal(await page.textContent('#trDone'), '0', 'nothing marked yet');
 
     // Why the page exists and where the reasons are used: note, four screenshots, four questions.
@@ -122,14 +122,14 @@ function checkDocx(file, expect) {
 
     // Filters
     await page.click('[data-filter="fix"]');
-    assert.equal(await page.locator('.tr-row').count(), 1, 'Düzeltme filter: one row');
+    assert.equal(await page.locator('#trList .tr-row').count(), 1, 'Düzeltme filter: one row');
     await page.click('[data-filter="q"]');
-    assert.equal(await page.locator('.tr-row').count(), 1, 'Soru filter: one row');
+    assert.equal(await page.locator('#trList .tr-row').count(), 1, 'Soru filter: one row');
     await page.click('[data-filter="todo"]');
-    assert.equal(await page.locator('.tr-row').count(), 259, 'İncelenmedi filter: the rest');
+    assert.equal(await page.locator('#trList .tr-row').count(), 259, 'İncelenmedi filter: the rest');
     await page.click('[data-filter="all"]');
     await page.fill('#trSearch', 'Cu(NO');
-    assert.equal(await page.locator('.tr-pair').count(), 11, 'search by pair');
+    assert.equal(await page.locator('#trList .tr-pair').count(), 11, 'search by pair');
     await page.fill('#trSearch', '');
     // Toggling the same mark again clears it.
     await page.click('.tr-pair[data-pair="1"] .tr-row[data-row="gas"] .tr-mark[data-s="ok"]');
@@ -138,18 +138,53 @@ function checkDocx(file, expect) {
     await page.evaluate(() => scrollTo(0, 0));
     await page.screenshot({ path: path.join(output, 'inceleme-sayfasi.png') });
 
+    // Job 8 · second section: the report's set-up and the 0–1–2 rubric (3 criteria + the optional Model rows).
+    await page.click('#trTabReport');
+    assert(await page.isHidden('#trViewReasons') && await page.isVisible('#trViewReport'), 'report tab shows its own section');
+    assert(await page.isHidden('[aria-labelledby="trFilterTitle"]'), 'pair filters are hidden on the report tab');
+    assert.match(await page.textContent('#trSub'), /Ölçüt ve öğretmen raporu/, 'subtitle follows the tab');
+    assert.equal(await page.textContent('#trTotal'), '/ 12 satır incelendi', 'rubric progress');
+    assert.equal(await page.locator('#trRSteps figure').count(), 3, 'three report screenshots');
+    for (let i = 0; i < 3; i++) {
+      await page.locator('#trRSteps img').nth(i).scrollIntoViewIfNeeded();
+      await page.waitForFunction(n => { const im = document.querySelectorAll('#trRSteps img')[n]; return im.complete && im.naturalWidth > 0; }, i);
+    }
+    assert.equal(await page.locator('#trRQuestions fieldset').count(), 5, 'five report decisions');
+    assert(!/dengede|tükendi \/ arttı/.test(await page.textContent('#trRQuestions')), 'the equilibrium question is settled, not asked');
+    assert.equal(await page.locator('#trRList .tr-row').count(), 12, 'rubric rows: 3 × 3 and the optional Model rows');
+    const printed = await page.evaluate(() => MebiTeacherReport.RUBRIC.map(r => r.levels.join('|')).join('|'));
+    const shown = await page.evaluate(() => [...document.querySelectorAll('#trRList .tr-pair:not(.is-optional) .tr-row .tr-text')].map(e => e.textContent).join('|'));
+    assert.equal(shown, printed, 'the teacher reviews exactly the rubric the report prints');
+    await page.check('input[name="trRQ_layout"][value="Önce bir özet sayfası olsun"]');
+    await page.click('#trRList .tr-row[data-rid="evidence|2"] .tr-mark[data-s="fix"]');
+    await page.keyboard.type('Kanıtta örnek cümle olsun.');
+    await page.click('#trRList .tr-row[data-rid="reason|0"] .tr-mark[data-s="ok"]');
+    await page.fill('#trRNote', 'Rapor güzel.');
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.screenshot({ path: path.join(output, 'olcut-ust.png') });
+    await page.locator('#trRList').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: path.join(output, 'olcut-liste.png') });
+    await page.reload(); await page.waitForSelector('#trRList .tr-pair');
+    assert(await page.isVisible('#trViewReport'), 'the report tab stays open after a reload (#olcut)');
+    assert.equal(await page.textContent('#trDone'), '2', 'two rubric rows marked after reload');
+    assert.equal(await page.inputValue('#trRList .tr-row[data-rid="evidence|2"] textarea'), 'Kanıtta örnek cümle olsun.', 'rubric note kept');
+    assert(await page.isChecked('input[name="trRQ_layout"][value="Önce bir özet sayfası olsun"]'), 'report decision kept');
+    await page.focus('#trTabReport'); await page.keyboard.press('ArrowLeft');
+    assert(await page.isVisible('#trViewReasons'), 'arrow key moves to the reasons tab');
+    assert.equal(await page.textContent('#trDone'), '5', 'reason progress is back');
+
     // Word downloads
     const [feedback] = await Promise.all([page.waitForEvent('download'), page.click('#trDownload')]);
     assert.match(feedback.suggestedFilename(), /^ogretmen-donutu-\d{4}-\d{2}-\d{2}\.docx$/, 'feedback file name');
     const feedbackFile = path.join(output, 'ogretmen-donutu.docx'); await feedback.saveAs(feedbackFile);
-    const doc = checkDocx(feedbackFile, ['Deneme Öğretmen', 'Genel not deneme.', 'Isı alan demek yeterli.', 'Kabarcık görünür mü?', '1. Kullanım yeri hakkında görüş', 'Model aşamasında da görünsün.', 'Ağır', '2. Düzeltme ve sorular', '3. Tüm gerekçeler', 'İncelenen satır: 5 / 264', 'w:orient="landscape"']);
+    const doc = checkDocx(feedbackFile, ['Deneme Öğretmen', 'Genel not deneme.', 'Isı alan demek yeterli.', 'Kabarcık görünür mü?', '1. Kullanım yeri hakkında görüş', 'Model aşamasında da görünsün.', 'Ağır', '2. Düzeltme ve sorular', '3. Ölçüt ve öğretmen raporu', 'Önce bir özet sayfası olsun', 'Kanıtta örnek cümle olsun.', 'Rapor güzel.', 'İncelenen ölçüt satırı: 2 / 12', '4. Tüm gerekçeler', 'İncelenen satır: 5 / 264', 'w:orient="landscape"']);
     assert(doc.includes('<w:vertAlign w:val="subscript"/>'), 'formula subscripts are Word subscripts');
     assert.match(await page.textContent('#trStatus'), /1 düzeltme, 1 soru/, 'status after download');
     const [blank] = await Promise.all([page.waitForEvent('download'), page.click('#trBlank')]);
     assert.equal(blank.suggestedFilename(), 'bos-inceleme-belgesi.docx', 'blank file name');
     const blankFile = path.join(output, 'bos-inceleme-belgesi.docx'); await blank.saveAs(blankFile);
-    const empty = checkDocx(blankFile, ['Öğretmen inceleme belgesi', '1. Kullanım yeri hakkında görüş', 'Uygun / Ağır / Fazla basit', '2. Tüm gerekçeler']);
-    assert(!empty.includes('Isı alan demek yeterli.') && !empty.includes('Deneme Öğretmen') && !empty.includes('Model aşamasında'), 'blank document carries no marks');
+    const empty = checkDocx(blankFile, ['Öğretmen inceleme belgesi', '1. Kullanım yeri hakkında görüş', 'Uygun / Ağır / Fazla basit', '2. Ölçüt ve öğretmen raporu', 'Uygun / Önce bir özet sayfası olsun / Kararsızım', '3. Tüm gerekçeler']);
+    assert(!empty.includes('Isı alan demek yeterli.') && !empty.includes('Deneme Öğretmen') && !empty.includes('Model aşamasında') && !empty.includes('Kanıtta örnek cümle'), 'blank document carries no marks');
 
     // Phone width: no sideways scroll.
     await page.setViewportSize({ width: 390, height: 844 });

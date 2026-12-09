@@ -213,7 +213,7 @@
     '</div>';
 
     var decision='<fieldset class="explanation-decision is-horizontal" id="explanationDecisionGroup" aria-describedby="explanationStatus">' +
-      '<legend><span class="explanation-legend-icon" aria-hidden="true">' + window.MebiSVG.icon('atom') + '</span>Bu değişim kimyasal mı, fiziksel mi?</legend>' +
+      '<legend><span class="explanation-legend-icon" aria-hidden="true">' + window.MebiSVG.icon('atom') + '</span>Bu değişim kimyasal mı, fiziksel mi?</legend>' + actionButtons +
       '<div class="explanation-change-options is-horizontal is-three">' + changeTypes.map(function(item){
         var isChecked = draft.changeType === item[0];
         return '<label class="explanation-change-option is-horizontal' + (isChecked ? ' is-selected' : '') + '">' +
@@ -221,7 +221,7 @@
           '<span class="explanation-change-icon-badge is-' + item[0] + '" aria-hidden="true">' + changeIconSVG(item[0]) + '</span>' +
           '<span class="explanation-change-content"><strong>'+item[1]+'</strong><small>'+item[2]+'</small></span>' +
         '</label>';
-      }).join('') + '</div>' + actionButtons + '</fieldset>';
+      }).join('') + '</div></fieldset>';
 
     return '<section class="explanation-evidence">' +
       '<div class="explanation-interpretation-grid is-horizontal">' + decision + '</div>' +

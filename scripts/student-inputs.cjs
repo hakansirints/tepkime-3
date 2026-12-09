@@ -41,19 +41,21 @@ async function enterStudentInputs(page, stage) {
     await fillExplanationParts(page);
     await page.locator('#explanationEditor').fill('Gözlemimi taneciklerin yeniden düzenlenmesiyle ilişkilendiriyorum; atom türleri korunur.');
   } else if (stage === 'model') {
-    const species = await page.evaluate(() => window.MebiModel.data(window.TepkimeArenasi.state).species.map(p => ({key:p.key || p.kind, role:p.role})));
-    for (const p of species) await assignModelRole(page, p.key, p.role);
+    const species = await page.evaluate(() => (m => m.species.map(p => ({key:p.key || p.kind, role:p.role, amount:p.role === 'reactant' && window.MebiModel.amountAsked(p, m) ? window.MebiModel.amountTruth(p) : ''})))(window.MebiModel.data(window.TepkimeArenasi.state)));
+    for (const p of species) await assignModelRole(page, p.key, p.role, '#modelCard', p.amount);
   } else throw Error('Unknown student-input stage: ' + stage);
 }
 // The 5. Model relationship board: pick the particle, tap its zone, then (for products and, where
 // offered, kept species) its kind. An empty role sends the particle back to its source row.
 const ROLE_ZONE = {reactant:'reactant', solid:'product', gas:'product', water:'product', other:'product', spectator:'spectator', solvent:'solvent', catalyst:'kept', unchanged:'kept'};
-async function assignModelRole(page, key, role, scope = '#modelCard') {
+// Job 7 · B: a reactant is also marked as used up ('used') or left over ('left').
+async function assignModelRole(page, key, role, scope = '#modelCard', amount = '') {
   if (!role) { await page.locator(scope + ' [data-mra-unplace="' + key + '"]').click(); return; }
   await page.locator(scope + ' [data-mra-chip="' + key + '"]').click();
   await page.locator(scope + ' [data-mra-zone-target="' + ROLE_ZONE[role] + '"]').click();
   const sub = page.locator(scope + ' [data-mra-sub="' + key + '|' + role + '"]');
   if (await sub.count()) await sub.click();
+  if (amount) await page.locator(scope + ' [data-mra-amount="' + key + '|' + amount + '"]').click();
 }
 // Job 4: the student reads the thermometer. 'initial' before pouring; 'final' once the change has
 // stopped, then (by default) opens the observation card as the bench button does.

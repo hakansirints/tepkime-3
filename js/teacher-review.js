@@ -16,13 +16,28 @@
     ['level', 'Gerekçelerin dil düzeyi 9. sınıf öğrencisi için', ['Uygun', 'Ağır', 'Fazla basit']],
     ['length', 'Gerekçelerin uzunluğu', ['Uygun', 'Daha kısa olsun', 'Daha ayrıntılı olsun']]
   ];
-  var state = load(), filter = 'all';
+  // Job 8 · second section: the 0–1–2 rubric printed on the teacher report, and the report's set-up.
+  var REPORT = root.MebiTeacherReport;
+  var RUBRIC_ROWS = [];
+  REPORT.RUBRIC.concat([REPORT.MODEL_CRITERION]).forEach(function(r) {
+    r.levels.forEach(function(text, i) { RUBRIC_ROWS.push({ id: r.key + '|' + i, crit: r, level: i, text: text, optional: r === REPORT.MODEL_CRITERION }); });
+  });
+  var R_QUESTIONS = [
+    ['feedback', 'Raporda sitenin otomatik dönütü (Kanıt ve Tanecik için “= Uyumlu / ≠ Kısmen farklı”) görünsün.', ['Uygun', 'Görünmesin', 'Kararsızım']],
+    ['paper', 'Puanları yazdırılan kâğıtta verirsiniz; ekranda puanlama yok.', ['Uygun', 'Ekranda da puanlayabileyim', 'Kararsızım']],
+    ['layout', 'Her deney ayrı bir A4 sayfa; özet sayfası yok.', ['Uygun', 'Önce bir özet sayfası olsun', 'Kararsızım']],
+    ['model', 'Tanecik modeli ve denklem raporda yer alır ama puanlanmaz.', ['Uygun', '4. ölçüt “Model” eklensin', 'Kararsızım']],
+    ['saves', 'Açıklamanın ve modelin kaç kez kaydedildiği raporda görünsün.', ['Uygun', 'Görünmesin', 'Kararsızım']]
+  ];
+  var SUBS = { reasons: 'Belirti gerekçeleri · önce kullanım yeri hakkında görüşünüz, sonra 66 tepkime çiftinin gerekçeleri',
+    report: 'Ölçüt ve öğretmen raporu · önce raporun kullanım yeri ve kararlar, sonra 0–1–2 ölçüt açıklamaları' };
+  var state = load(), filter = 'all', view = 'reasons';
 
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function load() {
-    try { var s = JSON.parse(localStorage.getItem(KEY) || '{}'); return { marks: s.marks || {}, name: s.name || '', general: s.general || '', usage: s.usage || {}, usageNote: s.usageNote || '' }; }
-    catch (e) { return { marks: {}, name: '', general: '', usage: {}, usageNote: '' }; }
+    try { var s = JSON.parse(localStorage.getItem(KEY) || '{}'); return { marks: s.marks || {}, name: s.name || '', general: s.general || '', usage: s.usage || {}, usageNote: s.usageNote || '', rmarks: s.rmarks || {}, rusage: s.rusage || {}, rnote: s.rnote || '' }; }
+    catch (e) { return { marks: {}, name: '', general: '', usage: {}, usageNote: '', rmarks: {}, rusage: {}, rnote: '' }; }
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   // Marks are keyed by reagent ids, so they survive changes in pair order or wording.
@@ -35,9 +50,15 @@
     return c;
   }
 
+  function rubricCounts() {
+    var c = { ok: 0, fix: 0, q: 0, done: 0, total: RUBRIC_ROWS.length };
+    RUBRIC_ROWS.forEach(function(r) { var m = state.rmarks[r.id] || {}; if (m.s) { c[m.s]++; c.done++; } });
+    return c;
+  }
+
   // ---------- page
   function progress() {
-    var c = counts();
+    var c = view === 'report' ? rubricCounts() : counts();
     $('trDone').textContent = c.done;
     $('trTotal').textContent = '/ ' + c.total + ' satır incelendi';
     $('trTrack').innerHTML = [['ok', 'var(--ok)'], ['fix', 'var(--fix)'], ['q', 'var(--q)']].map(function(x) {
@@ -82,6 +103,41 @@
     }).join('');
   }
   function status(text) { $('trStatus').textContent = text; }
+  function rubricRowHTML(r) {
+    var m = state.rmarks[r.id] || {}, s = m.s || '', id = 'trRNote_' + r.id.replace('|', '_'), name = r.crit.name + ' ' + r.level + ' puan';
+    function button(v, glyph, label) {
+      return '<button class="tr-mark" type="button" data-s="' + v + '" data-rid="' + r.id + '" aria-pressed="' + (s === v) + '" aria-label="' + esc(name) + ': ' + label + '" title="' + label + '">' + glyph + '</button>';
+    }
+    var note = s === 'fix' || s === 'q' ? '<div class="tr-note"><label for="' + id + '">' + (s === 'fix' ? 'Önerdiğiniz metin ya da düzeltme' : 'Sorunuz') + '</label>' +
+      '<textarea id="' + id + '" data-rid="' + r.id + '" placeholder="' + (s === 'fix' ? 'Açıklamayı nasıl yazalım?' : 'Neyi merak ediyorsunuz?') + '">' + esc(m.n || '') + '</textarea></div>' : '';
+    return '<div class="tr-row tr-rub' + (s ? ' is-' + s : '') + '" data-rid="' + r.id + '">' +
+      '<span class="tr-k">' + (r.level === 0 ? esc(r.crit.name) + '<small>' + esc(r.crit.q) + '</small>' : '') + '</span><span class="tr-v">' + r.level + ' puan</span>' +
+      '<span class="tr-text">' + esc(r.text) + '</span><span class="tr-acts">' + button('ok', '✓', 'Uygun') + button('fix', '✎', 'Düzeltme öner') + button('q', '?', 'Soru sor') + '</span>' + note + '</div>';
+  }
+  function drawRubric() {
+    $('trRList').innerHTML = '<section class="tr-pair"><div class="tr-pair-head"><h3>Kanıt · Tanecik · Gerekçe</h3><span class="tr-type">raporun her sayfasında basılı</span></div>' +
+      RUBRIC_ROWS.filter(function(r) { return !r.optional; }).map(rubricRowHTML).join('') + '</section>' +
+      '<section class="tr-pair is-optional"><div class="tr-pair-head"><h3>Model</h3><span class="tr-type">önerilen 4. ölçüt · yalnızca 4. soruya göre</span></div>' +
+      RUBRIC_ROWS.filter(function(r) { return r.optional; }).map(rubricRowHTML).join('') + '</section>';
+    progress();
+  }
+  function rQuestionsHTML() {
+    $('trRQuestions').innerHTML = R_QUESTIONS.map(function(q) {
+      return '<fieldset class="tr-q"><legend>' + esc(q[1]) + '</legend><div class="tr-opts">' + q[2].map(function(o) {
+        return '<label><input type="radio" name="trRQ_' + q[0] + '" value="' + esc(o) + '"' + (state.rusage[q[0]] === o ? ' checked' : '') + '>' + esc(o) + '</label>';
+      }).join('') + '</div></fieldset>';
+    }).join('');
+  }
+  function setView(next, focus) {
+    view = next === 'report' ? 'report' : 'reasons';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-view-pane]'), function(el) { el.hidden = el.dataset.viewPane !== view; });
+    Array.prototype.forEach.call(document.querySelectorAll('#trTabs [data-view]'), function(b) {
+      var on = b.dataset.view === view; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus();
+    });
+    $('trSub').textContent = SUBS[view];
+    try { history.replaceState(null, '', view === 'report' ? '#olcut' : location.pathname + location.search); } catch (e) {}
+    progress();
+  }
 
   // ---------- Word (.docx)
   var SUB = '₀₁₂₃₄₅₆₇₈₉', SUP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁺': '+', '⁻': '−' };
@@ -121,7 +177,7 @@
   var FILL = { ok: 'F0FDFA', fix: 'FFFBEB', q: 'F5F3FF' }, COLOR = { ok: '0F766E', fix: 'B45309', q: '7C3AED' };
   function documentXML(blank) {
     var c = counts(), today = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
-    var body = para('Tepkime Arenası · Belirti gerekçeleri', { b: true, sz: 36, color: '1E3A8A' }) +
+    var body = para('Tepkime Arenası · Belirti gerekçeleri ve öğretmen raporu', { b: true, sz: 36, color: '1E3A8A' }) +
       para(blank ? 'Öğretmen inceleme belgesi' : 'Öğretmen inceleme dönütü', { sz: 26, color: '475569', after: 200 }) +
       table([2600, 11400], ['Bilgi', ''], [
         ['İnceleyen', blank ? '' : state.name], ['Tarih', blank ? '' : today],
@@ -141,7 +197,17 @@
         (flagged.length ? table([2200, 1300, 5400, 1300, 3800], ['Çift', 'Belirti', 'Sitedeki gerekçe', 'İşaret', 'Öğretmen önerisi / sorusu'], flagged)
           : para('Düzeltme ya da soru işaretlenmedi.', { color: '475569' }));
     }
-    body += para((blank ? '2. ' : '3. ') + 'Tüm gerekçeler', { heading: 1, b: true, sz: 28, color: '1E3A8A' }) +
+    var rc = rubricCounts();
+    body += para((blank ? '2. ' : '3. ') + 'Ölçüt ve öğretmen raporu', { heading: 1, b: true, sz: 28, color: '1E3A8A' }) +
+      para('Öğrenci raporu laboratuvar günlüğünden açar; her deney bir A4 sayfadır. Öğretmen Kanıt, Tanecik ve Gerekçe için kâğıtta 0, 1 ya da 2 puan verir.' + (blank ? '' : ' İncelenen ölçüt satırı: ' + rc.done + ' / ' + rc.total + '.'), { sz: 19, color: '475569' }) +
+      table([8400, 5600], ['Öneri', 'Görüş'], R_QUESTIONS.map(function(q) { return [q[1], blank ? q[2].join(' / ') : (state.rusage[q[0]] || '')]; })
+        .concat([['Eklemek istedikleriniz', blank ? '' : state.rnote]])) +
+      table([2400, 900, 7300, 3400], ['Ölçüt', 'Puan', 'Açıklama', 'Not'], RUBRIC_ROWS.map(function(r) {
+        var m = blank ? {} : state.rmarks[r.id] || {};
+        var note = m.s === 'ok' ? '✓' : m.s === 'fix' ? '✎ ' + (m.n || '') : m.s === 'q' ? '? ' + (m.n || '') : '';
+        return [{ t: r.level === 0 ? r.crit.name + (r.optional ? ' (önerilen 4. ölçüt)' : '') : '', b: true }, { t: String(r.level), b: true, color: '0F766E' }, r.text, { t: note, fill: FILL[m.s] }];
+      }));
+    body += para((blank ? '3. ' : '4. ') + 'Tüm gerekçeler', { heading: 1, b: true, sz: 28, color: '1E3A8A' }) +
       para(blank ? 'Her satır için “Not” sütununa uygun, düzeltme önerisi ya da sorunuzu yazabilirsiniz.' : 'Word’de ekleme yapmak isterseniz “Not” sütununa yazabilirsiniz. ✓ işaretli satırlar uygun bulunmuştur.', { sz: 19, color: '475569' });
     var rows = [];
     PAIRS.forEach(function(pair) { SYMPTOMS.forEach(function(s) {
@@ -237,19 +303,51 @@
     state.usage[r.name.replace('trQ_', '')] = r.value; save();
   });
   // Screenshot strip: buttons and arrow keys move one step.
-  document.querySelector('.tr-steps-nav').addEventListener('click', function(e) {
-    var b = e.target.closest('[data-step]'); if (!b) return;
-    var box = $('trSteps'), w = box.querySelector('figure').getBoundingClientRect().width + 14;
-    box.scrollBy({ left: +b.dataset.step * w, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  Array.prototype.forEach.call(document.querySelectorAll('.tr-steps-nav'), function(nav) {
+    var box = $(nav.dataset.for);
+    nav.addEventListener('click', function(e) {
+      var b = e.target.closest('[data-step]'); if (!b) return;
+      var w = box.querySelector('figure').getBoundingClientRect().width + 14;
+      box.scrollBy({ left: +b.dataset.step * w, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+    box.addEventListener('keydown', function(e) {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      nav.querySelector('.tr-nav[data-step="' + (e.key === 'ArrowRight' ? 1 : -1) + '"]').click();
+    });
   });
-  $('trSteps').addEventListener('keydown', function(e) {
+
+  // Section tabs; the arrow keys move between them, as in a tab list.
+  $('trTabs').addEventListener('click', function(e) { var b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
+  $('trTabs').addEventListener('keydown', function(e) {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    e.preventDefault();
-    document.querySelector('.tr-nav[data-step="' + (e.key === 'ArrowRight' ? 1 : -1) + '"]').click();
+    e.preventDefault(); setView(view === 'reasons' ? 'report' : 'reasons', true);
+  });
+  $('trRList').addEventListener('click', function(e) {
+    var b = e.target.closest('.tr-mark'); if (!b) return;
+    var id = b.dataset.rid, m = state.rmarks[id] || {};
+    m.s = m.s === b.dataset.s ? '' : b.dataset.s;
+    if (!m.s && !m.n) delete state.rmarks[id]; else state.rmarks[id] = m;
+    save(); drawRubric();
+    var t = document.querySelector('#trRList textarea[data-rid="' + id + '"]');
+    if (t) t.focus(); else { var same = document.querySelector('#trRList .tr-mark[data-rid="' + id + '"][data-s="' + b.dataset.s + '"]'); if (same) same.focus(); }
+  });
+  $('trRList').addEventListener('input', function(e) {
+    var t = e.target.closest('textarea'); if (!t) return;
+    (state.rmarks[t.dataset.rid] = state.rmarks[t.dataset.rid] || {}).n = t.value; save();
+  });
+  $('trRNote').value = state.rnote;
+  $('trRNote').addEventListener('input', function(e) { state.rnote = e.target.value; save(); });
+  $('trRQuestions').addEventListener('change', function(e) {
+    var r = e.target.closest('input[type="radio"]'); if (!r) return;
+    state.rusage[r.name.replace('trRQ_', '')] = r.value; save();
   });
 
   filtersHTML();
   questionsHTML();
+  rQuestionsHTML();
   draw();
-  root.MebiTeacherReview = { documentXML: documentXML, docx: docx, counts: counts };
+  drawRubric();
+  setView(location.hash === '#olcut' ? 'report' : 'reasons');
+  root.MebiTeacherReview = { documentXML: documentXML, docx: docx, counts: counts, rubricCounts: rubricCounts, setView: setView };
 })(window);

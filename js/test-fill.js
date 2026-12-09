@@ -198,7 +198,10 @@
       M.persist(state);
       return true;
     }
-    data.species.forEach(function(p) { M.assign(state, p.key || p.kind, p.role); });
+    data.species.forEach(function(p) {
+      M.assign(state, p.key || p.kind, p.role);
+      if (p.role === 'reactant' && M.amountAsked && M.amountAsked(p)) M.setAmount(state, p.key || p.kind, M.amountTruth(p));
+    });
     return true;
   }
 

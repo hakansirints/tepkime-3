@@ -559,6 +559,21 @@
       '</section>' +
     '</div>';
   }
+  // The card hangs from the stage bar (or the phone's step strip) at its width, like the other cards.
+  function dockSafety() {
+    var backdrop = document.querySelector('#app .experiment-safety-backdrop:not(.is-leaving)');
+    document.body.classList.toggle('has-safety-dock', !!backdrop);
+    if (!backdrop) return;
+    var stepper = document.querySelector('#mebiStageHeader .mebi-stepper'), strip = document.querySelector('#mebiHeaderRecall:not([hidden])');
+    var bar = stepper && stepper.getBoundingClientRect().width ? stepper : strip;
+    var r = bar && bar.getBoundingClientRect();
+    backdrop.classList.toggle('is-docked', !!(r && r.width));
+    if (!r || !r.width) return;
+    backdrop.style.setProperty('--safety-x', r.left + 'px');
+    backdrop.style.setProperty('--safety-w', r.width + 'px');
+    backdrop.style.setProperty('--safety-y', (r.bottom - 1) + 'px');
+  }
+  if (window.addEventListener) window.addEventListener('resize', dockSafety);
   function syncSafetyDOM(state) {
     if (window.LabScene && window.LabScene.refreshLayout) window.LabScene.refreshLayout();
     var app = document.getElementById('app');
@@ -571,6 +586,7 @@
       if (existing) {
         var leaving = function() {
           if (existing.parentNode) existing.parentNode.removeChild(existing);
+          dockSafety();
           if (motion) motion.enter('.experiment-safety-card');
         };
         existing.classList.add('is-leaving');
@@ -581,6 +597,7 @@
     }
     if (!existing) {
       app.insertAdjacentHTML('beforeend', safetyHTML(state));
+      dockSafety();
       if (motion) motion.enter('.experiment-safety-card', '.experiment-safety-backdrop');
       wire(state);
       return true;
@@ -588,6 +605,7 @@
     var checks = safetyChecks(state), total = checks.length;
     var checkedCount = checks.filter(Boolean).length;
     var allDone = checkedCount === total;
+    dockSafety();
     var safetyCard = existing.querySelector('.experiment-safety-card');
     if (safetyCard) {
       safetyCard.classList.toggle('is-all-approved', allDone);
@@ -696,7 +714,7 @@
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   });
   window.MebiExperiment = { reading:reading, readingHTML:readingHTML, wireReadings:wireReadings, setReadingDraft:setReadingDraft, submitReading:submitReading, needsInitialReading:needsInitialReading, needsFinalReading:needsFinalReading, parseReading:parseReading, defaults:DEFAULTS, initialAmount:initialAmount, reset:reset, get:get, sample:sample, request:request, accept:accept,
-    allSafetyChecked:allSafetyChecked, toggleSafetyItem:toggleSafetyItem, toggleAllSafetyItems:toggleAllSafetyItems, syncSafetyDOM:syncSafetyDOM,
+    allSafetyChecked:allSafetyChecked, toggleSafetyItem:toggleSafetyItem, toggleAllSafetyItems:toggleAllSafetyItems, syncSafetyDOM:syncSafetyDOM, dockSafety:dockSafety,
     startManual:startManual, scrub:scrub, release:release, startAuto:startAuto, park:park, advance:advance,
     quantities:quantities, conditionEditable:conditionEditable, replayState:replayState, temperature:temperature, cardHTML:cardHTML, actionsHTML:actionsHTML, pourCardHTML:pourCardHTML, liveCardHTML:liveCardHTML, tickLive:tickLive, reviewCardHTML:reviewCardHTML, updateReviewCard:updateReviewCard, REPLAY_SECONDS:REPLAY_SECONDS, safetyHTML:safetyHTML, paint:paint, wire:wire };
 })(window);

@@ -89,7 +89,8 @@
     Array.prototype.forEach.call(app.querySelectorAll('.is-header-attached'), function(el) { el.classList.remove('is-header-attached'); });
     var card = null;
     // The observation strip (collapsed card) hangs under the band at the band's own width.
-    var obs = app.querySelector(':scope > #observationCard');
+    // The leaving card's copy (card swap) may carry this id again; its place is fixed by the swap.
+    var obs = app.querySelector(':scope > #observationCard:not([data-floating-ghost])');
     if (obs) ['left', 'right', 'width', 'transform'].forEach(function(p) { obs.style.removeProperty(p); });
     if (bar) {
       // The open header's visible box is its stepper (on phones the shell itself is 0px tall).
@@ -131,6 +132,8 @@
     }
     if (card) card.classList.add('is-header-attached');
     document.body.dataset.headerAttached = String(!!card);
+    // The safety card hangs from the band wherever the band ends up.
+    if (window.MebiExperiment && window.MebiExperiment.dockSafety) window.MebiExperiment.dockSafety();
     return card;
   }
   function scheduleStageLayout() {
@@ -409,7 +412,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=551a029cfca1)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=373a9bf9786f)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -595,7 +598,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=551a029cfca1" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=373a9bf9786f" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -949,12 +952,59 @@
     '</div>';
     // The detail panel always shows the summary; "Modelimi gör" opens the wide card (collectionModelHTML).
     var body = collectionSummaryHTML(rx, none);
+    // Job 8 · G-B: this experiment's page of the teacher report.
+    var printable = window.MebiTeacherReport && window.MebiTeacherReport.available(S.collection)[index].ok;
     return head + body +
+      (printable ? '<button type="button" class="collection-print" data-action="printCollectionEntry" data-arg="' + index + '">' + reportIcon() + '<span>Bu deneyin raporunu yazdır</span></button>' : '') +
       '<div class="collection-detail-actions">' +
         '<button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="replayCollectionEntry" data-arg="' + index + '"' + (collectionReagentIds(c) ? '' : ' disabled') + '>↻ Deneyi tekrar aç</button>' +
         '<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="toggleCollectionModel" aria-haspopup="dialog" aria-expanded="' + (view === 'model') + '">Modelimi gör</button>' +
       '</div>';
   }
+
+  function reportIcon() {
+    return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>';
+  }
+  // Job 8 · G-A: the teacher report from the lab notebook. The student ticks the experiments and
+  // writes a name; the report opens in a new tab to print or save as PDF (no server: records are here).
+  function reportPickerHTML() {
+    var R = window.MebiTeacherReport;
+    if (!R) return '';
+    var list = R.available(S.collection), any = list.some(function(x) { return x.ok; });
+    var button = '<button type="button" class="collection-report-btn" data-action="toggleReportPicker" aria-haspopup="dialog" aria-expanded="' + !!S.reportPicker + '"' + (any ? '' : ' disabled title="Raporda gösterilecek kayıtlı deney yok"') + '>' +
+      reportIcon() + '<span>Öğretmen raporu</span></button>';
+    if (!S.reportPicker || !any) return button;
+    return button + '<div class="collection-report-pop" role="dialog" aria-modal="false" aria-labelledby="reportPickTitle" data-report-pop>' +
+      '<h4 id="reportPickTitle">Rapora eklenecek deneyler</h4>' +
+      '<p>Her deney ayrı bir A4 sayfa olur. Yazdır penceresinde “PDF olarak kaydet” seçersen dosya olur.</p>' +
+      '<div class="collection-report-list">' + list.map(function(x) {
+        var c = x.entry;
+        return '<label' + (x.ok ? '' : ' class="is-off"') + '><input type="checkbox" data-report-pick="' + x.index + '"' + (x.ok ? ' checked' : ' disabled') + '>' +
+          '<span>#' + String(x.index + 1).padStart(3, '0') + ' · ' + esc(c.r1) + ' + ' + esc(c.r2) + (x.ok ? '' : ' <small>(gözlem kaydı yok)</small>') + '</span></label>';
+      }).join('') + '</div>' +
+      '<label class="collection-report-name"><span>Adın soyadın</span><input type="text" id="reportStudentName" maxlength="80" autocomplete="name" value="' + esc(R.savedName()) + '" placeholder="Raporda görünür; boş bırakırsan elle yazılır"></label>' +
+      '<p class="collection-report-msg" role="status" id="reportPickMsg"></p>' +
+      '<div class="collection-report-actions"><button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="toggleReportPicker">Vazgeç</button>' +
+      '<button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="openTeacherReport">Raporu aç →</button></div>' +
+    '</div>';
+  }
+
+  // The picker opens below the button when there is room (the stage bar covers the space above
+  // a short notebook), otherwise above it; on a small screen it is kept inside the viewport.
+  function placeReportPicker() {
+    var pop = document.querySelector('[data-report-pop]'), btn = document.querySelector('[data-action="toggleReportPicker"]');
+    if (!pop || !btn) return;
+    // Out of the notebook card (it scrolls and clips), still inside #app where the clicks are handled.
+    var app = document.getElementById('app'); if (pop.parentNode !== app) app.appendChild(pop);
+    var m = 8, vw = window.innerWidth, vh = window.innerHeight, bar = document.querySelector('#mebiStageHeader');
+    var minTop = Math.max(m, bar ? bar.getBoundingClientRect().bottom + m : m);
+    pop.style.maxHeight = (vh - minTop - m) + 'px';
+    var r = btn.getBoundingClientRect(), h = pop.offsetHeight, w = pop.offsetWidth;
+    var top = r.bottom + 10 + h <= vh - m ? r.bottom + 10 : r.top - 10 - h >= minTop ? r.top - 10 - h : Math.max(minTop, vh - m - h);
+    var left = Math.max(m, Math.min(r.right - w, vw - m - w));
+    pop.style.top = top + 'px'; pop.style.left = left + 'px';
+  }
+  if (window.addEventListener) window.addEventListener('resize', placeReportPicker);
 
   function screenCollection() {
     var total = S.collection.length;
@@ -1011,7 +1061,8 @@
         '</div>' +
         '<div class="collection-footer">' +
           '<span>Kartlar, deneyi kaydettiğin anki modelini saklar.</span>' +
-          (total ? '<button type="button" class="collection-reset" data-action="clearCollection">' + window.MebiSVG.icon('reset') + '<span>Koleksiyonu sıfırla</span></button>' : '') +
+          (total ? '<div class="collection-footer-actions">' + reportPickerHTML() +
+            '<button type="button" class="collection-reset" data-action="clearCollection">' + window.MebiSVG.icon('reset') + '<span>Koleksiyonu sıfırla</span></button></div>' : '') +
         '</div>' +
         (selected !== null && S.collectionView === 'model' ? collectionModelHTML(S.collection[selected], selected) : '') +
       '</div>';
@@ -1225,7 +1276,7 @@
       S.particleInspection = null;
       S.explanationReview = null;
       S.collectionSelected = null;
-      S.collectionView = 'summary';
+      S.collectionView = 'summary'; S.reportPicker = false;
       S.screen = 'collection';
       render();
     },
@@ -2025,7 +2076,7 @@
       if (S.screen !== 'collection') return;
       var index = value === '' || value == null ? null : Number(value);
       S.collectionSelected = index !== null && S.collection[index] ? index : null;
-      S.collectionView = 'summary';
+      S.collectionView = 'summary'; S.reportPicker = false;
       render(false);
       var focus = document.querySelector(S.collectionSelected !== null ? '.collection-detail-formula' : '.collection-card[data-arg="' + value + '"], .collection-card');
       if (focus) { if (focus.tagName === 'H3') focus.setAttribute('tabindex', '-1'); focus.focus({ preventScroll: true }); }
@@ -2042,6 +2093,34 @@
         back.addEventListener('click', function(event) { if (event.target === back) actions.toggleCollectionModel(); });
         back.addEventListener('keydown', function(event) { if (event.key === 'Escape') { event.stopPropagation(); actions.toggleCollectionModel(); } });
       }
+    },
+    // Job 8: teacher report (G-A picker in the footer, G-B on one experiment's detail).
+    toggleReportPicker: function() {
+      if (S.screen !== 'collection') return;
+      S.reportPicker = !S.reportPicker;
+      render(false);
+      var pop = document.querySelector('[data-report-pop]');
+      if (pop) {
+        var first = pop.querySelector('input[data-report-pick]:not([disabled])'); if (first) first.focus({ preventScroll: true });
+        pop.addEventListener('keydown', function(event) { if (event.key === 'Escape') { event.stopPropagation(); actions.toggleReportPicker(); } });
+      } else {
+        var btn = document.querySelector('[data-action="toggleReportPicker"]'); if (btn) btn.focus({ preventScroll: true });
+      }
+    },
+    openTeacherReport: function() {
+      var R = window.MebiTeacherReport, pop = document.querySelector('[data-report-pop]');
+      if (!R || !pop) return;
+      var picks = Array.prototype.map.call(pop.querySelectorAll('input[data-report-pick]:checked'), function(i) { return Number(i.dataset.reportPick); });
+      var name = (document.getElementById('reportStudentName') || {}).value || '', msg = document.getElementById('reportPickMsg');
+      if (!picks.length) { if (msg) msg.textContent = 'En az bir deney seç.'; return; }
+      if (!R.open(picks, name.trim())) { if (msg) msg.textContent = 'Tarayıcı yeni sekmeyi engelledi. Açılır pencerelere izin verip yeniden dene.'; return; }
+      S.reportPicker = false;
+      render(false);
+    },
+    printCollectionEntry: function(value) {
+      var R = window.MebiTeacherReport, index = Number(value);
+      if (!R || !S.collection[index]) return;
+      if (!R.open([index]) && window.MebiUI && window.MebiUI.showToast) window.MebiUI.showToast('info', 'Rapor açılamadı', 'Tarayıcı yeni sekmeyi engelledi. Açılır pencerelere izin verip yeniden dene.', 3500);
     },
     // Start the same pair again from the prediction step (a fresh attempt; the saved card stays as it is).
     replayCollectionEntry: function(value) {
@@ -2068,7 +2147,7 @@
     clearCollection: function() {
       function doClear() {
         if (window.MebiAudio) window.MebiAudio.playClick();
-        S.collectionSelected = null; S.collectionView = 'summary';
+        S.collectionSelected = null; S.collectionView = 'summary'; S.reportPicker = false;
         S.collection = [];
         saveCollectionToStorage();
         clearSavedRecords();
@@ -2307,6 +2386,8 @@
     app.dataset.screen = S.stageReview === 'pool' ? 'pool' : S.stageReview ? 'lab' : S.screen;
     syncStageHeader();
     playCardSwap(app, swapGhost);
+    if (window.MebiExperiment && window.MebiExperiment.dockSafety) window.MebiExperiment.dockSafety();
+    placeReportPicker();
     if (window.MebiCardMotion) window.MebiCardMotion.enter('.experiment-safety-card', '.experiment-safety-backdrop');
     if (window.LabScene) window.LabScene.sync(S, dispatch);
     wireInputs();

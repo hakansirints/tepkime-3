@@ -148,9 +148,9 @@ const OUT_DIR = path.resolve('C:/Users/hakan/.gemini/antigravity/brain/5a4a6705-
     console.log('Footer action button:', footerBtnText);
 
     // Auto-fill roles matching reference:
-    await assignModelRole(page, 'H3O', 'reactant');
+    await assignModelRole(page, 'H3O', 'reactant', '#modelCard', 'used');
     await assignModelRole(page, 'Cl', 'spectator');
-    await assignModelRole(page, 'NH3', 'reactant');
+    await assignModelRole(page, 'NH3', 'reactant', '#modelCard', 'used');
     await assignModelRole(page, 'NH4', 'other');
     await assignModelRole(page, 'H2O', 'water');
     await assignModelRole(page, 'H2O_solvent', 'solvent');

@@ -93,3 +93,19 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .tr-q label:has(input:checked) { border-color:var(--blue); background:color-mix(in srgb, var(--blue) 12%, transparent); font-weight:700; }
 .tr-list-title { font-size:20px; margin:0 0 12px; color:var(--navy); }
 @media (max-width:600px) { .tr-steps { grid-auto-columns:88%; } }
+
+/* Job 8: section tabs, and the rubric of the teacher report. */
+.tr-tabs { display:flex; flex-wrap:wrap; gap:8px; max-width:1320px; margin:0 auto; padding:16px max(4vw,16px) 0; }
+.tr-tabs button { font:inherit; font-size:14.5px; font-weight:800; text-align:left; color:var(--ink); background:var(--card); border:1.5px solid var(--line); border-radius:14px; padding:9px 16px; min-height:44px; cursor:pointer; }
+.tr-tabs button small { display:block; font-size:12px; font-weight:600; color:var(--mute); }
+.tr-tabs button[aria-selected="true"] { background:var(--ok); border-color:var(--ok); color:#fff; }
+.tr-tabs button[aria-selected="true"] small { color:color-mix(in srgb, #fff 85%, transparent); }
+[data-theme="dark"] .tr-tabs button[aria-selected="true"], [data-theme="dark"] .tr-tabs button[aria-selected="true"] small { color:#0c1220; }
+.tr-tabs button:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+.tr-wrap:has(.tr-side > [data-view-pane][hidden]) .tr-side { align-self:start; }
+.tr-list-sub { margin:-6px 0 12px; color:var(--mute); font-size:14px; }
+.tr-rub .tr-k small { display:block; font-size:12px; font-weight:500; color:var(--mute); }
+.tr-pair.is-optional { border-style:dashed; border-color:color-mix(in srgb, var(--q) 55%, transparent); background:color-mix(in srgb, var(--q-bg) 55%, var(--card)); }
+.tr-pair.is-optional .tr-rub .tr-v { color:var(--q); }
+.tr-steps img.tr-crop { aspect-ratio:1100 / 618; object-fit:cover; object-position:top; }
+.tr-steps figcaption a { color:var(--blue); font-weight:700; }

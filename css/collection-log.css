@@ -208,3 +208,42 @@ html body #app .collection-shell.is-log .collection-model-foot { display:flex; j
 }
 html[data-theme="dark"] body #app .collection-shell.is-log .collection-model-backdrop { background:rgba(2,6,23,.6); }
 html[data-theme="dark"] body #app .collection-shell.is-log .collection-model-col.is-mine { background:#172554; border-color:#1e40af; }
+
+/* Job 8: teacher report. G-A: a button and a small picker in the footer; G-B: a line under one experiment's summary. */
+html body #app .collection-shell.is-log .collection-footer-actions { position:relative; display:flex; align-items:center; gap:14px; }
+html body #app .collection-report-btn {
+  display:inline-flex; align-items:center; gap:6px; min-height:0; margin:0; padding:6px 12px; border:1px solid #0f766e; border-radius:9px;
+  background:#0f766e; color:#fff; font:inherit; font-weight:700; cursor:pointer;
+}
+html body #app .collection-report-btn:hover { background:#115e59; }
+html body #app .collection-report-btn[disabled] { opacity:.5; cursor:not-allowed; }
+html body #app .collection-report-pop {
+  --log-ink:#0f172a; --log-mute:#64748b; --log-soft:#94a3b8; --log-line:#e2e8f0; --log-bg:#f8fafc; --log-card:#fff;
+  position:fixed; right:auto; top:0; left:0; z-index:3000; width:min(340px, calc(100vw - 16px)); padding:14px 16px; overflow:auto; box-sizing:border-box;
+  background:#fff; border:1px solid var(--log-line); border-radius:14px; box-shadow:0 16px 40px rgba(15,23,42,.22);
+  font-size:13px; line-height:1.45; color:var(--log-ink); text-align:left;
+}
+html body #app .collection-report-pop h4 { margin:0 0 4px; font-size:14px; }
+html body #app .collection-report-pop > p { margin:0 0 8px; font-size:12px; color:var(--log-mute); }
+html body #app .collection-report-list { display:grid; gap:4px; max-height:180px; overflow:auto; }
+html body #app .collection-report-list label { display:flex; gap:8px; align-items:center; cursor:pointer; }
+html body #app .collection-report-list label.is-off { color:var(--log-soft); cursor:default; }
+html body #app .collection-report-list input { width:16px; height:16px; margin:0; accent-color:#0f766e; }
+html body #app .collection-report-name { display:grid; gap:3px; margin-top:10px; font-size:12px; font-weight:600; color:var(--log-mute); }
+html body #app .collection-report-name input { width:100%; box-sizing:border-box; padding:8px 10px; border:1px solid #cbd5e1; border-radius:9px; font:inherit; font-size:13px; font-weight:500; color:var(--log-ink); background:#fff; }
+html body #app .collection-report-msg { margin:6px 0 0 !important; min-height:0; color:#b45309 !important; font-weight:600; }
+html body #app .collection-report-msg:empty { display:none; }
+html body #app .collection-report-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:10px; }
+html body #app .collection-shell.is-log .collection-print {
+  display:inline-flex; align-items:center; gap:6px; align-self:flex-start; margin:10px 0 0; padding:4px 0; min-height:0; border:0; background:none;
+  color:#0f766e; font:inherit; font-size:12.5px; font-weight:700; cursor:pointer;
+}
+html body #app .collection-shell.is-log .collection-print:hover span { text-decoration:underline; }
+html[data-theme="dark"] body #app .collection-report-pop { --log-ink:#f1f5f9; --log-mute:#a3afbf; --log-soft:#7c8798; --log-line:#334155; --log-bg:#111827; --log-card:#1e293b; color:var(--log-ink); background:var(--log-card); border-color:var(--log-line); box-shadow:0 16px 40px rgba(0,0,0,.5); }
+html[data-theme="dark"] body #app .collection-report-name input { background:var(--log-bg); border-color:var(--log-line); }
+html[data-theme="dark"] body #app .collection-shell.is-log .collection-print { color:#5eead4; }
+html[data-theme="dark"] body #app .collection-report-msg { color:#fbbf24 !important; }
+@media (max-width:760px), (max-height:500px) {
+  html body #app .collection-shell.is-log .collection-footer > span { display:none; }
+  html body #app .collection-shell.is-log .collection-footer-actions { width:100%; justify-content:space-between; }
+}

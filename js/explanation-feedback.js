@@ -67,7 +67,8 @@
     var level = !wrong.length ? 'same' : wrong.length < parts.length ? 'partial' : 'different';
     var hint = wrong.map(function(w) {
       var p = w.p;
-      if (w.truth === 'changed') return p.label + ' iyonuna yeniden bak: ' + (p.partial ? 'bir bölümü artsa da' : 'oluşan maddede yer alıyor mu, yoksa') + (p.partial ? ' tepkimeye girdi mi?' : ' değişmeden mi kalıyor?');
+      // Only charged particles are called ions (CaCO₃, H₂O₂ and NH₃ are not).
+      if (w.truth === 'changed') return p.label + (/[⁺⁻]$/.test(p.label) ? ' iyonuna' : ' taneciğine') + ' yeniden bak: ' + (p.partial ? 'bir bölümü artsa da' : 'oluşan maddede yer alıyor mu, yoksa') + (p.partial ? ' tepkimeye girdi mi?' : ' değişmeden mi kalıyor?');
       if (p.role === 'catalyst') return p.label + ' tepkimeyi hızlandırıp sonunda aynen kalıyor mu?';
       return p.label + ' net tepkimede yer alıyor mu, yoksa çözeltide değişmeden mi kalıyor?';
     });

@@ -674,3 +674,21 @@
   .experiment-safety-specific-icon { width:40px; height:40px; border-radius:11px; }
   .experiment-safety-specific-side { grid-column:1 / -1; flex-direction:row; justify-content:space-between; align-items:center; }
 }
+/* The safety card hangs from the stage bar at its width (js/experiment.js dockSafety), square on top like
+   the other cards under the bar; the bar stays above the dimmed lab. */
+#app#app .experiment-safety-backdrop.is-docked { align-items:flex-start; justify-content:flex-start; padding:0; }
+#app#app .experiment-safety-backdrop.is-docked .experiment-safety-card {
+  position:fixed; left:var(--safety-x); top:var(--safety-y); width:var(--safety-w) !important; max-width:none;
+  max-height:calc(100dvh - var(--safety-y) - 12px) !important;
+  border-top-width:0 !important; border-radius:0 0 18px 18px !important;
+}
+#app#app .experiment-safety-backdrop.is-docked .experiment-safety-content { grid-template-columns:repeat(4,minmax(0,1fr)); }
+#app#app .experiment-safety-backdrop.is-docked .experiment-safety-content > .is-specific { grid-column:1 / -1; }
+body.has-safety-dock #app #mebiStageHeader, body.has-safety-dock #app #mebiHeaderRecall { position:relative; z-index:1501 !important; border-bottom-left-radius:0 !important; border-bottom-right-radius:0 !important; }
+body.has-safety-dock #app #mebiStageHeader .mebi-stepper { border-bottom-left-radius:0 !important; border-bottom-right-radius:0 !important; }
+@media (max-width:1100px), (max-height:650px) and (orientation:landscape) {
+  #app#app .experiment-safety-backdrop.is-docked .experiment-safety-content { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:600px) and (orientation:portrait) {
+  #app#app .experiment-safety-backdrop.is-docked .experiment-safety-content { grid-template-columns:1fr; }
+}

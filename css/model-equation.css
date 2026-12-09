@@ -149,3 +149,12 @@
 [data-theme="dark"] #app #modelCard.eqa .eqa-mol { background:#2a3142; }
 [data-theme="dark"] #app #modelCard.eqa .eqa-close:hover { background:#2a3142; color:#e2e8f0; }
 [data-theme="dark"] #app #modelCard.eqa .eqa-aux strong { color:#e2e8f0; }
+
+/* Job 7 · K: a difference is not an error colour; the numbers are said in the tip. */
+#app #modelCard.eqa { --eqa-no:#b45309; --eqa-no-bg:#fff7ed; }
+#app #modelCard.eqa .equation-inline-error { border-color:#fed7aa; }
+#app #modelCard.eqa .equation-status-text b { color:#9a3412; }
+#app #modelCard.eqa .eqa-excess-note { display:block; color:#64748b; }
+[data-theme="dark"] #app #modelCard.eqa { --eqa-no:#fdba74; --eqa-no-bg:rgba(180,83,9,.18); }
+[data-theme="dark"] #app #modelCard.eqa .equation-status-text b { color:#fdba74; }
+@media (max-height:500px) and (orientation:landscape) { #app #modelCard.eqa .eqa-excess-note { display:block; font-size:10.5px; } }

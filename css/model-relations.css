@@ -185,3 +185,26 @@
 }
 [data-theme="dark"] #app #modelCard .model-3d-btn { background:linear-gradient(135deg,#7c3aed 0%,#5b21b6 60%,#4338ca 100%); box-shadow:0 6px 18px -6px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.15); }
 [data-theme="dark"] #app #modelCard .model-3d-ping { box-shadow:0 0 0 2px #1e2430; }
+
+/* Job 7 · B: used up | left over under each placed reactant, and the starting amounts under the box. */
+#app #modelCard .mra-zone.is-reactant .mra-zone-items { flex-direction:column; align-items:flex-start; }
+#app #modelCard .mra-amount .mra-sub { color:#0369a1; }
+#app #modelCard .mra-amount .mra-sub.is-used.is-on { background:#0284c7; color:#fff; }
+#app #modelCard .mra-amount .mra-sub.is-left { color:#a16207; }
+#app #modelCard .mra-amount .mra-sub.is-left.is-on { background:#d97706; color:#fff; }
+#app #modelCard .mra-amounts { display:flex; flex-wrap:wrap; gap:3px 12px; align-items:baseline; margin:8px 0 0; padding:6px 10px; border-radius:10px; background:#f1f5f9; font-size:11.5px; line-height:1.45; color:#334155; }
+#app #modelCard .mra-amounts b { color:#0f172a; }
+#app #modelCard .mra-amounts-q { color:#64748b; }
+[data-theme="dark"] #app #modelCard .mra-amounts { background:#1e2430; color:#cbd5e1; }
+[data-theme="dark"] #app #modelCard .mra-amounts b { color:#f1f5f9; }
+[data-theme="dark"] #app #modelCard .mra-amounts-q { color:#94a3b8; }
+[data-theme="dark"] #app #modelCard .mra-amount .mra-sub { color:#7dd3fc; }
+[data-theme="dark"] #app #modelCard .mra-amount .mra-sub.is-left { color:#fcd34d; }
+@media (max-height:500px) and (orientation:landscape) { #app #modelCard .mra-amounts { font-size:10px; padding:4px 7px; margin-top:5px; } }
+
+/* Job 7: guidance in the model footer is a difference to look at again, not an error colour. */
+#app #modelCard .explanation-feedback.is-error { border-color:#fed7aa; border-left-color:#d97706; background:#fff7ed; }
+#app #modelCard .explanation-feedback.is-error p { color:#9a3412; }
+#app #modelCard .explanation-feedback.is-error .explanation-error-icon { background:#d97706; }
+[data-theme="dark"] #app #modelCard .explanation-feedback.is-error { background:rgba(180,83,9,.16) !important; border-color:#b45309 !important; }
+[data-theme="dark"] #app #modelCard .explanation-feedback.is-error #modelStatus { color:#fed7aa !important; }

@@ -19,6 +19,8 @@
   var PENDING = ['product', 'kept'];
   var PRODUCT_SUBS = [['gas','gaz'],['solid','katı'],['water','su'],['other','diğer']];
   var KEPT_SUBS = [['catalyst','katalizör'],['unchanged','değişmeyen']];
+  // Job 7 · B: a reactant in the reactant box is also marked as used up or left over (amounts from stoichiometry.js).
+  var AMOUNT_SUBS = [['used','tükendi'],['left','arttı']], AMOUNT_VALUES = ['used','left'];
   function isRoleValue(v){ return roles.some(function(r){ return r[0] === v; }) || PENDING.indexOf(v) >= 0; }
   function zoneOf(v){
     return v === 'reactant' ? 'reactant' : ['product','solid','gas','water','other'].indexOf(v) >= 0 ? 'product' :
@@ -76,6 +78,7 @@
         equationDraft: { reactants: [], products: [] },
         equationFeedback: { message: '', error: false },
         equationSaved: false,
+        amounts: {},
         revisions: [],
         message: '',
         error: false,
@@ -91,6 +94,7 @@
         });
       }
       if (source && Array.isArray(source.revisions)) draft.revisions = source.revisions;
+      if (source && source.amounts && typeof source.amounts === 'object') Object.keys(source.amounts).forEach(function(k){ if (AMOUNT_VALUES.indexOf(source.amounts[k]) >= 0) draft.amounts[k] = source.amounts[k]; });
       if (source && source.subView) draft.subView = source.subView;
       if (source && source.equationDraft && Array.isArray(source.equationDraft.reactants) && Array.isArray(source.equationDraft.products)) {
         draft.equationDraft = source.equationDraft;
@@ -115,6 +119,7 @@
         subView: draft.subView || 'relationships',
         inspected3D: !!draft.inspected3D,
         assignments: draft.assignments,
+        amounts: draft.amounts || {},
         revisions: draft.revisions,
         equationDraft: draft.equationDraft || { reactants: [], products: [] },
         equationFeedback: draft.equationFeedback || { message: '', error: false },
@@ -141,7 +146,10 @@
       ready: !!model,
       missing: model ? model.species.filter(function(p){ return !roles.some(function(r){ return r[0] === draft.assignments[p.key||p.kind]; }); }) : [],
       pending: model ? model.species.filter(function(p){ return PENDING.indexOf(draft.assignments[p.key||p.kind]) >= 0; }) : [],
-      different: model ? model.species.filter(function(p){ var v = draft.assignments[p.key||p.kind]; return v && PENDING.indexOf(v) < 0 && v !== p.role; }) : []
+      different: model ? model.species.filter(function(p){ var v = draft.assignments[p.key||p.kind]; return v && PENDING.indexOf(v) < 0 && v !== p.role; }) : [],
+      // Asked only once the reactant itself is in the reactant box.
+      amountMissing: model ? model.species.filter(function(p){ return p.role === 'reactant' && amountAsked(p, model) && draft.assignments[p.key||p.kind] === 'reactant' && !draft.amounts[p.key||p.kind]; }) : [],
+      amountDifferent: model ? model.species.filter(function(p){ var a = draft.amounts[p.key||p.kind]; return p.role === 'reactant' && amountAsked(p, model) && draft.assignments[p.key||p.kind] === 'reactant' && a && a !== amountTruth(p); }) : []
     };
   }
 
@@ -188,15 +196,80 @@
     })();
   }
 
-  function limitingMessage(model){
-    var l = model && model.limiting;
-    if (!l) return '';
-    return ' Sınırlayıcı tepken: ' + l.reagent + ' (' + l.exhausted.join(', ') + ' tükendi); ' + l.leftover.join(', ') + ' tepkimeye girdi ama bir bölümü arttı.';
+  /* ---------- Job 7 · B: used up or left over ---------- */
+  // Reacting water is never asked: as the solvent it is always in excess.
+  // Equilibrium pairs (every reactant partly left over) are not asked either (job 8 decision):
+  // the strip only says the reaction stops at equilibrium.
+  function equilibriumOnly(model){
+    var r = model ? model.species.filter(function(p){ return p.role === 'reactant' && p.kind !== 'H2O' && p.coefficient > 0; }) : [];
+    return r.length > 0 && r.every(function(p){ return p.partial; });
+  }
+  function amountAsked(p, model){ return p.kind !== 'H2O' && !(model && equilibriumOnly(model)); }
+  function amountTruth(p){ return p.partial ? 'left' : 'used'; }
+  function mmol(n){ return (Math.round(n * 10) / 10).toFixed(1).replace('.', ','); }
+  // Starting amount of each asked reactant particle (reagent amount from stoichiometry.js × particles per
+  // formula unit) and its coefficient in the net reaction the roles and the equation use.
+  function perFormula(reagentId, kind){
+    var m = new RegExp(kind.replace(/[()]/g, '\\$&') + '(\\d*)(?![a-z])').exec(reagentId);
+    return m && m[1] ? parseInt(m[1], 10) : 1;
+  }
+  function amountInfo(state){
+    var St = window.MebiStoichiometry, D = window.MebiData, model = data(state);
+    if (!St || !D || !St.startMmol || !model || !model.model) return null;
+    var pr = St.profile ? St.profile(state.selectedSlot1, state.selectedSlot2) : null, spec = pr && pr.conditionSpec;
+    var m = model.model;
+    var list = model.species.filter(function(p){ return p.role === 'reactant' && amountAsked(p) && p.coefficient > 0; }).map(function(p){
+      var item = (m.dissolved || []).filter(function(q){ return q.kind === p.kind && !q.solvent; })[0];
+      var id = item && m.pair ? m.pair[item.source] : null, r = id && D.getReagent(id);
+      if (!r) return null;
+      var a = D.initialAmount ? D.initialAmount(r) : {}, M = spec && spec.molarity && spec.molarity[id];
+      var how = r.solid ? mmolGrams(a.solidGrams) : (a.solutionMl ? Math.round(a.solutionMl) + ' mL × ' + String(M || a.molarity || 0).replace('.', ',') + ' M ' + formatFormula(r.f || id) : '');
+      return { key:p.key || p.kind, label:p.label, mmol:St.startMmol(r, spec) * perFormula(id, p.kind), coef:p.coefficient, how:how, partial:!!p.partial };
+    });
+    if (!list.length || list.some(function(x){ return !x; })) return null;
+    var g = list.reduce(function(n, x){ return gcdInt(n, x.coef); }, 0) || 1;
+    list.forEach(function(x){ x.ratio = x.coef / g; });
+    return list;
+  }
+  function gcdInt(a, b){ while (b) { var t = b; b = a % b; a = t; } return a; }
+  function mmolGrams(g){ return g ? String(Number(g).toFixed(3)).replace('.', ',') + ' g' : ''; }
+  function amountStripHTML(state, model){
+    var info = amountInfo(state);
+    if (!info) return '';
+    var allLeft = info.every(function(i){ return i.partial; });
+    return '<p class="mra-amounts" data-mra-amounts>' +
+      '<span>Başta:</span>' + info.map(function(i){ return '<span><b>' + esc(i.label) + ' ' + mmol(i.mmol) + ' mmol</b>' + (i.how ? ' (' + esc(i.how) + ')' : '') + '</span>'; }).join('') +
+      (info.length > 1 ? '<span>Net tepkimede <b>' + info.map(function(i){ return i.ratio + ' ' + esc(i.label); }).join(' : ') + '</b> oranında harcanır.</span>' : '') +
+      '<span class="mra-amounts-q">' + (allLeft ? 'Bu tepkime, tepkenlerden biri bitmeden dengede durur; iki tepkenden de bir bölümü artar.' : info.length > 1 ? 'Hangisi önce biter?' : 'Deney sonunda kalır mı?') + '</span>' +
+    '</p>';
+  }
+  // Guiding hint for a differing choice: never "yanlış", always back to the amounts.
+  function amountHint(state, model, p){
+    var name = speciesName(p), info = amountInfo(state) || [], key = p.key || p.kind;
+    var own = info.filter(function(i){ return i.key === key; })[0], others = info.filter(function(i){ return i.key !== key; });
+    var lead = name + ' için miktarlara yeniden bak: ';
+    if (!own || !others.length) return lead + 'deney sonunda ' + name + ' kalıyor mu?';
+    if (info.every(function(i){ return i.partial; })) return name + ' için yeniden bak: bu tepkime tepkenlerden biri bitmeden dengede durur; ' + name + ' tamamen harcanıyor mu?';
+    var o = others[0], canUse = o.mmol * own.ratio / o.ratio;
+    if (amountTruth(p) === 'left') return lead + mmol(o.mmol) + ' mmol ' + o.label + ' ile en çok ' + mmol(canUse) + ' mmol ' + own.label + ' tepkimeye girebilir; başta ' + mmol(own.mmol) + ' mmol ' + own.label + ' vardı.';
+    if (canUse > own.mmol + 1e-9) return lead + mmol(o.mmol) + ' mmol ' + o.label + ', ' + mmol(canUse) + ' mmol ' + own.label + ' ile tepkimeye girebilir; başta yalnızca ' + mmol(own.mmol) + ' mmol ' + own.label + ' vardı.';
+    return lead + 'başta ' + mmol(own.mmol) + ' mmol ' + own.label + ' ve ' + mmol(o.mmol) + ' mmol ' + o.label + ' vardı; net tepkimede oran ' + own.ratio + ' : ' + o.ratio + '. Biri artar mı?';
+  }
+  function setAmount(state, key, value){
+    if (AMOUNT_VALUES.indexOf(value) < 0) return false;
+    var draft = get(state); draft.amounts[key] = value; draft.message = ''; draft.error = false; persist(state); return true;
+  }
+  function amountMessage(model, draft){
+    var asked = model.species.filter(function(p){ return p.role === 'reactant' && amountAsked(p, model); });
+    var used = asked.filter(function(p){ return draft.amounts[p.key||p.kind] === 'used'; }).map(function(p){ return p.label; });
+    var left = asked.filter(function(p){ return draft.amounts[p.key||p.kind] === 'left'; }).map(function(p){ return p.label; });
+    return (used.length ? ' ' + used.join(', ') + ' tükendi' + (left.length ? ';' : '.') : '') +
+      (left.length ? ' ' + left.join(', ') + ' tepkimeye girdi ama bir bölümü arttı.' : '');
   }
 
   function check(state){
     var result = validate(state), draft = get(state), model = data(state);
-    draft.error = !result.ready || !!(result.missing.length || result.different.length);
+    draft.error = !result.ready || !!(result.missing.length || result.different.length || result.amountMissing.length || result.amountDifferent.length);
     draft.message = !result.ready
       ? 'Tanecik modeli hazırlanıyor…'
       : result.pending.length && result.pending.length === result.missing.length
@@ -205,17 +278,22 @@
         ? 'Henüz rol vermediğin ' + result.missing.length + ' tanecik var.'
         : result.different.length
           ? differenceMessage(model, draft, result.different)
-          : 'Tanecik rollerin bu öğretim modeliyle uyumlu.' + limitingMessage(model) + ' Modelini kaydedebilirsin.';
+          : result.amountMissing.length
+            ? result.amountMissing.map(speciesName).join(', ') + ' için tükendi mi, arttı mı seç: başlangıç miktarları kutunun altında.'
+            : result.amountDifferent.length
+              ? result.amountDifferent.map(function(p){ return amountHint(state, model, p); }).join(' ')
+              : 'Tanecik rollerin bu öğretim modeliyle uyumlu.' + amountMessage(model, draft) + ' Modelini kaydedebilirsin.';
     status(state);
     return !draft.error;
   }
 
   function save(state){
     if (!canEnter(state) || !check(state)) return false;
-    var draft = get(state), assignments = JSON.parse(JSON.stringify(draft.assignments)), explanation = window.MebiExplanation.get(state), last = draft.revisions[draft.revisions.length - 1];
-    if (!last || JSON.stringify(last.assignments) !== JSON.stringify(assignments) || last.explanationRevision !== explanation.revisions.length) {
+    var draft = get(state), assignments = JSON.parse(JSON.stringify(draft.assignments)), amounts = JSON.parse(JSON.stringify(draft.amounts || {})), explanation = window.MebiExplanation.get(state), last = draft.revisions[draft.revisions.length - 1];
+    if (!last || JSON.stringify(last.assignments) !== JSON.stringify(assignments) || JSON.stringify(last.amounts || {}) !== JSON.stringify(amounts) || last.explanationRevision !== explanation.revisions.length) {
       draft.revisions.push({
         assignments: assignments,
+        amounts: amounts,
         explanationRevision: explanation.revisions.length,
         createdAt: new Date().toISOString()
       });
@@ -822,15 +900,25 @@
     var subs = '', zone = zoneOf(value);
     if (placed && zone === 'product') subs = PRODUCT_SUBS;
     if (placed && zone === 'kept' && roleOptions(model).some(function(r){ return r[0] === 'unchanged'; })) subs = KEPT_SUBS;
+    // Job 7 · B: a placed reactant (not reacting water) is also marked as used up or left over.
+    if (placed && value === 'reactant' && amountAsked(p, model)) {
+      var amount = draft.amounts[key];
+      return '<span class="mra-chip-wrap is-placed" data-species-card="' + esc(key) + '">' + chipButton(state, p, placed, selected, key) +
+        '<span class="mra-subs mra-amount" role="group" aria-label="' + esc(speciesName(p)) + ' tükendi mi, arttı mı">' + AMOUNT_SUBS.map(function(s){
+          return '<button type="button" class="mra-sub is-' + s[0] + (amount === s[0] ? ' is-on' : '') + '" data-mra-amount="' + esc(key) + '|' + s[0] + '" aria-pressed="' + (amount === s[0]) + '">' + s[1] + '</button>';
+        }).join('') + '</span></span>';
+    }
     var subHTML = subs ? '<span class="mra-subs" role="group" aria-label="' + esc(speciesName(p)) + ' türü">' + subs.map(function(s){
       return '<button type="button" class="mra-sub' + (value === s[0] ? ' is-on' : '') + '" data-mra-sub="' + esc(key) + '|' + s[0] + '" aria-pressed="' + (value === s[0]) + '">' + s[1] + '</button>';
     }).join('') + '</span>' : '';
-    return '<span class="mra-chip-wrap' + (placed ? ' is-placed' : '') + '" data-species-card="' + esc(key) + '">' +
-      '<button type="button" class="mra-chip' + (selected ? ' is-selected' : '') + '" data-mra-chip="' + esc(key) + '" draggable="true" aria-pressed="' + selected + '" ' +
+    return '<span class="mra-chip-wrap' + (placed ? ' is-placed' : '') + '" data-species-card="' + esc(key) + '">' + chipButton(state, p, placed, selected, key) + subHTML + '</span>';
+  }
+  function chipButton(state, p, placed, selected, key){
+    return '<button type="button" class="mra-chip' + (selected ? ' is-selected' : '') + '" data-mra-chip="' + esc(key) + '" draggable="true" aria-pressed="' + selected + '" ' +
         'aria-label="' + esc(speciesName(p)) + (placed ? ' · yerini değiştirmek için seç' : ' · seç, sonra bir kutuya yerleştir') + '">' +
         particleThumb(p) + '<span class="mra-chip-text"><strong>' + esc(p.label) + '</strong>' + (p.caption ? '<small>' + esc(p.caption) + '</small>' : '') + '</span>' +
         '<span class="mra-mark" aria-hidden="true"></span>' +
-      '</button>' + subHTML + '</span>';
+      '</button>';
   }
   function relationsHTML(state, model){
     var draft = get(state);
@@ -840,7 +928,8 @@
       var items = model.species.filter(function(p){ return zoneOf(draft.assignments[p.key||p.kind]) === z[0]; });
       return '<div class="mra-zone is-' + z[0] + '" data-mra-zone="' + z[0] + '" role="group" aria-label="' + z[1] + '">' +
         '<button type="button" class="mra-zone-target" data-mra-zone-target="' + z[0] + '"' + (draft.selected ? '' : ' tabindex="-1"') + '><span class="mra-dot" aria-hidden="true"></span>' + z[1] + '</button>' +
-        '<div class="mra-zone-items">' + (items.length ? items.map(function(p){ return chipHTML(state, model, p, true); }).join('') : '<span class="mra-zone-empty">' + z[2] + '</span>') + '</div></div>';
+        '<div class="mra-zone-items">' + (items.length ? items.map(function(p){ return chipHTML(state, model, p, true); }).join('') : '<span class="mra-zone-empty">' + z[2] + '</span>') + '</div>' +
+        (z[0] === 'reactant' ? amountStripHTML(state, model) : '') + '</div>';
     }
     var sources = sourceGroups(model).map(function(g){
       var items = g.items.map(function(p){
@@ -1082,6 +1171,7 @@
     var solventsStr = getAuxSpecies(['solvent']);
     var remainingsStr = getAuxSpecies(['catalyst', 'unchanged']);
 
+    var sgn = function(q){ return (q > 0 ? '+' : '') + q; };
     // Status line under the equation: the reason it is not done yet, in the learner's words.
     var statusText = 'Türleri ekle: önce katılanlar, sonra ürünler.';
     if (draft.equationFeedback && draft.equationFeedback.message) {
@@ -1089,14 +1179,17 @@
     } else if (cons.isComplete) {
       var offRows = cons.atomRows.filter(function(row){ return !row.isEqual; }).map(function(row){ return row.element; });
       if (cons.isBalanced) statusText = verdict.message;
-      else if (offRows.length) statusText = 'Sol | sağ: ' + offRows.join(', ') + ' eşit değil' + (cons.chargeEqual ? '' : ', yük de tutmuyor') + '. Bir etikete dokunup atomları say.';
-      else statusText = 'Atomlar korunuyor ancak toplam yük eşit değil. İyonların yüklerini kontrol et.';
+      // Job 7 · K: say the difference with the numbers, then ask which coefficient closes it.
+      else if (offRows.length) statusText = cons.atomRows.filter(function(row){ return !row.isEqual; }).map(function(row){ return esc(row.element) + ': solda <b>' + row.left + '</b>, sağda <b>' + row.right + '</b>'; }).concat(cons.chargeEqual ? [] : ['Yük: solda <b>' + sgn(cons.chargeRow.left) + '</b>, sağda <b>' + sgn(cons.chargeRow.right) + '</b>']).join(' · ') + '. Hangi türün katsayısı bu farkı kapatır? Saymak için bir etikete dokun.';
+      else statusText = 'Yük: solda <b>' + sgn(cons.chargeRow.left) + '</b>, sağda <b>' + sgn(cons.chargeRow.right) + '</b>. Atomlar eşit; iyonların yüklerini ve katsayılarını kontrol et.';
     }
     var isReadyToSave = verdict.ok && !draft.equationFeedback.error;
+    // Job 7 · K: a left-over reactant is not written again in the equation.
+    var leftover = model ? model.species.filter(function(p){ return p.role === 'reactant' && p.partial && amountAsked(p); }).map(function(p){ return formatFormula(p.label); }) : [];
+    var excessNote = leftover.length ? '<p class="eqa-aux eqa-excess-note">Artan ' + esc(leftover.join(' ve ')) + ' denkleme ayrıca yazılmaz: denklem yalnızca harcanan ve oluşan türlerin oranını gösterir.</p>' : '';
     var hasInlineError = !!(draft.error && draft.equationFeedback && draft.equationFeedback.error && draft.equationFeedback.message);
 
     // Balance strip: one pill per element (left | right), then charge and "shows the selected reaction".
-    var sgn = function(q){ return (q > 0 ? '+' : '') + q; };
     var focus = draft.eqaFocus && cons.atomRows.some(function(row){ return row.element === draft.eqaFocus; }) ? draft.eqaFocus : '';
     var pills = cons.atomRows.map(function(row){
       var cls = !cons.isComplete ? 'is-pending' : row.isEqual ? 'is-equal' : 'is-unequal';
@@ -1185,6 +1278,7 @@
           '</div>' +
         '</div>' +
         '<p class="eqa-aux">Seyirci: <strong>' + spectatorsStr + '</strong><span aria-hidden="true">·</span>Çözücü: <strong>' + solventsStr + '</strong><span aria-hidden="true">·</span>Değişmeden kalan: <strong>' + remainingsStr + '</strong></p>' +
+        excessNote +
         (model && model.equation && model.equation.stepNote ? '<p class="eqa-aux eqa-step-note">' + esc(model.equation.stepNote) + '</p>' : '') +
       '</div>' +
 
@@ -1288,6 +1382,8 @@
         var t = e.target;
         var sub = t.closest('[data-mra-sub]');
         if (sub) { var parts = sub.dataset.mraSub.split('|'); draft.selected = null; if (assign(state, parts[0], parts[1])) refreshBoard('[data-mra-sub="' + sub.dataset.mraSub + '"]'); return; }
+        var amt = t.closest('[data-mra-amount]');
+        if (amt) { var ap = amt.dataset.mraAmount.split('|'); draft.selected = null; draft.amounts[ap[0]] = ap[1]; draft.message = ''; draft.error = false; persist(state); refreshBoard('[data-mra-amount="' + amt.dataset.mraAmount + '"]'); return; }
         var unplace = t.closest('[data-mra-unplace]');
         if (unplace) { var k = unplace.dataset.mraUnplace; draft.selected = null; if (assign(state, k, '')) refreshBoard('[data-mra-chip="' + k + '"]'); return; }
         var chip = t.closest('[data-mra-chip]');
@@ -1431,6 +1527,10 @@
     saveEquation: saveEquation,
     sourceParticles: sourceParticles,
     productParticles: productParticles,
+    setAmount: setAmount,
+    amountTruth: amountTruth,
+    amountAsked: amountAsked,
+    amountInfo: amountInfo,
     data: data
   };
 })(window);
