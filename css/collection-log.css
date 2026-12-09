@@ -153,6 +153,9 @@ html[data-theme="dark"] body #app .collection-shell.is-log .collection-card.is-p
 html[data-theme="dark"] body #app .collection-shell.is-log .collection-card.is-acidbase { background:var(--log-card) !important; border-color:var(--log-line) !important; }
 html[data-theme="dark"] body #app .collection-shell.is-log :is(.collection-detail,.collection-footer,.collection-close,.collection-type-pill,.collection-filter-btn:not(.is-active)) { background:var(--log-card) !important; color:var(--log-ink) !important; }
 html[data-theme="dark"] body #app .collection-shell.is-log .collection-filter-btn.is-active { background:#f1f5f9 !important; color:#0f172a !important; border-color:#f1f5f9 !important; }
+/* card-shell.css paints the heading navy with !important; on the dark card it must be light (and the count on the light active pill dark). */
+html[data-theme="dark"] body #app .collection-shell.is-log .collection-heading h2.collection-title { color:var(--log-ink) !important; }
+html[data-theme="dark"] body #app .collection-shell.is-log .collection-filter-btn.is-active small { color:#475569; }
 html[data-theme="dark"] body #app .collection-shell.is-log.has-detail .collection-detail-actions { background:var(--log-card); }
 @media (prefers-reduced-motion:reduce) { html body #app .collection-shell.is-log .collection-card { transition:none !important; } }
 
