@@ -2738,3 +2738,61 @@
   #explanationCard .explanation-change-options.is-horizontal.is-three .explanation-change-option.is-horizontal { min-height:38px!important; padding:5px 9px!important; }
   #explanationCard .explanation-change-options.is-horizontal.is-three .explanation-change-icon-badge { width:26px!important; height:26px!important; }
 }
+
+/* Job 5 · C: explanation in three parts (Kanıt · Tanecik · Gerekçe). */
+#explanationCard .exp-parts { display:flex; flex-direction:column; gap:10px; min-width:0; }
+#explanationCard .exp-part { border:1px solid #e2e8f0; border-radius:12px; padding:9px 12px 10px; background:#fff; transition:border-color .2s, box-shadow .2s; }
+#explanationCard .exp-part.is-done { border-color:#99d8c9; }
+#explanationCard .exp-part.is-invalid { border-color:#ef4444; box-shadow:0 0 0 3px rgba(239,68,68,.14); }
+#explanationCard .exp-part-head { display:flex; align-items:center; gap:8px; margin:0 0 7px; flex-wrap:nowrap; justify-content:flex-start; }
+#explanationCard .exp-part-n { flex:none; width:22px; height:22px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; background:#0f766e; color:#fff; font-size:12px; font-weight:700; }
+#explanationCard .exp-part.is-done .exp-part-n { background:#059669; }
+#explanationCard .exp-part-title, #explanationCard .exp-part-head > h2.exp-part-title { margin:0; font-size:13px; font-weight:700; color:var(--mebi-text-main); flex:1; min-width:0; }
+#explanationCard .exp-part-title small { font-weight:500; font-size:11px; color:#64748b; }
+#explanationCard .exp-part-tag { flex:none; font-size:10.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#0f766e; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:999px; padding:2px 9px; }
+#explanationCard .exp-part-note { margin:6px 0 0; font-size:11px; color:#64748b; }
+#explanationCard .exp-picks { display:flex; flex-wrap:wrap; gap:6px; }
+#explanationCard .exp-pick { font:inherit; font-size:12px; padding:5px 11px; border-radius:999px; border:1px solid #cbd5e1; background:#f8fafc; color:#334155; cursor:pointer; }
+#explanationCard .exp-pick:hover { border-color:#0f766e; }
+#explanationCard .exp-pick.is-on { background:#0f766e; border-color:#0f766e; color:#fff; font-weight:600; }
+#explanationCard .exp-particles { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:6px; }
+#explanationCard .exp-particle { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:5px 6px 5px 10px; border:1px solid #e2e8f0; border-radius:10px; background:#f8fafc; }
+#explanationCard .exp-particle-name { font-weight:700; font-size:13.5px; color:#0f172a; display:flex; flex-direction:column; line-height:1.15; }
+#explanationCard .exp-particle-name small { font-weight:500; font-size:10.5px; color:#64748b; }
+#explanationCard .exp-seg { display:inline-flex; border:1px solid #cbd5e1; border-radius:8px; overflow:hidden; flex:none; }
+#explanationCard .exp-seg button { font:inherit; font-size:11.5px; padding:4px 9px; border:0; background:#fff; color:#475569; cursor:pointer; }
+#explanationCard .exp-seg button + button { border-left:1px solid #cbd5e1; }
+#explanationCard .exp-seg button.is-changed.is-on { background:#f59e0b; color:#fff; font-weight:600; }
+#explanationCard .exp-seg button.is-kept.is-on { background:#64748b; color:#fff; font-weight:600; }
+#explanationCard .exp-hints { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
+#explanationCard .exp-hints:empty { display:none; }
+#explanationCard .exp-hint { font-size:11px; padding:3px 9px; border-radius:999px; }
+#explanationCard .exp-hint.is-ok { background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; }
+#explanationCard .exp-hint.is-todo { background:#fffbeb; color:#92400e; border:1px dashed #f59e0b; }
+/* "Henüz karar veremedim": only the writing part stays (what to re-observe, and why). */
+#explanationCard.is-unsure-change .exp-part[data-explanation-part="evidence"],
+#explanationCard.is-unsure-change .exp-part[data-explanation-part="particles"] { display:none; }
+#explanationCard.is-unsure-change .exp-part[data-explanation-part="reason"] .exp-part-n,
+#explanationCard.is-unsure-change .exp-part[data-explanation-part="reason"] .exp-part-tag { display:none; }
+[data-theme="dark"] #explanationCard .exp-part { background:#0f172a; border-color:#334155; }
+[data-theme="dark"] #explanationCard .exp-part.is-done { border-color:#0f766e; }
+[data-theme="dark"] #explanationCard .exp-part-tag { background:#052e2b; border-color:#115e59; color:#5eead4; }
+[data-theme="dark"] #explanationCard :is(.exp-pick,.exp-particle) { background:#1e293b; border-color:#475569; color:#e2e8f0; }
+[data-theme="dark"] #explanationCard .exp-pick.is-on { background:#0d9488; border-color:#0d9488; color:#fff; }
+[data-theme="dark"] #explanationCard .exp-particle-name { color:#f1f5f9; }
+[data-theme="dark"] #explanationCard .exp-seg { border-color:#475569; }
+[data-theme="dark"] #explanationCard .exp-seg button { background:#0f172a; color:#cbd5e1; }
+[data-theme="dark"] #explanationCard .exp-seg button + button { border-color:#475569; }
+[data-theme="dark"] #explanationCard .exp-hint.is-ok { background:#052e2b; color:#6ee7b7; border-color:#115e59; }
+[data-theme="dark"] #explanationCard .exp-hint.is-todo { background:#422006; color:#fde68a; border-color:#b45309; }
+@media (max-height:650px) and (orientation:landscape) {
+  #explanationCard .exp-parts { gap:6px; }
+  #explanationCard .exp-part { padding:6px 9px 7px; }
+  #explanationCard .exp-part-head { margin-bottom:4px; }
+  #explanationCard .exp-part-title, #explanationCard .exp-part-head > h2.exp-part-title { font-size:11.5px; }
+  #explanationCard .exp-part-title small, #explanationCard .exp-part-note { display:none; }
+  #explanationCard .exp-pick { font-size:10.5px; padding:3px 8px; }
+  #explanationCard .exp-particles { grid-template-columns:repeat(auto-fill,minmax(170px,1fr)); }
+  #explanationCard .exp-particle-name { font-size:11.5px; }
+  #explanationCard .exp-seg button { font-size:10px; padding:3px 6px; }
+}

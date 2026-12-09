@@ -55,6 +55,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       assert(!(await page.evaluate(() => MebiObservation.reasonsOpen(TepkimeArenasi.state))), name + ': still locked');
       await page.evaluate(() => { const r = document.querySelector('[data-explanation-change][value="chemical"]') || document.querySelector('[data-explanation-change]'); r.click(); });
       const editor = page.locator('#explanationEditor');
+      await require('./student-inputs.cjs').fillExplanationParts(page);
       if (await editor.count()) { await editor.click(); await page.keyboard.type('Değişimi gözledim; bunun tanecikler arasındaki etkileşimle ilişkili olduğunu düşünüyorum.'); }
       await page.click('#toModelButton');
       await page.waitForFunction(() => document.getElementById('explanationPredictionDialog')?.open, null, { timeout: 8000 });

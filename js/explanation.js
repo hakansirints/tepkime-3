@@ -2,7 +2,10 @@
 (function(window) {
   'use strict';
   var KEY = 'tepkime_arenasi_explanations_v1';
-  var writingPrompt='“... gözledim. Bunun, taneciklerin ... değişimiyle ilişkili olduğunu düşünüyorum; çünkü ... .” Gözlemini ve bu gözlemin nedenine ilişkin düşünceni birlikte yaz.';
+  // Job 5 · C: the explanation has three parts. Kanıt (evidence picked from the student's own
+  // observation record), Tanecik (each particle present before mixing: changed or unchanged) and
+  // Gerekçe (written: how the evidence supports the change). The editor below holds the Gerekçe.
+  var writingPrompt='“… gösteriyor, çünkü …” Seçtiğin kanıtın, değişen taneciklerle nasıl ilişkili olduğunu kendi cümlelerinle yaz.';
   var unsurePrompt='Kararını vermek için hangi gözlemi yeniden incelemen gerekiyor? Neden emin değilsin?';
   var changeTypes = [['chemical','Kimyasal değişim','Yeni madde oluştuğunu düşünüyorum.'],['physical','Fiziksel değişim','Yeni madde oluşmadığını düşünüyorum.'],['unsure','Henüz karar veremedim','Gözlemimi yeniden incelemem gerekiyor.']];
   // Job 3 · A: until the first save the button also unlocks the "Neden?" reasons.
@@ -16,16 +19,38 @@
   var chemicalSigns=['gas','precipitate','color'];
   var signWords={gas:/gaz|kabarc|köpür|fokur/i,precipitate:/çökel|katı|bulan|tortu|dibe/i,color:/renk|mavi|yeşil|sarı|kırmızı|beyaz|siyah|turuncu|mor|kahverengi|berrak|saydam|bulanık/i,temp:/sıcakl|ısın|soğu|°|derece|ılı/i};
   var particleWords=/tanecik|iyon|atom|molekül|bağ|madde|katyon|anyon|elektron|[A-Z][a-z]?\d*[+\-⁺⁻]|[A-Z][a-z]?[₀-₉\d]|H2O|su\b|suyun/;
-  // Content feedback; never blocks saving.
+  // Evidence the student can pick: only what their own observation record says they saw.
+  function evidenceOptions(state) {
+    var record=state.observation&&state.observation.record||{}, a=record.answers||{}, out=[];
+    var metal=state.activeReaction&&state.activeReaction.solidLabel, read=record.temperature&&record.temperature.read;
+    var dT=read?Math.round((read.final-read.initial)*10)/10:null, num=function(v){return Math.abs(v).toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});};
+    if(a.gas==='yes')out.push(['gas','Gaz çıkışı (kabarcık)']);
+    if(a.precipitate==='yes')out.push(['precipitate',metal?'Yeni katı oluştu':'Çökelti oluştu']);
+    if(a.color==='yes')out.push(['color','Renk değişti']);
+    if(a.temp==='up'||a.tempRise==='yes')out.push(['temp','Sıcaklık arttı'+(dT!=null?' (+'+num(dT)+' °C)':'')]);
+    if(a.temp==='down'||a.tempFall==='yes')out.push(['temp','Sıcaklık düştü'+(dT!=null?' (−'+num(dT)+' °C)':'')]);
+    if(!out.length)out.push(['none','Gaz, çökelti, renk ya da sıcaklık değişimi görmedim']);
+    return out;
+  }
+  function particles(state) { return window.MebiModel&&window.MebiModel.sourceParticles?window.MebiModel.sourceParticles(state):[]; }
+  // "Ag⁺" → "Ag", "CaCO₃" → "CaCO3": the formula core a student would write.
+  function core(label){return String(label).replace(/[₀-₉]/g,function(c){return String(c.charCodeAt(0)-8320);}).replace(/[⁰¹²³⁴-⁹⁺⁻+\-−]|\(.*?\)/g,'').trim();}
+  function mentions(text,label){var c=core(label);if(!c)return false;var plainText=text.replace(/[₀-₉]/g,function(ch){return String(ch.charCodeAt(0)-8320);});return new RegExp('(^|[^A-Za-z])'+c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![a-z])').test(plainText);}
+  // Content feedback; never blocks saving. [ok, text] pairs shown under the Gerekçe.
   function hints(state,text) {
-    var answers=state.observation.record.answers||{}, out=[], change=get(state).changeType;
+    var draft=get(state), answers=state.observation.record.answers||{}, out=[], change=draft.changeType;
     var seen=chemicalSigns.filter(function(k){return answers[k]==='yes';});
     var metal=state.activeReaction&&state.activeReaction.solidLabel;
-    if(change==='physical'&&seen.length)out.push('Fiziksel değişim seçtin ama '+seen.map(function(k){return metal&&k==='precipitate'?'yeni katı oluşumu':signName(k);}).join(', ')+' gözlemledin. Bu gözlem kararınla nasıl uyuşuyor?');
-    if(change==='chemical'&&!seen.length&&answers.tempRise!=='yes'&&answers.tempFall!=='yes')out.push('Kimyasal değişim seçtin ama gaz, çökelti, renk ya da sıcaklık değişimi işaretlemedin. Kararını hangi kanıta dayandırıyorsun?');
-    if(change==='unsure')return out;
-    if(!Object.keys(signWords).some(function(k){return signWords[k].test(text);}))out.push('Açıklamanı hangi gözlemine dayandırıyorsun?');
-    if(!particleWords.test(text))out.push('Hangi taneciklerin değiştiğini de yaz.');
+    if(change==='physical'&&seen.length)out.push([false,'Fiziksel değişim seçtin ama '+seen.map(function(k){return metal&&k==='precipitate'?'yeni katı oluşumu':signName(k);}).join(', ')+' gözlemledin. Bu gözlem kararınla nasıl uyuşuyor?']);
+    if(change==='chemical'&&!seen.length&&answers.tempRise!=='yes'&&answers.tempFall!=='yes')out.push([false,'Kimyasal değişim seçtin ama gaz, çökelti, renk ya da sıcaklık değişimi işaretlemedin. Kararını hangi kanıta dayandırıyorsun?']);
+    if(change==='unsure'||!text)return out;
+    var picked=draft.picks.filter(function(k){return k!=='none';});
+    if(picked.length)out.push(picked.some(function(k){return signWords[k]&&signWords[k].test(text);})?[true,'Seçtiğin kanıtı kullandın']:[false,'Seçtiğin kanıtı gerekçende de an']);
+    var changed=particles(state).filter(function(p){return draft.particles[p.key]==='changed';});
+    if(changed.length)out.push(changed.some(function(p){return mentions(text,p.label);})?[true,'Değişen taneciklere bağladın']:[false,'Gerekçende değişen taneciklerden en az birini an']);
+    else if(!particleWords.test(text))out.push([false,'Gerekçende tanecikleri de an']);
+    if(/çünkü|bu yüzden|bu nedenle|gösteriyor|gösterir|kanıt/i.test(text))out.push([true,'Kanıtı sonuca bağladın']);
+    else out.push([false,'Kanıtı sonuca bağla: “… gösteriyor, çünkü …”']);
     return out;
   }
   function signName(key){return {gas:'gaz çıkışı',precipitate:'çökelti oluşumu',color:'renk değişimi'}[key]||key;}
@@ -36,9 +61,11 @@
     var id = state.observation && state.observation.record && state.observation.record.id;
     if (!state.explanation || state.explanation.observationId !== id) {
       var saved; try { saved = entries()[id]; } catch(e) {}
-      state.explanation = {observationId:id, layoutVersion:3, html:'', legacyAssignments:{}, evidence:[], changeType:'', revisions:[], visits:0, step:1, message:'', storageError:false};
+      state.explanation = {observationId:id, layoutVersion:3, html:'', picks:[], particles:{}, legacyAssignments:{}, evidence:[], changeType:'', revisions:[], visits:0, step:1, message:'', storageError:false};
       if (saved && saved.observationId === id) {
         state.explanation.html = typeof saved.html === 'string' ? saved.html : '';
+        state.explanation.picks = Array.isArray(saved.picks) ? saved.picks.slice() : [];
+        state.explanation.particles = saved.particles && typeof saved.particles === 'object' ? Object.assign({}, saved.particles) : {};
         state.explanation.legacyAssignments = saved.legacyAssignments || saved.assignments || {};
         state.explanation.changeType = saved.changeType;
         state.explanation.revisions = Array.isArray(saved.revisions) ? saved.revisions : [];
@@ -75,7 +102,7 @@
   function plain(html) { var box=document.createElement('div');box.innerHTML=cleanHTML(html);return (box.textContent || '').trim(); }
   function persist(state) {
     var draft = get(state);
-    try { var data=entries(); data[draft.observationId]={observationId:draft.observationId,layoutVersion:3,html:cleanHTML(draft.html),legacyAssignments:draft.legacyAssignments,evidence:draft.evidence,changeType:draft.changeType,revisions:draft.revisions,visits:draft.visits,step:draft.step};window.localStorage.setItem(KEY,JSON.stringify(data));draft.storageError=false; }
+    try { var data=entries(); data[draft.observationId]={observationId:draft.observationId,layoutVersion:3,html:cleanHTML(draft.html),picks:draft.picks,particles:draft.particles,legacyAssignments:draft.legacyAssignments,evidence:draft.evidence,changeType:draft.changeType,revisions:draft.revisions,visits:draft.visits,step:draft.step};window.localStorage.setItem(KEY,JSON.stringify(data));draft.storageError=false; }
     catch(e) { draft.storageError=true; }
   }
   function setStep(state,value) {
@@ -87,11 +114,14 @@
     // Live, non-blocking evidence feedback once the student has written a sentence.
     var text=nonReaction?'':plain(draft.html);
     draft.info=false;
-    if (!nonReaction && !draft.error && !draft.storageError && hasDecision(draft) && text.length>=20) {
-      var found=hints(state,text);
-      if (found.length) { draft.info=true; draft.message=found.join(' '); }
-      else if (!draft.error) draft.message='';
+    // Job 5: live, non-blocking hints sit under the Gerekçe as small chips.
+    var box=document.getElementById('explanationHints');
+    if (box) {
+      var found=!nonReaction && hasDecision(draft) && text.length>=12 ? hints(state,text) : [];
+      box.innerHTML=found.map(function(h){return '<span class="exp-hint '+(h[0]?'is-ok':'is-todo')+'">'+(h[0]?'✓ ':'')+esc(h[1])+'</span>';}).join('');
     }
+    var parts=invalidParts(state);
+    document.querySelectorAll('[data-explanation-part]').forEach(function(el){el.classList.toggle('is-invalid',!!draft.error&&parts.indexOf(el.dataset.explanationPart)>-1);el.classList.toggle('is-done',!draft.error&&partDone(state,el.dataset.explanationPart));});
     if (el) {
       el.setAttribute('role',draft.error?'alert':'status');
       el.setAttribute('aria-live',draft.error?'assertive':'polite');
@@ -102,17 +132,36 @@
     var group=document.getElementById('explanationDecisionGroup');if(group){var invalid=attempted&&!hasDecision(draft,state);group.classList.toggle('is-invalid',invalid);group.setAttribute('aria-invalid',String(invalid));}
     if(nonReaction){var editor=document.getElementById('explanationEditor');if(editor){var empty=attempted&&!plain(draft.html);editor.classList.toggle('is-invalid',empty);editor.setAttribute('aria-invalid',String(empty));}}
   }
+  // Job 5: which of the three parts is still missing (only for reacting pairs with a decision).
+  function threeParts(state){var d=get(state);return !isNonReaction(state)&&(d.changeType==='chemical'||d.changeType==='physical');}
+  function validPicks(state){var ok=evidenceOptions(state).map(function(o){return o[0];});return get(state).picks.filter(function(k){return ok.indexOf(k)>-1;});}
+  function partDone(state,part){
+    var d=get(state);
+    if(part==='evidence')return validPicks(state).length>0;
+    if(part==='particles'){var list=particles(state);return list.length>0&&list.every(function(p){return d.particles[p.key]==='changed'||d.particles[p.key]==='kept';});}
+    if(part==='reason')return !!plain(d.html);
+    return false;
+  }
+  function invalidParts(state){
+    if(!threeParts(state))return [];
+    var list=particles(state);
+    return ['evidence','particles','reason'].filter(function(p){return !(p==='particles'&&!list.length)&&!partDone(state,p);});
+  }
+  var partMessages={evidence:'Kanıt: gözlem kaydından en az bir bulgu seç.',particles:'Tanecik: her tanecik için “Değişti” ya da “Değişmedi” seç.',reason:'Gerekçe: gözleminin bu değişimi nasıl desteklediğini kendi cümlelerinle yaz.'};
   function save(state) {
     if (!eligible(state)) return false;
     var draft=get(state);draft.error=true;
     if(isNonReaction(state))draft.validationAttempted=true;
-    var text=plain(draft.html);
+    var text=plain(draft.html), missing=invalidParts(state);
     if (!hasDecision(draft,state)) draft.message=isNonReaction(state)?'Yeni madde oluşumuna ilişkin yorumunu veya henüz karar veremediğini seç.':'Değişime ilişkin ilk yorumunu seç (Kimyasal değişim, Fiziksel değişim veya Henüz karar veremedim).';
+    else if (missing.length) draft.message=partMessages[missing[0]];
     else if (!text) draft.message=draft.changeType==='unsure'?'Neden emin olmadığını ve hangi gözlemi yeniden inceleyeceğini yaz.':'Taneciklerin değişimini ve gözleminle ilişkisini kendi cümlelerinle açıkla.';
     else {
+      var keep=particles(state).reduce(function(o,p){if(draft.particles[p.key])o[p.key]=draft.particles[p.key];return o;},{});
       var record={html:cleanHTML(draft.html),evidence:draft.evidence.slice(),changeType:draft.changeType,createdAt:new Date().toISOString(),visits:draft.visits};
+      if(threeParts(state)){record.picks=validPicks(state);record.particles=keep;}
       var last=draft.revisions[draft.revisions.length-1];
-      if (!last || last.html!==record.html || last.changeType!==record.changeType || JSON.stringify(last.evidence)!==JSON.stringify(record.evidence)) draft.revisions.push(record);
+      if (!last || last.html!==record.html || last.changeType!==record.changeType || JSON.stringify(last.evidence)!==JSON.stringify(record.evidence) || JSON.stringify(last.picks)!==JSON.stringify(record.picks) || JSON.stringify(last.particles)!==JSON.stringify(record.particles)) draft.revisions.push(record);
       draft.error=false;draft.message='';persist(state);status(state);return true;
     }
     status(state);return false;
@@ -181,11 +230,28 @@
     if(kind==='normal')return '<svg viewBox="0 0 24 24" aria-hidden="true"><text x="3" y="16" fill="currentColor" font-family="inherit" font-size="13" font-weight="550">Aa</text><path d="M4 20h16" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>';
     return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7 9 11M13 7 4 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><text x="16" y="'+(kind==='subscript'?'22':'9')+'" fill="currentColor" font-size="9" font-family="inherit" font-weight="550">2</text></svg>';
   }
+  function partHead(n,title,tag,extra){return '<div class="exp-part-head"><span class="exp-part-n" aria-hidden="true">'+n+'</span><h3 class="exp-part-title" id="expPart'+n+'">'+title+(extra?' <small>'+extra+'</small>':'')+'</h3><span class="exp-part-tag">'+tag+'</span></div>';}
+  function evidencePartHTML(state){
+    var draft=get(state);
+    return '<section class="exp-part" data-explanation-part="evidence" aria-labelledby="expPart1">'+partHead(1,'Ne gözledim?','Kanıt','kaydından seç')+
+      '<div class="exp-picks" role="group" aria-labelledby="expPart1">'+evidenceOptions(state).map(function(o){var on=draft.picks.indexOf(o[0])>-1;return '<button type="button" class="exp-pick'+(on?' is-on':'')+'" data-explanation-pick="'+o[0]+'" aria-pressed="'+on+'">'+(on?'✓ ':'')+esc(o[1])+'</button>';}).join('')+'</div>'+
+      '<p class="exp-part-note">Yalnızca gözlem kaydındaki bulgular listelenir.</p></section>';
+  }
+  function particlePartHTML(state){
+    var draft=get(state), list=particles(state);
+    var rows=list.length?list.map(function(p){
+      var v=draft.particles[p.key];
+      return '<div class="exp-particle" role="radiogroup" aria-label="'+esc(p.label)+'"><span class="exp-particle-name">'+esc(p.label)+'<small>'+esc(p.from)+'</small></span>'+
+        '<span class="exp-seg"><button type="button" role="radio" class="is-changed'+(v==='changed'?' is-on':'')+'" data-explanation-particle="'+esc(p.key)+'|changed" aria-checked="'+(v==='changed')+'">Değişti</button>'+
+        '<button type="button" role="radio" class="is-kept'+(v==='kept'?' is-on':'')+'" data-explanation-particle="'+esc(p.key)+'|kept" aria-checked="'+(v==='kept')+'">Değişmedi</button></span></div>';
+    }).join(''):'<p class="exp-part-note">Tanecik listesi hazırlanıyor…</p>';
+    return '<section class="exp-part" data-explanation-part="particles" aria-labelledby="expPart2">'+partHead(2,'Hangi tanecikler değişti, hangileri kaldı?','Tanecik','karıştırmadan önce ortamda olanlar')+'<div class="exp-particles">'+rows+'</div></section>';
+  }
   function writingHTML(state) {
     var draft=get(state), prompt=promptFor(draft);
-    return '<section class="explanation-writing" aria-labelledby="explanationWritingTitle">' +
-      '<div class="explanation-writing-header">' +
-        '<h2 id="explanationWritingTitle">2. Kanıta dayalı açıklamam</h2>' +
+    return evidencePartHTML(state)+particlePartHTML(state)+'<section class="explanation-writing exp-part" data-explanation-part="reason" aria-labelledby="explanationWritingTitle">' +
+      '<div class="explanation-writing-header exp-part-head"><span class="exp-part-n" aria-hidden="true">3</span>' +
+        '<h2 class="exp-part-title" id="explanationWritingTitle">Gözlemim bu değişimi nasıl destekliyor?</h2><span class="exp-part-tag">Gerekçe</span>' +
       '</div>' +
       '<div id="explanationEditor" class="explanation-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="explanationWritingTitle" aria-describedby="explanationEditorHelp" data-placeholder="'+esc(prompt)+'" aria-placeholder="'+esc(prompt)+'" data-empty="'+!plain(draft.html)+'" spellcheck="false">'+cleanHTML(draft.html)+'</div>' +
       '<div class="explanation-writing-tools" role="group" aria-label="Kimyasal yazım araçları">' +
@@ -197,6 +263,7 @@
           '<span class="explanation-format-hint" id="explanationEditorHelp">(Seçili metni biçimlendir veya simgeyi açıp yazmaya devam et.)</span>' +
         '</span>' +
       '</div>' +
+      '<div class="exp-hints" id="explanationHints" aria-live="polite"></div>' +
     '</section>';
   }
   // Read-only copy of the student's own observation record, the evidence for the explanation.
@@ -225,7 +292,7 @@
       '<div class="prediction-content explanation-content">' +
         '<section class="explanation-combined">' +
           evidenceHTML(state) +
-          '<div class="explanation-evidence-pair">' + observationRecordHTML(state) + writingHTML(state) + '</div>' +
+          '<div class="explanation-evidence-pair">' + observationRecordHTML(state) + '<div class="exp-parts">' + writingHTML(state) + '</div></div>' +
         '</section>' +
       '</div>' +
       '<footer class="prediction-footer explanation-footer">' +
@@ -252,7 +319,21 @@
     if(cleanupSelection){cleanupSelection();cleanupSelection=null;}
     if(!document.getElementById('explanationCard'))return;
     document.querySelectorAll('[data-explanation-observation]').forEach(function(input){input.indeterminate=state.observation.record.answers[input.dataset.explanationObservation]==='unsure';});
-    document.querySelectorAll('[data-explanation-change]').forEach(function(input){input.addEventListener('change',function(){if(input.checked){decide(state,input.value);status(state);nudge(input.value);}});});
+    document.querySelectorAll('[data-explanation-change]').forEach(function(input){input.addEventListener('change',function(){if(input.checked){decide(state,input.value);paintParts();status(state);nudge(input.value);}});});
+    // Job 5: Kanıt and Tanecik choices change in place, so the Gerekçe editor keeps its caret.
+    function paintParts(){var card=document.getElementById('explanationCard');if(card)card.classList.toggle('is-unsure-change',get(state).changeType==='unsure');}
+    paintParts();
+    document.querySelectorAll('[data-explanation-pick]').forEach(function(button){button.addEventListener('click',function(){
+      var d=get(state),k=button.dataset.explanationPick,i=d.picks.indexOf(k);
+      if(i>-1)d.picks.splice(i,1);else{if(k==='none')d.picks=[];else d.picks=d.picks.filter(function(x){return x!=='none';});d.picks.push(k);}
+      document.querySelectorAll('[data-explanation-pick]').forEach(function(b){var on=d.picks.indexOf(b.dataset.explanationPick)>-1;b.classList.toggle('is-on',on);b.setAttribute('aria-pressed',String(on));b.textContent=(on?'✓ ':'')+b.textContent.replace(/^✓ /,'');});
+      persist(state);status(state);
+    });});
+    document.querySelectorAll('[data-explanation-particle]').forEach(function(button){button.addEventListener('click',function(){
+      var d=get(state),parts=button.dataset.explanationParticle.split('|');d.particles[parts[0]]=parts[1];
+      button.parentNode.querySelectorAll('button').forEach(function(b){var on=b===button;b.classList.toggle('is-on',on);b.setAttribute('aria-checked',String(on));});
+      persist(state);status(state);
+    });});
     // "Henüz karar veremiyorum" turns indecision into a cue: the evidence tools pulse once and a short line points to them.
     function nudge(value){var card=document.getElementById('explanationCard');if(!card||!card.classList.contains('nrx-card'))return;card.classList.toggle('needs-evidence',value==='unsure');card.classList.remove('is-nudging');if(value==='unsure'){void card.offsetWidth;card.classList.add('is-nudging');}}
     // Sentence starters are typed into the editor like the student's own text, so the draft and undo stay consistent.
@@ -307,5 +388,5 @@
     }
     status(state);
   }
-  window.MebiExplanation={lockedReasons:lockedReasons,eligible:eligible,get:get,render:render,wire:wire,save:save,persist:persist,cleanHTML:cleanHTML,setStep:setStep,};
+  window.MebiExplanation={evidenceOptions:evidenceOptions,particles:particles,lockedReasons:lockedReasons,eligible:eligible,get:get,render:render,wire:wire,save:save,persist:persist,cleanHTML:cleanHTML,setStep:setStep,};
 })(window);

@@ -61,7 +61,7 @@ async function run() {
 
     // Complete explanation step
     await page.locator('#explanationEditor').fill('Karışım sonucunda çökelme ve gaz çıkışı gözlendi.');
-    await page.locator('[data-explanation-change][value="chemical"]').check();
+    await page.locator('[data-explanation-change][value="chemical"]').check(); await require('./student-inputs.cjs').fillExplanationParts(page);
     await dispatch('saveExplanation');
 
     // Go to Model stage

@@ -11,6 +11,14 @@ async function enterStudentInputs(page, stage) {
     await page.locator('[data-reason-key="temp"]').fill('Bu belirtiyi deneyde gözlemleyerek değerlendireceğim.');
   } else if (stage === 'observation') {
     // The observation card never opens by itself; the student opens it from the strip.
+    // Job 4: tests that skip the pour have no thermometer readings yet; take them off the display.
+    await page.evaluate(() => {
+      const s = window.TepkimeArenasi.state, r = window.MebiExperiment.reading(s), at = new Date().toISOString();
+      if (!r.initial) r.initial = { value: Math.round(s.activeReaction.tempInit * 10) / 10, display: s.activeReaction.tempInit, tries: 1, at };
+      if (!r.final) r.final = { value: Math.round(s.currentTemp * 10) / 10, display: s.currentTemp, tries: 1, at };
+      if (!document.getElementById('observationCard') && window.MebiObservation.get(s).labVisible) { window.MebiObservation.showLab(s, false); }
+      window.TepkimeArenasi.render(false);
+    });
     const strip = page.locator('#observationCard.is-collapsed .observation-peek-toggle');
     if (await strip.count()) { await strip.click(); await page.waitForSelector('#observationCard:not(.is-collapsed)'); }
     const answers = await page.evaluate(() => {
@@ -30,6 +38,7 @@ async function enterStudentInputs(page, stage) {
     await page.locator('#observationNote').fill('Karışımın görünüşünü ve termometredeki son sıcaklığı gözlemledim.');
   } else if (stage === 'explanation') {
     await page.locator('[data-explanation-change][value="chemical"]').check();
+    await fillExplanationParts(page);
     await page.locator('#explanationEditor').fill('Gözlemimi taneciklerin yeniden düzenlenmesiyle ilişkilendiriyorum; atom türleri korunur.');
   } else if (stage === 'model') {
     const species = await page.evaluate(() => window.MebiModel.data(window.TepkimeArenasi.state).species.map(p => ({key:p.key || p.kind, role:p.role})));
@@ -46,5 +55,25 @@ async function assignModelRole(page, key, role, scope = '#modelCard') {
   const sub = page.locator(scope + ' [data-mra-sub="' + key + '|' + role + '"]');
   if (await sub.count()) await sub.click();
 }
+// Job 4: the student reads the thermometer. 'initial' before pouring; 'final' once the change has
+// stopped, then (by default) opens the observation card as the bench button does.
+async function readThermometer(page, which, open = true) {
+  await page.evaluate(([which, open]) => {
+    const s = window.TepkimeArenasi.state, E = window.MebiExperiment, v = which === 'initial' ? s.activeReaction.tempInit : s.currentTemp;
+    const r = E.reading(s);
+    if (!r[which]) r[which] = { value: Math.round(v * 10) / 10, display: v, tries: 1, at: new Date().toISOString() };
+    if (which === 'final' && open) window.TepkimeArenasi.dispatch('openObservationCard'); else window.TepkimeArenasi.render(false);
+  }, [which, open]);
+}
 module.exports = enterStudentInputs;
 module.exports.assignModelRole = assignModelRole;
+module.exports.readThermometer = readThermometer;
+
+// Job 5: Kanıt (first finding) and Tanecik (first particle changed, the rest kept) before the Gerekçe.
+async function fillExplanationParts(page) {
+  const pick = page.locator('[data-explanation-pick]').first();
+  if (await pick.count() && (await pick.getAttribute('aria-pressed')) !== 'true') await pick.click();
+  const rows = page.locator('.exp-particle');
+  for (let i = 0; i < await rows.count(); i++) await rows.nth(i).locator('button').nth(i === 0 ? 0 : 1).click();
+}
+module.exports.fillExplanationParts = fillExplanationParts;

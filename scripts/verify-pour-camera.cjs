@@ -36,6 +36,7 @@ const near = (a, b, tol) => a.every((v, i) => Math.abs(v - b[i]) <= tol);
     const wide = await cam();
     await dispatch('acceptExperimentSafety').catch(() => {});
     await page.evaluate(() => { const e = MebiExperiment.get(TepkimeArenasi.state); e.safetyAccepted = true; e.safetyOpen = false; });
+    await enterStudentInputs.readThermometer(page, 'initial');
     await dispatch('triggerPour');
     await page.waitForFunction(() => MebiExperiment.get(TepkimeArenasi.state).transfer > 0.3, null, { timeout: 15000 });
     await page.waitForTimeout(700);
@@ -55,7 +56,7 @@ const near = (a, b, tol) => a.every((v, i) => Math.abs(v - b[i]) <= tol);
 
     // Observation card: opens centred over the lab like the prediction card; the live data card is hidden.
     await page.waitForFunction(() => TepkimeArenasi.state.labStep === 'observed', null, { timeout: 15000 });
-    await dispatch('openObservationCard');
+    await enterStudentInputs.readThermometer(page, 'final'); // reads the final value, then opens the card
     await page.waitForTimeout(1500);
     const card = await page.evaluate(() => {
       const c = document.querySelector('#app #observationCard:not(.is-collapsed)'); if (!c) return null;

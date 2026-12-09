@@ -55,7 +55,8 @@
   // observation ("Sıcaklık değişimi") only when |ΔT| ≥ noticeable; smaller differences lie
   // within the measurement uncertainty and are reported as "belirgin değişim yok".
   // The temperatures themselves come from the heat model in stoichiometry.js.
-  var TEMPERATURE = Object.freeze({ initial:22.0, resolution:0.1, uncertainty:0.5, noticeable:1.0 });
+  // readingTolerance (job 4): how far a student's reading may be from the display (one digit = 0,1 °C).
+  var TEMPERATURE = Object.freeze({ initial:22.0, resolution:0.1, uncertainty:0.5, noticeable:1.0, readingTolerance:0.1 });
 
   /* ----------------- 1. MADDE HAVUZU (12 MADDE) -----------------
      Gerçek Görünüm Standardı:

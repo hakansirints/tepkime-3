@@ -60,7 +60,7 @@ async function run() {
 
     // Fill and save explanation so Model becomes eligible
     await page.locator('#explanationEditor').fill('Atomlar yeniden düzenlendi.');
-    await page.locator('[data-explanation-change][value="chemical"]').check();
+    await page.locator('[data-explanation-change][value="chemical"]').check(); await require('./student-inputs.cjs').fillExplanationParts(page);
     await dispatch('saveExplanation');
 
     // Now go to Model stage

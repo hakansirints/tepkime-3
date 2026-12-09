@@ -154,12 +154,18 @@ for(let i=0;i<data.REAGENTS.length;i++)for(let j=i+1;j<data.REAGENTS.length;j++)
     app.dispatch('setPredictionChoice','gas:no');assert.equal(JSON.stringify(app.state.predictionRecord),snapshot);
     assert(!appElement.innerHTML.includes('class="lab-reagent-panel'));
     assert(!appElement.innerHTML.includes('class="lab-live-card"'));assert(/class="experiment-live-data[ "]/.test(appElement.innerHTML));assert(!appElement.innerHTML.includes('class="dock-obs-grid"'));
+    // Job 4: the initial thermometer reading comes first.
+    app.dispatch('triggerPour');assert.equal(app.state.experiment.safetyOpen,false,'No pour before the initial reading');
+    context.MebiExperiment.reading(app.state).initial={value:app.state.activeReaction.tempInit,tries:1};
     app.dispatch('triggerPour');assert.equal(app.state.labStep,'ready');assert.equal(app.state.experiment.safetyOpen,true);
     assert(appElement.innerHTML.includes('Deneyden Önce Güvenlik') || app.state.experiment.safetyOpen);
     app.dispatch('toggleAllSafetyChecks');app.dispatch('acceptExperimentSafety');assert.equal(app.state.labStep,'pouring');assertProgress(2);advance(5100);assertProgress(2);advance(4400);
     assert.equal(app.state.labStep,'observed');assert.equal(app.state.currentTemp,app.state.activeReaction.tempFinal);
     assertProgress(2);
     assert.equal(JSON.stringify(app.state.predictionRecord),snapshot);
+    // The final reading is taken at the bench before the observation card opens.
+    assert(appElement.innerHTML.includes('id="tempRead-final"'),'Final reading step at the bench');
+    context.MebiExperiment.reading(app.state).final={value:app.state.currentTemp,tries:1};app.dispatch('openObservationCard');
     assert(appElement.innerHTML.includes('Gözlemini Kaydet'));
     assert(!appElement.innerHTML.includes('observation-comparison-head'));
     app.dispatch('toCard');assertProgress(2);

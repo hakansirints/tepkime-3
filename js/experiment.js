@@ -14,10 +14,78 @@
     state.experiment = { run:++serial, transfer:0, path:0, target:0, mode:'idle', elapsed:0,
       flow:0, safetyAccepted:false, safetyOpen:false,
       safetyChecks:[false, false, false, false],
-      pending:null, completionNotified:false };
+      pending:null, completionNotified:false,
+      reading:{ initial:null, final:null, draft:{ initial:'', final:'' }, tries:{ initial:0, final:0 }, error:{ initial:'', final:'' } } };
     return state.experiment;
   }
   function get(state) { return state.experiment || reset(state, false); }
+  /* Job 4 (teacher review): the student reads the thermometer. The initial value is read before
+   * pouring (the pour stays closed until then), the final value at the bench once the change has
+   * stopped. A reading within 0,1 °C (one display digit) of the display is accepted and kept as typed;
+   * a wrong reading is never corrected with the right value, the student is asked to look again. */
+  function reading(state) {
+    var e = get(state);
+    if (!e.reading) e.reading = { initial:null, final:null, draft:{ initial:'', final:'' }, tries:{ initial:0, final:0 }, error:{ initial:'', final:'' } };
+    return e.reading;
+  }
+  function parseReading(text) {
+    var s = String(text == null ? '' : text).trim().replace(/\s*°?\s*C?$/i, '').replace(',', '.');
+    if (!/^[-+]?\d{1,3}(\.\d{0,2})?$/.test(s)) return NaN;
+    return Number(s);
+  }
+  function displayed(state, which) {
+    var rx = state.activeReaction || {};
+    return Math.round(Number(which === 'initial' ? rx.tempInit : state.currentTemp) * 10) / 10;
+  }
+  function readingOpen(state, which) {
+    if (state.screen !== 'lab' || !state.activeReaction) return false;
+    if (which === 'initial') return state.labStep === 'ready' && !(get(state).transfer > 0) && get(state).mode === 'idle';
+    return state.labStep === 'observed' && state.poured && !!reading(state).initial;
+  }
+  function needsInitialReading(state) { return !reading(state).initial; }
+  function needsFinalReading(state) { return state.labStep === 'observed' && state.poured && !reading(state).final; }
+  function setReadingDraft(state, which, text) {
+    if (which !== 'initial' && which !== 'final') return false;
+    var r = reading(state); r.draft[which] = String(text == null ? '' : text).slice(0, 8); r.error[which] = ''; return true;
+  }
+  function submitReading(state, which, text) {
+    if ((which !== 'initial' && which !== 'final') || !readingOpen(state, which)) return false;
+    var r = reading(state), T = window.MebiData.temperature || {}, tol = T.readingTolerance || 0.1;
+    if (text != null) r.draft[which] = String(text).slice(0, 8);
+    var value = parseReading(r.draft[which]);
+    if (!isFinite(value)) { r.error[which] = 'Termometredeki değeri sayı olarak yaz (örn. 21,5).'; return false; }
+    r.tries[which]++;
+    if (Math.abs(value - displayed(state, which)) > tol + 1e-9) {
+      r.error[which] = 'Göstergeye yeniden bak: yazdığın değer termometreden ' + number(tol,1) + ' °C’den fazla farklı.' +
+        (r.tries[which] >= 3 ? ' İpucu: Göstergeyi büyütmek için sağ alttaki + düğmesini kullanabilirsin.' : '');
+      return false;
+    }
+    r[which] = { value:Math.round(value * 10) / 10, display:displayed(state, which), tries:r.tries[which], at:new Date().toISOString() };
+    r.error[which] = ''; r.draft[which] = '';
+    return true;
+  }
+  function readingHTML(state, which) {
+    var r = reading(state), done = r[which], err = r.error[which];
+    var title = which === 'initial' ? '1. İlk sıcaklığı oku' : '2. Son sıcaklığı oku';
+    var lead = which === 'initial' ? 'Dökmeden önce termometredeki değeri oku ve yaz.' : 'Termometredeki değer artık sabit. Oku ve yaz.';
+    var thermo = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg>';
+    if (done) return '<div class="temp-read is-done" data-temp-read="' + which + '"><p class="temp-read-title">✓ ' + (which === 'initial' ? 'İlk' : 'Son') + ' sıcaklık: <strong>' + number(done.value,1) + ' °C</strong></p></div>';
+    var id = 'tempRead-' + which;
+    return '<form class="temp-read' + (err ? ' has-error' : '') + '" data-temp-read="' + which + '" novalidate>' +
+      '<p class="temp-read-title" id="' + id + '-title">' + thermo + title + '</p>' +
+      '<p class="temp-read-lead">' + lead + '</p>' +
+      '<div class="temp-read-row"><label class="temp-read-field">' +
+        '<input id="' + id + '" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="Değeri yaz" value="' + esc(r.draft[which]) + '" data-temp-input="' + which + '" aria-label="' + title + ' (°C)" aria-describedby="' + id + '-msg"' + (err ? ' aria-invalid="true"' : '') + '><span aria-hidden="true">°C</span></label>' +
+        '<button type="submit" class="temp-read-save">Kaydet</button></div>' +
+      '<p class="temp-read-msg" id="' + id + '-msg" role="' + (err ? 'alert' : 'status') + '">' + esc(err) + '</p></form>';
+  }
+  function wireReadings(state) {
+    document.querySelectorAll('form[data-temp-read]').forEach(function(form) {
+      var which = form.dataset.tempRead, input = form.querySelector('input');
+      if (input) input.addEventListener('input', function() { setReadingDraft(state, which, input.value); form.classList.remove('has-error'); input.removeAttribute('aria-invalid'); var m = form.querySelector('.temp-read-msg'); if (m) m.textContent = ''; });
+      form.addEventListener('submit', function(event) { event.preventDefault(); if (window.TepkimeArenasi) window.TepkimeArenasi.dispatch('submitTemperatureReading', which + ':' + (input ? input.value : '')); });
+    });
+  }
   // Four general reminders, plus one for this pair when it has a specific hazard (lead, chlorine).
   function safetyNotice(state) { return window.MebiData.safetyNotice(state.selectedSlot1, state.selectedSlot2); }
   function safetyCount(state) { return safetyNotice(state) ? 5 : 4; }
@@ -56,6 +124,7 @@
     if (!allowed(state)) return false;
     var e = get(state);
     if (e.mode !== 'idle' || e.transfer >= 1) return false;
+    if (needsInitialReading(state)) { reading(state).error.initial = reading(state).error.initial || 'Önce termometredeki ilk değeri oku ve kaydet.'; return false; }
     if (e.safetyAccepted) return true;
     e.safetyOpen = true; e.pending = kind;
     safetyChecks(state);
@@ -70,7 +139,7 @@
   }
   function startManual(state) {
     var e = get(state);
-    if (!allowed(state) || !e.safetyAccepted || e.safetyOpen || e.mode !== 'idle' || e.transfer >= 1) return false;
+    if (!allowed(state) || needsInitialReading(state) || !e.safetyAccepted || e.safetyOpen || e.mode !== 'idle' || e.transfer >= 1) return false;
     e.mode = 'manual'; e.path = e.target = 0; e.flow = 0;
     return true;
   }
@@ -85,7 +154,7 @@
   }
   function startAuto(state) {
     var e = get(state);
-    if (!allowed(state) || !e.safetyAccepted || e.safetyOpen || e.mode !== 'idle' || e.transfer >= 1) return false;
+    if (!allowed(state) || needsInitialReading(state) || !e.safetyAccepted || e.safetyOpen || e.mode !== 'idle' || e.transfer >= 1) return false;
     e.mode = 'auto'; e.elapsed = 0; e.path = 0; e.autoFrom = e.transfer; e.flow = 0;
     return true;
   }
@@ -233,10 +302,17 @@
         barHTML(sourceKey,'İkinci Beherde Kalan Miktar',q[sourceKey],b.solid ? m2 : 50,sourceUnit,'is-split ' + (b.solid ? 'is-solid' : 'is-liquid'))) +
       rowHTML('experiment-card-mixture', '<strong>Karışım</strong>', mixtureWhere, '<span data-experiment-value="' + mixtureValue + '">' + number(q[mixtureValue],digits(mixtureValue === 'inputGrams')) + ' ' + mixtureUnit + '</span>',
         barHTML(mixtureValue,'Karışım Miktarı',q[mixtureValue],mixtureValue === 'volume' ? 100 : massScale,mixtureUnit,'is-mixture')) +
-      '<section class="experiment-row experiment-temperature" aria-label="Sıcaklık Verileri"><div class="experiment-row-head"><span class="experiment-row-name"><strong>Sıcaklık</strong><small>ilk ' + number(t.initial,1) + ' °C</small></span><span class="experiment-row-value"><span data-experiment-value="temperature">' + number(t.current,1) + ' °C</span></span></div>' +
-      '<div class="experiment-thermometer experiment-temp-bar is-' + ts.state + '" role="meter" aria-label="Karışımın Anlık Sıcaklığı" aria-valuemin="' + t.minimum + '" aria-valuemax="' + t.maximum + '" aria-valuenow="' + t.current + '" aria-valuetext="Başlangıç ' + number(t.initial,1) + ' °C; anlık ' + number(t.current,1) + ' °C" data-experiment-meter="temperature" data-meter-unit="°C"><span class="experiment-temp-band" aria-hidden="true" style="left:' + ts.bandLeft + '%;width:' + ts.bandWidth + '%"></span><span class="experiment-amount-fill" style="left:' + ts.left + '%;width:' + ts.width + '%"></span><span class="experiment-start-mark" aria-hidden="true"></span><span class="experiment-temp-dot" aria-hidden="true" style="left:' + ts.current + '%"></span></div>' +
-      '<div class="experiment-temperature-change"><strong data-experiment-temperature-delta>' + t.changeLabel + '</strong><span data-experiment-temperature-trend>' + t.trend + '</span></div>' +
-      '<div class="experiment-temperature-end"><span>' + finalLabel + ' <strong data-experiment-temperature-end>' + (finished ? number(t.current,1) + ' °C' : '—') + '</strong></span>' + (t.modelNote ? '<span>' + esc(t.modelNote) + '</span>' : '') + '</div></section></section>';
+      readingRowHTML(state) + '</section>';
+  }
+  // Job 4: the bench panel no longer prints the thermometer's value; the student reads it on the
+  // thermometer and the panel shows the student's own readings (and ΔT once both are in).
+  function readingRowHTML(state) {
+    var r = state.explanationReview && state.observation && state.observation.record && state.observation.record.temperature.read ? state.observation.record.temperature.read : null;
+    var ini = r ? { value:r.initial } : reading(state).initial, fin = r ? { value:r.final } : reading(state).final;
+    var cell = function(label, v) { return '<span class="experiment-read-cell"><small>' + label + '</small><strong>' + (v ? number(v.value,1) + ' °C' : '—') + '</strong></span>'; };
+    var delta = ini && fin ? Math.round((fin.value - ini.value) * 10) / 10 : null;
+    return '<section class="experiment-row experiment-temperature is-read" aria-label="Sıcaklık: senin okumaların"><div class="experiment-row-head"><span class="experiment-row-name"><strong>Sıcaklık</strong><small>termometreden oku</small></span></div>' +
+      '<div class="experiment-read-cells">' + cell('İlk', ini) + cell('Son', fin) + '<span class="experiment-read-cell is-delta"><small>ΔT</small><strong>' + (delta == null ? '—' : (delta > 0 ? '+' : '') + number(delta,1) + ' °C') + '</strong></span></div></section>';
   }
   function actionsHTML() {
     return '<div class="experiment-live-actions"><button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="restartExperiment">' + window.MebiSVG.icon('reset') + '<span>Deneyi Yeniden Başlat</span></button><button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="changeReactants">' + window.MebiSVG.icon('undo') + '<span>Tepkenleri Değiştir</span></button></div>';
@@ -312,8 +388,9 @@
         '<div class="pour-amounts"><span>' + amountText(a,b) + '</span><span>' + amountText(b,a) + '</span></div>' +
       '</div>' +
       signsHTML(state, 'Dökerken izle', 'Tahminin: dökerken izlenecek belirtiler') +
-      '<button class="mebi-btn mebi-btn-primary dock-btn-full pour-card-action" data-action="triggerPour">' + window.MebiSVG.icon('flaskIc') + '<span>Beheri Dök</span></button>' +
-      '<p class="experiment-transfer-status pour-card-status" id="experimentTransferStatus" role="status" aria-live="polite">' + (e.safetyAccepted ? '' : shield + 'Önce kısa bir güvenlik kontrolü açılır') + '</p>' +
+      readingHTML(state, 'initial') +
+      '<button class="mebi-btn mebi-btn-primary dock-btn-full pour-card-action" data-action="triggerPour"' + (needsInitialReading(state) ? ' disabled' : '') + '>' + window.MebiSVG.icon('flaskIc') + '<span>Beheri Dök</span></button>' +
+      '<p class="experiment-transfer-status pour-card-status" id="experimentTransferStatus" role="status" aria-live="polite">' + (needsInitialReading(state) ? 'Önce ilk sıcaklığı kaydet' : e.safetyAccepted ? '' : shield + 'Önce kısa bir güvenlik kontrolü açılır') + '</p>' +
       linksHTML() +
     '</div>';
   }
@@ -582,16 +659,17 @@
       var el = document.querySelector(row[0]); if (el && el.textContent !== row[1]) el.textContent = row[1];
     });
     var button = document.querySelector('#benchDock [data-action="triggerPour"]');
-    if (button) button.disabled = e.mode !== 'idle' || e.transfer >= 1 || e.safetyOpen;
+    if (button) button.disabled = e.mode !== 'idle' || e.transfer >= 1 || e.safetyOpen || needsInitialReading(state);
     var label = document.getElementById('experimentTransferStatus');
     if (label) {
       var status = e.mode === 'returning' ? 'Beher masadaki yerine dönüyor.' : e.mode === 'manual' ? (e.transfer >= 1 ? 'Tamamı aktarıldı. Sağa sürükleyerek yerine getir veya bırak.' : 'Sola sürükle: dök · Sağa sürükle: akışı azalt ve geri al.') : e.transfer > 0 ? 'Kısmi aktarım korundu. Yeniden tutarak devam edebilirsin.' : null;
       // Before the first drop the line keeps the safety reminder (or stays empty once accepted).
-      if (status === null) { if (e.safetyAccepted && label.querySelector('svg')) label.textContent = ''; }
+      if (status === null) { if (needsInitialReading(state)) { if (label.textContent !== 'Önce ilk sıcaklığı kaydet') label.textContent = 'Önce ilk sıcaklığı kaydet'; } else if (e.safetyAccepted && label.querySelector('svg')) label.textContent = ''; }
       else if (label.textContent !== status) label.textContent = status;
     }
   }
   function wire(state) {
+    if (state.screen === 'lab') wireReadings(state);
     var open = !!(state.screen === 'lab' && get(state).safetyOpen);
     document.querySelectorAll('#app > :not(.experiment-safety-backdrop)').forEach(function(node) { node.inert = open; });
     var world = document.getElementById('labWorld'); if (world) world.inert = open;
@@ -617,7 +695,7 @@
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   });
-  window.MebiExperiment = { defaults:DEFAULTS, initialAmount:initialAmount, reset:reset, get:get, sample:sample, request:request, accept:accept,
+  window.MebiExperiment = { reading:reading, readingHTML:readingHTML, wireReadings:wireReadings, setReadingDraft:setReadingDraft, submitReading:submitReading, needsInitialReading:needsInitialReading, needsFinalReading:needsFinalReading, parseReading:parseReading, defaults:DEFAULTS, initialAmount:initialAmount, reset:reset, get:get, sample:sample, request:request, accept:accept,
     allSafetyChecked:allSafetyChecked, toggleSafetyItem:toggleSafetyItem, toggleAllSafetyItems:toggleAllSafetyItems, syncSafetyDOM:syncSafetyDOM,
     startManual:startManual, scrub:scrub, release:release, startAuto:startAuto, park:park, advance:advance,
     quantities:quantities, conditionEditable:conditionEditable, replayState:replayState, temperature:temperature, cardHTML:cardHTML, actionsHTML:actionsHTML, pourCardHTML:pourCardHTML, liveCardHTML:liveCardHTML, tickLive:tickLive, reviewCardHTML:reviewCardHTML, updateReviewCard:updateReviewCard, REPLAY_SECONDS:REPLAY_SECONDS, safetyHTML:safetyHTML, paint:paint, wire:wire };

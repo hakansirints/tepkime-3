@@ -59,7 +59,7 @@ async function run() {
     await page.waitForSelector('#explanationCard');
 
     await page.locator('#explanationEditor').fill('Kompleks oluşumu');
-    await page.locator('[data-explanation-change][value="chemical"]').check();
+    await page.locator('[data-explanation-change][value="chemical"]').check(); await require('./student-inputs.cjs').fillExplanationParts(page);
     await dispatch('saveExplanation');
 
     await dispatch('toModel');

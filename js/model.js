@@ -789,6 +789,17 @@
     var order = {src0:0, src1:1, after:2, env:3};
     return groups.sort(function(a, b){ return order[a.id] - order[b.id]; });
   }
+  // Particles present before mixing (from the two reagents), for the explanation's "Tanecik" part.
+  // Products and solvent water are left out: listing them would give the answer away.
+  function sourceParticles(state){
+    var model = data(state), out = [];
+    if (!model) return out;
+    sourceGroups(model).forEach(function(g){
+      if (g.kind !== 'source') return;
+      g.items.forEach(function(p){ out.push({ key:p.key || p.kind, kind:p.kind, label:formatFormula(p.label || p.kind), from:formatFormula(g.formula) }); });
+    });
+    return out;
+  }
   function sourceLead(g){
     if (g.kind === 'after') return '<span class="mra-src-word">Karışımdan sonra</span>';
     if (g.kind === 'env') return '<span class="mra-src-word">Başlangıçtan beri ortamda</span>';
@@ -1411,6 +1422,7 @@
     checkEquation: checkEquation,
     equationVerdict: equationVerdict,
     saveEquation: saveEquation,
+    sourceParticles: sourceParticles,
     data: data
   };
 })(window);

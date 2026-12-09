@@ -59,7 +59,8 @@ assert.equal(D.safetyNotice('Pb(NO3)2', null), null);
 
 function card(a, b) {
   const s = { screen:'lab', labStep:'ready', selectedSlot1:a, selectedSlot2:b };
-  X.reset(s); X.request(s, 'manual');
+  // Job 4: the initial thermometer reading comes before the safety card.
+  X.reset(s); X.reading(s).initial = { value: 22, tries: 1 }; X.request(s, 'manual');
   return s;
 }
 const rows = html => (html.match(/data-action="toggleSafetyCheck"/g) || []).length;

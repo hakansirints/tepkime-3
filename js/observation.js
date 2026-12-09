@@ -166,7 +166,11 @@
     if (complete(state) !== rows().length) { o.message = 'Her belirti için bir gözlem seçeneği belirle. Emin Değilim geçerli bir yanıttır.'; return false; }
     if (!o.note.trim()) { o.message = 'Gördüğün bulguyu anlatan kısa bir gözlem notu ekle.'; return false; }
     if (o.answers.tempRise === 'yes' && o.answers.tempFall === 'yes') { o.message = 'Son sıcaklık ilk sıcaklıktan hem yüksek hem düşük olamaz. Sıcaklık gözlemlerini gözden geçir.'; return false; }
-    var temperature = { initial:Number(state.activeReaction.tempInit), final:Number(state.currentTemp) };
+    // Job 4: the student's own thermometer readings are part of the record (the simulation's values stay
+    // alongside them for the scientific observation).
+    var read = studentReadings(state);
+    if (!read) { o.message = 'İlk ve son sıcaklığı termometreden oku ve masadaki kartta kaydet.'; return false; }
+    var temperature = { initial:Number(state.activeReaction.tempInit), final:Number(state.currentTemp), read:read };
     if (!isFinite(temperature.initial) || !isFinite(temperature.final)) { o.message = 'Sıcaklık verisi henüz hazır değil.'; return false; }
     if (state.activeReaction.temperatureEstimated) temperature.estimated = true;
     o.record = { version:1, id:o.attemptId, predictionId:state.predictionRecord.id, pair:[state.selectedSlot1,state.selectedSlot2],
@@ -277,6 +281,26 @@
       '<button type="button" class="key-open" data-action="openScienceKey">Bilimsel gözlemle karşılaştır →</button></div>';
   }
   function number(value) { return Number(value).toLocaleString('tr-TR', { minimumFractionDigits:1, maximumFractionDigits:1 }); }
+  // Job 4: the student's two thermometer readings (read at the bench) and the ΔT computed from them.
+  function studentReadings(state) {
+    var E = window.MebiExperiment, r = E && E.reading ? E.reading(state) : null;
+    return r && r.initial && r.final ? { initial:r.initial.value, final:r.final.value, tries:{ initial:r.initial.tries, final:r.final.tries } } : null;
+  }
+  function signedNumber(value) { var v = Math.round(value * 10) / 10; return (v > 0 ? '+' : v < 0 ? '−' : '') + number(Math.abs(v)); }
+  function readingsHTML(state) {
+    var o = get(state), E = window.MebiExperiment, r = o.record && o.record.temperature.read ? { initial:{ value:o.record.temperature.read.initial }, final:{ value:o.record.temperature.read.final } } : E.reading(state);
+    var T = window.MebiData.temperature || { uncertainty:0.5, noticeable:1 };
+    var cell = function(label, v) {
+      return '<div class="obs-read-cell"><span class="obs-read-label">' + label + '</span>' + (v ? '<strong class="obs-read-value is-done">' + number(v.value) + ' °C <span aria-hidden="true">✓</span></strong>' : '<strong class="obs-read-value is-missing">Masada okunmadı</strong>') + '</div>';
+    };
+    var both = r.initial && r.final;
+    return '<div class="observation-temperature obs-readings" role="group" aria-label="Termometre okumaların">' +
+      cell('İlk (dökmeden önce)', r.initial) + cell('Son', r.final) +
+      '<div class="obs-read-cell"><span class="obs-read-label">ΔT</span><strong class="obs-read-value is-delta">' + (both ? signedNumber(r.final.value - r.initial.value) + ' °C' : '—') + '</strong></div>' +
+      (both ? '<small class="obs-read-note">Kendi okumalarından hesaplandı · termometre ±' + number(T.uncertainty) + ' °C · |ΔT| &lt; ' + number(T.noticeable) + ' °C ise belirgin değişim yok sayılır</small>' :
+        '<p class="obs-read-missing">Son sıcaklığı masadaki termometreden oku. <button type="button" class="obs-read-go" data-action="showObservationDesk">Masaya dön ve oku</button></p>') +
+      '<small class="observation-temperature-rule is-evidence">Sıcaklık değişimi tek başına kimyasal tepkime kanıtı değildir; çözünme de ısı alıp verebilir.</small></div>';
+  }
   function temperatureHTML(state) {
     var o = get(state), t = o.record ? o.record.temperature : {
       initial:state.activeReaction.tempInit, final:state.currentTemp, estimated:state.activeReaction.temperatureEstimated
@@ -331,7 +355,7 @@
       different: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h14M16 4 8 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
       uncertain: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 9a3 3 0 1 1 4.2 2.8c-.9.4-1.4 1.1-1.4 2v.7M12 18h.01" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>'
     };
-    var t = record.temperature, delta = number(t.final - t.initial);
+    var t = record.temperature, delta = t.read ? signedNumber(t.read.final - t.read.initial) : number(t.final - t.initial);
     var body = compared.map(function(item) {
       var temp = item.key === 'temp';
       var prediction = record.prediction.answers[item.key], answer = temp ? tempOf(record.answers) : record.answers[item.key];
@@ -387,7 +411,7 @@
         return '<td class="sign-cell">' + P.choiceButtonHTML({ value:choice.value, action:'setObservationChoice', arg:item.key + ':' + choice.value, controlAttr:'data-observation-control', control:item.key + '-' + choice.value,
           aria:label + ': ' + choice.label, title:choice.label, glyph:choice.glyph, pressed:o.answers[item.key] === choice.value }) + '</td>';
       }).join('') + '</tr>' + (item.key === 'color' && whereNeeded(o.answers) ? whereRowHTML(o, rowError, state) : '');
-    }).join('') + '</tbody></table></div><div class="observation-notes">' + temperatureHTML(state) + timeNoteHTML(state) + '<label class="observation-label" for="observationNote">Gözlem Notum</label><textarea class="observation-textarea' + (errNote ? ' has-error' : '') + '" id="observationNote" data-observation-control="note" rows="4" maxlength="400" placeholder="' + esc(notePlaceholder) + '" aria-describedby="observationNoteHint">' + esc(o.note) + '</textarea>' +
+    }).join('') + '</tbody></table></div><div class="observation-notes">' + readingsHTML(state) + timeNoteHTML(state) + '<label class="observation-label" for="observationNote">Gözlem Notum</label><textarea class="observation-textarea' + (errNote ? ' has-error' : '') + '" id="observationNote" data-observation-control="note" rows="4" maxlength="400" placeholder="' + esc(notePlaceholder) + '" aria-describedby="observationNoteHint">' + esc(o.note) + '</textarea>' +
       '<div class="observation-note-meta"><span id="observationNoteHint" class="' + (interpretationWarning(o.note) ? 'is-warning' : '') + '" role="status" aria-live="polite">' + esc(interpretationWarning(o.note) || noteHelp) + '</span><span id="observationNoteCount">' + o.note.length + ' / 400</span></div>' + hintChipsHTML() + '</div></div>';
   }
   // Opens under "Renk değişimi" once it is "Gözledim": where the colour was seen (more than one allowed).
@@ -413,7 +437,13 @@
   function pairHTML(state) { return window.MebiPrediction.reagentPairHTML([state.selectedSlot1, state.selectedSlot2], 'Deneyde karıştırılan maddeler'); }
   function deskHTML(state) {
     var attentionClass = state && state.benchAttention ? ' is-attention-pulse' : '';
-    return '<aside class="bench-dock' + attentionClass + '" id="benchDock"><header class="dock-header"><span class="dock-badge">3. Deney · Gözlem</span><h3 class="dock-title">Karışımı İncele</h3><p class="dock-subtext">Deney masasında karışımı yeniden inceleyebilirsin. Gözlem ve karşılaştırma işlemleri ana gözlem kartındadır.</p></header>' + '<button type="button" class="mebi-btn mebi-btn-primary dock-btn-full" data-action="openObservationCard">Deney Gözlem Kartını Aç →</button>' + window.MebiExperiment.actionsHTML() + '</aside>';
+    // Job 4: once the change has stopped, the final temperature is read here, at the thermometer,
+    // before the observation card opens.
+    var E = window.MebiExperiment, needs = !!(E.needsFinalReading && E.needsFinalReading(state) && E.reading(state).initial);
+    var readStep = E.readingHTML && E.reading(state).initial ? E.readingHTML(state, 'final') : '';
+    return '<aside class="bench-dock' + attentionClass + (needs ? ' needs-reading' : '') + '" id="benchDock"><header class="dock-header"><span class="dock-badge">3. Deney · Gözlem</span><h3 class="dock-title">' + (needs ? 'Değişim durdu' : 'Karışımı İncele') + '</h3><p class="dock-subtext">' + (needs ? 'Gözlem kartını açmadan önce son sıcaklığı termometreden oku.' : 'Deney masasında karışımı yeniden inceleyebilirsin. Gözlem ve karşılaştırma işlemleri ana gözlem kartındadır.') + '</p></header>' +
+      readStep +
+      '<button type="button" class="mebi-btn mebi-btn-primary dock-btn-full" data-action="openObservationCard"' + (needs ? ' disabled' : '') + '>Deney Gözlem Kartını Aç →</button>' + window.MebiExperiment.actionsHTML() + '</aside>';
   }
   function reviewModalHTML(state) {
     var o = get(state), record = o.record;

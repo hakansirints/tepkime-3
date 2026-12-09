@@ -27,6 +27,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     await dispatch('startExperiment'); await enterStudentInputs(page, 'prediction'); await dispatch('savePrediction'); await dispatch('beginExperiment');
     await page.waitForTimeout(600);
     await page.evaluate(() => { const e = MebiExperiment.get(TepkimeArenasi.state); e.safetyAccepted = true; e.safetyOpen = false; });
+    await enterStudentInputs.readThermometer(page, 'initial');
     await dispatch('triggerPour');
     await page.waitForFunction(() => { const el = document.querySelector('.lab-time-scale'); return el && !el.hidden && /×\d+ hızlı/.test(el.textContent); }, null, { timeout: 30000 });
     await page.waitForTimeout(400);

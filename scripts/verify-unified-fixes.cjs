@@ -142,6 +142,8 @@ async function run() {
       s.experiment.transfer = 1;
       s.currentTemp = s.activeReaction.tempFinal;
       MebiObservation.reset(s);
+      // Job 4: the student's thermometer readings (taken at the bench).
+      const rd = MebiExperiment.reading(s); rd.initial = { value: s.activeReaction.tempInit, tries: 1 }; rd.final = { value: s.currentTemp, tries: 1 };
       MebiPrediction.items.forEach(item => TepkimeArenasi.dispatch('setObservationChoice', item.key + ':' + (item.key === 'tempFall' ? 'no' : 'yes')));
       TepkimeArenasi.dispatch('setObservationChoice', 'colorWhere:solution');
       MebiObservation.setNote(s, 'Gözlem notum burada.');

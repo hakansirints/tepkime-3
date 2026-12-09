@@ -10,7 +10,7 @@ const root=path.resolve(__dirname,'..'),output=path.join(root,'artifacts','reque
   await page.goto('http://127.0.0.1:'+server.address().port+'/index.html',{waitUntil:'networkidle'});await page.waitForFunction(()=>window.LabScene?.available&&window.MebiExplanationModel);
   const dispatch=(action,arg)=>page.evaluate(({action,arg})=>TepkimeArenasi.dispatch(action,arg),{action,arg}),summary=()=>page.evaluate(()=>LabScene.getParticleState());
 
-  const ready=async(a,b)=>{await dispatch('goPool');await dispatch('clickReagent',a);await dispatch('clickReagent',b);assert(await page.locator('.gallery-continue').isEnabled());await dispatch('startExperiment');await enterStudentInputs(page, 'prediction');await dispatch('savePrediction');await dispatch('beginExperiment');};
+  const ready=async(a,b)=>{await dispatch('goPool');await dispatch('clickReagent',a);await dispatch('clickReagent',b);assert(await page.locator('.gallery-continue').isEnabled());await dispatch('startExperiment');await enterStudentInputs(page, 'prediction');await dispatch('savePrediction');await dispatch('beginExperiment');await enterStudentInputs.readThermometer(page,'initial');};
   await dispatch('goPool');
   const gallery=await page.locator('.reagent-gallery').boundingBox();assert(gallery.width<=1188.1);assert(gallery.width>1100);assert.equal(await page.locator('.gallery-continue').evaluate(el=>getComputedStyle(el).fontSize),'12px');await page.screenshot({path:path.join(output,'selection-desktop.png')});
   await ready('HCl','NaOH');await dispatch('triggerPour');

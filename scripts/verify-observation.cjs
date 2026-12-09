@@ -24,7 +24,10 @@ assert(o.render(state).includes('prediction-pair is-chips'),'Reagent chips in th
 // Older callers that set the two rows still cannot record both a rise and a fall.
 o.setChoice(state,'tempRise:yes');o.setChoice(state,'tempFall:yes');assert.equal(o.get(state).answers.tempRise,null);assert.equal(o.get(state).answers.temp,'down');o.setChoice(state,'temp:flat');
 o.setNote(state,'<script>unsafe</script> Kabarcık görmedim.');assert(o.render(state).includes('&lt;script&gt;unsafe&lt;/script&gt;'));
-assert(o.save(state));assert.equal(o.get(state).tab,'observe');assert(o.render(state).includes('id="saveAndProceedButton"'));assert(!o.render(state).includes('observation-tabs'));assert(o.setTab(state,'compare'));assert.equal(state.labStep,'observed');assert.equal(o.get(state).record.temperature.final,55.5,'Capture the observed thermometer, not the scenario target');
+// Job 4: the record needs the student's two thermometer readings (taken at the bench).
+assert.equal(o.save(state),false,'No record without the thermometer readings');assert(o.get(state).message.includes('termometreden oku'));
+e.reading(state).initial={value:22,tries:1};e.reading(state).final={value:55,tries:2};
+assert(o.save(state));assert.deepEqual(JSON.parse(JSON.stringify(o.get(state).record.temperature.read)),{initial:22,final:55,tries:{initial:1,final:2}},'The student readings are kept');assert.equal(o.get(state).tab,'observe');assert(o.render(state).includes('id="saveAndProceedButton"'));assert(!o.render(state).includes('observation-tabs'));assert(o.setTab(state,'compare'));assert.equal(state.labStep,'observed');assert.equal(o.get(state).record.temperature.final,55.5,'Capture the observed thermometer, not the scenario target');
 assert.equal(o.get(state).record.answers.tempRise,'no','Never replace a student response with the model outcome');assert.equal(o.get(state).record.predictionId,state.predictionRecord.id);assert.equal(o.get(state).record.quantities.volume,100);
 const firstRecord=JSON.stringify(o.get(state).record),firstId=o.get(state).attemptId;
 assert(o.setTab(state,'observe'));assert(!o.render(state).includes(' readonly'));assert(!o.render(state).includes('data-observation-control="save" disabled'));

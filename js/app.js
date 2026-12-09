@@ -409,7 +409,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=7c8424f942e4)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=5fa67a662d69)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -595,7 +595,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=7c8424f942e4" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=5fa67a662d69" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -882,7 +882,61 @@
   }
   function collectionTypeLabel(c, rx) {
     var text = (rx && rx.canonical) || c.type || '';
-    return text.replace(/^[A-E]\s*[—–-]\s*/, '');
+    // Drop the category letters ("A — ", "… ve B — …") everywhere, not only at the start.
+    return text.replace(/(^|\s)[A-E]\s*[—–]\s*/g, '$1');
+  }
+  function collectionSummaryHTML(rx, none) {
+    var rows = [];
+    if (rx && !none) {
+      // Order-dependent products (e.g. HCl–Na₂CO₃): say which way it was poured.
+      if (rx.orderText) rows.push(['Dökme sırası', rx.orderText]);
+      if (rx.products) rows.push(['Oluşanlar', rx.products]);
+      if (rx.netIonic) rows.push(['Net iyon denklemi', rx.netIonic, true]);
+      if (rx.spectators) rows.push(['Seyirci iyonlar', rx.spectators]);
+    }
+    // Observed and possible stay on separate lines: an equation alone is not evidence of a visible change.
+    var possible = rx && none && rx.possibleEq ? '<p class="collection-detail-kicker">Olası dönüşüm · koşula bağlı, gözlenmedi</p>' + equationHTML(rx.possibleEq, 'p') : '';
+    return '<div class="collection-detail-body">' +
+      (possible ? '<p class="collection-detail-kicker">Gözlenen</p>' : '') +
+      (rx && !none && rx.orderNote ? '<p class="collection-detail-callout">' + esc(rx.orderNote) + '</p>' : '') +
+      (rows.length ? '<dl class="collection-detail-list is-stacked">' + rows.map(function(r) { return '<dt>' + r[0] + '</dt>' + (r[2] ? equationHTML(r[1], 'dd') : '<dd>' + esc(r[1]) + '</dd>'); }).join('') + '</dl>'
+        : (rx && rx.netIonic ? equationHTML(rx.netIonic, 'p') : '<p class="collection-detail-text">Bu koşullarda belirgin bir değişim gözlenmez.</p>')) +
+      possible +
+    '</div>';
+  }
+  // Job 5 · A: a wide card over the lab log (a little narrower than the log card): summary | my model.
+  function collectionModelHTML(c, index) {
+    var rx = collectionReaction(c), cats = collectionCategories(c, rx), none = cats[0] === 'none';
+    var nonreaction = c.model && c.model.type === 'nonreaction-inventory';
+    var roles = (c.model && c.model.type === 'particle-relationships' && c.eq ? c.eq.split(' · ') : []).map(function(part) {
+      var cut = part.indexOf(': ');
+      return cut > 0 ? '<dt>' + esc(part.slice(0, cut)) + '</dt><dd>' + esc(part.slice(cut + 2)) + '</dd>' : '';
+    }).join('');
+    var equation = c.model && (c.model.equationText || (c.model.equation && window.MebiModel.equationText(null, c.model.equation)));
+    var saved = c.model && c.model.savedAt ? new Date(c.model.savedAt) : null;
+    var date = saved && !isNaN(saved) ? saved.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+    return '<div class="collection-model-backdrop" data-collection-model-backdrop>' +
+      '<section class="collection-model-dialog" role="dialog" aria-modal="true" aria-labelledby="collectionModelTitle">' +
+        '<header class="collection-model-head">' +
+          '<div><span class="collection-detail-num">DENEY #' + String(index + 1).padStart(3, '0') + (date ? ' · ' + date : '') + '</span>' +
+          '<h3 class="collection-model-formula" id="collectionModelTitle" tabindex="-1">' + esc(c.r1) + ' + ' + esc(c.r2) + '</h3>' +
+          '<span class="collection-type-pill">' + collectionDots(cats) + esc(collectionTypeLabel(c, rx)) + '</span></div>' +
+          '<button type="button" class="collection-model-close" data-action="toggleCollectionModel" aria-label="Kartı kapat">✕</button>' +
+        '</header>' +
+        '<div class="collection-model-body">' +
+          '<section class="collection-model-col"><h4>Deneyin özeti</h4>' + collectionSummaryHTML(rx, none) + '</section>' +
+          '<section class="collection-model-col is-mine"><h4>' + (nonreaction ? 'Kaydettiğin gerekçe' : 'Benim modelim') + '</h4>' +
+            (roles ? '<dl class="collection-model-roles">' + roles + '</dl>' : '<p class="collection-detail-text">' + esc(c.eq || 'Bu kayıtta tanecik modeli saklanmamış.') + '</p>') +
+            (equation ? '<h4>Kurduğum denklem</h4><p class="collection-model-eq">' + esc(equation) + '</p>' : '') +
+            (date ? '<p class="collection-detail-note">Kaydedildi: ' + date + '</p>' : '') +
+          '</section>' +
+        '</div>' +
+        '<footer class="collection-model-foot">' +
+          '<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="toggleCollectionModel">Kapat</button>' +
+          '<button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="replayCollectionEntry" data-arg="' + index + '"' + (collectionReagentIds(c) ? '' : ' disabled') + '>↻ Deneyi tekrar aç</button>' +
+        '</footer>' +
+      '</section>' +
+    '</div>';
   }
   function collectionDetailHTML(c, index) {
     var rx = collectionReaction(c), cats = collectionCategories(c, rx), none = cats[0] === 'none';
@@ -893,43 +947,12 @@
       '<h3 class="collection-detail-formula">' + esc(c.r1) + ' + ' + esc(c.r2) + '</h3>' +
       '<span class="collection-type-pill">' + collectionDots(cats) + esc(collectionTypeLabel(c, rx)) + '</span>' +
     '</div>';
-    var body;
-    if (view === 'model') {
-      var roles = (c.model && c.model.type === 'particle-relationships' && c.eq ? c.eq.split(' · ') : []).map(function(part) {
-        var cut = part.indexOf(': ');
-        return cut > 0 ? '<dt>' + esc(part.slice(0, cut)) + '</dt><dd>' + esc(part.slice(cut + 2)) + '</dd>' : '';
-      }).join('');
-      var equation = c.model && (c.model.equationText || (c.model.equation && window.MebiModel.equationText(null, c.model.equation)));
-      var saved = c.model && c.model.savedAt ? new Date(c.model.savedAt) : null;
-      body = '<div class="collection-detail-body is-model">' +
-        '<p class="collection-detail-kicker">' + (c.model && c.model.type === 'nonreaction-inventory' ? 'Kaydettiğin gerekçe' : 'Kaydettiğin tanecik modeli') + '</p>' +
-        (roles ? '<dl class="collection-detail-list">' + roles + '</dl>' : '<p class="collection-detail-text">' + esc(c.eq || 'Bu kayıtta tanecik modeli saklanmamış.') + '</p>') +
-        (equation ? '<p class="collection-detail-kicker">Kurduğun denklem</p><p class="collection-detail-eq">' + esc(equation) + '</p>' : '') +
-        (saved && !isNaN(saved) ? '<p class="collection-detail-note">Kaydedildi: ' + saved.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) + '</p>' : '') +
-      '</div>';
-    } else {
-      var rows = [];
-      if (rx && !none) {
-        // Order-dependent products (e.g. HCl–Na₂CO₃): say which way it was poured.
-        if (rx.orderText) rows.push(['Dökme sırası', rx.orderText]);
-        if (rx.products) rows.push(['Oluşanlar', rx.products]);
-        if (rx.netIonic) rows.push(['Net iyon denklemi', rx.netIonic, true]);
-        if (rx.spectators) rows.push(['Seyirci iyonlar', rx.spectators]);
-      }
-      // Observed and possible stay on separate lines: an equation alone is not evidence of a visible change.
-      var possible = rx && none && rx.possibleEq ? '<p class="collection-detail-kicker">Olası dönüşüm · koşula bağlı, gözlenmedi</p>' + equationHTML(rx.possibleEq, 'p') : '';
-      body = '<div class="collection-detail-body">' +
-        (possible ? '<p class="collection-detail-kicker">Gözlenen</p>' : '') +
-        (rx && !none && rx.orderNote ? '<p class="collection-detail-callout">' + esc(rx.orderNote) + '</p>' : '') +
-        (rows.length ? '<dl class="collection-detail-list is-stacked">' + rows.map(function(r) { return '<dt>' + r[0] + '</dt>' + (r[2] ? equationHTML(r[1], 'dd') : '<dd>' + esc(r[1]) + '</dd>'); }).join('') + '</dl>'
-          : (rx && rx.netIonic ? equationHTML(rx.netIonic, 'p') : '<p class="collection-detail-text">Bu koşullarda belirgin bir değişim gözlenmez.</p>')) +
-        possible +
-      '</div>';
-    }
+    // The detail panel always shows the summary; "Modelimi gör" opens the wide card (collectionModelHTML).
+    var body = collectionSummaryHTML(rx, none);
     return head + body +
       '<div class="collection-detail-actions">' +
         '<button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="replayCollectionEntry" data-arg="' + index + '"' + (collectionReagentIds(c) ? '' : ' disabled') + '>↻ Deneyi tekrar aç</button>' +
-        '<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="toggleCollectionModel" aria-pressed="' + (view === 'model') + '">' + (view === 'model' ? 'Özete dön' : 'Modelimi gör') + '</button>' +
+        '<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="toggleCollectionModel" aria-haspopup="dialog" aria-expanded="' + (view === 'model') + '">Modelimi gör</button>' +
       '</div>';
   }
 
@@ -990,6 +1013,7 @@
           '<span>Kartlar, deneyi kaydettiğin anki modelini saklar.</span>' +
           (total ? '<button type="button" class="collection-reset" data-action="clearCollection">' + window.MebiSVG.icon('reset') + '<span>Koleksiyonu sıfırla</span></button>' : '') +
         '</div>' +
+        (selected !== null && S.collectionView === 'model' ? collectionModelHTML(S.collection[selected], selected) : '') +
       '</div>';
   }
 
@@ -1560,7 +1584,8 @@
       setTimeout(function() {
         if (S.activeReaction !== reactionAtStart || !S.experiment || S.experiment.run !== experimentRun || S.labStep !== 'reacting') return;
         S.labStep = 'observed';
-        window.MebiObservation.get(S).labVisible = false;
+        // Job 4: the bench (and its thermometer) stays in view until the final reading is saved.
+        window.MebiObservation.get(S).labVisible = !!window.MebiExperiment.needsFinalReading(S);
         S.benchAttention = true;
         render();
       }, 4200);
@@ -1602,13 +1627,28 @@
         if (window.MebiCardMotion) window.MebiCardMotion.slideOut(dlg, shut); else shut();
       }
     },
+    submitTemperatureReading: function(arg) {
+      var parts = String(arg || '').split(':'), which = parts.shift(), E = window.MebiExperiment;
+      var ok = E.submitReading(S, which, parts.join(':'));
+      render(false);
+      var next = ok ? (which === 'initial' ? document.querySelector('#benchDock [data-action="triggerPour"]') : document.querySelector('#benchDock [data-action="openObservationCard"]')) : document.getElementById('tempRead-' + which);
+      if (next) next.focus({ preventScroll:true });
+    },
     openObservationCard: function() {
+      // Job 4: the final temperature is read at the bench first.
+      if (window.MebiExperiment.needsFinalReading(S) && window.MebiExperiment.reading(S).initial) {
+        window.MebiObservation.showLab(S, true); render(false);
+        var input = document.getElementById('tempRead-final'); if (input) input.focus({ preventScroll:true });
+        return;
+      }
       S.benchAttention = false;
+      // After the final reading the card is not drawn yet: draw it first, then open it.
+      var drawn = !!document.querySelector('#app #observationCard');
+      if (!drawn) { window.MebiObservation.showLab(S, false); render(false); }
       if (window.MebiFloatingCards && window.MebiFloatingCards.expand) window.MebiFloatingCards.expand(S);
       var card = document.querySelector('#app .observation-card');
       if (card) card.classList.remove('is-attention-pulse');
-      if (window.MebiObservation.showLab(S, false)) render(false);
-      else render(false);
+      if (drawn) { window.MebiObservation.showLab(S, false); render(false); }
     },
     setObservationChoice: function(value) {
       if (window.MebiObservation.setChoice(S, value)) render(false);
@@ -1965,6 +2005,14 @@
       if (S.screen !== 'collection' || S.collectionSelected == null) return;
       S.collectionView = S.collectionView === 'model' ? 'summary' : 'model';
       render(false);
+      // Wide model card: focus moves into it; Escape or a click on the backdrop closes it and focus returns.
+      var open = S.collectionView === 'model', back = document.querySelector('[data-collection-model-backdrop]');
+      var focus = document.querySelector(open ? '#collectionModelTitle' : '.collection-detail [data-action="toggleCollectionModel"]');
+      if (focus) focus.focus({ preventScroll: true });
+      if (back) {
+        back.addEventListener('click', function(event) { if (event.target === back) actions.toggleCollectionModel(); });
+        back.addEventListener('keydown', function(event) { if (event.key === 'Escape') { event.stopPropagation(); actions.toggleCollectionModel(); } });
+      }
     },
     // Start the same pair again from the prediction step (a fresh attempt; the saved card stays as it is).
     replayCollectionEntry: function(value) {
@@ -2065,7 +2113,7 @@
     if (/^(startNewExperiment|viewCollectionFromCompletion)$/.test(action) && window.MebiNonReaction && window.MebiNonReaction.scenario(S)) window.MebiNonReaction.get(S).notice=null;
     if (S.pendingRepeatPair && action !== 'confirmRepeatPair' && action !== 'cancelRepeatPair') return;
     if (/^(goMenu|goHome|goPool|changeReactants|resumeExperiment|goCollection|viewCollectionItem|startNewExperiment|viewCollectionFromCompletion)$/.test(action)) S.stageReview = null;
-    if (!/^(navigateStage|closeStageReview|toggleStageHeader|cancelExperimentSafety|setObservationChoice|saveObservation|saveObservationAndProceed|openPredictionDialog|closePredictionDialog|setCollectionFilter|setObservationTab|saveObservationReflection|showObservationDesk|openObservationCard|toggleSafetyCheck|toggleAllSafetyChecks|acceptExperimentSafety|openParticleInspection|closeParticleInspection|toggleParticleNormal|seekParticleInspection|backToObservation|saveExplanation|saveExplanationAndShowReasons|showReason|toModel|saveModel|checkModel|checkModelDock|backToExplanation|setExplanationStep|reviewExplanationExperiment|closeExplanationExperiment|setModelSubView|addEquationTerm|removeEquationTerm|stepEquationCoeff|setEquationCoeff|clearEquationDraft|quickAddPlaceholder|checkEquation|saveEquation|saveModelAndToEquation|closeModelHelpModal|dismissBalancedModal|dismissCompletionModal|viewCollectionFromCompletion|startNewExperiment)$/.test(action) && action !== 'undoLast' && action !== 'openSafetyNotice' && action !== 'closeSafetyNotice' && action !== 'toggleTheme' && action !== 'toggleAudio' && action !== 'zoomParticle' && action !== 'toggleFullscreen' && action !== 'testOrientation') {
+    if (!/^(navigateStage|closeStageReview|toggleStageHeader|cancelExperimentSafety|setObservationChoice|saveObservation|saveObservationAndProceed|openPredictionDialog|closePredictionDialog|setCollectionFilter|setObservationTab|saveObservationReflection|showObservationDesk|openObservationCard|toggleSafetyCheck|toggleAllSafetyChecks|acceptExperimentSafety|openParticleInspection|closeParticleInspection|toggleParticleNormal|seekParticleInspection|backToObservation|saveExplanation|saveExplanationAndShowReasons|submitTemperatureReading|showReason|toModel|saveModel|checkModel|checkModelDock|backToExplanation|setExplanationStep|reviewExplanationExperiment|closeExplanationExperiment|setModelSubView|addEquationTerm|removeEquationTerm|stepEquationCoeff|setEquationCoeff|clearEquationDraft|quickAddPlaceholder|checkEquation|saveEquation|saveModelAndToEquation|closeModelHelpModal|dismissBalancedModal|dismissCompletionModal|viewCollectionFromCompletion|startNewExperiment)$/.test(action) && action !== 'undoLast' && action !== 'openSafetyNotice' && action !== 'closeSafetyNotice' && action !== 'toggleTheme' && action !== 'toggleAudio' && action !== 'zoomParticle' && action !== 'toggleFullscreen' && action !== 'testOrientation') {
       HISTORY.push(JSON.stringify(S));
       if (HISTORY.length > 40) HISTORY.shift();
     }

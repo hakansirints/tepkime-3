@@ -94,6 +94,8 @@ async function run() {
     // ==========================================
     // Deneyi dök ve güvenlik protokolünü onayla
     await page.evaluate(() => {
+      // Job 4: the initial thermometer reading comes first.
+      MebiExperiment.reading(TepkimeArenasi.state).initial = { value: TepkimeArenasi.state.activeReaction.tempInit, tries: 1 };
       TepkimeArenasi.dispatch('triggerPour');
     });
     await page.waitForSelector('.experiment-safety-card');
@@ -106,6 +108,7 @@ async function run() {
       s.poured = true;
       s.experiment.transfer = 1;
       s.currentTemp = s.activeReaction.tempFinal;
+      MebiExperiment.reading(s).final = { value: s.currentTemp, tries: 1 };
       TepkimeArenasi.render(false);
     });
     await page.waitForSelector('#observationCard');

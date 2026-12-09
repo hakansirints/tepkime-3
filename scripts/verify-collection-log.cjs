@@ -67,14 +67,18 @@ async function run() {
     assert.match(await d.page.locator('.collection-detail-body').innerText(), /Net iyon denklemi/, 'summary shows the net ionic equation');
     assert.equal(await d.page.locator('.collection-card.is-selected').count(), 1, 'selected card marked');
     await d.page.click('.collection-detail [data-action="toggleCollectionModel"]');
-    const model = await d.page.locator('.collection-detail-body.is-model').innerText();
+    const model = await d.page.locator('.collection-model-col.is-mine').innerText();
+    // Job 5 · A: a wide card a little narrower than the log card, summary beside the model.
+    const widths = await d.page.evaluate(() => [document.querySelector('.collection-model-dialog').getBoundingClientRect().width, document.querySelector('.collection-shell').getBoundingClientRect().width]);
+    assert(widths[0] > widths[1] * 0.8 && widths[0] < widths[1], 'wide card is close to the log width: ' + widths);
+    assert.match(await d.page.locator('.collection-model-col').first().innerText(), /Net iyon denklemi/, 'summary beside the model');
     assert.match(model, /Katyon/, 'model view lists the saved roles');
     assert.match(model, /A⁺ \+ B⁻ → AB/, 'model view shows the saved equation');
-    assert.match(await d.page.locator('.collection-detail [data-action="toggleCollectionModel"]').innerText(), /Özete dön/);
+    await d.page.keyboard.press('Escape'); assert.equal(await d.page.locator('.collection-model-dialog').count(), 0, 'Escape closes the wide card');
     // Older entry: equation rebuilt from terms.
     await d.page.locator('.collection-card').nth(1).click();
     await d.page.click('.collection-detail [data-action="toggleCollectionModel"]');
-    assert.match(await d.page.locator('.collection-detail-eq').innerText(), /→/, 'older entries get a readable equation');
+    assert.match(await d.page.locator('.collection-model-eq').innerText(), /→/, 'older entries get a readable equation'); await d.page.click('.collection-model-foot [data-action="toggleCollectionModel"]');
     // Replay the first experiment.
     await d.page.locator('.collection-card').first().click();
     await d.page.click('.collection-detail [data-action="replayCollectionEntry"]');

@@ -85,9 +85,21 @@
     var d = Number(state.currentTemp) - Number(rx.tempInit);
     return Math.abs(d) < T.noticeable ? 'flat' : d > 0 ? 'up' : 'down';
   }
+  // Job 4: thermometer readings. In the pour card the initial value is typed (not saved); a card
+  // opened without readings (tests that skip the pour) gets both, as read off the display.
+  function fillReading(state, which) {
+    var E = window.MebiExperiment, v = which === 'initial' ? state.activeReaction.tempInit : state.currentTemp;
+    return E.setReadingDraft(state, which, num(v));
+  }
+  function ensureReadings(state) {
+    var r = window.MebiExperiment.reading(state), stamp = new Date().toISOString();
+    if (!r.initial) r.initial = { value: Math.round(Number(state.activeReaction.tempInit) * 10) / 10, display: Number(state.activeReaction.tempInit), tries: 1, at: stamp };
+    if (!r.final) r.final = { value: Math.round(Number(state.currentTemp) * 10) / 10, display: Number(state.currentTemp), tries: 1, at: stamp };
+  }
   function fillObservation(state) {
     var O = window.MebiObservation, o = O.get(state), rx = state.activeReaction;
     if (o.tab === 'compare' && o.record) return O.setReflection(state, reflection(state, o.record));
+    ensureReadings(state);
     var out = window.MebiPrediction.outcomes(rx), temp = observedTemp(state), s = solid(rx);
     ['gas', 'precipitate', 'color'].forEach(function(key) { O.setChoice(state, key + ':' + (out[key] ? 'yes' : 'no')); });
     O.setChoice(state, 'temp:' + temp);
@@ -97,7 +109,7 @@
     if (out.color && !(out.precipitate && out.colorWhere.indexOf('precipitate') > -1)) seen.push('Çözeltinin rengi değişti.');
     if (out.gas) seen.push('Kabarcık çıktı.');
     if (!seen.length) seen.push('Gaz, katı ya da renk değişimi görmedim.');
-    var t0 = Number(rx.tempInit), t1 = Number(state.currentTemp);
+    var rd = window.MebiExperiment.reading(state), t0 = rd.initial.value, t1 = rd.final.value;
     seen.push(temp === 'flat' ? 'Sıcaklık ' + num(t0) + ' → ' + num(t1) + ' °C, belirgin değişmedi.' : 'Sıcaklık ' + num(t0) + ' °C’den ' + num(t1) + ' °C’ye ' + (temp === 'up' ? 'çıktı.' : 'düştü.'));
     return O.setNote(state, seen.join(' '));
   }
@@ -145,6 +157,13 @@
     var draft = E.get(state);
     draft.changeType = state.activeReaction.typeCategory === 'none' ? 'physical' : 'chemical';
     draft.html = explanationText(state).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    // Job 5: Kanıt = every finding in the record; Tanecik = spectators/catalyst kept, the rest changed.
+    if (E.evidenceOptions) draft.picks = E.evidenceOptions(state).map(function(o) { return o[0]; }).filter(function(k, i, all) { return all.indexOf(k) === i; });
+    if (E.particles) {
+      var rx = state.activeReaction, still = String(rx.spectators || '') + ' ' + String(rx.catalyst || '');
+      draft.particles = {};
+      E.particles(state).forEach(function(p) { draft.particles[p.key] = still.indexOf(p.label) > -1 ? 'kept' : 'changed'; });
+    }
     draft.message = ''; draft.error = false; draft.info = false;
     E.persist(state);
     return true;
@@ -187,6 +206,9 @@
     if (!state || !state.activeReaction) return null;
     if (state.screen === 'lab') {
       if ((state.labStep === 'predict' || state.labStep === 'predictionSaved') && !window.MebiPrediction.started(state)) return 'prediction';
+      var E = window.MebiExperiment;
+      if (state.labStep === 'ready' && E.needsInitialReading(state)) return 'readInitial';
+      if (state.labStep === 'observed' && E.needsFinalReading(state) && E.reading(state).initial && window.MebiObservation.get(state).labVisible) return 'readFinal';
       if (window.MebiObservation.editable(state)) return 'observation';
       return null;
     }
@@ -194,8 +216,8 @@
     if (state.screen === 'model' && window.MebiModel.canEnter(state)) return 'model';
     return null;
   }
-  var FILL = { prediction: fillPrediction, observation: fillObservation, explanation: fillExplanation, model: fillModel };
-  var LABEL = { prediction: 'Tahmin', observation: 'Gözlem', compare: 'Karşılaştırma', explanation: 'Açıklama', model: 'Model' };
+  var FILL = { prediction: fillPrediction, readInitial: function(s) { return fillReading(s, 'initial'); }, readFinal: function(s) { return fillReading(s, 'final'); }, observation: fillObservation, explanation: fillExplanation, model: fillModel };
+  var LABEL = { prediction: 'Tahmin', readInitial: 'İlk sıcaklık', readFinal: 'Son sıcaklık', observation: 'Gözlem', compare: 'Karşılaştırma', explanation: 'Açıklama', model: 'Model' };
   // Returns the filled card's name, or '' when no card can be filled here.
   function fill() {
     var A = app(), state = A && A.state, which = target(state);

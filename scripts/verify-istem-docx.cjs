@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const os = require('node:os');
+const { readThermometer } = require('./student-inputs.cjs');
 let playwright;
 try { playwright = require('playwright'); } catch { playwright = require(path.join(os.homedir(), '.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')); }
 const { chromium } = playwright;
@@ -49,6 +50,8 @@ async function run() {
       MebiPrediction.questions.forEach(i=>{MebiPrediction.setChoice(TepkimeArenasi.state,i.key+':unsure');MebiPrediction.setReason(TepkimeArenasi.state,i.key,'Bu belirtiyi deneyde gözlemleyeceğim.');});TepkimeArenasi.render(false);
       TepkimeArenasi.dispatch('savePrediction');
       TepkimeArenasi.dispatch('beginExperiment');
+      // Job 4: the initial thermometer reading comes first.
+      MebiExperiment.reading(TepkimeArenasi.state).initial = { value: TepkimeArenasi.state.activeReaction.tempInit, tries: 1 };
       TepkimeArenasi.dispatch('triggerPour');
     });
 
@@ -60,7 +63,7 @@ async function run() {
     // Hepsini okudum butonuna tıkla
     await page.click('.experiment-safety-check-all');
     // Colours ease over 220ms (css/card-shell.css:420); read them after the transition.
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(900);
 
     // is-all-approved sınıfı eklenmiş olmalı
     assert.equal(await cardEl.evaluate(el => el.classList.contains('is-all-approved')), true, 'Tüm uyarılar işaretlendiğinde is-all-approved eklenmeli');
@@ -91,6 +94,7 @@ async function run() {
       TepkimeArenasi.dispatch('triggerPour');
     });
     await page.waitForFunction(() => TepkimeArenasi.state.labStep === 'observed', { timeout: 15000 });
+    await readThermometer(page, 'final');
 
     // ==========================================
     // 2. İSTEM 1 & 3: GÖZLEM KARTI, SICAKLIK NOTU, EMİN DEĞİLİM, HATA VURGUSU, SICAKLIK KISITLAMASI
@@ -209,7 +213,7 @@ async function run() {
     // ==========================================
     // Bir deney kaydedip koleksiyona geç
     await page.evaluate(() => {
-      Object.assign(MebiExplanation.get(TepkimeArenasi.state),{changeType:'chemical',html:'Gözlemimi taneciklerin yeniden düzenlenmesiyle ilişkilendiriyorum.'});TepkimeArenasi.render(false);
+      Object.assign(MebiExplanation.get(TepkimeArenasi.state),{changeType:'chemical',html:'Gözlemimi taneciklerin yeniden düzenlenmesiyle ilişkilendiriyorum.',picks:[MebiExplanation.evidenceOptions(TepkimeArenasi.state)[0][0]],particles:Object.fromEntries(MebiExplanation.particles(TepkimeArenasi.state).map(p=>[p.key,'changed']))});TepkimeArenasi.render(false);
       TepkimeArenasi.dispatch('saveExplanation');
       TepkimeArenasi.dispatch('toModel');
       MebiModel.data(TepkimeArenasi.state).species.forEach(p=>MebiModel.assign(TepkimeArenasi.state,p.kind,p.role));TepkimeArenasi.render(false);
