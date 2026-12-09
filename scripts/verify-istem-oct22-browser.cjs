@@ -59,8 +59,9 @@ async function toModel(page, animate = false) {
   await enterStudentInputs(page, 'explanation');
   // The first save opens the "Neden?" reasons (job 3 · A); their footer goes on to the model stage.
   if (animate) {
-    await advance(page, '#toModelButton', () => document.getElementById('explanationPredictionDialog')?.open && !window.TepkimeArenasi.state.saveTransition);
-    await advance(page, 'dialog[open] [data-action="toModel"]', () => window.TepkimeArenasi.state.screen === 'model');
+    // Job 6 · A: a reacting pair shows the feedback card; a pair without a reaction opens the reasons dialog.
+    await advance(page, '#toModelButton', () => (document.querySelector('.exp-fb') || document.getElementById('explanationPredictionDialog')?.open) && !window.TepkimeArenasi.state.saveTransition);
+    await advance(page, '.exp-fb [data-action="toModel"], dialog[open] [data-action="toModel"]', () => window.TepkimeArenasi.state.screen === 'model');
   }
   else await dispatch(page, 'toModel');
 }

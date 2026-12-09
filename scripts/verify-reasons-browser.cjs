@@ -57,7 +57,17 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       const editor = page.locator('#explanationEditor');
       await require('./student-inputs.cjs').fillExplanationParts(page);
       if (await editor.count()) { await editor.click(); await page.keyboard.type('Değişimi gözledim; bunun tanecikler arasındaki etkileşimle ilişkili olduğunu düşünüyorum.'); }
+      // Job 6 · A: with the three parts filled the save shows the feedback card first; its middle button opens the reasons.
+      // A pair without a reaction keeps the job 3 path (no three parts, no feedback card).
+      const reacting = !(await page.evaluate(() => !!(window.MebiNonReaction && MebiNonReaction.scenario(TepkimeArenasi.state))));
+      assert.equal(await page.getAttribute('#toModelButton', 'data-action'), reacting ? 'saveExplanationAndShowFeedback' : 'saveExplanationAndShowReasons', name + ': the save button');
       await page.click('#toModelButton');
+      if (reacting) {
+        await page.waitForSelector('.exp-fb', { timeout: 8000 });
+        assert.equal(await page.locator('.exp-fb [data-fb-level]').count(), 3, name + ': three criteria');
+        assert(await page.evaluate(() => MebiObservation.reasonsOpen(TepkimeArenasi.state)), name + ': the save unlocks the reasons');
+        await page.click('.exp-fb [data-action="feedbackToReasons"]');
+      }
       await page.waitForFunction(() => document.getElementById('explanationPredictionDialog')?.open, null, { timeout: 8000 });
       await page.waitForTimeout(700);
 
@@ -85,7 +95,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 
       // 5 · "Açıklamamı Düzenle" goes back; the button now goes straight to the model, the dialog is the normal review
       await page.click('dialog[open] .prediction-footer [data-action="closePredictionDialog"]'); await page.waitForTimeout(800);
-      assert.equal(await page.getAttribute('#toModelButton', 'data-action'), 'toModel', name + ': after unlocking, the button goes to the model');
+      assert.equal(await page.getAttribute('#toModelButton', 'data-action'), reacting ? 'saveExplanationAndShowFeedback' : 'toModel', name + ': after unlocking');
       assert.match(await page.textContent('#predictionReviewTitle'), /Tahminim ve Gözlemim/, name + ': review dialog back to normal');
       await d('openPredictionDialog'); await page.waitForTimeout(500);
       assert.equal(await page.locator('dialog[open] .key-why-lock').count(), 0, name + ': reasons stay unlocked');

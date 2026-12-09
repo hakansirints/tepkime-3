@@ -118,7 +118,8 @@
     var box=document.getElementById('explanationHints');
     if (box) {
       var found=!nonReaction && hasDecision(draft) && text.length>=12 ? hints(state,text) : [];
-      box.innerHTML=found.map(function(h){return '<span class="exp-hint '+(h[0]?'is-ok':'is-todo')+'">'+(h[0]?'✓ ':'')+esc(h[1])+'</span>';}).join('');
+      // Job 6: the text is never judged (report: a word alone is not evidence), so no ✓ chips; only guiding prompts remain.
+      box.innerHTML=found.filter(function(h){return !h[0];}).map(function(h){return '<span class="exp-hint is-todo">'+esc(h[1])+'</span>';}).join('');
     }
     var parts=invalidParts(state);
     document.querySelectorAll('[data-explanation-part]').forEach(function(el){el.classList.toggle('is-invalid',!!draft.error&&parts.indexOf(el.dataset.explanationPart)>-1);el.classList.toggle('is-done',!draft.error&&partDone(state,el.dataset.explanationPart));});
@@ -159,7 +160,7 @@
     else {
       var keep=particles(state).reduce(function(o,p){if(draft.particles[p.key])o[p.key]=draft.particles[p.key];return o;},{});
       var record={html:cleanHTML(draft.html),evidence:draft.evidence.slice(),changeType:draft.changeType,createdAt:new Date().toISOString(),visits:draft.visits};
-      if(threeParts(state)){record.picks=validPicks(state);record.particles=keep;}
+      if(threeParts(state)){record.picks=validPicks(state);record.particles=keep;if(window.MebiExplanationFeedback)record.feedback=window.MebiExplanationFeedback.levels(state);}
       var last=draft.revisions[draft.revisions.length-1];
       if (!last || last.html!==record.html || last.changeType!==record.changeType || JSON.stringify(last.evidence)!==JSON.stringify(record.evidence) || JSON.stringify(last.picks)!==JSON.stringify(record.picks) || JSON.stringify(last.particles)!==JSON.stringify(record.particles)) draft.revisions.push(record);
       draft.error=false;draft.message='';persist(state);status(state);return true;
@@ -247,6 +248,11 @@
     }).join(''):'<p class="exp-part-note">Tanecik listesi hazırlanıyor…</p>';
     return '<section class="exp-part" data-explanation-part="particles" aria-labelledby="expPart2">'+partHead(2,'Hangi tanecikler değişti, hangileri kaldı?','Tanecik','karıştırmadan önce ortamda olanlar')+'<div class="exp-particles">'+rows+'</div></section>';
   }
+  // Job 6 · A: with the three parts the save shows the feedback card; otherwise the job 3 path stays.
+  function nextStep(state){
+    if(threeParts(state)&&window.MebiExplanationFeedback)return ['saveExplanationAndShowFeedback','Kaydet ve Dönütü Gör'];
+    return lockedReasons(state)?['saveExplanationAndShowReasons','Kaydet ve Gerekçeleri Gör']:['toModel','Kaydet ve Model Aşamasına Geç'];
+  }
   function writingHTML(state) {
     var draft=get(state), prompt=promptFor(draft);
     return evidencePartHTML(state)+particlePartHTML(state)+'<section class="explanation-writing exp-part" data-explanation-part="reason" aria-labelledby="explanationWritingTitle">' +
@@ -303,15 +309,10 @@
         '<div class="prediction-actions">' +
           '<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="backToObservation">← Gözlem Kartına Dön</button>' +
           '<span id="explanationSavedStatus" class="prediction-saved-status" role="status" aria-live="polite"></span>' +
-          (lockedReasons(state) ?
-            '<button type="button" id="toModelButton" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="saveExplanationAndShowReasons">' +
-              window.MebiSVG.icon('save') + ' Kaydet ve Gerekçeleri Gör' +
-            '</button>' :
-            '<button type="button" id="toModelButton" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="toModel">' +
-              window.MebiSVG.icon('save') + ' Kaydet ve Model Aşamasına Geç' +
-            '</button>') +
+          (function(){var n=nextStep(state);return '<button type="button" id="toModelButton" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="'+n[0]+'">'+window.MebiSVG.icon('save')+' <span data-next-label>'+n[1]+'</span></button>';})() +
         '</div>' +
       '</footer>' +
+      (state.explanationFeedback===get(state).observationId && threeParts(state) && window.MebiExplanationFeedback ? window.MebiExplanationFeedback.html(state) : '') +
     '</section>' + predictionDialogHTML(state);
   }
     var cleanupSelection=null;
@@ -321,7 +322,7 @@
     document.querySelectorAll('[data-explanation-observation]').forEach(function(input){input.indeterminate=state.observation.record.answers[input.dataset.explanationObservation]==='unsure';});
     document.querySelectorAll('[data-explanation-change]').forEach(function(input){input.addEventListener('change',function(){if(input.checked){decide(state,input.value);paintParts();status(state);nudge(input.value);}});});
     // Job 5: Kanıt and Tanecik choices change in place, so the Gerekçe editor keeps its caret.
-    function paintParts(){var card=document.getElementById('explanationCard');if(card)card.classList.toggle('is-unsure-change',get(state).changeType==='unsure');}
+    function paintParts(){var card=document.getElementById('explanationCard');if(card)card.classList.toggle('is-unsure-change',get(state).changeType==='unsure');var b=document.getElementById('toModelButton'),n=nextStep(state);if(b){b.dataset.action=n[0];var l=b.querySelector('[data-next-label]');if(l)l.textContent=n[1];}}
     paintParts();
     document.querySelectorAll('[data-explanation-pick]').forEach(function(button){button.addEventListener('click',function(){
       var d=get(state),k=button.dataset.explanationPick,i=d.picks.indexOf(k);
@@ -388,5 +389,5 @@
     }
     status(state);
   }
-  window.MebiExplanation={evidenceOptions:evidenceOptions,particles:particles,lockedReasons:lockedReasons,eligible:eligible,get:get,render:render,wire:wire,save:save,persist:persist,cleanHTML:cleanHTML,setStep:setStep,};
+  window.MebiExplanation={evidenceOptions:evidenceOptions,particles:particles,threeParts:threeParts,plainText:plain,lockedReasons:lockedReasons,eligible:eligible,get:get,render:render,wire:wire,save:save,persist:persist,cleanHTML:cleanHTML,setStep:setStep,};
 })(window);

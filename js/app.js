@@ -409,7 +409,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=5fa67a662d69)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=551a029cfca1)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -595,7 +595,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=5fa67a662d69" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=551a029cfca1" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -1713,7 +1713,7 @@
       if (!window.MebiExplanation.save(S)) { S.screen='card'; render(false); return; }
       function executeToModel() {
         var dlg=document.getElementById('explanationPredictionDialog');if(dlg&&dlg.open)dlg.close();
-        S.reasonsReview=false;
+        S.reasonsReview=false; S.explanationFeedback=null;
         S.stageReview=null; S.particleInspection=null; S.explanationReview=null; S.screen='model'; render(false);
         var panel=document.querySelector('.model-content');if(panel)panel.scrollTop=0;
       }
@@ -1732,6 +1732,35 @@
         var title = document.getElementById('scienceKeyTitle');
         if (title) { title.focus({ preventScroll:true }); if (title.scrollIntoView) title.scrollIntoView({ block:'nearest' }); }
       });
+    },
+    // Job 6 · A: save, then the feedback card (own answer | scientific explanation | feedback).
+    // Opening it also unlocks the job 3 reasons, which the card's middle button shows.
+    saveExplanationAndShowFeedback: function(arg, btn) {
+      if (!window.MebiExplanation.eligible(S)) return;
+      if (!window.MebiExplanation.save(S)) { S.screen='card'; render(false); return; }
+      animateSave(btn, function() {
+        window.MebiObservation.openReasons(S);
+        S.explanationFeedback = window.MebiExplanation.get(S).observationId;
+        render(false);
+        var title = document.getElementById('expFbTitle'), back = document.querySelector('[data-exp-fb-backdrop]');
+        if (title) title.focus({ preventScroll:true });
+        if (back) back.addEventListener('keydown', function(event) { if (event.key === 'Escape') { event.stopPropagation(); actions.closeExplanationFeedback(); } });
+      });
+    },
+    closeExplanationFeedback: function() {
+      if (!S.explanationFeedback) return;
+      S.explanationFeedback = null;
+      render(false);
+      var button = document.getElementById('toModelButton');
+      if (button) button.focus({ preventScroll:true });
+    },
+    feedbackToReasons: function() {
+      S.explanationFeedback = null;
+      S.reasonsReview = true;
+      render(false);
+      actions.openPredictionDialog();
+      var title = document.getElementById('scienceKeyTitle');
+      if (title) { title.focus({ preventScroll:true }); if (title.scrollIntoView) title.scrollIntoView({ block:'nearest' }); }
     },
     showReason: function(key) {
       if (!window.MebiObservation.showReason(S, key)) return;
@@ -2113,7 +2142,7 @@
     if (/^(startNewExperiment|viewCollectionFromCompletion)$/.test(action) && window.MebiNonReaction && window.MebiNonReaction.scenario(S)) window.MebiNonReaction.get(S).notice=null;
     if (S.pendingRepeatPair && action !== 'confirmRepeatPair' && action !== 'cancelRepeatPair') return;
     if (/^(goMenu|goHome|goPool|changeReactants|resumeExperiment|goCollection|viewCollectionItem|startNewExperiment|viewCollectionFromCompletion)$/.test(action)) S.stageReview = null;
-    if (!/^(navigateStage|closeStageReview|toggleStageHeader|cancelExperimentSafety|setObservationChoice|saveObservation|saveObservationAndProceed|openPredictionDialog|closePredictionDialog|setCollectionFilter|setObservationTab|saveObservationReflection|showObservationDesk|openObservationCard|toggleSafetyCheck|toggleAllSafetyChecks|acceptExperimentSafety|openParticleInspection|closeParticleInspection|toggleParticleNormal|seekParticleInspection|backToObservation|saveExplanation|saveExplanationAndShowReasons|submitTemperatureReading|showReason|toModel|saveModel|checkModel|checkModelDock|backToExplanation|setExplanationStep|reviewExplanationExperiment|closeExplanationExperiment|setModelSubView|addEquationTerm|removeEquationTerm|stepEquationCoeff|setEquationCoeff|clearEquationDraft|quickAddPlaceholder|checkEquation|saveEquation|saveModelAndToEquation|closeModelHelpModal|dismissBalancedModal|dismissCompletionModal|viewCollectionFromCompletion|startNewExperiment)$/.test(action) && action !== 'undoLast' && action !== 'openSafetyNotice' && action !== 'closeSafetyNotice' && action !== 'toggleTheme' && action !== 'toggleAudio' && action !== 'zoomParticle' && action !== 'toggleFullscreen' && action !== 'testOrientation') {
+    if (!/^(navigateStage|closeStageReview|toggleStageHeader|cancelExperimentSafety|setObservationChoice|saveObservation|saveObservationAndProceed|openPredictionDialog|closePredictionDialog|setCollectionFilter|setObservationTab|saveObservationReflection|showObservationDesk|openObservationCard|toggleSafetyCheck|toggleAllSafetyChecks|acceptExperimentSafety|openParticleInspection|closeParticleInspection|toggleParticleNormal|seekParticleInspection|backToObservation|saveExplanation|saveExplanationAndShowReasons|saveExplanationAndShowFeedback|closeExplanationFeedback|feedbackToReasons|submitTemperatureReading|showReason|toModel|saveModel|checkModel|checkModelDock|backToExplanation|setExplanationStep|reviewExplanationExperiment|closeExplanationExperiment|setModelSubView|addEquationTerm|removeEquationTerm|stepEquationCoeff|setEquationCoeff|clearEquationDraft|quickAddPlaceholder|checkEquation|saveEquation|saveModelAndToEquation|closeModelHelpModal|dismissBalancedModal|dismissCompletionModal|viewCollectionFromCompletion|startNewExperiment)$/.test(action) && action !== 'undoLast' && action !== 'openSafetyNotice' && action !== 'closeSafetyNotice' && action !== 'toggleTheme' && action !== 'toggleAudio' && action !== 'zoomParticle' && action !== 'toggleFullscreen' && action !== 'testOrientation') {
       HISTORY.push(JSON.stringify(S));
       if (HISTORY.length > 40) HISTORY.shift();
     }
@@ -2191,8 +2220,20 @@
     var r = card.getBoundingClientRect();
     if (!r.width || !r.height || r.bottom <= 0) return null;
     var ghost = card.cloneNode(true);
+    // Rules scoped by id (#modelCard svg …) no longer reach the copy, so an unsized icon would draw
+    // huge; fix every svg at the size it has now.
+    var liveSvgs = card.querySelectorAll('svg'), ghostSvgs = ghost.querySelectorAll('svg');
+    Array.prototype.forEach.call(liveSvgs, function(svg, i) {
+      var g = ghostSvgs[i], b = svg.getBoundingClientRect();
+      if (!g) return;
+      if (!b.width || !b.height) { g.style.setProperty('display', 'none', 'important'); return; }
+      g.style.setProperty('width', b.width + 'px', 'important'); g.style.setProperty('height', b.height + 'px', 'important');
+      var look = window.getComputedStyle(svg);
+      g.style.setProperty('fill', look.fill); g.style.setProperty('stroke', look.stroke);
+    });
     // A picture of the old card only: no ids, actions or focus targets.
     [ghost].concat(Array.prototype.slice.call(ghost.querySelectorAll('[id],[data-action],[tabindex],button,input,textarea,select,a'))).forEach(function(el) {
+      if (el.id) el.setAttribute('data-ghost-id', el.id);
       el.removeAttribute('id'); el.removeAttribute('data-action'); el.removeAttribute('data-arg');
     });
     ghost.classList.remove('is-header-attached');
@@ -2208,6 +2249,12 @@
   function playCardSwap(app, ghost) {
     var next = app.querySelector('.is-header-attached');
     if (!ghost) return;
+    // Ids the new screen does not use go back on the copy, so rules scoped by them (#modelCard …)
+    // keep drawing it as it was.
+    [ghost.el].concat(Array.prototype.slice.call(ghost.el.querySelectorAll('[data-ghost-id]'))).forEach(function(el) {
+      var id = el.getAttribute('data-ghost-id');
+      if (id && !document.getElementById(id)) el.id = id;
+    });
     app.appendChild(ghost.el);
     var round = ' round 0 0 ' + ghost.radius + ' ' + ghost.radius;
     var up = ghost.el.animate([

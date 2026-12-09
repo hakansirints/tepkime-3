@@ -796,9 +796,16 @@
     if (!model) return out;
     sourceGroups(model).forEach(function(g){
       if (g.kind !== 'source') return;
-      g.items.forEach(function(p){ out.push({ key:p.key || p.kind, kind:p.kind, label:formatFormula(p.label || p.kind), from:formatFormula(g.formula) }); });
+      // role is the scientific role (job 6 feedback compares the student's choice with it); never put it in the page.
+      g.items.forEach(function(p){ out.push({ key:p.key || p.kind, kind:p.kind, label:formatFormula(p.label || p.kind), from:formatFormula(g.formula), role:p.role, partial:!!p.partial }); });
     });
     return out;
+  }
+  // Products of the net reaction, for the scientific explanation in the job 6 feedback.
+  function productParticles(state){
+    var model = data(state);
+    if (!model) return [];
+    return model.species.filter(function(p){ return zoneOf(p.role) === 'product'; }).map(function(p){ return { key:p.key || p.kind, label:formatFormula(p.label || p.kind) }; });
   }
   function sourceLead(g){
     if (g.kind === 'after') return '<span class="mra-src-word">Karışımdan sonra</span>';
@@ -1423,6 +1430,7 @@
     equationVerdict: equationVerdict,
     saveEquation: saveEquation,
     sourceParticles: sourceParticles,
+    productParticles: productParticles,
     data: data
   };
 })(window);

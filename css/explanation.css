@@ -2796,3 +2796,60 @@
   #explanationCard .exp-particle-name { font-size:11.5px; }
   #explanationCard .exp-seg button { font-size:10px; padding:3px 6px; }
 }
+
+/* Job 6 · A: feedback card after saving (own answer | scientific explanation | feedback). Neutral marks only. */
+#explanationCard { position:relative; }
+#explanationCard .exp-fb-backdrop { position:absolute; inset:0; z-index:30; display:grid; place-items:center; padding:18px 22px; background:rgba(15,23,42,.38); border-radius:inherit; }
+#explanationCard .exp-fb { width:100%; max-width:1180px; max-height:100%; display:flex; flex-direction:column; overflow:hidden; background:#f3fbf8; border-radius:20px; border-left:6px solid #0d9488; box-shadow:0 30px 70px -20px rgba(15,23,42,.55); color:#0f172a; }
+#explanationCard .exp-fb-head { display:flex; align-items:center; gap:12px; padding:11px 20px; background:#e6f6f1; border-bottom:1px solid #cdeee3; }
+#explanationCard .exp-fb-head h2 { margin:0; font-size:15px; font-weight:800; color:#1e3a8a; outline:none; }
+#explanationCard .exp-fb-badge { font-size:12.5px; font-weight:800; color:#0f766e; background:#ccfbf1; border:1px solid #99f6e4; border-radius:8px; padding:3px 9px; white-space:nowrap; }
+#explanationCard .exp-fb-pair { margin-left:auto; font-size:12px; color:#475569; white-space:nowrap; }
+#explanationCard .exp-fb-body { flex:1 1 auto; min-height:0; overflow:auto; padding:12px 20px; }
+#explanationCard .exp-fb-grid { display:grid; grid-template-columns:120px minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr); border:1px solid #d6e9e3; border-radius:14px; overflow:hidden; background:#fff; }
+#explanationCard .exp-fb-grid > div { padding:9px 12px; border-bottom:1px solid #e8f1ee; font-size:13px; line-height:1.45; min-width:0; overflow-wrap:anywhere; }
+#explanationCard .exp-fb-h { background:#f8fafc; font-size:11px !important; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:#64748b; }
+#explanationCard .exp-fb-crit b { display:block; font-size:13.5px; }
+#explanationCard .exp-fb-crit small { color:#64748b; font-size:11.5px; }
+#explanationCard .exp-fb-mine { display:flex; flex-wrap:wrap; align-content:flex-start; gap:5px; }
+#explanationCard .fb-chip { display:inline-block; border:1px solid #cbd5e1; border-radius:999px; padding:1px 9px; font-size:12px; font-weight:700; background:#fff; }
+#explanationCard .fb-chip.is-changed { border-color:#f59e0b; background:#fffbeb; }
+#explanationCard .fb-chip.is-kept { border-color:#94a3b8; background:#f1f5f9; }
+#explanationCard .exp-fb-sci { background:#f0fdfa; }
+#explanationCard .exp-fb-note { display:flex; flex-direction:column; gap:5px; }
+#explanationCard .exp-fb-note small { font-size:11px; color:#64748b; }
+#explanationCard .exp-fb-status { align-self:flex-start; font-size:11.5px; font-weight:800; border-radius:999px; padding:2px 10px; border:1px solid #cbd5e1; }
+#explanationCard .exp-fb-status.is-same { border-color:#99d8c9; background:#ecfdf5; color:#0f766e; }
+#explanationCard .exp-fb-status.is-diff { border-color:#c7d2fe; background:#eef2ff; color:#3730a3; }
+#explanationCard .exp-fb-status.is-teacher { border-color:#e2e8f0; background:#f8fafc; color:#64748b; }
+#explanationCard .exp-fb-foot-note { margin:8px 2px 0; font-size:12px; color:#475569; }
+#explanationCard .exp-fb-foot { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 20px; border-top:1px solid #d6e9e3; background:#f3fbf8; }
+#explanationCard .exp-fb-actions { display:flex; gap:8px; }
+#explanationCard .exp-hint.is-todo { background:#f8fafc; color:#475569; border:1px dashed #94a3b8; }
+@media (max-height:500px), (max-width:760px) {
+  #explanationCard .exp-fb-backdrop { padding:6px; }
+  #explanationCard .exp-fb { border-radius:14px; }
+  #explanationCard .exp-fb-head { padding:7px 12px; }
+  #explanationCard .exp-fb-head h2 { font-size:12.5px; }
+  #explanationCard .exp-fb-pair, #explanationCard .exp-fb-badge { display:none; }
+  #explanationCard .exp-fb-body { padding:7px 10px; }
+  #explanationCard .exp-fb-grid { grid-template-columns:78px minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr); }
+  #explanationCard .exp-fb-grid > div { padding:6px 7px; font-size:11px; }
+  #explanationCard .exp-fb-crit small, #explanationCard .exp-fb-note small, #explanationCard .exp-fb-foot-note { display:none; }
+  #explanationCard .fb-chip { font-size:10.5px; padding:0 6px; }
+  #explanationCard .exp-fb-status { font-size:10px; padding:1px 7px; }
+  #explanationCard .exp-fb-foot { padding:6px 10px; }
+}
+[data-theme="dark"] #explanationCard .exp-fb { background:#0f172a; border-left-color:#0d9488; color:#e2e8f0; }
+[data-theme="dark"] #explanationCard .exp-fb-head, [data-theme="dark"] #explanationCard .exp-fb-foot { background:#132033; border-color:#1e3a4a; }
+[data-theme="dark"] #explanationCard .exp-fb-head h2 { color:#bfdbfe; }
+[data-theme="dark"] #explanationCard .exp-fb-grid { background:#1e293b; border-color:#334155; }
+[data-theme="dark"] #explanationCard .exp-fb-grid > div { border-color:#334155; }
+[data-theme="dark"] #explanationCard .exp-fb-h { background:#172234; color:#94a3b8; }
+[data-theme="dark"] #explanationCard .exp-fb-sci { background:#0b2a2a; }
+[data-theme="dark"] #explanationCard .fb-chip { background:#0f172a; border-color:#475569; color:#e2e8f0; }
+[data-theme="dark"] #explanationCard .fb-chip.is-changed { background:#422006; border-color:#b45309; }
+[data-theme="dark"] #explanationCard :is(.exp-fb-status.is-same) { background:#052e2b; border-color:#115e59; color:#5eead4; }
+[data-theme="dark"] #explanationCard :is(.exp-fb-status.is-diff) { background:#1e1b4b; border-color:#4338ca; color:#c7d2fe; }
+[data-theme="dark"] #explanationCard :is(.exp-fb-status.is-teacher,.exp-hint.is-todo) { background:#1e293b; border-color:#475569; color:#cbd5e1; }
+[data-theme="dark"] #explanationCard :is(.exp-fb-foot-note,.exp-fb-note small,.exp-fb-crit small,.exp-fb-pair) { color:#94a3b8; }
