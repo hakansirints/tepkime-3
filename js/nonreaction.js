@@ -352,7 +352,9 @@
         '<div id="explanationFeedback" class="explanation-feedback"><p id="explanationStatus" role="status" aria-live="polite"></p></div>' +
         '<div class="prediction-actions">' +
           '<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="backToObservation">← Gözlem Kartına Dön</button>' +
-          '<button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm" id="toModelButton" data-action="toModel">Kaydet ve Model aşamasına geç →</button>' +
+          (window.MebiExplanation && window.MebiExplanation.lockedReasons && window.MebiExplanation.lockedReasons(state) ?
+            '<button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm" id="toModelButton" data-action="saveExplanationAndShowReasons">Kaydet ve Gerekçeleri Gör →</button>' :
+            '<button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm" id="toModelButton" data-action="toModel">Kaydet ve Model aşamasına geç →</button>') +
         '</div>' +
       '</footer>' +
     '</section>' + reviewModal;

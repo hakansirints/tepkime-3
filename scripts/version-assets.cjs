@@ -39,4 +39,10 @@ let nextIndex = stamp(index).replace(/<meta name="app-version"[^>]+>\n\s*/g, '')
 nextIndex = nextIndex.replace(/(['"])(\.\/js\/[^'"\s]+\.js)(\?v=[a-zA-Z0-9._-]+)?\1/g, (_, quote, url) => quote + url + '?v=' + version + quote);
 nextIndex = nextIndex.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n  <meta name="app-version" content="' + version + '">');
 write('index.html', index, nextIndex);
+// GELİŞTİRME: the teacher review page loads the same assets with the same version.
+const teacherPath = path.join(root, 'ogretmen.html');
+if (fs.existsSync(teacherPath)) {
+  const teacher = fs.readFileSync(teacherPath, 'utf8');
+  write('ogretmen.html', teacher, stamp(teacher));
+}
 console.log(JSON.stringify({ version, assets: assets.length }));

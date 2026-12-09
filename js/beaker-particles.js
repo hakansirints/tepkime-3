@@ -1,4 +1,4 @@
-import {buildModel,template,COLORS,CHARGES,symbol,unique,isLattice,ionSlices,NAMES,ionicEquation,complexInfo} from './particle-models.js?v=db0889819905';
+import {buildModel,template,COLORS,CHARGES,symbol,unique,isLattice,ionSlices,NAMES,ionicEquation,complexInfo} from './particle-models.js?v=7c8424f942e4';
 
 /* Particle card: the lab stays macroscopic (the real beakers replay the pour and show the real
    effects) while a light 2D canvas inside the side card draws the particles. Every count comes

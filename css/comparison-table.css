@@ -104,8 +104,24 @@
 #app .observation-compare-layout .key-panel .observation-temperature-rule { display:block; margin-top:8px; font-size:10.5px; color:#64748b; }
 #app .observation-compare-layout .key-panel .observation-temperature-rule + .observation-temperature-rule { margin-top:3px; }
 [data-theme="dark"] #app .observation-compare-layout :is(.key-cta p, .key-lead, .key-note, .key-unsure, .key-panel .observation-temperature-rule) { color:#94a3b8; }
+/* Job 3 · A: "Neden?" under each row: locked until the explanation is saved, then open
+   (rows that differ from the record) or behind a button (rows that agree). */
+#app .observation-compare-layout .key-why-lock { display:flex; align-items:center; gap:5px; margin-top:5px; font-size:10.5px; color:#64748b; }
+#app .observation-compare-layout .key-why-lock svg { width:12px; height:12px; flex:none; color:var(--key); }
+#app .observation-compare-layout .key-why { display:block; margin-top:6px; padding:6px 9px; border-left:3px solid var(--key); border-radius:0 8px 8px 0; background:var(--cmp-card, #fff); font-size:11.5px; line-height:1.45; color:var(--cmp-ink); outline:none; animation:key-in .3s ease-out; }
+#app .observation-compare-layout .key-why.is-diff { border-left-color:#1d4ed8; }
+#app .observation-compare-layout .key-why em { display:block; font-style:normal; font-size:9.5px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; color:var(--key); margin-bottom:1px; }
+#app .observation-compare-layout .key-why.is-diff em { color:#1d4ed8; }
+#app .observation-compare-layout .key-why:focus-visible { box-shadow:0 0 0 2px #38bdf8; }
+#app .observation-compare-layout .key-why-btn { display:inline-flex; align-items:center; margin-top:5px; min-height:28px; font:inherit; font-size:11px; font-weight:700; color:var(--key); background:var(--cmp-card, #fff); border:1px solid var(--key-line); border-radius:999px; padding:2px 12px; cursor:pointer; }
+#app .observation-compare-layout .key-why-btn:hover { background:var(--key-lock); }
+#app .observation-compare-layout .key-why-btn:focus-visible { outline:3px solid #38bdf8; outline-offset:2px; }
+[data-theme="dark"] #app .observation-compare-layout .key-why-lock { color:#94a3b8; }
+[data-theme="dark"] #app .observation-compare-layout :is(.key-why, .key-why-btn) { background:#0f172a; }
+[data-theme="dark"] #app .observation-compare-layout .key-why.is-diff { border-left-color:#60a5fa; }
+[data-theme="dark"] #app .observation-compare-layout .key-why.is-diff em { color:#93c5fd; }
 @keyframes key-in { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
-@media (prefers-reduced-motion:reduce) { #app .observation-compare-layout .key-panel { animation:none; } }
+@media (prefers-reduced-motion:reduce) { #app .observation-compare-layout :is(.key-panel, .key-why) { animation:none; } }
 @media (max-width:560px) { #app .observation-compare-layout .key-cta { flex-wrap:wrap; } #app .observation-compare-layout .key-open { width:100%; } }
 /* Layout A: own record left (table, note, reflection), scientific observation alone on the right.
    DOM order is table → key → own notes; on two columns the key spans both rows. */

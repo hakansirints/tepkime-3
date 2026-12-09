@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- GELİŞTİRME: öğretmen inceleme sayfası. Yayından önce bu dosya, js/teacher-review.js,
+       css/teacher-review.css ve ana sayfadaki öğretmen kartı birlikte kaldırılır. -->
+  <meta name="robots" content="noindex">
+  <title>Öğretmen incelemesi · Tepkime Arenası</title>
+  <script>
+    try { var mebiTheme = localStorage.getItem('mebi-theme'); if (mebiTheme === 'dark' || mebiTheme === 'light') document.documentElement.setAttribute('data-theme', mebiTheme); } catch (e) {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>">
+  <link rel="stylesheet" href="css/teacher-review.css?v=7c8424f942e4">
+</head>
+<body>
+  <div class="tr-dev">Geliştirme sürümü · Bu sayfa öğretmen incelemesi içindir ve yayından önce kaldırılacaktır.</div>
+  <header class="tr-top">
+    <div>
+      <a class="tr-back" href="index.html">← Siteye dön</a>
+      <h1>Öğretmen incelemesi</h1>
+      <p class="tr-sub">Belirti gerekçeleri · önce kullanım yeri hakkında görüşünüz, sonra 66 tepkime çiftinin gerekçeleri</p>
+    </div>
+    <div class="tr-who">
+      <div><label for="trName">Adınız</label><input id="trName" autocomplete="name" placeholder="ör. Kimya öğretmeni"></div>
+      <div class="tr-prog" aria-live="polite"><b id="trDone">0</b> <span id="trTotal">/ 0 satır incelendi</span><div class="tr-track" id="trTrack"></div></div>
+    </div>
+  </header>
+  <div class="tr-wrap">
+    <aside class="tr-side">
+      <section class="tr-panel" aria-labelledby="trFilterTitle">
+        <h2 id="trFilterTitle">Göster</h2>
+        <div class="tr-chips" id="trFilter" role="group" aria-label="Satır süzgeci"></div>
+        <label class="tr-label" for="trSearch">Çift ara</label>
+        <input id="trSearch" type="search" placeholder="ör. Cu ya da Na₂CO₃">
+        <label class="tr-label" for="trKind">Tepkime türü</label>
+        <select id="trKind">
+          <option value="">Hepsi</option>
+          <option value="ppt">Çökelme</option>
+          <option value="acidbase">Asit-baz</option>
+          <option value="redox">Yükseltgenme-indirgenme</option>
+          <option value="none">Belirgin tepkime yok</option>
+        </select>
+      </section>
+      <section class="tr-panel tr-send" aria-labelledby="trWordTitle">
+        <h2 id="trWordTitle">Word belgesi</h2>
+        <button class="tr-btn is-primary" id="trDownload" type="button">Dönütlerimi Word olarak indir</button>
+        <button class="tr-btn" id="trBlank" type="button">Boş inceleme belgesi indir</button>
+        <label class="tr-label" for="trGeneral">Genel notunuz (belgenin başına eklenir)</label>
+        <textarea id="trGeneral" placeholder="ör. Sıcaklık gerekçeleri 9. sınıf için biraz ağır."></textarea>
+        <p class="tr-hint" id="trStatus" role="status">İşaretleriniz bu tarayıcıda saklanır; sayfayı kapatıp sonra devam edebilirsiniz. Bitirince Word belgesini indirip gönderin.</p>
+      </section>
+    </aside>
+    <main class="tr-main">
+      <section class="tr-why" aria-labelledby="trWhyTitle">
+        <h2 id="trWhyTitle">Bu sayfa neden var?</h2>
+        <p>Raporunuzun <b>“Ölçme ve değerlendirme”</b> bölümündeki <b>3. öneri</b> için hazırlandı: öğrenciye her belirti (gaz, çökelti, renk, sıcaklık) için <b>gerekçeli geri bildirim</b> verilmesi. Aşağıda önce bu gerekçelerin sitede nerede kullanılacağını görüp görüşünüzü yazıyor, sonra 66 tepkime çiftinin gerekçelerini tek tek inceliyorsunuz.</p>
+      </section>
+
+      <section class="tr-usage" aria-labelledby="trUsageTitle">
+        <h2 id="trUsageTitle">Gerekçeler sitede nerede kullanılacak?</h2>
+        <p class="tr-usage-lead">Öğrenci gözlemini kaydedip bilimsel gözlemle karşılaştırdıktan sonra her satırın yanında kısa bir “Neden?” açıklaması olacak. Gerekçeler açıklama sorusunun cevabını önceden vermesin diye, öğrenci kendi açıklamasını yazıp kaydedene kadar kilitli kalır.</p>
+        <div class="tr-steps" id="trSteps" tabindex="0" aria-label="Kullanım adımları; yana kaydırılabilir">
+          <figure><img src="assets/images/teacher-review/1-kilitli.webp?v=7c8424f942e4" width="1100" height="618" loading="lazy" alt="Deney ekranındaki karşılaştırma: bilimsel gözlem panelinin her satırında kilitli “Neden?” notu"><figcaption><b>1 · Deney: karşılaştırma</b>Bilimsel gözlem panelinde her satırın altında kilitli bir not durur: “Neden? · Açıklamanı kaydedince açılır.”</figcaption></figure>
+          <figure><img src="assets/images/teacher-review/2-aciklama.webp?v=7c8424f942e4" width="1100" height="618" loading="lazy" alt="Açıkla ekranı: öğrenci açıklamasını yazıyor, düğmenin adı Kaydet ve Gerekçeleri Gör"><figcaption><b>2 · Açıkla: açıklamayı yazar</b>Öğrenci açıklamasını yazar; kaydet düğmesinin adı “Kaydet ve Gerekçeleri Gör” olur.</figcaption></figure>
+          <figure><img src="assets/images/teacher-review/3-acildi.webp?v=7c8424f942e4" width="1100" height="618" loading="lazy" alt="Açıklama kaydedilince açılan pencere: farklı ve emin olunmayan satırların gerekçesi açık"><figcaption><b>3 · Gerekçeler açılır</b>Öğrencinin gözleminden farklı ya da emin olmadığı satırların gerekçesi hemen açık gelir.</figcaption></figure>
+          <figure><img src="assets/images/teacher-review/4-istege-bagli.webp?v=7c8424f942e4" width="1100" height="618" loading="lazy" alt="Aynı olan satırın gerekçesi öğrenci Neden düğmesine basınca açılıyor"><figcaption><b>4 · Diğerleri isteğe bağlı</b>Gözlemiyle aynı olan satırlarda “Neden?” düğmesi vardır; öğrenci isterse açar. Sonra model aşamasına geçer.</figcaption></figure>
+        </div>
+        <div class="tr-steps-nav"><button type="button" class="tr-nav" data-step="-1" aria-label="Önceki adım">←</button><button type="button" class="tr-nav" data-step="1" aria-label="Sonraki adım">→</button></div>
+
+        <h3>Görüşünüz</h3>
+        <div class="tr-questions" id="trQuestions"></div>
+        <label class="tr-label" for="trUsageNote">Kullanım yeri hakkında eklemek istedikleriniz</label>
+        <textarea id="trUsageNote" placeholder="ör. Gerekçeler model aşamasından sonra da görünsün."></textarea>
+      </section>
+
+      <h2 class="tr-list-title">Gerekçeleri inceleyin</h2>
+      <div id="trList" class="tr-list" aria-label="Tepkime çiftleri"></div>
+    </main>
+  </div>
+
+  <script src="js/data.js?v=7c8424f942e4"></script>
+  <script src="js/stoichiometry.js?v=7c8424f942e4"></script>
+  <script src="js/prediction.js?v=7c8424f942e4"></script>
+  <script src="js/reasons.js?v=7c8424f942e4"></script>
+  <script src="js/teacher-review.js?v=7c8424f942e4"></script>
+</body>
+</html>

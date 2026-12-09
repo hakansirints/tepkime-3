@@ -409,7 +409,16 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=db0889819905)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=7c8424f942e4)"></span>';
+  }
+
+  // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
+  function teacherReviewLinkHTML() {
+    return '<a class="entrance-teacher" href="ogretmen.html">' +
+      '<span class="entrance-teacher-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span>' +
+      '<span class="entrance-teacher-copy"><b>Öğretmen incelemesi <small>Geliştirme</small></b>' +
+      '<span>Gerekçeleri incele, öneri yaz, Word belgesi olarak indir</span></span>' +
+      '<span class="entrance-teacher-go" aria-hidden="true">İncele →</span></a>';
   }
 
   function screenMenu() {
@@ -436,7 +445,7 @@
           '<span class="entrance-step-number" aria-hidden="true">' + (index + 1) + '</span>' +
           '<span class="entrance-step-icon" aria-hidden="true">' + entranceIcon(step[1]) + '</span>' +
           '<span class="entrance-step-label">' + step[0] + '</span></li>';
-      }).join('') + '</ol></div>' +
+      }).join('') + '</ol>' + teacherReviewLinkHTML() + '</div>' +
       '<nav class="entrance-menu" aria-label="Giriş menüsü">' + actions.map(function(action) {
         return '<button type="button" class="arena-mint-pill-btn ' + action[3] + '" data-action="' + action[0] + '"' +
           (action[0] === 'goPool' ? ' data-arg="fromMenu"' : '') + '>' +
@@ -586,7 +595,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=db0889819905" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=7c8424f942e4" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -1587,6 +1596,8 @@
           dlg.getAnimations().forEach(function(a) { a.cancel(); });
           dlg.style.pointerEvents = '';
           if (dlg.open) dlg.close();
+          // After the reasons view the dialog goes back to "Tahminim ve Gözlemim" (reasons stay open).
+          if (S.reasonsReview) { S.reasonsReview = false; render(false); }
         };
         if (window.MebiCardMotion) window.MebiCardMotion.slideOut(dlg, shut); else shut();
       }
@@ -1661,10 +1672,34 @@
       if (!window.MebiExplanation.eligible(S)) return;
       if (!window.MebiExplanation.save(S)) { S.screen='card'; render(false); return; }
       function executeToModel() {
+        var dlg=document.getElementById('explanationPredictionDialog');if(dlg&&dlg.open)dlg.close();
+        S.reasonsReview=false;
         S.stageReview=null; S.particleInspection=null; S.explanationReview=null; S.screen='model'; render(false);
         var panel=document.querySelector('.model-content');if(panel)panel.scrollTop=0;
       }
       animateSave(btn, executeToModel);
+    },
+    // Job 3 · A (teacher review): the first save of the explanation unlocks the "Neden?" reasons and
+    // opens them in the review dialog; its footer goes on to the model stage.
+    saveExplanationAndShowReasons: function(arg, btn) {
+      if (!window.MebiExplanation.eligible(S)) return;
+      if (!window.MebiExplanation.save(S)) { S.screen='card'; render(false); return; }
+      animateSave(btn, function() {
+        window.MebiObservation.openReasons(S);
+        S.reasonsReview = true;
+        render(false);
+        actions.openPredictionDialog();
+        var title = document.getElementById('scienceKeyTitle');
+        if (title) { title.focus({ preventScroll:true }); if (title.scrollIntoView) title.scrollIntoView({ block:'nearest' }); }
+      });
+    },
+    showReason: function(key) {
+      if (!window.MebiObservation.showReason(S, key)) return;
+      var dlg = document.getElementById('explanationPredictionDialog'), body = document.getElementById('observationPanelModal');
+      if (dlg && dlg.open && body) body.innerHTML = window.MebiObservation.reviewBodyHTML(S);
+      else render(false);
+      var box = document.getElementById('keyWhy-' + key);
+      if (box) box.focus({ preventScroll:false });
     },
     backToExplanation: function() {
       if (S.screen!=='model') return;
@@ -2030,7 +2065,7 @@
     if (/^(startNewExperiment|viewCollectionFromCompletion)$/.test(action) && window.MebiNonReaction && window.MebiNonReaction.scenario(S)) window.MebiNonReaction.get(S).notice=null;
     if (S.pendingRepeatPair && action !== 'confirmRepeatPair' && action !== 'cancelRepeatPair') return;
     if (/^(goMenu|goHome|goPool|changeReactants|resumeExperiment|goCollection|viewCollectionItem|startNewExperiment|viewCollectionFromCompletion)$/.test(action)) S.stageReview = null;
-    if (!/^(navigateStage|closeStageReview|toggleStageHeader|cancelExperimentSafety|setObservationChoice|saveObservation|saveObservationAndProceed|openPredictionDialog|closePredictionDialog|setCollectionFilter|setObservationTab|saveObservationReflection|showObservationDesk|openObservationCard|toggleSafetyCheck|toggleAllSafetyChecks|acceptExperimentSafety|openParticleInspection|closeParticleInspection|toggleParticleNormal|seekParticleInspection|backToObservation|saveExplanation|toModel|saveModel|checkModel|checkModelDock|backToExplanation|setExplanationStep|reviewExplanationExperiment|closeExplanationExperiment|setModelSubView|addEquationTerm|removeEquationTerm|stepEquationCoeff|setEquationCoeff|clearEquationDraft|quickAddPlaceholder|checkEquation|saveEquation|saveModelAndToEquation|closeModelHelpModal|dismissBalancedModal|dismissCompletionModal|viewCollectionFromCompletion|startNewExperiment)$/.test(action) && action !== 'undoLast' && action !== 'openSafetyNotice' && action !== 'closeSafetyNotice' && action !== 'toggleTheme' && action !== 'toggleAudio' && action !== 'zoomParticle' && action !== 'toggleFullscreen' && action !== 'testOrientation') {
+    if (!/^(navigateStage|closeStageReview|toggleStageHeader|cancelExperimentSafety|setObservationChoice|saveObservation|saveObservationAndProceed|openPredictionDialog|closePredictionDialog|setCollectionFilter|setObservationTab|saveObservationReflection|showObservationDesk|openObservationCard|toggleSafetyCheck|toggleAllSafetyChecks|acceptExperimentSafety|openParticleInspection|closeParticleInspection|toggleParticleNormal|seekParticleInspection|backToObservation|saveExplanation|saveExplanationAndShowReasons|showReason|toModel|saveModel|checkModel|checkModelDock|backToExplanation|setExplanationStep|reviewExplanationExperiment|closeExplanationExperiment|setModelSubView|addEquationTerm|removeEquationTerm|stepEquationCoeff|setEquationCoeff|clearEquationDraft|quickAddPlaceholder|checkEquation|saveEquation|saveModelAndToEquation|closeModelHelpModal|dismissBalancedModal|dismissCompletionModal|viewCollectionFromCompletion|startNewExperiment)$/.test(action) && action !== 'undoLast' && action !== 'openSafetyNotice' && action !== 'closeSafetyNotice' && action !== 'toggleTheme' && action !== 'toggleAudio' && action !== 'zoomParticle' && action !== 'toggleFullscreen' && action !== 'testOrientation') {
       HISTORY.push(JSON.stringify(S));
       if (HISTORY.length > 40) HISTORY.shift();
     }

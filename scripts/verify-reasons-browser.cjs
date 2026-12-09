@@ -1,0 +1,108 @@
+// Job 3 · option A (teacher review): per-symptom "Neden?" reasons in the scientific observation.
+// Locked in the comparison until the explanation is saved; "Kaydet ve Gerekçeleri Gör" saves it and opens the
+// reasons (rows that differ or were unsure open, rows that agree behind a button); then on to the model stage.
+const fs = require('node:fs'), path = require('node:path'), os = require('node:os'), http = require('node:http'), assert = require('node:assert/strict');
+let pw; try { pw = require('playwright'); } catch { pw = require(path.join(os.homedir(), '.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')); }
+const root = path.resolve(__dirname, '..'), output = path.join(root, 'artifacts', 'gerekceler'); fs.mkdirSync(output, { recursive: true });
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
+
+(async () => {
+  const server = http.createServer((req, res) => {
+    const file = path.resolve(root, '.' + decodeURIComponent(new URL(req.url, 'http://localhost').pathname));
+    if (!file.startsWith(root + path.sep)) { res.writeHead(403); return res.end(); }
+    fs.readFile(file, (err, body) => { res.writeHead(err ? 404 : 200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' }); res.end(err ? 'not found' : body); });
+  });
+  const port = await new Promise(r => server.listen(0, '127.0.0.1', () => r(server.address().port)));
+  const browser = await pw.chromium.launch({ headless: true, executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', args: ['--enable-webgl', '--ignore-gpu-blocklist'] });
+  try {
+    for (const [name, width, height, theme, mobile, pair] of [
+      ['masaustu', 1366, 768, 'light', false, ['AgNO3', 'KI']],
+      ['masaustu-koyu', 1366, 768, 'dark', false, ['AgNO3', 'KI']],
+      ['mobil-yatay-844x390', 844, 390, 'light', true, ['AgNO3', 'KI']],
+      ['tepkimesiz', 1366, 768, 'light', false, ['NaHCO3', 'KI']],
+    ]) {
+      const page = await browser.newPage({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: mobile ? 2 : 1 });
+      const errors = []; page.on('pageerror', e => errors.push(e.message));
+      await page.addInitScript(t => { localStorage.clear(); localStorage.setItem('mebi_hide_welcome_modal', 'true'); localStorage.setItem('mebi_theme', t); }, theme);
+      await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'networkidle' });
+      await page.waitForFunction(() => window.TepkimeArenasi && window.MebiReasons);
+      await page.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
+      const d = (a, arg) => page.evaluate(([a, arg]) => TepkimeArenasi.dispatch(a, arg), [a, arg]);
+      await d('goPool', 'fromMenu'); for (const id of pair) await d('clickReagent', id);
+      await page.waitForFunction(() => !TepkimeArenasi.state.isFilling); await d('startExperiment');
+      await page.evaluate(() => { MebiTestFill.fill(); TepkimeArenasi.dispatch('savePrediction'); }); await page.waitForTimeout(300); await d('beginExperiment');
+      await page.evaluate(() => { const s = TepkimeArenasi.state; s.labStep = 'observed'; s.poured = true; s.experiment.transfer = 1; s.currentTemp = s.activeReaction.tempFinal; MebiObservation.reset(s); TepkimeArenasi.render(false); });
+      await page.waitForTimeout(300);
+      // The student's record: gas "yes" (differs for AgNO₃ + KI), colour "unsure"; the rest as filled.
+      await page.evaluate(() => { MebiTestFill.fill(); TepkimeArenasi.dispatch('setObservationChoice', 'gas:yes'); TepkimeArenasi.dispatch('setObservationChoice', 'color:unsure'); });
+      await d('saveObservationAndProceed');
+      await page.waitForFunction(() => TepkimeArenasi.state.observation.tab === 'compare' && !TepkimeArenasi.state.saveTransition);
+      await d('openScienceKey'); await page.waitForTimeout(400);
+
+      // 1 · comparison: every row locked, no reason text yet
+      const keyRows = await page.locator('.key-panel li[data-key]').count();
+      assert.equal(await page.locator('.key-panel .key-why-lock').count(), keyRows, name + ': every row is locked');
+      assert.equal(await page.locator('.key-panel :is(.key-why, .key-why-btn)').count(), 0, name + ': no reason before the explanation');
+      await page.screenshot({ path: path.join(output, name + '-1-kilitli.png') });
+
+      // 2 · explanation: the button unlocks the reasons
+      await d('toCard'); await page.waitForTimeout(800);
+      assert.equal(await page.getAttribute('#toModelButton', 'data-action'), 'saveExplanationAndShowReasons', name + ': save button opens the reasons');
+      assert.match(await page.textContent('#toModelButton'), /Kaydet ve Gerekçeleri Gör/, name + ': button label');
+      // Empty explanation: nothing unlocks.
+      await page.click('#toModelButton'); await page.waitForTimeout(500);
+      assert(!(await page.evaluate(() => document.getElementById('explanationPredictionDialog').open)), name + ': an empty explanation opens nothing');
+      assert(!(await page.evaluate(() => MebiObservation.reasonsOpen(TepkimeArenasi.state))), name + ': still locked');
+      await page.evaluate(() => { const r = document.querySelector('[data-explanation-change][value="chemical"]') || document.querySelector('[data-explanation-change]'); r.click(); });
+      const editor = page.locator('#explanationEditor');
+      if (await editor.count()) { await editor.click(); await page.keyboard.type('Değişimi gözledim; bunun tanecikler arasındaki etkileşimle ilişkili olduğunu düşünüyorum.'); }
+      await page.click('#toModelButton');
+      await page.waitForFunction(() => document.getElementById('explanationPredictionDialog')?.open, null, { timeout: 8000 });
+      await page.waitForTimeout(700);
+
+      // 3 · reasons dialog: rows that differ or were unsure open, others behind "Neden?"
+      assert.match(await page.textContent('#predictionReviewTitle'), /Gözlemlerin nedenleri/, name + ': dialog title');
+      const rel = await page.$$eval('dialog[open] .key-panel li[data-key]', lis => lis.map(li => ({ key: li.dataset.key, rel: li.dataset.relation, open: !!li.querySelector('.key-why'), btn: !!li.querySelector('.key-why-btn'), text: (li.querySelector('.key-why') || {}).textContent || '' })));
+      for (const r of rel) {
+        assert.equal(r.open, r.rel !== 'same', name + ': ' + r.key + ' open only if not the same');
+        assert.equal(r.btn, r.rel === 'same', name + ': ' + r.key + ' button only if the same');
+        if (r.open) assert(r.text.length > 30 && !/undefined|NaN/.test(r.text), name + ': ' + r.key + ' reason text');
+      }
+      if (pair[0] === 'AgNO3') assert(rel.some(r => r.key === 'gas' && r.rel === 'different' && r.open), name + ': the differing gas row is open');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'scienceKeyTitle', name + ': focus moves to the reasons');
+      const fit = await page.evaluate(() => { const r = document.getElementById('explanationPredictionDialog').getBoundingClientRect(); return r.top >= -1 && r.bottom <= innerHeight + 1 && r.left >= -1 && r.right <= innerWidth + 1; });
+      assert(fit, name + ': dialog fits the viewport');
+      await page.screenshot({ path: path.join(output, name + '-2-gerekceler.png') });
+
+      // 4 · a matching row opens on request and takes focus
+      const same = rel.find(r => r.rel === 'same');
+      if (same) {
+        await page.click(`dialog[open] .key-why-btn[data-arg="${same.key}"]`); await page.waitForTimeout(300);
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'keyWhy-' + same.key, name + ': opened reason gets focus');
+        await page.screenshot({ path: path.join(output, name + '-3-istege-bagli.png') });
+      }
+
+      // 5 · "Açıklamamı Düzenle" goes back; the button now goes straight to the model, the dialog is the normal review
+      await page.click('dialog[open] .prediction-footer [data-action="closePredictionDialog"]'); await page.waitForTimeout(800);
+      assert.equal(await page.getAttribute('#toModelButton', 'data-action'), 'toModel', name + ': after unlocking, the button goes to the model');
+      assert.match(await page.textContent('#predictionReviewTitle'), /Tahminim ve Gözlemim/, name + ': review dialog back to normal');
+      await d('openPredictionDialog'); await page.waitForTimeout(500);
+      assert.equal(await page.locator('dialog[open] .key-why-lock').count(), 0, name + ': reasons stay unlocked');
+      assert(await page.locator('dialog[open] .key-why').count() >= rel.filter(r => r.rel !== 'same').length, name + ': reasons stay open');
+      await d('closePredictionDialog'); await page.waitForTimeout(700);
+
+      // 6 · from the reasons dialog, "Model Aşamasına Geç" reaches the model stage
+      await page.evaluate(() => { TepkimeArenasi.state.reasonsReview = true; TepkimeArenasi.render(false); });
+      await d('openPredictionDialog'); await page.waitForTimeout(500);
+      await page.click('dialog[open] [data-action="toModel"]');
+      await page.waitForFunction(() => TepkimeArenasi.state.screen === 'model', null, { timeout: 8000 });
+      assert(!(await page.evaluate(() => !!document.querySelector('dialog[open]'))), name + ': no dialog left open on the model stage');
+
+      assert.deepEqual(errors, [], name + ': no page errors');
+      await page.close();
+    }
+    console.log('verify-reasons-browser: ok');
+  } finally {
+    await browser.close(); server.close();
+  }
+})().catch(e => { console.error(e); process.exit(1); });

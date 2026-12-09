@@ -64,7 +64,7 @@
   function tempChoiceLabel(value) { var c = tempChoices.find(function(choice) { return choice.value === value; }); return c ? c.label : 'Yanıt yok'; }
   function reset(state) {
     state.observation = { attemptId:window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : Date.now() + '-observation-' + (++serial),
-      answers:empty(), note:'', record:null, tab:'observe', labVisible:false, keyOpen:false, reflection:'', savedReflection:'', reflectionSaved:false, message:'', storageError:false, errors:{ rows:{}, note:false } };
+      answers:empty(), note:'', record:null, tab:'observe', labVisible:false, keyOpen:false, reasonsOpen:false, whyShown:{}, reflection:'', savedReflection:'', reflectionSaved:false, message:'', storageError:false, errors:{ rows:{}, note:false } };
     return state.observation;
   }
   function validRecord(record) {
@@ -89,6 +89,7 @@
     observation.reflection = typeof entry.reflection === 'string' ? entry.reflection.slice(0,400) : '';
     observation.savedReflection = observation.reflection; observation.reflectionSaved = !!entry.reflectionUpdatedAt;
     observation.keyOpen = !!entry.keyOpenedAt;
+    observation.reasonsOpen = !!entry.reasonsOpenedAt;
   }
   function get(state) {
     var observation = state.observation || reset(state);
@@ -144,6 +145,7 @@
       var entries = readEntries(), index = entries.findIndex(function(entry) { return entry.record.id === o.record.id; });
       var entry = index < 0 ? { record:copy(o.record), reflection:'', reflectionUpdatedAt:null } : entries[index];
       if (reflectionOnly === 'key') { entry.keyOpenedAt = entry.keyOpenedAt || new Date().toISOString(); }
+      else if (reflectionOnly === 'reasons') { entry.keyOpenedAt = entry.keyOpenedAt || new Date().toISOString(); entry.reasonsOpenedAt = entry.reasonsOpenedAt || new Date().toISOString(); }
       else if (reflectionOnly) { entry.reflection = o.reflection.trim(); entry.reflectionUpdatedAt = new Date().toISOString(); }
       else { entry.record = copy(o.record); }
       if (index < 0) entries.push(entry); else entries[index] = entry;
@@ -195,6 +197,33 @@
     if (!get(state).record) return false;
     var o = get(state); o.keyOpen = true; writeEntry(state, 'key'); return true;
   }
+  // Job 3 · option A (teacher review): the "Neden?" reasons stay locked until the explanation is saved,
+  // so they cannot answer the explanation question in advance. Then they stay open for this attempt.
+  function openReasons(state) {
+    if (!get(state).record) return false;
+    var o = get(state); o.keyOpen = true; o.reasonsOpen = true; writeEntry(state, 'reasons'); return true;
+  }
+  // Rows that agree with the student's record open on request ("Neden?"), one at a time.
+  function showReason(state, key) {
+    var o = get(state);
+    if (!o.reasonsOpen || !KEY_NAMES[key]) return false;
+    o.whyShown = o.whyShown || {}; o.whyShown[key] = true; return true;
+  }
+  var reasonCache = {};
+  function reasonText(state, key) {
+    var R = window.MebiReasons, id = state.selectedSlot1 + '|' + state.selectedSlot2;
+    if (!(id in reasonCache)) { try { reasonCache[id] = R && R.forPair ? R.forPair(state.selectedSlot1, state.selectedSlot2) : null; } catch (e) { reasonCache[id] = null; } }
+    var set = reasonCache[id];
+    return set && set.rows && set.rows[key] ? set.rows[key].text : '';
+  }
+  function whyHTML(state, row) {
+    var o = get(state), text = reasonText(state, row.key);
+    if (!text) return '';
+    if (!o.reasonsOpen) return '<span class="key-why-lock">' + LOCK + 'Neden? · Açıklamanı kaydedince açılır</span>';
+    if (row.relation !== 'same' || (o.whyShown && o.whyShown[row.key]))
+      return '<span class="key-why' + (row.relation !== 'same' ? ' is-diff' : '') + '" id="keyWhy-' + row.key + '" tabindex="-1"><em>Neden?</em>' + esc(text) + '</span>';
+    return '<button type="button" class="key-why-btn" data-action="showReason" data-arg="' + row.key + '" aria-expanded="false" aria-controls="keyWhy-' + row.key + '">Neden?</button>';
+  }
   function capital(text) { return text.charAt(0).toLocaleUpperCase('tr-TR') + text.slice(1); }
   // The new solid as an observer describes it, read from the products ("PbI₂(k) · sarı çökelti"):
   // colour and kind only, without formula or substance names (those belong to the explanation).
@@ -234,11 +263,12 @@
   var KEY_NAMES = { gas:'Gaz', precipitate:'Çökelti', color:'Renk', temp:'Sıcaklık' };
   var KEY_VALUES = { yes:{ glyph:'✓', label:'Var' }, no:{ glyph:'✕', label:'Yok' }, up:{ glyph:'↑', label:'Arttı' }, down:{ glyph:'↓', label:'Azaldı' }, flat:{ glyph:'≈', label:'Değişmedi' } };
   function scienceKeyHTML(state, record) {
-    var rows = scienceKeyRows(state, record);
-    return '<section class="key-panel" aria-labelledby="scienceKeyTitle"><h3 id="scienceKeyTitle" tabindex="-1">Bilimsel gözlem</h3><p class="key-lead">Bu deneyde dikkatli bir gözlemci şunları görür:</p><ul>' + rows.map(function(row) {
+    var rows = scienceKeyRows(state, record), open = get(state).reasonsOpen;
+    var lead = open ? 'Gözleminden farklı ya da emin olmadığın satırların nedeni açık. Diğerlerini “Neden?” ile açabilirsin.' : 'Bu deneyde dikkatli bir gözlemci şunları görür:';
+    return '<section class="key-panel' + (open ? ' has-reasons' : '') + '" aria-labelledby="scienceKeyTitle"><h3 id="scienceKeyTitle" tabindex="-1">Bilimsel gözlem</h3><p class="key-lead">' + lead + '</p><ul>' + rows.map(function(row) {
       var v = KEY_VALUES[row.value], name = row.key === 'precipitate' && solidRx(state) ? 'Yeni katı' : KEY_NAMES[row.key];
       var tag = row.relation === 'different' ? '<span class="key-diff">Gözleminden farklı</span>' : row.relation === 'unsure' ? '<span class="key-unsure">Gözleminde emin değildin</span>' : '';
-      return '<li data-key="' + row.key + '" data-relation="' + row.relation + '"><b>' + esc(name) + '</b><span><span class="key-value"><i data-v="' + row.value + '" aria-hidden="true">' + v.glyph + '</i>' + v.label + '</span>' + tag + '<span class="key-note">' + esc(row.text) + '</span></span></li>';
+      return '<li data-key="' + row.key + '" data-relation="' + row.relation + '"><b>' + esc(name) + '</b><span><span class="key-value"><i data-v="' + row.value + '" aria-hidden="true">' + v.glyph + '</i>' + v.label + '</span>' + tag + '<span class="key-note">' + esc(row.text) + '</span>' + whyHTML(state, row) + '</span></li>';
     }).join('') + '</ul>' + thresholdHTML() + '</section>';
   }
   var LOCK = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
@@ -388,15 +418,23 @@
   function reviewModalHTML(state) {
     var o = get(state), record = o.record;
     if (!record) return '';
-    return '<dialog id="explanationPredictionDialog" class="explanation-prediction-dialog mebi-comparison-dialog prediction-card observation-card is-comparing is-modal-view" aria-labelledby="predictionReviewTitle">' +
+    // Right after the explanation is saved the same dialog opens as "Gözlemlerin nedenleri" (job 3 · A).
+    var reasons = !!state.reasonsReview;
+    var eyebrow = reasons ? ' 4. Açıkla' : ' 3. Deney', title = reasons ? 'Açıklaman kaydedildi · Gözlemlerin nedenleri' : 'Tahminim ve Gözlemim';
+    var intro = reasons ? 'Açıklamanı yazdın. Şimdi gözlemlerinin nedenlerine bak; sonra model aşamasına geç.' : 'İlk tahminin ile kendi gözlem kaydını karşılaştır.';
+    var footer = reasons ?
+      '<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="closePredictionDialog">Açıklamamı Düzenle</button>' +
+      '<button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="toModel">Model Aşamasına Geç →</button>' :
+      '<button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="closePredictionDialog">Açıklama Aşamasına Devam Et</button>';
+    return '<dialog id="explanationPredictionDialog" class="explanation-prediction-dialog mebi-comparison-dialog prediction-card observation-card is-comparing is-modal-view' + (reasons ? ' is-reasons' : '') + '" aria-labelledby="predictionReviewTitle">' +
         '<header class="learning-card-header">' +
           '<button type="button" class="modal-close-btn-topright" data-action="closePredictionDialog" aria-label="Kapat" title="Kapat">✕</button>' +
           '<div class="learning-header-copy">' +
             '<div class="prediction-heading arena-stage-heading">' +
-              '<span class="prediction-eyebrow">' + window.MebiSVG.icon('beakerIc') + ' 3. Deney</span>' +
-              '<h1 id="predictionReviewTitle">Tahminim ve Gözlemim</h1>' +
+              '<span class="prediction-eyebrow">' + window.MebiSVG.icon('beakerIc') + eyebrow + '</span>' +
+              '<h1 id="predictionReviewTitle">' + title + '</h1>' +
             '</div>' +
-            '<p class="prediction-intro">İlk tahminin ile kendi gözlem kaydını karşılaştır.</p>' +
+            '<p class="prediction-intro">' + intro + '</p>' +
           '</div>' +
           pairHTML(state) +
         '</header>' +
@@ -404,9 +442,7 @@
           comparisonHTML(state, true) +
         '</div>' +
         '<footer class="prediction-footer observation-footer">' +
-          '<div class="prediction-actions">' +
-            '<button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="closePredictionDialog">Açıklama Aşamasına Devam Et</button>' +
-          '</div>' +
+          '<div class="prediction-actions">' + footer + '</div>' +
         '</footer>' +
     '</dialog>';
   }
@@ -461,5 +497,5 @@
   }
 
   window.MebiObservation = { pairHTML:pairHTML, answerSummary:answerSummary, reset:reset, get:get, editable:editable, complete:complete, setChoice:setChoice, setNote:setNote, save:save,
-    setTab:setTab, openKey:openKey, scienceKeyRows:scienceKeyRows, showLab:showLab, setReflection:setReflection, saveReflection:saveReflection, render:render, deskHTML:deskHTML, reviewModalHTML:reviewModalHTML, reviewBodyHTML:function(state) { return comparisonHTML(state, true); }, wireInputs:wireInputs };
+    setTab:setTab, openKey:openKey, openReasons:openReasons, showReason:showReason, reasonsOpen:function(state) { return !!(state.observation && get(state).reasonsOpen); }, scienceKeyRows:scienceKeyRows, showLab:showLab, setReflection:setReflection, saveReflection:saveReflection, render:render, deskHTML:deskHTML, reviewModalHTML:reviewModalHTML, reviewBodyHTML:function(state) { return comparisonHTML(state, true); }, wireInputs:wireInputs };
 })(window);

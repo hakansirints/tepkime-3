@@ -5,6 +5,11 @@
   var writingPrompt='“... gözledim. Bunun, taneciklerin ... değişimiyle ilişkili olduğunu düşünüyorum; çünkü ... .” Gözlemini ve bu gözlemin nedenine ilişkin düşünceni birlikte yaz.';
   var unsurePrompt='Kararını vermek için hangi gözlemi yeniden incelemen gerekiyor? Neden emin değilsin?';
   var changeTypes = [['chemical','Kimyasal değişim','Yeni madde oluştuğunu düşünüyorum.'],['physical','Fiziksel değişim','Yeni madde oluşmadığını düşünüyorum.'],['unsure','Henüz karar veremedim','Gözlemimi yeniden incelemem gerekiyor.']];
+  // Job 3 · A: until the first save the button also unlocks the "Neden?" reasons.
+  function lockedReasons(state) {
+    var O = window.MebiObservation, R = window.MebiReasons;
+    return !!(O && O.reasonsOpen && R && R.forPair && !O.reasonsOpen(state) && R.forPair(state.selectedSlot1, state.selectedSlot2));
+  }
   function isNonReaction(state) { return !!(window.MebiNonReaction && window.MebiNonReaction.scenario(state)); }
   function hasDecision(draft) { return changeTypes.some(function(item){return item[0]===draft.changeType;}); }
   // Observable signs that point to a new substance (temperature alone is not decisive).
@@ -231,9 +236,13 @@
         '<div class="prediction-actions">' +
           '<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="backToObservation">← Gözlem Kartına Dön</button>' +
           '<span id="explanationSavedStatus" class="prediction-saved-status" role="status" aria-live="polite"></span>' +
-          '<button type="button" id="toModelButton" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="toModel">' +
-            window.MebiSVG.icon('save') + ' Kaydet ve Model Aşamasına Geç' +
-          '</button>' +
+          (lockedReasons(state) ?
+            '<button type="button" id="toModelButton" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="saveExplanationAndShowReasons">' +
+              window.MebiSVG.icon('save') + ' Kaydet ve Gerekçeleri Gör' +
+            '</button>' :
+            '<button type="button" id="toModelButton" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="toModel">' +
+              window.MebiSVG.icon('save') + ' Kaydet ve Model Aşamasına Geç' +
+            '</button>') +
         '</div>' +
       '</footer>' +
     '</section>' + predictionDialogHTML(state);
@@ -298,5 +307,5 @@
     }
     status(state);
   }
-  window.MebiExplanation={eligible:eligible,get:get,render:render,wire:wire,save:save,persist:persist,cleanHTML:cleanHTML,setStep:setStep,};
+  window.MebiExplanation={lockedReasons:lockedReasons,eligible:eligible,get:get,render:render,wire:wire,save:save,persist:persist,cleanHTML:cleanHTML,setStep:setStep,};
 })(window);

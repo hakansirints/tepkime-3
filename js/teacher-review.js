@@ -1,0 +1,255 @@
+/* GELİŞTİRME: öğretmen inceleme sayfası (ogretmen.html). Yayından önce kaldırılır.
+ * The teacher marks each reason ✓ (uygun), ✎ (düzeltme) or ? (soru) with an optional note.
+ * Marks stay in this browser (localStorage); the feedback leaves the page only as a Word file
+ * (.docx, built here without libraries: WordprocessingML in a stored ZIP). */
+(function(root) {
+  'use strict';
+  var KEY = 'tepkime_teacher_review_v1';
+  var SYMPTOMS = root.MebiReasons.SYMPTOMS;
+  var PAIRS = root.MebiReasons.all();
+  var MARK_NAMES = { ok: 'Uygun', fix: 'Düzeltme', q: 'Soru' };
+  var FILTERS = [['all', 'Hepsi'], ['todo', 'İncelenmedi'], ['fix', 'Düzeltme'], ['q', 'Soru']];
+  // Teacher's view on where and when the reasons appear (asked beside the screenshots above the list).
+  var QUESTIONS = [
+    ['timing', 'Gerekçeler, öğrenci açıklamasını yazıp kaydettikten sonra açılsın.', ['Uygun', 'Daha önce açılsın (karşılaştırmada)', 'Kararsızım']],
+    ['which', 'Gözleminden farklı ya da emin olmadığı satırların gerekçesi açık gelsin; aynı olanlar “Neden?” düğmesiyle açılsın.', ['Uygun', 'Hepsi açık gelsin', 'Hepsi düğmeyle açılsın']],
+    ['level', 'Gerekçelerin dil düzeyi 9. sınıf öğrencisi için', ['Uygun', 'Ağır', 'Fazla basit']],
+    ['length', 'Gerekçelerin uzunluğu', ['Uygun', 'Daha kısa olsun', 'Daha ayrıntılı olsun']]
+  ];
+  var state = load(), filter = 'all';
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function load() {
+    try { var s = JSON.parse(localStorage.getItem(KEY) || '{}'); return { marks: s.marks || {}, name: s.name || '', general: s.general || '', usage: s.usage || {}, usageNote: s.usageNote || '' }; }
+    catch (e) { return { marks: {}, name: '', general: '', usage: {}, usageNote: '' }; }
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  // Marks are keyed by reagent ids, so they survive changes in pair order or wording.
+  function markId(pair, key) { return pair.ids.join('|') + '|' + key; }
+  function mark(pair, key) { return state.marks[markId(pair, key)] || {}; }
+  function symptomName(key) { return SYMPTOMS.filter(function(s) { return s[0] === key; })[0][1]; }
+  function counts() {
+    var c = { ok: 0, fix: 0, q: 0, done: 0, total: PAIRS.length * SYMPTOMS.length };
+    PAIRS.forEach(function(pair) { SYMPTOMS.forEach(function(s) { var m = mark(pair, s[0]); if (m.s) { c[m.s]++; c.done++; } }); });
+    return c;
+  }
+
+  // ---------- page
+  function progress() {
+    var c = counts();
+    $('trDone').textContent = c.done;
+    $('trTotal').textContent = '/ ' + c.total + ' satır incelendi';
+    $('trTrack').innerHTML = [['ok', 'var(--ok)'], ['fix', 'var(--fix)'], ['q', 'var(--q)']].map(function(x) {
+      return '<i style="width:' + (c[x[0]] / c.total * 100) + '%;background:' + x[1] + '" title="' + MARK_NAMES[x[0]] + ': ' + c[x[0]] + '"></i>';
+    }).join('');
+  }
+  function filtersHTML() {
+    $('trFilter').innerHTML = FILTERS.map(function(f) {
+      return '<button class="tr-chip" type="button" data-filter="' + f[0] + '" aria-pressed="' + (f[0] === filter) + '">' + f[1] + '</button>';
+    }).join('');
+  }
+  function rowHTML(pair, pi, key, name) {
+    var m = mark(pair, key), s = m.s || '', id = 'trNote' + pi + key, row = pair.rows[key];
+    function button(v, glyph, label) {
+      return '<button class="tr-mark" type="button" data-s="' + v + '" data-pair="' + pi + '" data-key="' + key + '" aria-pressed="' + (s === v) + '" aria-label="' + name + ': ' + label + '" title="' + label + '">' + glyph + '</button>';
+    }
+    var note = s === 'fix' || s === 'q' ? '<div class="tr-note"><label for="' + id + '">' + (s === 'fix' ? 'Önerdiğiniz metin ya da düzeltme' : 'Sorunuz') + '</label>' +
+      '<textarea id="' + id + '" data-pair="' + pi + '" data-key="' + key + '" placeholder="' + (s === 'fix' ? 'Gerekçeyi nasıl yazalım?' : 'Neyi merak ediyorsunuz?') + '">' + esc(m.n || '') + '</textarea></div>' : '';
+    return '<div class="tr-row' + (s ? ' is-' + s : '') + '" data-row="' + key + '"><span class="tr-k">' + name + '</span><span class="tr-v">' + esc(row.value) + '</span>' +
+      '<span class="tr-text">' + esc(row.text) + '</span><span class="tr-acts">' + button('ok', '✓', 'Uygun') + button('fix', '✎', 'Düzeltme öner') + button('q', '?', 'Soru sor') + '</span>' + note + '</div>';
+  }
+  function draw() {
+    var q = $('trSearch').value.trim().toLowerCase(), kind = $('trKind').value;
+    var html = PAIRS.map(function(pair, pi) {
+      if (q && pair.pair.toLowerCase().indexOf(q) < 0 && String(pair.title).toLowerCase().indexOf(q) < 0) return '';
+      if (kind && pair.type !== kind) return '';
+      var rows = SYMPTOMS.filter(function(s) { var m = mark(pair, s[0]).s; return filter === 'all' || (filter === 'todo' && !m) || m === filter; });
+      if (!rows.length) return '';
+      return '<section class="tr-pair" data-pair="' + pi + '" aria-label="' + esc(pair.pair) + '"><div class="tr-pair-head"><h3>' + esc(pair.pair) + '</h3><span class="tr-type">' + esc(pair.title) + '</span>' +
+        '<button class="tr-all" type="button" data-all="' + pi + '">Bu çiftin hepsi uygun ✓</button></div>' +
+        (pair.net ? '<div class="tr-eq">' + esc(pair.net) + '</div>' : '') +
+        rows.map(function(s) { return rowHTML(pair, pi, s[0], s[1]); }).join('') + '</section>';
+    }).join('');
+    $('trList').innerHTML = html || '<p class="tr-empty">Bu süzgece uyan satır yok.</p>';
+    progress();
+  }
+  function questionsHTML() {
+    $('trQuestions').innerHTML = QUESTIONS.map(function(q) {
+      return '<fieldset class="tr-q"><legend>' + esc(q[1]) + '</legend><div class="tr-opts">' + q[2].map(function(o) {
+        return '<label><input type="radio" name="trQ_' + q[0] + '" value="' + esc(o) + '"' + (state.usage[q[0]] === o ? ' checked' : '') + '>' + esc(o) + '</label>';
+      }).join('') + '</div></fieldset>';
+    }).join('');
+  }
+  function status(text) { $('trStatus').textContent = text; }
+
+  // ---------- Word (.docx)
+  var SUB = '₀₁₂₃₄₅₆₇₈₉', SUP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁺': '+', '⁻': '−' };
+  function xml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  // Unicode sub/superscript digits and charges become real Word sub/superscript runs.
+  function runs(text, o) {
+    o = o || {};
+    var out = '', buf = '', mode = '';
+    function props(v) { return '<w:rPr>' + (o.b ? '<w:b/>' : '') + (o.color ? '<w:color w:val="' + o.color + '"/>' : '') + '<w:sz w:val="' + (o.sz || 20) + '"/>' + (v ? '<w:vertAlign w:val="' + v + '"/>' : '') + '</w:rPr>'; }
+    function flush() { if (buf) out += '<w:r>' + props(mode) + '<w:t xml:space="preserve">' + xml(buf) + '</w:t></w:r>'; buf = ''; }
+    Array.from(String(text)).forEach(function(ch) {
+      var m = '', c = ch;
+      if (SUB.indexOf(ch) > -1) { m = 'subscript'; c = String(SUB.indexOf(ch)); } else if (SUP[ch]) { m = 'superscript'; c = SUP[ch]; }
+      if (m !== mode) { flush(); mode = m; }
+      buf += c;
+    });
+    flush();
+    return out;
+  }
+  function para(text, o) {
+    o = o || {};
+    return '<w:p><w:pPr>' + (o.heading ? '<w:keepNext/><w:spacing w:before="240" w:after="120"/><w:outlineLvl w:val="' + (o.heading - 1) + '"/>' : '<w:spacing w:after="' + (o.after == null ? 120 : o.after) + '"/>') + '</w:pPr>' + runs(text, o) + '</w:p>';
+  }
+  function table(widths, head, rows) {
+    function cell(t, w, o) {
+      o = o || {};
+      return '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/>' + (o.fill ? '<w:shd w:val="clear" w:color="auto" w:fill="' + o.fill + '"/>' : '') + '</w:tcPr>' + para(t, { b: o.b, sz: 19, after: 40, color: o.color }) + '</w:tc>';
+    }
+    var borders = '<w:tblBorders>' + ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(function(s) { return '<w:' + s + ' w:val="single" w:sz="4" w:color="CBD5E1"/>'; }).join('') + '</w:tblBorders>';
+    return '<w:tbl><w:tblPr><w:tblW w:w="' + widths.reduce(function(a, b) { return a + b; }, 0) + '" w:type="dxa"/>' + borders +
+      '<w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="90" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="90" w:type="dxa"/></w:tblCellMar></w:tblPr>' +
+      '<w:tblGrid>' + widths.map(function(w) { return '<w:gridCol w:w="' + w + '"/>'; }).join('') + '</w:tblGrid>' +
+      '<w:tr><w:trPr><w:tblHeader/></w:trPr>' + head.map(function(h, i) { return cell(h, widths[i], { b: true, fill: 'E0F2FE' }); }).join('') + '</w:tr>' +
+      rows.map(function(r) { return '<w:tr><w:trPr><w:cantSplit/></w:trPr>' + r.map(function(c, i) { return typeof c === 'object' ? cell(c.t, widths[i], c) : cell(c, widths[i]); }).join('') + '</w:tr>'; }).join('') +
+      '</w:tbl>' + para('', { after: 60 });
+  }
+  var FILL = { ok: 'F0FDFA', fix: 'FFFBEB', q: 'F5F3FF' }, COLOR = { ok: '0F766E', fix: 'B45309', q: '7C3AED' };
+  function documentXML(blank) {
+    var c = counts(), today = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+    var body = para('Tepkime Arenası · Belirti gerekçeleri', { b: true, sz: 36, color: '1E3A8A' }) +
+      para(blank ? 'Öğretmen inceleme belgesi' : 'Öğretmen inceleme dönütü', { sz: 26, color: '475569', after: 200 }) +
+      table([2600, 11400], ['Bilgi', ''], [
+        ['İnceleyen', blank ? '' : state.name], ['Tarih', blank ? '' : today],
+        ['Özet', blank ? '' : 'İncelenen satır: ' + c.done + ' / ' + c.total + ' · Uygun: ' + c.ok + ' · Düzeltme: ' + c.fix + ' · Soru: ' + c.q],
+        ['Genel not', blank ? '' : state.general]]);
+    body += para('1. Kullanım yeri hakkında görüş', { heading: 1, b: true, sz: 28, color: '1E3A8A' }) +
+      para('Gerekçeler, öğrenci gözlemini bilimsel gözlemle karşılaştırdıktan sonra her satırın yanında “Neden?” olarak gösterilecek; öğrenci açıklamasını kaydedene kadar kilitli kalacak.', { sz: 19, color: '475569' }) +
+      table([8400, 5600], ['Öneri', 'Görüş'], QUESTIONS.map(function(q) { return [q[1], blank ? q[2].join(' / ') : (state.usage[q[0]] || '')]; })
+        .concat([['Eklemek istedikleriniz', blank ? '' : state.usageNote]]));
+    if (!blank) {
+      var flagged = [];
+      PAIRS.forEach(function(pair) { SYMPTOMS.forEach(function(s) {
+        var m = mark(pair, s[0]);
+        if (m.s === 'fix' || m.s === 'q') flagged.push([pair.pair, s[1], pair.rows[s[0]].text, { t: MARK_NAMES[m.s], b: true, color: COLOR[m.s] }, { t: m.n || '', fill: FILL[m.s] }]);
+      }); });
+      body += para('2. Düzeltme ve sorular', { heading: 1, b: true, sz: 28, color: '1E3A8A' }) +
+        (flagged.length ? table([2200, 1300, 5400, 1300, 3800], ['Çift', 'Belirti', 'Sitedeki gerekçe', 'İşaret', 'Öğretmen önerisi / sorusu'], flagged)
+          : para('Düzeltme ya da soru işaretlenmedi.', { color: '475569' }));
+    }
+    body += para((blank ? '2. ' : '3. ') + 'Tüm gerekçeler', { heading: 1, b: true, sz: 28, color: '1E3A8A' }) +
+      para(blank ? 'Her satır için “Not” sütununa uygun, düzeltme önerisi ya da sorunuzu yazabilirsiniz.' : 'Word’de ekleme yapmak isterseniz “Not” sütununa yazabilirsiniz. ✓ işaretli satırlar uygun bulunmuştur.', { sz: 19, color: '475569' });
+    var rows = [];
+    PAIRS.forEach(function(pair) { SYMPTOMS.forEach(function(s) {
+      var m = blank ? {} : mark(pair, s[0]), r = pair.rows[s[0]];
+      var note = m.s === 'ok' ? '✓' : m.s === 'fix' ? '✎ ' + (m.n || '') : m.s === 'q' ? '? ' + (m.n || '') : '';
+      rows.push([{ t: pair.pair, b: true }, s[1], { t: r.value, b: true, color: '0F766E' }, r.text, { t: note, fill: FILL[m.s] }]);
+    }); });
+    body += table([2100, 1100, 1100, 6400, 3300], ['Çift', 'Belirti', 'Gözlem', 'Gerekçe', 'Not'], rows);
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body +
+      '<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="900" w:right="900" w:bottom="900" w:left="900" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>';
+  }
+  var STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="20"/><w:lang w:val="tr-TR"/></w:rPr></w:rPrDefault></w:docDefaults></w:styles>';
+  var CONTENT_TYPES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>';
+  var RELS = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+  var DOC_RELS = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+
+  // Minimal ZIP writer (stored, no compression): enough for a .docx.
+  var CRC = (function() { var t = [], c, n, k; for (n = 0; n < 256; n++) { c = n; for (k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(bytes) { var c = 0xFFFFFFFF; for (var i = 0; i < bytes.length; i++) c = CRC[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zip(files) {
+    var enc = new TextEncoder(), parts = [], central = [], offset = 0;
+    function head(size) { var b = new Uint8Array(size); return { b: b, v: new DataView(b.buffer) }; }
+    files.forEach(function(f) {
+      var name = enc.encode(f.name), data = enc.encode(f.data), crc = crc32(data);
+      var l = head(30); l.v.setUint32(0, 0x04034b50, true); l.v.setUint16(4, 20, true); l.v.setUint16(6, 0x0800, true);
+      l.v.setUint32(14, crc, true); l.v.setUint32(18, data.length, true); l.v.setUint32(22, data.length, true); l.v.setUint16(26, name.length, true);
+      parts.push(l.b, name, data);
+      var c = head(46); c.v.setUint32(0, 0x02014b50, true); c.v.setUint16(4, 20, true); c.v.setUint16(6, 20, true); c.v.setUint16(8, 0x0800, true);
+      c.v.setUint32(16, crc, true); c.v.setUint32(20, data.length, true); c.v.setUint32(24, data.length, true); c.v.setUint16(28, name.length, true); c.v.setUint32(42, offset, true);
+      central.push(c.b, name);
+      offset += 30 + name.length + data.length;
+    });
+    var size = central.reduce(function(s, b) { return s + b.length; }, 0);
+    var e = head(22); e.v.setUint32(0, 0x06054b50, true); e.v.setUint16(8, files.length, true); e.v.setUint16(10, files.length, true); e.v.setUint32(12, size, true); e.v.setUint32(16, offset, true);
+    return new Blob(parts.concat(central, [e.b]), { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+  }
+  function docx(blank) {
+    return zip([{ name: '[Content_Types].xml', data: CONTENT_TYPES }, { name: '_rels/.rels', data: RELS },
+      { name: 'word/_rels/document.xml.rels', data: DOC_RELS }, { name: 'word/styles.xml', data: STYLES }, { name: 'word/document.xml', data: documentXML(blank) }]);
+  }
+  function download(blob, name) {
+    var a = document.createElement('a'), url = URL.createObjectURL(blob);
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+  }
+  function isoDate() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
+  // ---------- events
+  $('trFilter').addEventListener('click', function(e) { var b = e.target.closest('[data-filter]'); if (!b) return; filter = b.dataset.filter; filtersHTML(); draw(); });
+  $('trSearch').addEventListener('input', draw);
+  $('trKind').addEventListener('change', draw);
+  $('trList').addEventListener('click', function(e) {
+    var b = e.target.closest('.tr-mark');
+    if (b) {
+      var pair = PAIRS[+b.dataset.pair], id = markId(pair, b.dataset.key), m = state.marks[id] || {};
+      m.s = m.s === b.dataset.s ? '' : b.dataset.s;
+      if (!m.s && !m.n) delete state.marks[id]; else state.marks[id] = m;
+      save(); draw();
+      var t = $('trNote' + b.dataset.pair + b.dataset.key);
+      if (t) t.focus(); else { var same = document.querySelector('.tr-mark[data-pair="' + b.dataset.pair + '"][data-key="' + b.dataset.key + '"][data-s="' + b.dataset.s + '"]'); if (same) same.focus(); }
+      return;
+    }
+    var all = e.target.closest('[data-all]');
+    if (all) {
+      var p = PAIRS[+all.dataset.all];
+      SYMPTOMS.forEach(function(s) { var id = markId(p, s[0]); if (!(state.marks[id] || {}).s) state.marks[id] = { s: 'ok' }; });
+      save(); draw();
+    }
+  });
+  $('trList').addEventListener('input', function(e) {
+    var t = e.target.closest('textarea'); if (!t) return;
+    var id = markId(PAIRS[+t.dataset.pair], t.dataset.key);
+    (state.marks[id] = state.marks[id] || {}).n = t.value; save();
+  });
+  $('trName').value = state.name;
+  $('trGeneral').value = state.general;
+  $('trName').addEventListener('input', function(e) { state.name = e.target.value; save(); });
+  $('trGeneral').addEventListener('input', function(e) { state.general = e.target.value; save(); });
+  $('trDownload').addEventListener('click', function() {
+    var c = counts();
+    download(docx(false), 'ogretmen-donutu-' + isoDate() + '.docx');
+    status('Word belgesi indirildi: ' + c.done + ' satır incelendi, ' + c.fix + ' düzeltme, ' + c.q + ' soru. Belgeyi e-postayla gönderebilirsiniz.');
+  });
+  $('trBlank').addEventListener('click', function() {
+    download(docx(true), 'bos-inceleme-belgesi.docx');
+    status('Boş inceleme belgesi indirildi. Notlarınızı doğrudan Word’de yazabilirsiniz.');
+  });
+
+  $('trUsageNote').value = state.usageNote;
+  $('trUsageNote').addEventListener('input', function(e) { state.usageNote = e.target.value; save(); });
+  $('trQuestions').addEventListener('change', function(e) {
+    var r = e.target.closest('input[type="radio"]'); if (!r) return;
+    state.usage[r.name.replace('trQ_', '')] = r.value; save();
+  });
+  // Screenshot strip: buttons and arrow keys move one step.
+  document.querySelector('.tr-steps-nav').addEventListener('click', function(e) {
+    var b = e.target.closest('[data-step]'); if (!b) return;
+    var box = $('trSteps'), w = box.querySelector('figure').getBoundingClientRect().width + 14;
+    box.scrollBy({ left: +b.dataset.step * w, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+  $('trSteps').addEventListener('keydown', function(e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    document.querySelector('.tr-nav[data-step="' + (e.key === 'ArrowRight' ? 1 : -1) + '"]').click();
+  });
+
+  filtersHTML();
+  questionsHTML();
+  draw();
+  root.MebiTeacherReview = { documentXML: documentXML, docx: docx, counts: counts };
+})(window);
