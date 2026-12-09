@@ -57,6 +57,28 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.join(os.homedir(),'.ca
  await k.evaluate(()=>{const s=TepkimeArenasi.state;MebiPrediction.setChoice(s,'precipitate:unsure');TepkimeArenasi.render(false);document.activeElement&&document.activeElement.blur()});
  await k.keyboard.press('t');if(await filled()!=='yes')problems.push('T outside a text field did not fill');
  if(await k.locator('.test-fill-button').count())problems.push('a test button is drawn');
+ // Phone (no keyboard): a long press on the "Adım n/5" strip fills the card and does not open the menu;
+ // a short tap still opens it.
+ const m=await browser.newPage({viewport:{width:844,height:390},isMobile:true,hasTouch:true});await m.addInitScript(()=>{localStorage.setItem('mebi_hide_welcome_modal','true')});
+ await m.goto(base,{waitUntil:'networkidle'});await m.waitForFunction(()=>window.TepkimeArenasi&&window.MebiTestFill);
+ await m.evaluate(()=>{const d=(x,g)=>TepkimeArenasi.dispatch(x,g);d('goPool');d('clickReagent','KI');d('clickReagent','Pb(NO3)2');d('closeSafetyNotice')});
+ await m.waitForFunction(()=>!TepkimeArenasi.state.isFilling);await m.evaluate(()=>TepkimeArenasi.dispatch('startExperiment'));await m.waitForTimeout(400);
+ const strip=await m.locator('#mebiHeaderRecall').boundingBox();
+ if(!strip)problems.push('phone: no step strip');
+ else{
+  const cx=strip.x+strip.width/2,cy=strip.y+strip.height/2,mf=()=>m.evaluate(()=>TepkimeArenasi.state.predictionAnswers.precipitate.choice);
+  await m.mouse.move(cx,cy);await m.mouse.down();await m.waitForTimeout(250);await m.mouse.up();await m.waitForTimeout(200);
+  if(await mf())problems.push('phone: a short press filled the card');
+  if(!(await m.evaluate(()=>TepkimeArenasi.state.headerCollapsed===false)))problems.push('phone: a short tap did not open the menu');
+  await m.evaluate(()=>TepkimeArenasi.dispatch('toggleStageHeader'));await m.waitForTimeout(300);
+  const s2=await m.locator('#mebiHeaderRecall').boundingBox();
+  await m.mouse.move(s2.x+s2.width/2,s2.y+s2.height/2);await m.mouse.down();await m.waitForTimeout(900);
+  await m.screenshot({path:path.join(root,'artifacts','test-doldurma-telefon.png')});
+  await m.mouse.up();await m.waitForTimeout(200);
+  if(await mf()!=='yes')problems.push('phone: a long press did not fill the card');
+  if(!(await m.evaluate(()=>TepkimeArenasi.state.headerCollapsed===true)))problems.push('phone: the long press opened the menu');
+  if(!/Tahmin dolduruldu/.test(await m.locator('[role="status"]').filter({hasText:'Test:'}).innerText()))problems.push('phone: no note after the long press');
+ }
  await browser.close();
  console.log('pairs',out.length,'problems',problems.length);problems.forEach(p=>console.log(p));if(errors.length)console.log('errors',errors.slice(0,5));
  if(problems.length||errors.length||out.length!==66){console.error('verify-test-fill-browser: FAIL');process.exit(1)}
