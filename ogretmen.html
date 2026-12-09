@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧪</text></svg>">
-  <link rel="stylesheet" href="css/teacher-review.css?v=e1ac78558123">
+  <link rel="stylesheet" href="css/teacher-review.css?v=7b256e3659e2">
 </head>
 <body>
   <div class="tr-dev">Geliştirme sürümü · Bu sayfa öğretmen incelemesi içindir ve yayından önce kaldırılacaktır.</div>
@@ -25,7 +25,6 @@
       <p class="tr-sub" id="trSub">Belirti gerekçeleri · önce kullanım yeri hakkında görüşünüz, sonra 66 tepkime çiftinin gerekçeleri</p>
     </div>
     <div class="tr-who">
-      <div><label for="trName">Adınız</label><input id="trName" autocomplete="name" placeholder="ör. Kimya öğretmeni"></div>
       <div class="tr-prog" aria-live="polite"><b id="trDone">0</b> <span id="trTotal">/ 0 satır incelendi</span><div class="tr-track" id="trTrack"></div></div>
     </div>
   </header>
@@ -50,15 +49,16 @@
         </select>
       </section>
       <section class="tr-panel tr-send" aria-labelledby="trWordTitle">
-        <h2 id="trWordTitle">Word belgesi</h2>
+        <h2 id="trWordTitle">Word belgeleri</h2>
         <button class="tr-btn is-primary" id="trDownload" type="button">Dönütlerimi Word olarak indir</button>
         <button class="tr-btn" id="trBlank" type="button">Boş inceleme belgesi indir</button>
         <label class="tr-label" for="trGeneral">Genel notunuz (belgenin başına eklenir)</label>
-        <textarea id="trGeneral" placeholder="ör. Sıcaklık gerekçeleri 9. sınıf için biraz ağır."></textarea>
-        <p class="tr-hint" id="trStatus" role="status">İşaretleriniz bu tarayıcıda saklanır; sayfayı kapatıp sonra devam edebilirsiniz. Bitirince Word belgesini indirip gönderin.</p>
+        <textarea id="trGeneral" placeholder="ör. Sıcaklık gerekçeleri biraz ağır."></textarea>
+        <p class="tr-hint" id="trStatus" role="status">İşaretleriniz bu tarayıcıda saklanır; sayfayı kapatıp sonra devam edebilirsiniz. İki sekmenin Word belgesi ayrıdır: her sekmede o bölümün belgesi iner. Bitirince ikisini de gönderin.</p>
       </section>
     </aside>
     <main class="tr-main">
+
       <div id="trViewReasons" role="tabpanel" aria-labelledby="trTabReasons" data-view-pane="reasons">
       <section class="tr-why" aria-labelledby="trWhyTitle">
         <h2 id="trWhyTitle">Bu sayfa neden var?</h2>
@@ -68,13 +68,12 @@
       <section class="tr-usage" aria-labelledby="trUsageTitle">
         <h2 id="trUsageTitle">Gerekçeler sitede nerede kullanılacak?</h2>
         <p class="tr-usage-lead">Öğrenci gözlemini kaydedip bilimsel gözlemle karşılaştırdıktan sonra her satırın yanında kısa bir “Neden?” açıklaması olacak. Gerekçeler açıklama sorusunun cevabını önceden vermesin diye, öğrenci kendi açıklamasını yazıp kaydedene kadar kilitli kalır.</p>
-        <div class="tr-steps" id="trSteps" tabindex="0" aria-label="Kullanım adımları; yana kaydırılabilir">
-          <figure><img src="assets/images/teacher-review/1-kilitli.webp?v=e1ac78558123" width="1100" height="618" loading="lazy" alt="Deney ekranındaki karşılaştırma: bilimsel gözlem panelinin her satırında kilitli “Neden?” notu"><figcaption><b>1 · Deney: karşılaştırma</b>Bilimsel gözlem panelinde her satırın altında kilitli bir not durur: “Neden? · Açıklamanı kaydedince açılır.”</figcaption></figure>
-          <figure><img src="assets/images/teacher-review/2-aciklama.webp?v=e1ac78558123" width="1100" height="618" loading="lazy" alt="Açıkla ekranı: öğrenci açıklamasını yazıyor, düğmenin adı Kaydet ve Gerekçeleri Gör"><figcaption><b>2 · Açıkla: açıklamayı yazar</b>Öğrenci açıklamasını yazar; kaydet düğmesinin adı “Kaydet ve Gerekçeleri Gör” olur.</figcaption></figure>
-          <figure><img src="assets/images/teacher-review/3-acildi.webp?v=e1ac78558123" width="1100" height="618" loading="lazy" alt="Açıklama kaydedilince açılan pencere: farklı ve emin olunmayan satırların gerekçesi açık"><figcaption><b>3 · Gerekçeler açılır</b>Öğrencinin gözleminden farklı ya da emin olmadığı satırların gerekçesi hemen açık gelir.</figcaption></figure>
-          <figure><img src="assets/images/teacher-review/4-istege-bagli.webp?v=e1ac78558123" width="1100" height="618" loading="lazy" alt="Aynı olan satırın gerekçesi öğrenci Neden düğmesine basınca açılıyor"><figcaption><b>4 · Diğerleri isteğe bağlı</b>Gözlemiyle aynı olan satırlarda “Neden?” düğmesi vardır; öğrenci isterse açar. Sonra model aşamasına geçer.</figcaption></figure>
+        <div class="tr-steps" id="trSteps" aria-label="Kullanım adımları; görsele tıklayınca büyür">
+          <figure><img src="assets/images/teacher-review/1-kilitli.webp?v=7b256e3659e2" width="1100" height="618" loading="lazy" alt="Deney ekranındaki karşılaştırma: bilimsel gözlem panelinin her satırında kilitli “Neden?” notu"><figcaption><b>1 · Deney: karşılaştırma</b>Bilimsel gözlem panelinde her satırın altında kilitli bir not durur: “Neden? · Açıklamanı kaydedince açılır.”</figcaption></figure>
+          <figure><img src="assets/images/teacher-review/2-aciklama.webp?v=7b256e3659e2" width="1100" height="618" loading="lazy" alt="Açıkla ekranı: öğrenci açıklamasını yazıyor, düğmenin adı Kaydet ve Gerekçeleri Gör"><figcaption><b>2 · Açıkla: açıklamayı yazar</b>Öğrenci açıklamasını yazar; kaydet düğmesinin adı “Kaydet ve Gerekçeleri Gör” olur.</figcaption></figure>
+          <figure><img src="assets/images/teacher-review/3-acildi.webp?v=7b256e3659e2" width="1100" height="618" loading="lazy" alt="Açıklama kaydedilince açılan pencere: farklı ve emin olunmayan satırların gerekçesi açık"><figcaption><b>3 · Gerekçeler açılır</b>Öğrencinin gözleminden farklı ya da emin olmadığı satırların gerekçesi hemen açık gelir.</figcaption></figure>
+          <figure><img src="assets/images/teacher-review/4-istege-bagli.webp?v=7b256e3659e2" width="1100" height="618" loading="lazy" alt="Aynı olan satırın gerekçesi öğrenci Neden düğmesine basınca açılıyor"><figcaption><b>4 · Diğerleri isteğe bağlı</b>Gözlemiyle aynı olan satırlarda “Neden?” düğmesi vardır; öğrenci isterse açar. Sonra model aşamasına geçer.</figcaption></figure>
         </div>
-        <div class="tr-steps-nav" data-for="trSteps"><button type="button" class="tr-nav" data-step="-1" aria-label="Önceki adım">←</button><button type="button" class="tr-nav" data-step="1" aria-label="Sonraki adım">→</button></div>
 
         <h3>Görüşünüz</h3>
         <div class="tr-questions" id="trQuestions"></div>
@@ -96,12 +95,11 @@
       <section class="tr-usage" aria-labelledby="trRUsageTitle">
         <h2 id="trRUsageTitle">Rapor ve ölçüt sitede nerede kullanılacak?</h2>
         <p class="tr-usage-lead">Sunucu yok; öğrencinin kayıtları kendi tarayıcısında duruyor. Öğrenci raporu laboratuvar günlüğünden açar, yazdırır ya da “PDF olarak kaydet” ile dosya yapıp size verir.</p>
-        <div class="tr-steps" id="trRSteps" tabindex="0" aria-label="Rapor adımları; yana kaydırılabilir">
-          <figure><img src="assets/images/teacher-review/rapor-1-gunluk.webp?v=e1ac78558123" width="1100" height="618" loading="lazy" alt="Laboratuvar günlüğü: Öğretmen raporu düğmesi ve deney seçme penceresi"><figcaption><b>1 · Öğrenci raporu açar</b>Laboratuvar günlüğündeki “Öğretmen raporu” düğmesi. Öğrenci deneyleri seçer, adını yazar, “Raporu aç”a basar.</figcaption></figure>
-          <figure><img class="tr-crop" src="assets/images/teacher-review/rapor-2-sayfa.webp?v=e1ac78558123" width="1100" height="1556" loading="lazy" alt="Bir deneyin A4 rapor sayfasının üst bölümü"><figcaption><b>2 · Her deney bir A4 sayfa</b>Tahmin, gözlem, bilimsel gözlemle karşılaştırma, farklı çıkan belirtiler, üç parçalı açıklama ve sitenin dönütü, tanecik modeli ve denklem. Sağda sizin 0 · 1 · 2 kutularınız, altta ölçüt tablosu. <a href="assets/images/teacher-review/rapor-2-sayfa.webp?v=e1ac78558123" target="_blank" rel="noopener">Sayfanın tamamı ↗</a></figcaption></figure>
-          <figure><img src="assets/images/teacher-review/rapor-3-tek-deney.webp?v=e1ac78558123" width="1100" height="618" loading="lazy" alt="Bir deneyin ayrıntısında Bu deneyin raporunu yazdır bağlantısı"><figcaption><b>3 · Tek deney</b>Günlükte bir deney seçilince “Bu deneyin raporunu yazdır” ile yalnızca o deneyin sayfası çıkar. Puanları kâğıtta verirsiniz.</figcaption></figure>
+        <div class="tr-steps is-three" id="trRSteps" aria-label="Rapor adımları; görsele tıklayınca büyür">
+          <figure><img src="assets/images/teacher-review/rapor-1-gunluk.webp?v=7b256e3659e2" width="1100" height="618" loading="lazy" alt="Laboratuvar günlüğü: Öğretmen raporu düğmesi ve deney seçme penceresi"><figcaption><b>1 · Öğrenci raporu açar</b>Laboratuvar günlüğündeki “Öğretmen raporu” düğmesi. Öğrenci deneyleri seçer, adını yazar, “Raporu aç”a basar.</figcaption></figure>
+          <figure><img class="tr-crop" src="assets/images/teacher-review/rapor-2-sayfa.webp?v=7b256e3659e2" width="1100" height="1556" loading="lazy" alt="Bir deneyin A4 rapor sayfasının üst bölümü"><figcaption><b>2 · Her deney bir A4 sayfa</b>Tahmin, gözlem, bilimsel gözlemle karşılaştırma, farklı çıkan belirtiler, üç parçalı açıklama ve sitenin dönütü, tanecik modeli ve denklem. Sağda sizin 0 · 1 · 2 kutularınız, altta ölçüt tablosu. <a href="assets/images/teacher-review/rapor-2-sayfa.webp?v=7b256e3659e2" target="_blank" rel="noopener">Sayfanın tamamı ↗</a></figcaption></figure>
+          <figure><img src="assets/images/teacher-review/rapor-3-tek-deney.webp?v=7b256e3659e2" width="1100" height="618" loading="lazy" alt="Bir deneyin ayrıntısında Bu deneyin raporunu yazdır bağlantısı"><figcaption><b>3 · Tek deney</b>Günlükte bir deney seçilince “Bu deneyin raporunu yazdır” ile yalnızca o deneyin sayfası çıkar. Puanları kâğıtta verirsiniz.</figcaption></figure>
         </div>
-        <div class="tr-steps-nav" data-for="trRSteps"><button type="button" class="tr-nav" data-step="-1" aria-label="Önceki adım">←</button><button type="button" class="tr-nav" data-step="1" aria-label="Sonraki adım">→</button></div>
 
         <h3>Görüşünüz</h3>
         <div class="tr-questions" id="trRQuestions"></div>
@@ -113,13 +111,18 @@
       <p class="tr-list-sub">3 ölçüt × 3 puan, raporun her sayfasında basılı. Mor satırlar yalnızca 4. soruya “4. ölçüt eklensin” derseniz kullanılır.</p>
       <div id="trRList" class="tr-list" aria-label="Ölçüt açıklamaları"></div>
       </div>    </main>
+  <div class="tr-lb" id="trLb" role="dialog" aria-modal="true" aria-label="Büyük görünüm" hidden>
+    <div class="tr-lb-top"><span id="trLbN"></span><button class="tr-lb-x" type="button" id="trLbClose" aria-label="Kapat">✕</button></div>
+    <div class="tr-lb-mid"><button class="tr-lb-arrow" type="button" data-d="-1" aria-label="Önceki görsel">←</button><img id="trLbImg" alt=""><button class="tr-lb-arrow" type="button" data-d="1" aria-label="Sonraki görsel">→</button></div>
+    <div class="tr-lb-cap" id="trLbCap"></div>
+  </div>
   </div>
 
-  <script src="js/data.js?v=e1ac78558123"></script>
-  <script src="js/stoichiometry.js?v=e1ac78558123"></script>
-  <script src="js/prediction.js?v=e1ac78558123"></script>
-  <script src="js/reasons.js?v=e1ac78558123"></script>
-  <script src="js/teacher-report.js?v=e1ac78558123"></script>
-  <script src="js/teacher-review.js?v=e1ac78558123"></script>
+  <script src="js/data.js?v=7b256e3659e2"></script>
+  <script src="js/stoichiometry.js?v=7b256e3659e2"></script>
+  <script src="js/prediction.js?v=7b256e3659e2"></script>
+  <script src="js/reasons.js?v=7b256e3659e2"></script>
+  <script src="js/teacher-report.js?v=7b256e3659e2"></script>
+  <script src="js/teacher-review.js?v=7b256e3659e2"></script>
 </body>
 </html>

@@ -101,7 +101,7 @@ const probe = () => Array.from(document.querySelectorAll('.mebi-capsule-scroller
       const chips = await page.evaluate(() => Array.from(document.querySelectorAll('.capsule-more:not([hidden])')).map(b => ({ text: b.textContent, r: b.getBoundingClientRect().toJSON() })));
       assert(chips.length >= 1 && chips.every(c => c.text === '↓ Devamı' && c.r.bottom <= height && c.r.top >= 0), '"Devamı" chip on a long card ' + tag + JSON.stringify(chips));
       await page.screenshot({ path: path.join(output, 'mobil-' + tag + '-dinlenme.png') });
-      const target = idle.find(e => e.top <= 4 && e.over > 4 && e.h >= 160);
+      const target = idle.find(e => e.top <= 4 && e.over > 4 && e.h >= 140);
       await page.locator('.capsule-more:not([hidden])').first().tap();
       await page.waitForTimeout(250);
       s = await page.evaluate(probe);

@@ -52,10 +52,23 @@
     return window.innerWidth <= 900 || (window.innerWidth <= 1024 && window.innerHeight <= 650) ||
       (window.innerWidth <= 1366 && window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
   }
+  // One form per device: on desktop the full header is always open; on phones the step strip is always
+  // there, and "Menü" opens the full header as a panel over the card (a scrim behind it closes it), so
+  // nothing below moves.
+  function headerOverlay() { return !S.headerCollapsed && mobileHeaderDevice(); }
   function syncStageHeader() {
     var shell = document.getElementById('mebiStageHeader');
     var recall = document.getElementById('mebiHeaderRecall');
+    var overlay = headerOverlay();
     document.body.dataset.headerCollected = String(S.headerCollapsed);
+    document.body.dataset.headerOverlay = String(overlay);
+    var scrimHost = document.getElementById('app'), scrim = document.getElementById('mebiHeaderScrim');
+    if (overlay && shell && scrimHost && !scrim) {
+      scrim = document.createElement('div');
+      scrim.id = 'mebiHeaderScrim'; scrim.className = 'mebi-header-scrim'; scrim.setAttribute('data-action', 'toggleStageHeader'); scrim.setAttribute('aria-hidden', 'true');
+      scrimHost.appendChild(scrim);
+    } else if (!overlay && scrim) scrim.remove();
+    if (recall) recall.setAttribute('aria-expanded', String(overlay));
     if (shell) {
       shell.hidden = S.headerCollapsed;
       shell.inert = S.headerCollapsed;
@@ -63,11 +76,11 @@
       var toggle = shell.querySelector('.mebi-stage-toggle');
       if (toggle) toggle.setAttribute('aria-expanded', String(!S.headerCollapsed));
     }
-    if (recall) recall.hidden = !S.headerCollapsed;
+    if (recall) recall.hidden = !(S.headerCollapsed || overlay);
     var app = document.getElementById('app');
     if (app && app.style && app.style.setProperty) {
       var card = attachHeaderBand(app, shell, recall);
-      var bar = shell && !shell.hidden ? shell : recall && !recall.hidden ? recall : null;
+      var bar = overlay ? recall : shell && !shell.hidden ? shell : recall && !recall.hidden ? recall : null;
       var bottom = !bar ? 0 : bar === shell ? Math.max(shell.getBoundingClientRect().bottom,
         shell.querySelector('.mebi-stepper').getBoundingClientRect().bottom) : recall.getBoundingClientRect().bottom;
       // An attached card starts exactly where the band ends; free-standing panels keep a gap.
@@ -82,7 +95,8 @@
   // The header (or its collected step strip) becomes the top band of the main card below it:
   // same width, no gap, square inner corners. Side panels and narrow docks stay free-standing.
   function attachHeaderBand(app, shell, recall) {
-    var bar = shell && !shell.hidden ? shell : recall && !recall.hidden ? recall : null;
+    // While the phone panel is open the strip stays the band: the panel floats over the card.
+    var bar = headerOverlay() && recall ? recall : shell && !shell.hidden ? shell : recall && !recall.hidden ? recall : null;
     [shell, recall].forEach(function(el) { if (el) ['width', 'max-width', 'margin-left'].forEach(function(p) { el.style.removeProperty(p); }); });
     var stepper = shell && shell.querySelector('.mebi-stepper');
     if (stepper) ['left', 'right', 'width'].forEach(function(p) { stepper.style.removeProperty(p); });
@@ -143,6 +157,7 @@
   function fitStageHeader() {
     var mobile = mobileHeaderDevice();
     if (mobile !== headerDeviceMode) { headerDeviceMode = mobile; S.headerCollapsed = mobile; }
+    if (!mobile) S.headerCollapsed = false;
     syncStageHeader();
     var header = document.querySelector('.mebi-top-shell');
     if (window.ResizeObserver && header !== measuredHeader) {
@@ -337,13 +352,15 @@
     return S.stageReview ? order[S.stageReview] : (order[step] || 0);
   }
   // Collected header: a thin strip on top of the card that still names the current step.
+  // The same five steps as the open header, only smaller: the strip reads as the same bar, folded.
   function stepStripHTML(step) {
-    var idx = stepperIndex(step), dots = '';
-    for (var i = 0; i < STEP_LABELS.length; i++) dots += '<i class="' + (i < idx ? 'is-done' : i === idx ? 'is-active' : '') + '"></i>';
+    var idx = stepperIndex(step), steps = '';
+    for (var i = 0; i < STEP_LABELS.length; i++) {
+      steps += '<span class="mebi-strip-step' + (i < idx ? ' is-done' : i === idx ? ' is-active' : '') + '"><i>' + (i < idx ? window.MebiSVG.icon('check') : i + 1) + '</i><b>' + STEP_LABELS[i] + '</b></span>';
+    }
     var name = 'Adım ' + (idx + 1) + '/' + STEP_LABELS.length + ', ' + STEP_LABELS[idx];
-    return '<button type="button" id="mebiHeaderRecall" class="mebi-header-recall mebi-step-strip" data-action="toggleStageHeader" aria-controls="mebiStageHeader" aria-expanded="false" aria-label="' + name + '. Başlık menüsünü aç" title="Başlık menüsünü aç"' + (S.headerCollapsed ? '' : ' hidden') + '>' +
-      '<span class="mebi-strip-dots" aria-hidden="true">' + dots + '</span>' +
-      '<span class="mebi-strip-label">Adım ' + (idx + 1) + '/' + STEP_LABELS.length + ' · <b>' + STEP_LABELS[idx] + '</b></span>' +
+    return '<button type="button" id="mebiHeaderRecall" class="mebi-header-recall mebi-step-strip" data-action="toggleStageHeader" aria-controls="mebiStageHeader" aria-expanded="false" aria-label="' + name + '. Menüyü aç" title="Menüyü aç"' + (S.headerCollapsed ? '' : ' hidden') + '>' +
+      '<span class="mebi-strip-steps" aria-hidden="true">' + steps + '</span>' +
       '<span class="mebi-strip-more" aria-hidden="true">Menü' + window.MebiSVG.icon('down') + '</span>' +
     '</button>';
   }
@@ -384,7 +401,8 @@
     html += '</div>' +
       progressHTML +
       (toolsHTML ? '<div class="mebi-stepper-inline-tools">' + toolsHTML + '</div>' : '') +
-      '<button type="button" class="mebi-stage-toggle is-compact" data-action="toggleStageHeader" aria-controls="mebiStageHeader" aria-expanded="' + !minimized + '" title="Başlığı yukarı topla" aria-label="Başlığı yukarı topla">' + window.MebiSVG.icon('up') + '</button>' +
+      // Phones only: closes the panel. On desktop the header stays open, so there is nothing to collect.
+      (mobileHeaderDevice() ? '<button type="button" class="mebi-stage-toggle is-compact" data-action="toggleStageHeader" aria-controls="mebiStageHeader" aria-expanded="' + !minimized + '" title="Menüyü kapat" aria-label="Menüyü kapat">' + window.MebiSVG.icon('up') + '</button>' : '') +
     '</div>';
     return html;
   }
@@ -412,7 +430,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=e1ac78558123)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=7b256e3659e2)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -598,7 +616,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=e1ac78558123" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=7b256e3659e2" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -1142,6 +1160,7 @@
   /* ----------------- 5. EYLEMLER VE YÖNLENDİRİCİ (ACTIONS & ROUTER) ----------------- */
   var actions = {
     toggleStageHeader: function() {
+      if (!mobileHeaderDevice()) { S.headerCollapsed = false; return; }
       S.headerCollapsed = !S.headerCollapsed;
       S.labSettingsOpen = false;
       var settings = document.getElementById('labSettingsPanel');
@@ -2495,7 +2514,7 @@
 
       // Klavye ile role="button" ve role="checkbox" erişimi (Enter ve Boşluk tuşu)
       app.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape' && S.headerCollapsed && e.target.closest('#mebiHeaderRecall')) {
+        if (e.key === 'Escape' && headerOverlay()) {
           e.preventDefault(); dispatch('toggleStageHeader'); return;
         }
         if (e.key === 'Enter' || e.key === ' ') {

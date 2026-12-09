@@ -1,6 +1,7 @@
-// Header + card as one unit: on desktop the open header is the top band of the main card (same width,
-// no gap); collecting it (and phones by default) leaves a thin "Adım n/5 · Ad" strip on top of the card
-// instead of a corner button. Side panels in the experiment step stay free-standing below the strip.
+// Header + card as one unit. Desktop: the full header is always open (no collect button) and is the top band of
+// the main card (same width, no gap). Phones: the strip (the same five steps, smaller) is always the band, and
+// "Menü" opens the full header as a panel over the card with a scrim; nothing below moves. Side panels in the
+// experiment step stay free-standing below the band.
 const enterStudentInputs = require('./student-inputs.cjs');
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os'), assert = require('node:assert/strict');
 let pw; try { pw = require('playwright'); } catch { pw = require(path.join(os.homedir(), '.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')); }
@@ -10,11 +11,12 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const probe = () => {
   const R = e => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, b: r.bottom, r: r.right }; };
   const shell = document.getElementById('mebiStageHeader'), strip = document.getElementById('mebiHeaderRecall'), card = document.querySelector('.is-header-attached');
-  const open = shell && !shell.hidden;
-  return { attached: document.body.dataset.headerAttached === 'true', open, stripShown: !!strip && !strip.hidden,
+  const open = shell && !shell.hidden, overlay = document.body.dataset.headerOverlay === 'true';
+  return { attached: document.body.dataset.headerAttached === 'true', open, overlay, stripShown: !!strip && !strip.hidden,
+    scrim: !!document.getElementById('mebiHeaderScrim'), collectButton: !!document.querySelector('#mebiStageHeader .mebi-stage-toggle'),
     // The open header's outline is the shell, except on phones where the shell is 0px and the stepper is the box.
-    band: open ? R(shell.getBoundingClientRect().height ? shell : shell.querySelector('.mebi-stepper')) : strip && !strip.hidden ? R(strip) : null,
-    stripText: strip ? strip.innerText.replace(/\s+/g, ' ').trim() : '', card: card ? R(card) : null,
+    band: overlay ? R(strip) : open ? R(shell.getBoundingClientRect().height ? shell : shell.querySelector('.mebi-stepper')) : strip && !strip.hidden ? R(strip) : null,
+    stripText: strip ? strip.getAttribute('aria-label') : '', stripSteps: strip ? strip.querySelectorAll('.mebi-strip-step').length : 0, card: card ? R(card) : null,
     cardRadius: card ? getComputedStyle(card).borderTopLeftRadius : null,
     chips: Array.from(document.querySelectorAll('.is-header-attached .learning-card-header .prediction-material')).map(R) };
 };
@@ -50,7 +52,8 @@ const close = (a, b, msg) => assert(Math.abs(a - b) <= 1.5, msg + ' ' + a + ' vs
       let s = await settle();
       assert.equal(s.open, !mobile, 'header open on desktop, collected on phones ' + tag);
       unit(s, 'pool');
-      if (mobile) assert(/Adım 1\/5 · Seç/.test(s.stripText) && s.band.b - s.band.t <= 32, 'strip names the step ' + s.stripText);
+      if (!mobile) assert.equal(s.collectButton, false, 'no collect button on desktop ' + tag);
+      if (mobile) assert(/Adım 1\/5, Seç/.test(s.stripText) && s.stripSteps === 5 && s.band.b - s.band.t <= 38, 'strip shows the five steps ' + s.stripText);
       await dispatch('clickReagent', 'KI'); await dispatch('clickReagent', 'Pb(NO3)2');
       await page.evaluate(() => { TepkimeArenasi.state.safetyNoticeOpen = false; TepkimeArenasi.render(false); });
       await page.waitForFunction(() => !TepkimeArenasi.state.isFilling);
@@ -58,22 +61,28 @@ const close = (a, b, msg) => assert(Math.abs(a - b) <= 1.5, msg + ' ' + a + ' vs
       s = await settle(); unit(s, 'predict');
       assert(s.chips.every(c => c.r <= s.card.r + .5), 'material chips stay inside the card ' + tag + JSON.stringify(s.chips));
       await page.screenshot({ path: path.join(output, tag + '-tahmin.png') });
-      // Toggle: open <-> strip; the card follows the band either way.
+      // Desktop: the toggle does nothing. Phone: Menü opens the panel over the card; the card does not move.
+      const before = s.card;
       await dispatch('toggleStageHeader');
-      s = await settle(); assert.equal(s.open, mobile, 'toggle flips the header ' + tag); unit(s, 'predict toggled');
-      if (!s.open) assert(/Adım 2\/5 · Tahmin/.test(s.stripText), 'strip text ' + s.stripText);
-      await page.screenshot({ path: path.join(output, tag + '-tahmin-degisti.png') });
-      await dispatch('toggleStageHeader');
+      s = await settle(); assert(s.open, 'header open after toggle ' + tag);
+      assert.equal(s.overlay, mobile, 'panel only on phones ' + tag); assert.equal(s.scrim, mobile, 'scrim only with the panel ' + tag);
+      unit(s, 'predict toggled'); close(s.card.t, before.t, 'card stays put ' + tag);
+      if (mobile) {
+        assert(s.stripShown && /Adım 2\/5, Tahmin/.test(s.stripText), 'strip stays under the panel ' + s.stripText);
+        await page.screenshot({ path: path.join(output, tag + '-menu-acik.png') });
+        await page.locator('#mebiHeaderScrim').click({ position: { x: 20, y: height - 20 } });
+        s = await settle(); assert(!s.open && !s.scrim, 'scrim tap closes the panel ' + tag);
+        await dispatch('toggleStageHeader'); await page.keyboard.press('Escape');
+        s = await settle(); assert(!s.open, 'Esc closes the panel ' + tag);
+      }
 
       await enterStudentInputs(page, 'prediction'); await dispatch('savePrediction'); await dispatch('beginExperiment');
-      if (!mobile) await dispatch('toggleStageHeader');
       s = await settle();
-      assert(!s.attached && s.stripShown, 'experiment: strip only, no attached card ' + tag);
-      assert(/Adım 3\/5 · Deney/.test(s.stripText), 'experiment strip text ' + s.stripText);
+      assert(!s.attached && s.band && s.open === !mobile && s.stripShown === mobile, 'experiment: header (desktop) or strip (phone), no attached card ' + tag);
+      if (mobile) assert(/Adım 3\/5, Deney/.test(s.stripText), 'experiment strip text ' + s.stripText);
       const panels = await page.evaluate(() => Array.from(document.querySelectorAll('#app .bench-dock, #app .lab-experiment-heading, #app .lab-reagent-panel')).filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect().top));
       assert(panels.length && panels.every(t => t >= s.band.b + 4), 'side panels sit below the strip ' + tag + ' ' + panels);
       await page.screenshot({ path: path.join(output, tag + '-deney.png') });
-      if (!mobile) await dispatch('toggleStageHeader');
 
       await page.evaluate(() => { const st = TepkimeArenasi.state; st.labStep = 'observed'; st.poured = true; st.experiment.transfer = 1; st.currentTemp = st.activeReaction.tempFinal; MebiObservation.reset(st); TepkimeArenasi.render(false); });
       await enterStudentInputs(page, 'observation'); await dispatch('saveObservation'); await dispatch('setObservationTab', 'compare'); await dispatch('toCard');

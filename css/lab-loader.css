@@ -1,5 +1,5 @@
-/* Loading screen (C+): two test tubes pour into a beaker while the 3D lab is built; the mixture
-   turns cloudy, a solid settles (or gas bubbles rise), then "Laboratuvar hazır" and a fade.
+/* Loading screen (A · brand mark): the site's logo, the flask of the home page header, breathes in a
+   blue-teal tile above the site name, the stage text and the progress bar.
    Progress is real: MebiLoader.set(p) is called at each load stage (index.html, lab-scene.js).
    The moving parts use transform/opacity so they keep moving while the main thread is busy. */
 .mebi-lab-loader {
@@ -17,10 +17,25 @@
 }
 .lab-loader-card { display: grid; justify-items: center; animation: labLoaderIn .45s cubic-bezier(.16,1,.3,1) both; }
 @keyframes labLoaderIn { from { opacity: 0; transform: translateY(8px); } }
-.lab-loader-title { margin: 16px 0 4px; font-size: 30px; font-weight: 800; letter-spacing: -.02em; color: #0f172a; }
+.lab-loader-title { margin: 18px 0 4px; font-size: 30px; font-weight: 800; letter-spacing: -.02em; color: #0f172a; }
 .lab-loader-sub { margin: 0 0 16px; min-height: 20px; font-size: 13.5px; color: #64748b; }
 [data-theme="dark"] .lab-loader-title { color: #f8fafc; }
 [data-theme="dark"] .lab-loader-sub { color: #94a3b8; }
+
+/* The logo tile */
+.ldr-mark { position: relative; width: 78px; height: 78px; border-radius: 22px; display: grid; place-items: center;
+  background: linear-gradient(145deg, #2563eb, #0f766e);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 22px rgba(37,99,235,.35);
+  animation: ldrBreath 2.4s ease-in-out infinite; will-change: transform; }
+@keyframes ldrBreath { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.06); opacity: .85; } }
+.ldr-mark-icon { display: block; width: 46px; height: 46px; background: #fff;
+  mask: url(../assets/icons/phosphor/flask.svg?v=7b256e3659e2) center / contain no-repeat;
+  -webkit-mask: url(../assets/icons/phosphor/flask.svg?v=7b256e3659e2) center / contain no-repeat; }
+[data-theme="dark"] .ldr-mark { background: linear-gradient(145deg, #3b82f6, #14b8a6); }
+.ldr-ring { position: absolute; inset: -2px; border-radius: 24px; opacity: 0; }
+.mebi-lab-loader.is-ready .ldr-mark { animation: none; }
+.mebi-lab-loader.is-ready .ldr-ring { animation: ldrRing .9s ease-out 1; }
+@keyframes ldrRing { 0% { opacity: 1; box-shadow: 0 0 0 0 rgba(20,184,166,.45); } 100% { opacity: 0; box-shadow: 0 0 0 22px rgba(20,184,166,0); } }
 
 /* Progress bar with a sweep (both by transform) */
 .ldr-bar { position: relative; isolation: isolate; width: 260px; max-width: 70vw; height: 6px; border-radius: 999px; background: rgba(15,23,42,.10); overflow: hidden; }
@@ -33,58 +48,12 @@
 [data-theme="dark"] .mebi-lab-loader.is-ready .ldr-bar i { background: #2dd4bf; }
 .mebi-lab-loader.is-ready .ldr-bar::after { animation: none; opacity: 0; }
 
-/* Scene: bench, beaker, two tubes, streams, label */
-.ldr-scene { position: relative; width: 240px; height: 150px; --glass: #1e3a8a; --glass-bg: rgba(219,234,254,.45); }
-[data-theme="dark"] .ldr-scene { --glass: #93c5fd; --glass-bg: rgba(30,58,138,.28); }
-.ldr-bench { position: absolute; left: 14px; right: 14px; bottom: 0; height: 5px; border-radius: 5px; background: rgba(15,23,42,.14); }
-[data-theme="dark"] .ldr-bench { background: rgba(255,255,255,.12); }
-.ldr-beaker { position: absolute; left: 70px; bottom: 5px; width: 100px; height: 84px; }
-.ldr-glass { position: absolute; left: 5px; right: 5px; top: 8px; bottom: 0; border: 3px solid var(--glass); border-top: 0; border-radius: 0 0 16px 16px; overflow: hidden; background: var(--glass-bg); }
-.ldr-lip { position: absolute; left: 0; right: 10px; top: 6px; height: 3px; border-radius: 3px; background: var(--glass); }
-.ldr-lip::after { content: ""; position: absolute; right: -9px; top: 0; width: 12px; height: 3px; border-radius: 3px; background: inherit; transform: rotate(-28deg); transform-origin: left center; }
-.ldr-marks { position: absolute; left: 14px; top: 26px; display: grid; gap: 14px; z-index: 3; }
-.ldr-marks i { display: block; width: 11px; height: 2px; border-radius: 2px; background: var(--glass); opacity: .4; }
-.ldr-liquid { position: absolute; inset: 0; transform: translateY(100%); transition: transform .55s cubic-bezier(.3,.7,.3,1), background-color .8s; will-change: transform; }
-.ldr-wave { position: absolute; left: 0; top: -6px; width: 200%; height: 7px; animation: ldrWave 1.4s linear infinite; transition: color .8s; }
-@keyframes ldrWave { to { transform: translateX(-50%); } }
-.ldr-cloud { position: absolute; inset: 0; opacity: 0; transition: opacity .8s; }
-.ldr-layer { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; height: 12px; transform: scaleY(0); transform-origin: bottom; transition: transform .7s ease-out; }
-.ldr-flake { position: absolute; bottom: 2px; width: 4px; height: 4px; border-radius: 50%; opacity: 0; }
-.ldr-scene.is-settling .ldr-flake { animation: ldrSettle 1.6s ease-in infinite; }
-@keyframes ldrSettle { 0% { transform: translateY(-22px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(0); opacity: 1; } }
-.ldr-gas { position: absolute; bottom: 4px; width: 5px; height: 5px; border-radius: 50%; border: 1.2px solid rgba(255,255,255,.95); opacity: 0; }
-.ldr-scene.is-fizzing .ldr-gas { animation: ldrGas 1.1s ease-in infinite; }
-@keyframes ldrGas { 0% { transform: translateY(0) scale(.6); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-46px) scale(1.1); opacity: 0; } }
-.ldr-tube { position: absolute; top: 30px; width: 20px; height: 60px; transform-origin: 50% 0; transition: transform .55s cubic-bezier(.45,.05,.3,1); }
-.ldr-tube.is-l { left: 66px; transform: rotate(25deg); }
-.ldr-tube.is-r { left: 154px; transform: rotate(-25deg); }
-.ldr-scene.is-pouring .ldr-tube.is-l { transform: rotate(115deg); }
-.ldr-scene.is-pouring .ldr-tube.is-r { transform: rotate(-115deg); }
-.ldr-tube-body { position: absolute; inset: 0; border: 2.5px solid var(--glass); border-top: 0; border-radius: 0 0 10px 10px; overflow: hidden; background: var(--glass-bg); }
-.ldr-tube-rim { position: absolute; left: -3px; right: -3px; top: -2px; height: 3px; border-radius: 3px; background: var(--glass); }
-.ldr-tube-in { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; transform-origin: bottom; transform: scaleY(.72); transition: transform .55s; }
-.ldr-stream { position: absolute; top: 30px; width: 3px; height: 90px; border-radius: 2px; opacity: 0; transform-origin: top; transform: scaleY(0); transition: opacity .25s, transform .4s;
-  background: repeating-linear-gradient(180deg, currentColor 0 6px, transparent 6px 9px); background-size: 3px 9px; animation: ldrFlow .35s linear infinite; }
-.ldr-stream.is-l { left: 76px; } .ldr-stream.is-r { left: 161px; }
-@keyframes ldrFlow { to { background-position: 0 9px; } }
-.ldr-name { position: absolute; top: 94px; font-size: 10.5px; font-weight: 700; color: #64748b; transition: opacity .3s; }
-.ldr-name.is-l { left: 18px; } .ldr-name.is-r { right: 18px; text-align: right; }
-[data-theme="dark"] .ldr-name { color: #94a3b8; }
-.ldr-scene.is-pouring .ldr-name { opacity: 0; }
-.ldr-tag { position: absolute; left: 50%; bottom: 124px; transform: translate(-50%, 6px); opacity: 0; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; background: #fff; color: #0f172a; box-shadow: 0 2px 8px rgba(15,23,42,.12); transition: opacity .4s, transform .4s; }
-[data-theme="dark"] .ldr-tag { background: #1e293b; color: #f1f5f9; }
-.ldr-scene.is-labelled .ldr-tag { opacity: 1; transform: translate(-50%, 0); }
-.ldr-tag i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
-.ldr-ring { position: absolute; left: 62px; bottom: -4px; width: 116px; height: 104px; border-radius: 50%; opacity: 0; }
-.mebi-lab-loader.is-ready .ldr-ring { animation: ldrRing .9s ease-out 1; }
-@keyframes ldrRing { 0% { opacity: 1; box-shadow: 0 0 0 0 rgba(20,184,166,.45); } 100% { opacity: 0; box-shadow: 0 0 0 22px rgba(20,184,166,0); } }
-
 @media (max-height: 480px) {
-  .ldr-scene { transform: scale(.86); margin: -10px 0 -12px; }
-  .lab-loader-title { font-size: 24px; margin-top: 10px; }
+  .ldr-mark { width: 62px; height: 62px; border-radius: 18px; }
+  .ldr-mark-icon { width: 36px; height: 36px; }
+  .lab-loader-title { font-size: 24px; margin-top: 12px; }
   .lab-loader-sub { margin-bottom: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ldr-bar::after, .ldr-wave, .ldr-stream, .ldr-scene.is-settling .ldr-flake, .ldr-scene.is-fizzing .ldr-gas, .mebi-lab-loader.is-ready .ldr-ring { animation: none; }
-  .ldr-tube { transition-duration: .01s; }
+  .ldr-bar::after, .ldr-mark, .mebi-lab-loader.is-ready .ldr-ring { animation: none; }
 }

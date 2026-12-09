@@ -7,7 +7,7 @@
   var resize = new window.ResizeObserver(function() { schedule(); });
   // Touch screens get a wider grab strip that only exists while the user is scrolling.
   var coarse = window.matchMedia ? window.matchMedia('(pointer:coarse)') : {matches:false};
-  var IDLE_MS = 1200, FADE_MIN = 120, MORE_MIN = 160;
+  var IDLE_MS = 1200, FADE_MIN = 120, MORE_MIN = 140;
   function field(el) { return el.matches('textarea,input,select,[contenteditable]:not([contenteditable="false"])'); }
   function setFlag(entry,name,on) {
     entry.axes.forEach(function(control) { if (on) control.rail.setAttribute(name,''); else control.rail.removeAttribute(name); });

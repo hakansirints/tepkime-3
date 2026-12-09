@@ -13,7 +13,7 @@
   var QUESTIONS = [
     ['timing', 'Gerekçeler, öğrenci açıklamasını yazıp kaydettikten sonra açılsın.', ['Uygun', 'Daha önce açılsın (karşılaştırmada)', 'Kararsızım']],
     ['which', 'Gözleminden farklı ya da emin olmadığı satırların gerekçesi açık gelsin; aynı olanlar “Neden?” düğmesiyle açılsın.', ['Uygun', 'Hepsi açık gelsin', 'Hepsi düğmeyle açılsın']],
-    ['level', 'Gerekçelerin dil düzeyi 9. sınıf öğrencisi için', ['Uygun', 'Ağır', 'Fazla basit']],
+    ['level', 'Gerekçelerin dil düzeyi öğrencileriniz için', ['Uygun', 'Ağır', 'Fazla basit']],
     ['length', 'Gerekçelerin uzunluğu', ['Uygun', 'Daha kısa olsun', 'Daha ayrıntılı olsun']]
   ];
   // Job 8 · second section: the 0–1–2 rubric printed on the teacher report, and the report's set-up.
@@ -36,8 +36,8 @@
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function load() {
-    try { var s = JSON.parse(localStorage.getItem(KEY) || '{}'); return { marks: s.marks || {}, name: s.name || '', general: s.general || '', usage: s.usage || {}, usageNote: s.usageNote || '', rmarks: s.rmarks || {}, rusage: s.rusage || {}, rnote: s.rnote || '' }; }
-    catch (e) { return { marks: {}, name: '', general: '', usage: {}, usageNote: '', rmarks: {}, rusage: {}, rnote: '' }; }
+    try { var s = JSON.parse(localStorage.getItem(KEY) || '{}'); return { marks: s.marks || {}, general: s.general || '', usage: s.usage || {}, usageNote: s.usageNote || '', rmarks: s.rmarks || {}, rusage: s.rusage || {}, rnote: s.rnote || '' }; }
+    catch (e) { return { marks: {}, general: '', usage: {}, usageNote: '', rmarks: {}, rusage: {}, rnote: '' }; }
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   // Marks are keyed by reagent ids, so they survive changes in pair order or wording.
@@ -77,8 +77,13 @@
     }
     var note = s === 'fix' || s === 'q' ? '<div class="tr-note"><label for="' + id + '">' + (s === 'fix' ? 'Önerdiğiniz metin ya da düzeltme' : 'Sorunuz') + '</label>' +
       '<textarea id="' + id + '" data-pair="' + pi + '" data-key="' + key + '" placeholder="' + (s === 'fix' ? 'Gerekçeyi nasıl yazalım?' : 'Neyi merak ediyorsunuz?') + '">' + esc(m.n || '') + '</textarea></div>' : '';
-    return '<div class="tr-row' + (s ? ' is-' + s : '') + '" data-row="' + key + '"><span class="tr-k">' + name + '</span><span class="tr-v">' + esc(row.value) + '</span>' +
-      '<span class="tr-text">' + esc(row.text) + '</span><span class="tr-acts">' + button('ok', '✓', 'Uygun') + button('fix', '✎', 'Düzeltme öner') + button('q', '?', 'Soru sor') + '</span>' + note + '</div>';
+    return '<div class="tr-row' + (s ? ' is-' + s : '') + '" data-row="' + key + '"><span class="tr-k">' + name + '</span><span class="tr-v" data-h="Gözlenen">' + esc(row.value) + '</span>' +
+      '<span class="tr-text" data-h="Gerekçe">' + esc(row.text) + '</span><span class="tr-acts">' + button('ok', '✓', 'Uygun') + button('fix', '✎', 'Düzeltme öner') + button('q', '?', 'Soru sor') + '</span>' + note + '</div>';
+  }
+  // Column headings above the rows of a card; buttons already carry their own labels, so screen readers skip it.
+  function headHTML(k, v, text) {
+    return '<div class="tr-head" aria-hidden="true"><span>' + k + '</span><span class="tr-h-mid">' + v + '</span><span class="tr-h-text">' + text + '</span>' +
+      '<span class="tr-h-acts"><span>Uygun</span><span>Düzelt</span><span>Soru</span></span></div>';
   }
   function draw() {
     var q = $('trSearch').value.trim().toLowerCase(), kind = $('trKind').value;
@@ -89,7 +94,7 @@
       if (!rows.length) return '';
       return '<section class="tr-pair" data-pair="' + pi + '" aria-label="' + esc(pair.pair) + '"><div class="tr-pair-head"><h3>' + esc(pair.pair) + '</h3><span class="tr-type">' + esc(pair.title) + '</span>' +
         '<button class="tr-all" type="button" data-all="' + pi + '">Bu çiftin hepsi uygun ✓</button></div>' +
-        (pair.net ? '<div class="tr-eq">' + esc(pair.net) + '</div>' : '') +
+        (pair.net ? '<div class="tr-eq">' + esc(pair.net) + '</div>' : '') + headHTML('Belirti', 'Gözlenen', 'Gerekçe (öğrenciye gösterilen)') +
         rows.map(function(s) { return rowHTML(pair, pi, s[0], s[1]); }).join('') + '</section>';
     }).join('');
     $('trList').innerHTML = html || '<p class="tr-empty">Bu süzgece uyan satır yok.</p>';
@@ -115,9 +120,10 @@
       '<span class="tr-text">' + esc(r.text) + '</span><span class="tr-acts">' + button('ok', '✓', 'Uygun') + button('fix', '✎', 'Düzeltme öner') + button('q', '?', 'Soru sor') + '</span>' + note + '</div>';
   }
   function drawRubric() {
-    $('trRList').innerHTML = '<section class="tr-pair"><div class="tr-pair-head"><h3>Kanıt · Tanecik · Gerekçe</h3><span class="tr-type">raporun her sayfasında basılı</span></div>' +
+    var head = headHTML('Ölçüt', 'Puan', 'Ne zaman verilir');
+    $('trRList').innerHTML = '<section class="tr-pair"><div class="tr-pair-head"><h3>Kanıt · Tanecik · Gerekçe</h3><span class="tr-type">raporun her sayfasında basılı</span></div>' + head +
       RUBRIC_ROWS.filter(function(r) { return !r.optional; }).map(rubricRowHTML).join('') + '</section>' +
-      '<section class="tr-pair is-optional"><div class="tr-pair-head"><h3>Model</h3><span class="tr-type">önerilen 4. ölçüt · yalnızca 4. soruya göre</span></div>' +
+      '<section class="tr-pair is-optional"><div class="tr-pair-head"><h3>Model</h3><span class="tr-type">önerilen 4. ölçüt · yalnızca 4. soruya göre</span></div>' + head +
       RUBRIC_ROWS.filter(function(r) { return r.optional; }).map(rubricRowHTML).join('') + '</section>';
     progress();
   }
@@ -136,6 +142,7 @@
     });
     $('trSub').textContent = SUBS[view];
     try { history.replaceState(null, '', view === 'report' ? '#olcut' : location.pathname + location.search); } catch (e) {}
+    wordButtons();
     progress();
   }
 
@@ -175,15 +182,24 @@
       '</w:tbl>' + para('', { after: 60 });
   }
   var FILL = { ok: 'F0FDFA', fix: 'FFFBEB', q: 'F5F3FF' }, COLOR = { ok: '0F766E', fix: 'B45309', q: '7C3AED' };
-  function documentXML(blank) {
-    var c = counts(), today = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
-    var body = para('Tepkime Arenası · Belirti gerekçeleri ve öğretmen raporu', { b: true, sz: 36, color: '1E3A8A' }) +
+  // Two separate documents: 'reasons' (belirti gerekçeleri) and 'report' (ölçüt ve öğretmen raporu).
+  var DOC_TITLES = { reasons: 'Belirti gerekçeleri', report: 'Ölçüt ve öğretmen raporu' };
+  function documentXML(blank, kind) {
+    kind = kind === 'report' ? 'report' : 'reasons';
+    var c = kind === 'report' ? rubricCounts() : counts(), today = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+    var body = para('Tepkime Arenası · ' + DOC_TITLES[kind], { b: true, sz: 36, color: '1E3A8A' }) +
       para(blank ? 'Öğretmen inceleme belgesi' : 'Öğretmen inceleme dönütü', { sz: 26, color: '475569', after: 200 }) +
       table([2600, 11400], ['Bilgi', ''], [
-        ['İnceleyen', blank ? '' : state.name], ['Tarih', blank ? '' : today],
-        ['Özet', blank ? '' : 'İncelenen satır: ' + c.done + ' / ' + c.total + ' · Uygun: ' + c.ok + ' · Düzeltme: ' + c.fix + ' · Soru: ' + c.q],
+        ['Tarih', blank ? '' : today],
+        ['Özet', blank ? '' : (kind === 'report' ? 'İncelenen ölçüt satırı: ' : 'İncelenen satır: ') + c.done + ' / ' + c.total + ' · Uygun: ' + c.ok + ' · Düzeltme: ' + c.fix + ' · Soru: ' + c.q],
         ['Genel not', blank ? '' : state.general]]);
-    body += para('1. Kullanım yeri hakkında görüş', { heading: 1, b: true, sz: 28, color: '1E3A8A' }) +
+    if (kind === 'report') body += reportXML(blank);
+    else body += reasonsXML(blank);
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body +
+      '<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="900" w:right="900" w:bottom="900" w:left="900" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>';
+  }
+  function reasonsXML(blank) {
+    var body = para('1. Kullanım yeri hakkında görüş', { heading: 1, b: true, sz: 28, color: '1E3A8A' }) +
       para('Gerekçeler, öğrenci gözlemini bilimsel gözlemle karşılaştırdıktan sonra her satırın yanında “Neden?” olarak gösterilecek; öğrenci açıklamasını kaydedene kadar kilitli kalacak.', { sz: 19, color: '475569' }) +
       table([8400, 5600], ['Öneri', 'Görüş'], QUESTIONS.map(function(q) { return [q[1], blank ? q[2].join(' / ') : (state.usage[q[0]] || '')]; })
         .concat([['Eklemek istedikleriniz', blank ? '' : state.usageNote]]));
@@ -197,17 +213,7 @@
         (flagged.length ? table([2200, 1300, 5400, 1300, 3800], ['Çift', 'Belirti', 'Sitedeki gerekçe', 'İşaret', 'Öğretmen önerisi / sorusu'], flagged)
           : para('Düzeltme ya da soru işaretlenmedi.', { color: '475569' }));
     }
-    var rc = rubricCounts();
-    body += para((blank ? '2. ' : '3. ') + 'Ölçüt ve öğretmen raporu', { heading: 1, b: true, sz: 28, color: '1E3A8A' }) +
-      para('Öğrenci raporu laboratuvar günlüğünden açar; her deney bir A4 sayfadır. Öğretmen Kanıt, Tanecik ve Gerekçe için kâğıtta 0, 1 ya da 2 puan verir.' + (blank ? '' : ' İncelenen ölçüt satırı: ' + rc.done + ' / ' + rc.total + '.'), { sz: 19, color: '475569' }) +
-      table([8400, 5600], ['Öneri', 'Görüş'], R_QUESTIONS.map(function(q) { return [q[1], blank ? q[2].join(' / ') : (state.rusage[q[0]] || '')]; })
-        .concat([['Eklemek istedikleriniz', blank ? '' : state.rnote]])) +
-      table([2400, 900, 7300, 3400], ['Ölçüt', 'Puan', 'Açıklama', 'Not'], RUBRIC_ROWS.map(function(r) {
-        var m = blank ? {} : state.rmarks[r.id] || {};
-        var note = m.s === 'ok' ? '✓' : m.s === 'fix' ? '✎ ' + (m.n || '') : m.s === 'q' ? '? ' + (m.n || '') : '';
-        return [{ t: r.level === 0 ? r.crit.name + (r.optional ? ' (önerilen 4. ölçüt)' : '') : '', b: true }, { t: String(r.level), b: true, color: '0F766E' }, r.text, { t: note, fill: FILL[m.s] }];
-      }));
-    body += para((blank ? '3. ' : '4. ') + 'Tüm gerekçeler', { heading: 1, b: true, sz: 28, color: '1E3A8A' }) +
+    body += para((blank ? '2. ' : '3. ') + 'Tüm gerekçeler', { heading: 1, b: true, sz: 28, color: '1E3A8A' }) +
       para(blank ? 'Her satır için “Not” sütununa uygun, düzeltme önerisi ya da sorunuzu yazabilirsiniz.' : 'Word’de ekleme yapmak isterseniz “Not” sütununa yazabilirsiniz. ✓ işaretli satırlar uygun bulunmuştur.', { sz: 19, color: '475569' });
     var rows = [];
     PAIRS.forEach(function(pair) { SYMPTOMS.forEach(function(s) {
@@ -215,9 +221,29 @@
       var note = m.s === 'ok' ? '✓' : m.s === 'fix' ? '✎ ' + (m.n || '') : m.s === 'q' ? '? ' + (m.n || '') : '';
       rows.push([{ t: pair.pair, b: true }, s[1], { t: r.value, b: true, color: '0F766E' }, r.text, { t: note, fill: FILL[m.s] }]);
     }); });
-    body += table([2100, 1100, 1100, 6400, 3300], ['Çift', 'Belirti', 'Gözlem', 'Gerekçe', 'Not'], rows);
-    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + body +
-      '<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="900" w:right="900" w:bottom="900" w:left="900" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr></w:body></w:document>';
+    return body + table([2100, 1100, 1100, 6400, 3300], ['Çift', 'Belirti', 'Gözlem', 'Gerekçe', 'Not'], rows);
+  }
+  function reportXML(blank) {
+    var body = para('1. Raporun kullanımı hakkında görüş', { heading: 1, b: true, sz: 28, color: '1E3A8A' }) +
+      para('Öğrenci raporu laboratuvar günlüğünden açar; her deney bir A4 sayfadır. Öğretmen Kanıt, Tanecik ve Gerekçe için kâğıtta 0, 1 ya da 2 puan verir.', { sz: 19, color: '475569' }) +
+      table([8400, 5600], ['Öneri', 'Görüş'], R_QUESTIONS.map(function(q) { return [q[1], blank ? q[2].join(' / ') : (state.rusage[q[0]] || '')]; })
+        .concat([['Eklemek istedikleriniz', blank ? '' : state.rnote]]));
+    if (!blank) {
+      var flagged = RUBRIC_ROWS.filter(function(r) { var m = state.rmarks[r.id] || {}; return m.s === 'fix' || m.s === 'q'; }).map(function(r) {
+        var m = state.rmarks[r.id];
+        return [{ t: r.crit.name, b: true }, String(r.level), r.text, { t: MARK_NAMES[m.s], b: true, color: COLOR[m.s] }, { t: m.n || '', fill: FILL[m.s] }];
+      });
+      body += para('2. Düzeltme ve sorular', { heading: 1, b: true, sz: 28, color: '1E3A8A' }) +
+        (flagged.length ? table([2000, 900, 6000, 1300, 3800], ['Ölçüt', 'Puan', 'Sitedeki açıklama', 'İşaret', 'Öğretmen önerisi / sorusu'], flagged)
+          : para('Düzeltme ya da soru işaretlenmedi.', { color: '475569' }));
+    }
+    body += para((blank ? '2. ' : '3. ') + '0–1–2 ölçüt', { heading: 1, b: true, sz: 28, color: '1E3A8A' }) +
+      para(blank ? 'Her satır için “Not” sütununa uygun, düzeltme önerisi ya da sorunuzu yazabilirsiniz.' : 'Word’de ekleme yapmak isterseniz “Not” sütununa yazabilirsiniz. ✓ işaretli satırlar uygun bulunmuştur.', { sz: 19, color: '475569' });
+    return body + table([2400, 900, 7300, 3400], ['Ölçüt', 'Puan', 'Açıklama', 'Not'], RUBRIC_ROWS.map(function(r) {
+      var m = blank ? {} : state.rmarks[r.id] || {};
+      var note = m.s === 'ok' ? '✓' : m.s === 'fix' ? '✎ ' + (m.n || '') : m.s === 'q' ? '? ' + (m.n || '') : '';
+      return [{ t: r.level === 0 ? r.crit.name + (r.optional ? ' (önerilen 4. ölçüt)' : '') : '', b: true }, { t: String(r.level), b: true, color: '0F766E' }, r.text, { t: note, fill: FILL[m.s] }];
+    }));
   }
   var STYLES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="20"/><w:lang w:val="tr-TR"/></w:rPr></w:rPrDefault></w:docDefaults></w:styles>';
   var CONTENT_TYPES = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>';
@@ -244,9 +270,9 @@
     var e = head(22); e.v.setUint32(0, 0x06054b50, true); e.v.setUint16(8, files.length, true); e.v.setUint16(10, files.length, true); e.v.setUint32(12, size, true); e.v.setUint32(16, offset, true);
     return new Blob(parts.concat(central, [e.b]), { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
   }
-  function docx(blank) {
+  function docx(blank, kind) {
     return zip([{ name: '[Content_Types].xml', data: CONTENT_TYPES }, { name: '_rels/.rels', data: RELS },
-      { name: 'word/_rels/document.xml.rels', data: DOC_RELS }, { name: 'word/styles.xml', data: STYLES }, { name: 'word/document.xml', data: documentXML(blank) }]);
+      { name: 'word/_rels/document.xml.rels', data: DOC_RELS }, { name: 'word/styles.xml', data: STYLES }, { name: 'word/document.xml', data: documentXML(blank, kind) }]);
   }
   function download(blob, name) {
     var a = document.createElement('a'), url = URL.createObjectURL(blob);
@@ -282,18 +308,23 @@
     var id = markId(PAIRS[+t.dataset.pair], t.dataset.key);
     (state.marks[id] = state.marks[id] || {}).n = t.value; save();
   });
-  $('trName').value = state.name;
   $('trGeneral').value = state.general;
-  $('trName').addEventListener('input', function(e) { state.name = e.target.value; save(); });
   $('trGeneral').addEventListener('input', function(e) { state.general = e.target.value; save(); });
+  // The Word buttons download the document of the open tab; each section has its own file.
+  var FILE = { reasons: 'gerekceler', report: 'olcut-raporu' };
+  function wordButtons() {
+    $('trDownload').textContent = view === 'report' ? 'Ölçüt dönütümü Word olarak indir' : 'Gerekçe dönütümü Word olarak indir';
+    $('trBlank').textContent = view === 'report' ? 'Boş ölçüt belgesi indir' : 'Boş gerekçe belgesi indir';
+  }
   $('trDownload').addEventListener('click', function() {
-    var c = counts();
-    download(docx(false), 'ogretmen-donutu-' + isoDate() + '.docx');
-    status('Word belgesi indirildi: ' + c.done + ' satır incelendi, ' + c.fix + ' düzeltme, ' + c.q + ' soru. Belgeyi e-postayla gönderebilirsiniz.');
+    var c = view === 'report' ? rubricCounts() : counts();
+    download(docx(false, view), 'ogretmen-donutu-' + FILE[view] + '-' + isoDate() + '.docx');
+    status(DOC_TITLES[view] + ' belgesi indirildi: ' + c.done + ' satır incelendi, ' + c.fix + ' düzeltme, ' + c.q + ' soru. ' +
+      (view === 'report' ? 'Gerekçeler sekmesinin belgesi ayrıdır.' : 'Ölçüt sekmesinin belgesi ayrıdır.'));
   });
   $('trBlank').addEventListener('click', function() {
-    download(docx(true), 'bos-inceleme-belgesi.docx');
-    status('Boş inceleme belgesi indirildi. Notlarınızı doğrudan Word’de yazabilirsiniz.');
+    download(docx(true, view), 'bos-inceleme-' + FILE[view] + '.docx');
+    status('Boş ' + DOC_TITLES[view].toLocaleLowerCase('tr') + ' belgesi indirildi. Notlarınızı doğrudan Word’de yazabilirsiniz.');
   });
 
   $('trUsageNote').value = state.usageNote;
@@ -302,21 +333,44 @@
     var r = e.target.closest('input[type="radio"]'); if (!r) return;
     state.usage[r.name.replace('trQ_', '')] = r.value; save();
   });
-  // Screenshot strip: buttons and arrow keys move one step.
-  Array.prototype.forEach.call(document.querySelectorAll('.tr-steps-nav'), function(nav) {
-    var box = $(nav.dataset.for);
-    nav.addEventListener('click', function(e) {
-      var b = e.target.closest('[data-step]'); if (!b) return;
-      var w = box.querySelector('figure').getBoundingClientRect().width + 14;
-      box.scrollBy({ left: +b.dataset.step * w, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    });
-    box.addEventListener('keydown', function(e) {
-      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      e.preventDefault();
-      nav.querySelector('.tr-nav[data-step="' + (e.key === 'ArrowRight' ? 1 : -1) + '"]').click();
-    });
+  // Screenshots sit in a grid; a click opens the large view (← → between the shots of that section, Esc closes).
+  var lb = $('trLb'), lbSet = [], lbAt = 0, lbBack = null;
+  Array.prototype.forEach.call(document.querySelectorAll('.tr-steps img'), function(img) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'tr-zoom'; b.setAttribute('aria-label', 'Büyük göster: ' + img.alt);
+    img.parentNode.insertBefore(b, img); b.appendChild(img);
   });
-
+  function lbShow(i) {
+    lbAt = (i + lbSet.length) % lbSet.length;
+    var f = lbSet[lbAt], img = f.querySelector('img');
+    $('trLbImg').src = img.currentSrc || img.src; $('trLbImg').alt = img.alt;
+    $('trLbCap').innerHTML = f.querySelector('figcaption').innerHTML;
+    $('trLbN').textContent = (lbAt + 1) + ' / ' + lbSet.length;
+  }
+  function lbClose() { lb.hidden = true; document.body.style.overflow = ''; if (lbBack) lbBack.focus(); }
+  document.addEventListener('click', function(e) {
+    var z = e.target.closest('.tr-zoom');
+    if (z) {
+      lbSet = Array.prototype.slice.call(z.closest('.tr-steps').querySelectorAll('figure')); lbBack = z;
+      lbShow(lbSet.indexOf(z.closest('figure'))); lb.hidden = false; document.body.style.overflow = 'hidden'; $('trLbClose').focus();
+      return;
+    }
+    if (lb.hidden) return;
+    var a = e.target.closest('.tr-lb-arrow');
+    if (a) lbShow(lbAt + +a.dataset.d);
+    else if (e.target.closest('.tr-lb-x') || e.target === lb || e.target.classList.contains('tr-lb-mid')) lbClose();
+  });
+  document.addEventListener('keydown', function(e) {
+    if (lb.hidden) return;
+    if (e.key === 'Escape') lbClose();
+    else if (e.key === 'ArrowRight') lbShow(lbAt + 1);
+    else if (e.key === 'ArrowLeft') lbShow(lbAt - 1);
+    else if (e.key === 'Tab') { // keep focus inside the dialog
+      var f = lb.querySelectorAll('button:not([style*="none"])'), list = Array.prototype.filter.call(f, function(b) { return b.offsetParent; });
+      var i = list.indexOf(document.activeElement), n = e.shiftKey ? i - 1 : i + 1;
+      e.preventDefault(); list[(n + list.length) % list.length].focus();
+    }
+  });
   // Section tabs; the arrow keys move between them, as in a tab list.
   $('trTabs').addEventListener('click', function(e) { var b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
   $('trTabs').addEventListener('keydown', function(e) {

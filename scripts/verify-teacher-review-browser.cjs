@@ -98,13 +98,26 @@ function checkDocx(file, expect) {
       await page.locator('#trSteps img').nth(i).scrollIntoViewIfNeeded();
       await page.waitForFunction(n => { const im = document.querySelectorAll('#trSteps img')[n]; return im.complete && im.naturalWidth > 0; }, i);
     }
+    // Screenshots: a grid, no sideways scroll; a click opens the large view; arrows move, Esc closes.
+    assert.equal(await page.evaluate(() => document.getElementById('trSteps').scrollWidth - document.getElementById('trSteps').clientWidth), 0, 'no sideways scroll in the screenshots');
+    await page.locator('#trSteps .tr-zoom').nth(1).click();
+    assert(await page.isVisible('#trLb'), 'a click opens the large view');
+    assert.equal(await page.textContent('#trLbN'), '2 / 4', 'the clicked shot is shown');
+    assert(await page.evaluate(() => { const r = document.getElementById('trLbImg').getBoundingClientRect(); return r.width > innerWidth * 0.6; }), 'the large view is large');
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await page.textContent('#trLbN'), '3 / 4', 'arrow key moves to the next shot');
+    assert.match(await page.textContent('#trLbCap'), /Gerekçeler açılır/, 'caption follows the shot');
+    await page.screenshot({ path: path.join(output, 'buyuk-gorunum.png') });
+    await page.keyboard.press('Escape');
+    assert(await page.isHidden('#trLb'), 'Esc closes the large view');
+    assert(await page.evaluate(() => document.activeElement.classList.contains('tr-zoom')), 'focus returns to the screenshot');
     assert.equal(await page.locator('#trQuestions fieldset').count(), 4, 'four usage questions');
-    await page.check('input[name="trQ_timing"][value="Uygun"]');
-    await page.check('input[name="trQ_level"][value="Ağır"]');
+    await page.locator('label:has(> input[name="trQ_timing"][value="Uygun"])').click();
+    await page.locator('label:has(> input[name="trQ_level"][value="Ağır"])').click();
     await page.fill('#trUsageNote', 'Model aşamasında da görünsün.');
 
-    // Marks, notes, name and general note survive a reload.
-    await page.fill('#trName', 'Deneme Öğretmen');
+    // Marks, notes and general note survive a reload; the page asks for no name.
+    assert.equal(await page.locator('#trName').count(), 0, 'no name field');
     await page.click('.tr-pair[data-pair="0"] .tr-all');
     await page.click('.tr-pair[data-pair="0"] .tr-row[data-row="temp"] .tr-mark[data-s="fix"]');
     assert.equal(await page.evaluate(() => document.activeElement.tagName), 'TEXTAREA', 'the note box gets focus');
@@ -114,7 +127,6 @@ function checkDocx(file, expect) {
     await page.fill('#trGeneral', 'Genel not deneme.');
     await page.reload(); await page.waitForSelector('.tr-pair');
     assert.equal(await page.textContent('#trDone'), '5', 'five rows marked after reload');
-    assert.equal(await page.inputValue('#trName'), 'Deneme Öğretmen', 'name kept');
     assert(await page.isChecked('input[name="trQ_level"][value="Ağır"]'), 'usage answer kept');
     assert.equal(await page.inputValue('#trUsageNote'), 'Model aşamasında da görünsün.', 'usage note kept');
     assert.equal(await page.inputValue('.tr-pair[data-pair="0"] .tr-row[data-row="temp"] textarea'), 'Isı alan demek yeterli.', 'note kept');
@@ -155,7 +167,7 @@ function checkDocx(file, expect) {
     const printed = await page.evaluate(() => MebiTeacherReport.RUBRIC.map(r => r.levels.join('|')).join('|'));
     const shown = await page.evaluate(() => [...document.querySelectorAll('#trRList .tr-pair:not(.is-optional) .tr-row .tr-text')].map(e => e.textContent).join('|'));
     assert.equal(shown, printed, 'the teacher reviews exactly the rubric the report prints');
-    await page.check('input[name="trRQ_layout"][value="Önce bir özet sayfası olsun"]');
+    await page.locator('label:has(> input[name="trRQ_layout"][value="Önce bir özet sayfası olsun"])').click();
     await page.click('#trRList .tr-row[data-rid="evidence|2"] .tr-mark[data-s="fix"]');
     await page.keyboard.type('Kanıtta örnek cümle olsun.');
     await page.click('#trRList .tr-row[data-rid="reason|0"] .tr-mark[data-s="ok"]');
@@ -166,6 +178,7 @@ function checkDocx(file, expect) {
     await page.screenshot({ path: path.join(output, 'olcut-liste.png') });
     await page.reload(); await page.waitForSelector('#trRList .tr-pair');
     assert(await page.isVisible('#trViewReport'), 'the report tab stays open after a reload (#olcut)');
+    assert.equal(await page.evaluate(() => document.getElementById('trRSteps').scrollWidth - document.getElementById('trRSteps').clientWidth), 0, 'no sideways scroll in the report screenshots');
     assert.equal(await page.textContent('#trDone'), '2', 'two rubric rows marked after reload');
     assert.equal(await page.inputValue('#trRList .tr-row[data-rid="evidence|2"] textarea'), 'Kanıtta örnek cümle olsun.', 'rubric note kept');
     assert(await page.isChecked('input[name="trRQ_layout"][value="Önce bir özet sayfası olsun"]'), 'report decision kept');
@@ -173,22 +186,52 @@ function checkDocx(file, expect) {
     assert(await page.isVisible('#trViewReasons'), 'arrow key moves to the reasons tab');
     assert.equal(await page.textContent('#trDone'), '5', 'reason progress is back');
 
-    // Word downloads
+    // Column headings: one heading row per card, above the rows; buttons named under the headings.
+    assert.equal(await page.locator('#trList .tr-pair').count(), await page.locator('#trList .tr-pair > .tr-head').count(), 'every reasons card has a heading row');
+    assert.match(await page.textContent('#trList .tr-pair .tr-head'), /Belirti.*Gözlenen.*Gerekçe.*Uygun.*Düzelt.*Soru/, 'reason headings');
+    const align = await page.evaluate(() => { const h = document.querySelector('#trList .tr-head .tr-h-acts').children, b = document.querySelector('#trList .tr-row .tr-acts').children;
+      return [0, 1, 2].map(i => Math.abs((h[i].getBoundingClientRect().left + h[i].getBoundingClientRect().right) - (b[i].getBoundingClientRect().left + b[i].getBoundingClientRect().right)) / 2); });
+    assert(align.every(d => d < 1.5), 'button names sit over their buttons ' + align);
+    assert.equal(await page.locator('#trRList .tr-pair > .tr-head').count(), 2, 'rubric cards have heading rows');
+    assert.match(await page.textContent('#trRList .tr-head'), /Ölçüt.*Puan.*Ne zaman verilir/, 'rubric headings');
+
+    // Word downloads: each tab has its own document.
+    assert.equal(await page.textContent('#trDownload'), 'Gerekçe dönütümü Word olarak indir', 'reasons tab button');
     const [feedback] = await Promise.all([page.waitForEvent('download'), page.click('#trDownload')]);
-    assert.match(feedback.suggestedFilename(), /^ogretmen-donutu-\d{4}-\d{2}-\d{2}\.docx$/, 'feedback file name');
-    const feedbackFile = path.join(output, 'ogretmen-donutu.docx'); await feedback.saveAs(feedbackFile);
-    const doc = checkDocx(feedbackFile, ['Deneme Öğretmen', 'Genel not deneme.', 'Isı alan demek yeterli.', 'Kabarcık görünür mü?', '1. Kullanım yeri hakkında görüş', 'Model aşamasında da görünsün.', 'Ağır', '2. Düzeltme ve sorular', '3. Ölçüt ve öğretmen raporu', 'Önce bir özet sayfası olsun', 'Kanıtta örnek cümle olsun.', 'Rapor güzel.', 'İncelenen ölçüt satırı: 2 / 12', '4. Tüm gerekçeler', 'İncelenen satır: 5 / 264', 'w:orient="landscape"']);
+    assert.match(feedback.suggestedFilename(), /^ogretmen-donutu-gerekceler-\d{4}-\d{2}-\d{2}\.docx$/, 'reasons file name');
+    const feedbackFile = path.join(output, 'ogretmen-donutu-gerekceler.docx'); await feedback.saveAs(feedbackFile);
+    const doc = checkDocx(feedbackFile, ['Belirti gerekçeleri', 'Genel not deneme.', 'Isı alan demek yeterli.', 'Kabarcık görünür mü?', '1. Kullanım yeri hakkında görüş', 'Model aşamasında da görünsün.', 'Ağır', '2. Düzeltme ve sorular', '3. Tüm gerekçeler', 'İncelenen satır: 5 / 264', 'w:orient="landscape"']);
     assert(doc.includes('<w:vertAlign w:val="subscript"/>'), 'formula subscripts are Word subscripts');
+    assert(!/İnceleyen/.test(doc), 'the document asks for no name');
+    assert(!/Kanıtta örnek cümle|Rapor güzel|Önce bir özet sayfası/.test(doc), 'the reasons document carries nothing of the rubric');
     assert.match(await page.textContent('#trStatus'), /1 düzeltme, 1 soru/, 'status after download');
     const [blank] = await Promise.all([page.waitForEvent('download'), page.click('#trBlank')]);
-    assert.equal(blank.suggestedFilename(), 'bos-inceleme-belgesi.docx', 'blank file name');
-    const blankFile = path.join(output, 'bos-inceleme-belgesi.docx'); await blank.saveAs(blankFile);
-    const empty = checkDocx(blankFile, ['Öğretmen inceleme belgesi', '1. Kullanım yeri hakkında görüş', 'Uygun / Ağır / Fazla basit', '2. Ölçüt ve öğretmen raporu', 'Uygun / Önce bir özet sayfası olsun / Kararsızım', '3. Tüm gerekçeler']);
-    assert(!empty.includes('Isı alan demek yeterli.') && !empty.includes('Deneme Öğretmen') && !empty.includes('Model aşamasında') && !empty.includes('Kanıtta örnek cümle'), 'blank document carries no marks');
+    assert.equal(blank.suggestedFilename(), 'bos-inceleme-gerekceler.docx', 'blank reasons file name');
+    const blankFile = path.join(output, 'bos-inceleme-gerekceler.docx'); await blank.saveAs(blankFile);
+    const empty = checkDocx(blankFile, ['Öğretmen inceleme belgesi', '1. Kullanım yeri hakkında görüş', 'Uygun / Ağır / Fazla basit', '2. Tüm gerekçeler']);
+    assert(!empty.includes('Isı alan demek yeterli.') && !empty.includes('Deneme Öğretmen') && !empty.includes('Model aşamasında') && !/Önce bir özet sayfası/.test(empty), 'blank document carries no marks');
+
+    await page.click('#trTabReport');
+    assert.equal(await page.textContent('#trDownload'), 'Ölçüt dönütümü Word olarak indir', 'report tab button');
+    const [rfeed] = await Promise.all([page.waitForEvent('download'), page.click('#trDownload')]);
+    assert.match(rfeed.suggestedFilename(), /^ogretmen-donutu-olcut-raporu-\d{4}-\d{2}-\d{2}\.docx$/, 'report file name');
+    const rFile = path.join(output, 'ogretmen-donutu-olcut-raporu.docx'); await rfeed.saveAs(rFile);
+    const rdoc = checkDocx(rFile, ['Ölçüt ve öğretmen raporu', 'Genel not deneme.', '1. Raporun kullanımı hakkında görüş', 'Önce bir özet sayfası olsun', 'Rapor güzel.', '2. Düzeltme ve sorular', 'Kanıtta örnek cümle olsun.', '3. 0–1–2 ölçüt', 'İncelenen ölçüt satırı: 2 / 12']);
+    assert(!/Isı alan demek yeterli|Kabarcık görünür mü|Tüm gerekçeler/.test(rdoc), 'the report document carries nothing of the reasons');
+    const [rblank] = await Promise.all([page.waitForEvent('download'), page.click('#trBlank')]);
+    assert.equal(rblank.suggestedFilename(), 'bos-inceleme-olcut-raporu.docx', 'blank report file name');
+    const rbFile = path.join(output, 'bos-inceleme-olcut-raporu.docx'); await rblank.saveAs(rbFile);
+    const rempty = checkDocx(rbFile, ['Öğretmen inceleme belgesi', '1. Raporun kullanımı hakkında görüş', 'Uygun / Önce bir özet sayfası olsun / Kararsızım', '2. 0–1–2 ölçüt']);
+    assert(!/Kanıtta örnek cümle|Rapor güzel|Deneme Öğretmen/.test(rempty), 'blank report document carries no marks');
+    await page.locator('#trRList').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: path.join(output, 'olcut-baslikli.png') });
+    await page.click('#trTabReasons');
 
     // Phone width: no sideways scroll.
     await page.setViewportSize({ width: 390, height: 844 });
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no horizontal scroll at 390px');
+    assert(await page.isHidden('#trList .tr-head .tr-h-text'), 'phone: the long headings move into the rows');
+    await page.locator('#trList .tr-pair').first().scrollIntoViewIfNeeded();
     await page.screenshot({ path: path.join(output, 'inceleme-telefon.png') });
     await context.close();
 
