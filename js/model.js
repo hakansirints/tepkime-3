@@ -750,6 +750,8 @@
     if (index >= 0 && index < list.length) {
       var val = Math.max(1, Math.min(99, parseInt(coeff, 10) || 1));
       list[index].coeff = val;
+      // A new coefficient makes the last verdict stale ("Tebrikler!" must not stay on an unbalanced equation).
+      draft.equationFeedback = { message: '', error: false };
       draft.equationSaved = false;
       checkAutoCelebration(state);
       persist(state);
@@ -1225,6 +1227,23 @@
       }).filter(Boolean);
       return '<div class="eqa-side"><span class="eqa-side-label">' + (side === 'reactants' ? 'Sol' : 'Sağ') + '</span>' + (groups.length ? groups.join('<span class="eqa-plus" aria-hidden="true">+</span>') : '<span class="eqa-none">—</span>') + '<span class="eqa-total">= ' + total + '</span></div>';
     }
+    // The learner's equation written out as in a book: plain coefficients (1 left out) and state symbols.
+    // Gray while it is not balanced yet, green once it is the balanced equation of the selected reaction.
+    function writtenSide(terms){
+      return (terms || []).map(function(term){
+        var found = model && model.species && model.species.find(function(p){ return p.kind === term.kind; });
+        var sym = found ? found.label : ((window.MebiExplanationModel && window.MebiExplanationModel.symbol && window.MebiExplanationModel.symbol(term.kind)) || term.kind);
+        var n = Math.max(1, parseInt(term.coeff, 10) || 1);
+        return '<span class="eqa-w-term">' + (n > 1 ? '<b class="eqa-w-coeff">' + n + '</b>' : '') + formatFormula(sym) + '<span class="eqa-w-state">' + getSpeciesPhaseTag(found || term.kind, model, state) + '</span></span>';
+      }).join('<span class="eqa-w-plus" aria-hidden="true"> + </span>');
+    }
+    var writtenHTML = (eq.reactants || []).length && (eq.products || []).length
+      ? '<div class="eqa-written' + (verdict.ok ? ' is-ok' : '') + '" aria-live="polite">' +
+          '<span class="eqa-w-label">' + (verdict.ok ? '✓ Denkleştirilmiş denklem' : cons.isBalanced ? 'Yazdığın denklem' : 'Yazdığın denklem · henüz denk değil') + '</span>' +
+          '<span class="eqa-w-eq">' + writtenSide(eq.reactants) + '<span class="eqa-w-arrow" aria-label="' + (reversible ? 'dengede oluşturur' : 'oluşturur') + '"> ' + (reversible ? '⇌' : '→') + ' </span>' + writtenSide(eq.products) + '</span>' +
+        '</div>'
+      : '';
+
     var focusRow = focus && cons.atomRows.filter(function(row){ return row.element === focus; })[0];
     var countHTML = focusRow
       ? '<div class="eqa-count" style="--atom:' + (ATOM_COLORS[focus] || '#a78bfa') + '" role="region" aria-label="' + esc(focus) + ' atomlarını say">' +
@@ -1266,6 +1285,7 @@
             (reversible ? '<span class="eqa-arrow is-equilibrium" aria-label="dengede oluşturur" title="Tersinir tepkime: denge oku">⇌</span>' : '<span class="eqa-arrow" aria-label="oluşturur">⟶</span>') +
             '<div class="equation-side is-products" data-side="products" aria-label="Oluşan ürünler tarafı">' + renderSideTerms('products', eq.products) + '</div>' +
           '</div>' +
+          writtenHTML +
           balanceHTML +
           countHTML +
           (!hasInlineError ? '<p class="eqa-tip' + (verdict.ok ? ' is-ok' : '') + '">' + (verdict.ok ? '✓ ' + statusText : '<span class="equation-status-text">' + statusText + '</span>') + '</p>' : '') +
@@ -1495,7 +1515,7 @@
         var found = model && model.species && model.species.find(function(p){ return p.kind === term.kind; });
         var sym = found ? found.label : ((window.MebiExplanationModel && window.MebiExplanationModel.symbol && window.MebiExplanationModel.symbol(term.kind)) || term.kind);
         var phase = model ? getSpeciesPhaseTag(found || term.kind, model, state) : '';
-        return (term.coeff > 1 ? term.coeff + ' ' : '') + formatFormula(sym) + (phase ? '(' + phase + ')' : '');
+        return (term.coeff > 1 ? term.coeff + ' ' : '') + formatFormula(sym) + phase;
       }).join(' + ');
     }
     return side(equation.reactants) + ' → ' + side(equation.products);

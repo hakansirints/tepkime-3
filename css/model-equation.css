@@ -68,6 +68,32 @@
 #app #modelCard.eqa .equation-inline-error { display:inline-flex; align-items:center; gap:7px; font-size:12.5px; font-weight:600; color:var(--eqa-no); background:var(--eqa-no-bg); border:1px solid #fecdd3; padding:6px 12px; border-radius:10px; text-align:left; }
 #app #modelCard.eqa .equation-inline-error > span:first-child { display:grid; place-items:center; width:16px; height:16px; border-radius:50%; background:var(--eqa-no); color:#fff; font-size:10px; font-weight:900; flex:none; }
 
+/* The equation written out with plain coefficients and state symbols (gray → green when balanced) */
+#app #modelCard.eqa .eqa-written { width:min(100%, 720px); display:flex; flex-direction:column; align-items:center; gap:3px; padding:8px 14px; border-radius:12px; border:1px dashed #cbd5e1; background:#f8fafc; color:#475569; text-align:center; transition:background-color .2s, border-color .2s, color .2s; }
+#app #modelCard.eqa .eqa-written.is-ok { border:1.5px solid #6ee7b7; background:var(--eqa-ok-bg); color:#064e3b; }
+#app #modelCard.eqa .eqa-w-label { font-size:10.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#94a3b8; }
+#app #modelCard.eqa .eqa-written.is-ok .eqa-w-label { color:#047857; }
+#app #modelCard.eqa .eqa-w-eq { font-size:18px; font-weight:600; line-height:1.35; overflow-wrap:anywhere; }
+#app #modelCard.eqa .eqa-w-term { white-space:nowrap; }
+#app #modelCard.eqa .eqa-w-coeff { color:var(--eqa-violet); font-weight:800; margin-right:2px; }
+#app #modelCard.eqa .eqa-written.is-ok .eqa-w-coeff { color:#047857; }
+#app #modelCard.eqa .eqa-w-state { font-size:.7em; font-weight:600; color:#64748b; margin-left:1px; }
+#app #modelCard.eqa .eqa-w-plus { color:#94a3b8; }
+#app #modelCard.eqa .eqa-w-arrow { color:var(--eqa-violet); font-weight:700; }
+#app #modelCard.eqa .eqa-written.is-ok .eqa-w-arrow { color:#047857; }
+[data-theme="dark"] #app #modelCard.eqa .eqa-written { background:#1e2430; border-color:#475569; color:#cbd5e1; }
+[data-theme="dark"] #app #modelCard.eqa .eqa-written.is-ok { background:var(--eqa-ok-bg); border-color:#047857; color:#d1fae5; }
+[data-theme="dark"] #app #modelCard.eqa .eqa-written.is-ok .eqa-w-label,
+[data-theme="dark"] #app #modelCard.eqa .eqa-written.is-ok .eqa-w-coeff,
+[data-theme="dark"] #app #modelCard.eqa .eqa-written.is-ok .eqa-w-arrow { color:#6ee7b7; }
+[data-theme="dark"] #app #modelCard.eqa .eqa-w-coeff { color:#c4b5fd; }
+[data-theme="dark"] #app #modelCard.eqa .eqa-w-state { color:#94a3b8; }
+@media (max-width: 860px), (max-height: 520px) {
+  #app #modelCard.eqa .eqa-written { padding:5px 10px; gap:1px; }
+  #app #modelCard.eqa .eqa-w-label { font-size:9.5px; }
+  #app #modelCard.eqa .eqa-w-eq { font-size:15px; }
+}
+
 /* Atom count for the opened pill */
 #app #modelCard.eqa .eqa-count { width:min(100%, 720px); border-radius:14px; background:#fbfaff; border:1px solid var(--eqa-line); padding:10px 12px; display:flex; flex-direction:column; gap:7px; animation:eqaIn .18s ease-out; }
 @keyframes eqaIn { from { opacity:0; transform:translateY(-4px); } }

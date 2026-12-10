@@ -15,7 +15,7 @@
   function item(r) {
     var kind = r.solid ? 'powder' : r.id === 'Cu(NO3)2' ? 'blue' : 'clear';
     var amount = r.solid ? 'katı · 5 g' : 'suda · 50 mL';
-    return '<div class="pair-badge-item"><span class="pair-badge-thumb is-' + kind + '"><img src="image/reagents/' + kind + '.webp?v=3715a797a5f9" width="640" height="440" alt=""></span><div class="pair-badge-info"><strong class="pair-badge-name">' + r.f + '</strong><span class="pair-badge-desc">' + r.name + ' · ' + amount + '</span></div></div>';
+    return '<div class="pair-badge-item"><span class="pair-badge-thumb is-' + kind + '"><img src="image/reagents/' + kind + '.webp?v=dd32ac6fef6f" width="640" height="440" alt=""></span><div class="pair-badge-info"><strong class="pair-badge-name">' + r.f + '</strong><span class="pair-badge-desc">' + r.name + ' · ' + amount + '</span></div></div>';
   }
   return '<div class="beaker-particle-pair-badge" id="beakerParticlePairBadge" aria-label="İncelenen tepkime">' + item(r1) + '<span class="pair-badge-plus" aria-hidden="true">+</span>' + item(r2) + '</div>';
  }
@@ -32,7 +32,7 @@
   '<div class="pc-summary" id="particleSummary"'+(step==='after'?'':' hidden')+'></div>'+
   '<div class="beaker-particle-timeline pp-timeline"'+(p.view==='before'?' hidden':'')+'><input id="particleInspectionTime" type="range" min="0" max="1600" value="'+Math.round((p.time||0)*100)+'" step="1" aria-label="Tepkimeyi incele: tanecik gösteriminin ilerlemesi"><div class="pp-ticks" aria-hidden="true"><span>Aktarım</span><span>Etkileşim</span><span>Son</span></div></div>'+
   segment(step)+
-  '<button type="button" class="pp-return" data-action="closeParticleInspection"><span aria-hidden="true">←</span>'+(p.returnScreen==='model'?'Model kartına dön':p.returnScreen==='card'?'Açıklama kartına dön':'Gözlem kartına dön')+'</button></aside>'}
+  '<button type="button" class="pp-return" data-action="closeParticleInspection"><svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 8H3M7.5 3.5L3 8l4.5 4.5"/></svg>'+(p.returnScreen==='model'?'Model kartına dön':p.returnScreen==='card'?'Açıklama kartına dön':'Gözlem kartına dön')+'</button></aside>'}
  function paint(state,summary){const p=state.particleInspection;if(!p)return;if(summary){const phase=document.getElementById('particleInspectionPhase'),range=document.getElementById('particleInspectionTime');if(phase&&phase.dataset.phase!==summary.phase){phase.dataset.phase=summary.phase;phase.innerHTML=phaseHTML(summary.phase);phase.dataset.tone=summary.step==='after'?'done':summary.step==='reaction'?'live':''}if(range){const v=Math.round(summary.time*100);if(Number(range.value)!==v)range.value=v;range.setAttribute('aria-valuetext',summary.phase)}}}
  function wire(state){const range=document.getElementById('particleInspectionTime');if(range)range.addEventListener('input',()=>window.TepkimeArenasi.dispatch('seekParticleInspection',Number(range.value)/100));paint(state)}
  window.MebiParticleInspection={eligible,buttons,panelHTML,paint,wire};

@@ -96,9 +96,15 @@ body.lab-3d-active #app[data-screen="lab"] #benchDock.beaker-particle-panel.pc-c
 #app .pc-card .pp-timeline[hidden]{display:none}
 #app .pc-card .pp-timeline input{width:100%;height:20px;margin:0;accent-color:var(--pc-accent)}
 #app .pc-card .pp-ticks{display:flex;justify-content:space-between;font-size:10px;color:#94a3b8}
-#app .pc-card>.pp-return{position:static;display:flex;align-items:center;gap:6px;width:100%;margin:0;padding:9px 2px 0;border:0;border-top:1px solid var(--pc-line);border-radius:0;background:transparent;color:var(--pc-mute);font-family:inherit;font-size:12px;font-weight:600;line-height:1.2;text-align:left;cursor:pointer;box-shadow:none}
-#app .pc-card>.pp-return:hover{color:var(--pc-accent)}
-#app .pc-card>.pp-return:focus-visible{outline:2px solid var(--pc-accent);outline-offset:2px;border-radius:4px}
+/* The way back to the card: a real secondary button, not a footnote link. */
+#app .pc-card>.pp-return{position:static;display:inline-flex;align-items:center;justify-content:center;gap:7px;align-self:flex-start;justify-self:start;width:auto;min-height:34px;margin:2px 0 0;padding:0 16px 0 12px;border:1.5px solid var(--pc-accent);border-radius:999px;background:var(--pc-soft);color:var(--pc-accent);font-family:inherit;font-size:12.5px;font-weight:700;line-height:1.2;text-align:left;white-space:nowrap;cursor:pointer;box-shadow:0 2px 6px rgba(15,23,42,.08);transition:background-color .15s,color .15s,transform .12s}
+#app .pc-card>.pp-return>svg{flex:none;transition:transform .15s}
+#app .pc-card>.pp-return:hover{background:var(--pc-accent);color:#fff}
+#app .pc-card>.pp-return:hover>svg{transform:translateX(-2px)}
+#app .pc-card>.pp-return:active{transform:translateY(1px)}
+#app .pc-card>.pp-return{background:color-mix(in srgb,var(--pc-accent) 10%,transparent)}
+[data-theme="dark"] #app .pc-card>.pp-return:hover{color:#0f172a}
+#app .pc-card>.pp-return:focus-visible{outline:2px solid var(--pc-accent);outline-offset:2px}
 /* Shorter desktop windows: tighter rhythm, same layout. */
 @media (max-height:720px){
  #app .pc-card{gap:7px!important;padding:11px 12px!important}
@@ -135,7 +141,7 @@ body.lab-3d-active #app[data-screen="lab"] #benchDock.beaker-particle-panel.pc-c
  #app .pc-card .pp-timeline input{height:16px}
  #app .pc-card .pp-ticks{display:none}
  #app .pc-card .pp-seg{padding:2px}#app .pc-card .pp-seg button{min-height:24px;font-size:10.5px}
- #app .pc-card>.pp-return{padding-top:5px;font-size:10.5px}
+ #app .pc-card>.pp-return{min-height:30px;padding:0 13px 0 10px;font-size:11.5px}
 }
 /* Camera tools move out from under the card. */
 body[data-particle-inspection="true"] #labCameraTools{right:calc(clamp(300px,36vw,400px) + 26px)!important}
