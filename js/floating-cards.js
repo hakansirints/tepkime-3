@@ -77,8 +77,13 @@
     syncStatus(card, state, labState);
     var button = card.querySelector('.observation-peek-toggle');
     if (button) {
-      var label = state.collapsed ? 'Deney Gözlem Kartını Aç' : side ? 'Kartı küçült' : 'Deneyi gözle';
-      button.innerHTML = window.MebiSVG.icon(state.collapsed ? 'down' : 'eye') + '<span>' + label + '</span>';
+      // One button, one size: only the icon and the label change (css/header-shell.css).
+      var label = state.collapsed ? 'Gözlem kartını aç' : side ? 'Kartı küçült' : 'Deneyi gözle';
+      // Rewritten only on a real change, so the label's short fade-in runs once per switch.
+      if (button.getAttribute('data-label') !== label) {
+        button.setAttribute('data-label', label);
+        button.innerHTML = window.MebiSVG.icon(state.collapsed ? 'down' : 'eye') + '<span>' + label + '</span>';
+      }
       button.setAttribute('aria-expanded', String(!state.collapsed));
       button.title = state.collapsed ? 'Deney gözlem kartını aç' : 'Kartı şerit hâline getir ve deneyi gözle';
       if (state.collapsed) {

@@ -443,7 +443,7 @@
     var readStep = E.readingHTML && E.reading(state).initial ? E.readingHTML(state, 'final') : '';
     return '<aside class="bench-dock' + attentionClass + (needs ? ' needs-reading' : '') + '" id="benchDock"><header class="dock-header"><span class="dock-badge">3. Deney · Gözlem</span><h3 class="dock-title">' + (needs ? 'Değişim durdu' : 'Karışımı İncele') + '</h3><p class="dock-subtext">' + (needs ? 'Gözlem kartını açmadan önce son sıcaklığı termometreden oku.' : 'Deney masasında karışımı yeniden inceleyebilirsin. Gözlem ve karşılaştırma işlemleri ana gözlem kartındadır.') + '</p></header>' +
       readStep +
-      '<button type="button" class="mebi-btn mebi-btn-primary dock-btn-full" data-action="openObservationCard"' + (needs ? ' disabled' : '') + '>Deney Gözlem Kartını Aç →</button>' + window.MebiExperiment.actionsHTML() + '</aside>';
+      '<button type="button" class="mebi-btn mebi-btn-primary dock-btn-full" data-action="openObservationCard"' + (needs ? ' disabled' : '') + '>Gözlem kartını aç →</button>' + window.MebiExperiment.actionsHTML() + '</aside>';
   }
   function reviewModalHTML(state) {
     var o = get(state), record = o.record;

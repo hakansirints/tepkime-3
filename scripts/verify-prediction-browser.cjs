@@ -197,7 +197,7 @@ const output=path.join(os.tmpdir(),'tepkime-prediction-qa');fs.mkdirSync(output,
     await card.locator('.observation-peek-toggle').click();
     await page.waitForTimeout(410);
     assert(await card.evaluate(element=>element.classList.contains('is-collapsed')));
-    assert.equal(await card.locator('.observation-peek-toggle').textContent(),'Deney Gözlem Kartını Aç');
+    assert.equal(await card.locator('.observation-peek-toggle').textContent(),'Gözlem kartını aç');
     assert.equal(await card.locator('.observation-peek-toggle').getAttribute('aria-expanded'),'false');
     const compact=await card.boundingBox();// The collapsed card is the same compact strip it starts as (no longer full card width).
      assert(compact.height<=60&&compact.x>=0&&compact.x+compact.width<=width+1&&compact.y>=0,JSON.stringify({width,height,original,compact}));

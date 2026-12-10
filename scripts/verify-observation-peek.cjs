@@ -25,7 +25,7 @@ card = {
   },
   insertAdjacentHTML(position, html) {
     if (html.includes('observation-status')) chip = makeChip();
-    if (html.includes('observation-peek-toggle')) button={listeners:{},attrs:{},innerHTML:'',setAttribute(k,v){this.attrs[k]=v;},removeAttribute(k){delete this.attrs[k];},focus(){},addEventListener(type,fn){this.listeners[type]=fn;}};
+    if (html.includes('observation-peek-toggle')) button={listeners:{},attrs:{},innerHTML:'',setAttribute(k,v){this.attrs[k]=v;},getAttribute(k){return this.attrs[k]??null;},removeAttribute(k){delete this.attrs[k];},focus(){},addEventListener(type,fn){this.listeners[type]=fn;}};
   }
 };
 const c={document,Date:{now:()=>now},MebiSVG:{icon:()=>''},MebiExperiment:{cardHTML:()=>'',paint(){}},

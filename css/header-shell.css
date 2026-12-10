@@ -118,7 +118,7 @@ html body #app#app #benchDock.pc-card.is-header-attached { border-top-left-radiu
 /* Observation strip and card hang under the band: flat top, softer (14px) bottom corners. */
 html body #app#app #observationCard.is-header-attached { border-bottom-left-radius:14px !important; border-bottom-right-radius:14px !important; }
 html body #app#app #observationCard.is-header-attached > .observation-footer { border-bottom-left-radius:14px !important; border-bottom-right-radius:14px !important; }
-/* One toggle, two labels ("Deney Gözlem Kartını Aç" / "Deneyi gözle"): in the strip and in the
+/* One toggle, two labels ("Gözlem kartını aç" / "Deneyi gözle"): in the strip and in the
    open card it hangs from the band's bottom edge at the same spot — flat top, and the same soft
    12px bottom corners as the other buttons. The strip keeps room for it (--peek-w, floating-cards.js). */
 html body #app#app #observationCard.is-header-attached > .observation-peek-toggle {
@@ -137,5 +137,21 @@ html body #app#app #observationCard.is-collapsed.is-header-attached { top:var(--
   html body #app#app #observationCard.is-collapsed.is-header-attached .observation-peek-toggle { width:auto; min-height:30px; padding:4px 12px; }
   html body #app#app #observationCard.is-collapsed.is-header-attached .observation-peek-toggle span { position:static; width:auto; height:auto; overflow:visible; clip-path:none; }
 }
+/* One button, one size: "Deneyi gözle" (open card) and "Gözlem kartını aç" (strip) share the same
+   width, height and padding; only the icon and the label change, with a short fade. */
+html body #app#app #observationCard > .observation-peek-toggle {
+  box-sizing:border-box; width:158px !important; height:34px !important; min-height:34px !important;
+  padding:0 12px !important; gap:6px !important; font-size:12px !important; line-height:1 !important;
+  justify-content:center; white-space:nowrap;
+}
+html body #app#app #observationCard > .observation-peek-toggle span {
+  position:static !important; width:auto !important; height:auto !important; overflow:visible !important; clip-path:none !important;
+}
+@media (pointer:coarse) {
+  html body #app#app #observationCard > .observation-peek-toggle { height:36px !important; min-height:36px !important; }
+}
+html body #app#app #observationCard > .observation-peek-toggle span { animation:peek-label-in .18s ease-out; }
+@keyframes peek-label-in { from { opacity:0; } }
+@media (prefers-reduced-motion: reduce) { html body #app#app #observationCard > .observation-peek-toggle span { animation:none; } }
 /* Kept after the landscape block so its padding shorthand does not take this room back. */
 html body #app#app #observationCard.is-collapsed.is-header-attached { padding-right:calc(var(--peek-w, 190px) + 24px) !important; }
