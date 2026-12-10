@@ -83,3 +83,28 @@ html body[data-bench-strip="true"] #labCameraTools.lab-camera-tools {
   }
   html body[data-bench-strip="true"] #labCameraTools.lab-camera-tools button { width:34px!important; height:34px!important; }
 }
+
+/* Desktop strip: every measurement cell reads in two lines - name and value on the first,
+   the full description on the second - so nothing is cut with "…". The title column is a little
+   narrower to give the cells the room. */
+@media (min-width:901px) and (min-height:501px) {
+  html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) > .experiment-live-data {
+    grid-template-columns:128px repeat(3,minmax(0,1fr)) minmax(0,1.2fr); gap:0 14px;
+  }
+  html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) > .experiment-live-data:has(> .experiment-condition) {
+    grid-template-columns:128px auto repeat(3,minmax(0,1fr)) minmax(0,1.2fr);
+  }
+  html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-row { padding-left:14px!important; }
+  html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-card-heading strong { white-space:normal!important; line-height:1.2; }
+  html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-card-heading .experiment-status { margin-left:0!important; }
+  html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-row:not(.experiment-temperature) .experiment-row-head {
+    display:grid!important; grid-template-columns:minmax(0,1fr) auto; column-gap:8px; row-gap:2px; align-items:baseline;
+  }
+  html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-row:not(.experiment-temperature) .experiment-row-name { display:contents!important; }
+  html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-row:not(.experiment-temperature) .experiment-row-name > strong { grid-column:1; grid-row:1; font-size:13px; }
+  html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-row:not(.experiment-temperature) .experiment-row-value { grid-column:2; grid-row:1; font-size:13px; }
+  html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-row:not(.experiment-temperature) .experiment-row-name > small {
+    grid-column:1 / -1; grid-row:2; overflow:visible!important; text-overflow:clip!important; white-space:nowrap; line-height:1.25;
+  }
+  html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-row-bar { margin-top:6px!important; }
+}
