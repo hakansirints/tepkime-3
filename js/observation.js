@@ -337,12 +337,15 @@
     var rx = state.activeReaction || {}, St = window.MebiStoichiometry;
     var p = St && St.profile ? St.profile(state.selectedSlot1, state.selectedSlot2, rx.condition) : null;
     var scale = p && p.kinetics ? p.kinetics.timeScale : 1, rows = [];
-    if (scale > 1) rows.push('<p><strong>Zaman</strong> · Gösterim hızlandırılmıştır (×' + scale + '): ekranda izlenen 10 s ≈ gerçekte ' + seconds(10 * scale) + '. Süreler ve tanecik hareketleri temsili değerlerdir.</p>');
+    var half = p && p.kinetics && p.kinetics.halfLife ? ' Yarılanma süresi ≈ ' + seconds(p.kinetics.halfLife) + ' alınmıştır; bu temsili bir model değeridir, ölçülmüş bir süre değildir.' : '';
+    if (scale > 1) rows.push('<p><strong>Zaman</strong> · Gösterim hızlandırılmıştır (×' + scale + '): ekranda izlenen 10 s ≈ gerçekte ' + seconds(10 * scale) + '. Süreler ve tanecik hareketleri temsili değerlerdir.' + half + '</p>');
     if (rx.gasNote) rows.push('<p><strong>Gaz</strong> · ' + esc(rx.gasNote) + '</p>');
     // A coloured solution mixed with another solution only gets paler: dilution, not a new substance.
     var D = window.MebiData, r1 = D.getReagent(state.selectedSlot1), r2 = D.getReagent(state.selectedSlot2);
     if (rx.typeCategory === 'none' && r1 && r2 && !r1.solid && !r2.solid && (r1.id === 'Cu(NO3)2' || r2.id === 'Cu(NO3)2'))
       rows.push('<p class="is-dilution"><strong>Renk</strong> · Renk biraz açıldı: bu seyrelmedir, yeni madde oluşumu değildir.</p>');
+    // Teacher review (temperature): the model's assumptions, shown with every experiment.
+    rows.push('<p class="is-temperature-model"><strong>Sıcaklık</strong> · Sıcaklıklar yaklaşık model değerleridir. Seyreltik çözeltilerin yoğunluğu ve özgül ısı kapasitesi suya yakın kabul edilmiştir. Kabın ısı kapasitesi ihmal edilmiştir. Derişik çözeltilerde tahminin belirsizliği daha büyüktür.</p>');
     return rows.length ? '<div class="observation-time-note" role="note">' + rows.join('') + '</div>' : '';
   }
   // Measurement rule shown with the readings, so 22,0 → 22,5 °C is not silently read as "no change".

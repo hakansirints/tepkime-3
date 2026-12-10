@@ -1248,15 +1248,15 @@
     rx.temperatureModelNote = m ? 'Model tahmini, ±' + formatNumber(TEMPERATURE.uncertainty) + ' °C' + (m.lossIncluded ? '; ısı kaybı dahil' : '') : '';
     rx.temperatureText = temperatureSentence(rx);
     rx.macroProductsText = (rx.macroProductsBase ? rx.macroProductsBase + ' ' : '') + rx.temperatureText;
-    rx.scenarioNote = (m ? 'Sıcaklıklar tüm çiftlerde aynı ısı modeliyle hesaplanan tahminlerdir: tepkimeye giren ve çözünen miktarlar, 25 °C standart oluşum entalpilerinden tepkime/çözünme entalpileri kullanılır. Model, karışımın yoğunluğunu yaklaşık 1 g/mL ve özgül ısısını suyunkine yakın (4,18 J/(g·°C)) kabul eder; çözeltinin ısı kapasitesi kütle × özgül ısı ile bulunur (100 mL için ≈ 418 J/°C). Kabın ısı kapasitesi ihmal edilir' +
-      (m.slow ? ', yavaş tepkimede çevreye ısı kaybı hesaba katılır ve ulaşılan en uç değer gösterilir' : '') + '. ' : 'Sıcaklık modeli yüklenmedi. ') +
+    rx.scenarioNote = (m ? 'Sıcaklıklar yaklaşık model değerleridir; tüm çiftlerde aynı ısı modeliyle hesaplanır: tepkimeye giren ve çözünen miktarlar, 25 °C standart oluşum entalpilerinden tepkime/çözünme entalpileri kullanılır. Model, karışımın yoğunluğunu yaklaşık 1 g/mL ve özgül ısısını suyunkine yakın (4,18 J/(g·°C)) kabul eder; çözeltinin ısı kapasitesi kütle × özgül ısı ile bulunur (100 mL için ≈ 418 J/°C). Kabın ısı kapasitesi ihmal edilir' +
+      (m.slow ? ', yavaş tepkimede çevreye ısı kaybı hesaba katılır ve ulaşılan en uç değer gösterilir' : '') + '. Derişik çözeltilerde tahminin belirsizliği daha büyüktür. ' : 'Sıcaklık modeli yüklenmedi. ') +
       'Termometre belirsizliği ±' + formatNumber(TEMPERATURE.uncertainty) + ' °C; |ΔT| < ' + formatNumber(TEMPERATURE.noticeable) + ' °C ise “belirgin değişim yok” sayılır.' +
       (SCENARIO_EXTRA[[id1, id2].sort().join('|')] ? ' ' + SCENARIO_EXTRA[[id1, id2].sort().join('|')] : '') +
       (rx.scenarioExtraText ? ' ' + rx.scenarioExtraText : '');
     return rx;
   }
   var SCENARIO_EXTRA = {
-    'H2O2|KI': 'İyodür katalizi modellenir. Deterjan eklenmediği için gaz kabarcıkları gösterilir; kalıcı sabun köpüğü oluşturulmaz. İyot rengi koşula bağlıdır. Bu derişimde bozunma yavaştır (yarılanma ≈ 20 dk), açığa çıkan ısı çevreye kaybolur.'
+    'H2O2|KI': 'İyodür katalizi modellenir. Deterjan eklenmediği için gaz kabarcıkları gösterilir; kalıcı sabun köpüğü oluşturulmaz. İyot rengi koşula bağlıdır. Bu derişimde bozunma yavaştır (yarılanma ≈ 20 dk; temsili model değeridir, ölçülmüş bir süre değildir), açığa çıkan ısı çevreye kaybolur.'
   };
   // Recomputes every card (temperatures and amount texts). Pairs with virtual conditions
   // are rebuilt; REACTION_PAIRS holds their default condition.

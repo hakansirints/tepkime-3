@@ -49,7 +49,7 @@ assert.equal(p.outcomes({obs:[],tempInit:22,tempFinal:22.5}).tempRise,false,'22,
 assert.equal(p.outcomes({obs:[],tempInit:22,tempFinal:23,hasTempRise:true}).tempRise,true);
 assert.equal(p.outcomes({obs:['none'],tempInit:22,tempFinal:22}).tempRise,false);
 for(const item of p.items)state.predictionRecord.answers[item.key].choice='no';state.predictionRecord.answers.gas.choice='no';
-assert(p.feedbackHTML(state).includes('Farklı'));assert(!p.feedbackHTML(state).includes('Yanlış gerekçe'));
+assert.equal(p.feedbackHTML,undefined,'the old green/red comparison is gone; the neutral observation table compares');
 const blocked=setup(true);for(const item of blocked.p.questions){blocked.p.setChoice(blocked.state,item.key+':unsure');blocked.p.setReason(blocked.state,item.key,'Bu bilgiye henüz sahip değilim.');}
 assert.equal(blocked.p.save(blocked.state),true);assert.equal(blocked.state.predictionStorageError,true);assert.equal(blocked.p.begin(blocked.state),true);assert.equal(blocked.p.edit(blocked.state),false);
 // Manual decisions and reasons remain saveable for every supported pair.

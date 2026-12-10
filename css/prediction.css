@@ -95,20 +95,13 @@
 .prediction-history summary,.prediction-reasons summary { cursor:pointer; padding:4px 0; color:#0284c7 !important; font-weight:700 !important; }
 .prediction-history-record { margin:10px 0; color:#0f172a !important; }
 .prediction-history-record .prediction-summary-row { padding:9px 0; }
-.prediction-comparison { font-size:11px; }
-.prediction-comparison-head,.prediction-comparison-row { display:grid; grid-template-columns:minmax(100px,1fr) 78px 45px; align-items:center; gap:6px; padding:7px 0; }
-.prediction-comparison-head { color:#64748b !important; font-size:10px; font-weight:700 !important; }
-.prediction-comparison-row { border-top:1px solid #f1f5f9 !important; }
-.prediction-comparison-row small { grid-column:1/-1; color:#64748b !important; font-size:10px; }
-.prediction-comparison-row .is-match { color:#059669 !important; }
-.prediction-comparison-row .is-different { color:var(--mebi-danger); }
 .prediction-temperature,.prediction-reflection { margin:4px 0; font-size:11px; color:#64748b !important; }
 .prediction-reasons { font-size:11px; margin:6px 0; }
 .prediction-reasons .prediction-summary-row { grid-template-columns:1fr auto; font-size:11px; padding:8px 0; }
 .prediction-reasons .prediction-summary-row p { grid-column:1/-1; }
 .prediction-card :is(button,input,textarea,summary):focus-visible { outline:3px solid #0284c7; outline-offset:2px; }
 .prediction-card .sr-only { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-[data-theme="dark"] #app .prediction-card :is(.arena-stage-heading,.prediction-eyebrow,.prediction-icon,.prediction-answer,.prediction-saved-status,.prediction-comparison-row .is-match) { color:var(--mebi-text-main); }
+[data-theme="dark"] #app .prediction-card :is(.arena-stage-heading,.prediction-eyebrow,.prediction-icon,.prediction-answer,.prediction-saved-status) { color:var(--mebi-text-main); }
 @media(min-width:1051px) and (min-height:651px) and (max-height:800px) {
   #app .prediction-card { padding:12px 18px; gap:8px; }
   .prediction-intro { font-size:11px; }

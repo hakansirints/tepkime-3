@@ -58,7 +58,7 @@
       ppt: { species: 'Cu₂CO₃(OH)₂', coef: 1, type: 'gel' } }),
     'H2O2|KI': P({ nu: { H2O2: 1 }, catalyst: 'KI', gas: { species: 'O2', coef: 0.5, source: 'volume' },
       colorProduct: true, kinetics: { halfLife: 1200, timeScale: 60 },
-      note: '0,05 M I⁻ ile yarılanma ≈ 20 dk; kart hızlı köpürme gösteriyor. Isı yavaş açığa çıktığı için belirgin ısınma olmaz.' }),
+      note: '0,05 M I⁻ ile yarılanma ≈ 20 dk (temsili). Isı yavaş açığa çıktığı için belirgin ısınma olmaz.' }),
     // The card is "no visible change" (typeCategory none), so this profile stays inactive:
     // no gas, no heat. Kept only to document the possible conversion and its rate.
     'H2O2|HCl': P({ nu: { H2O2: 1, HCl: 2 }, kinetics: { halfLife: 36000, timeScale: 60 },

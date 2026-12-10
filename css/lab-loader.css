@@ -29,8 +29,8 @@
   animation: ldrBreath 2.4s ease-in-out infinite; will-change: transform; }
 @keyframes ldrBreath { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.06); opacity: .85; } }
 .ldr-mark-icon { display: block; width: 46px; height: 46px; background: #fff;
-  mask: url(../assets/icons/phosphor/flask.svg?v=091da4d0b669) center / contain no-repeat;
-  -webkit-mask: url(../assets/icons/phosphor/flask.svg?v=091da4d0b669) center / contain no-repeat; }
+  mask: url(../assets/icons/phosphor/flask.svg?v=211eb8c83359) center / contain no-repeat;
+  -webkit-mask: url(../assets/icons/phosphor/flask.svg?v=211eb8c83359) center / contain no-repeat; }
 [data-theme="dark"] .ldr-mark { background: linear-gradient(145deg, #3b82f6, #14b8a6); }
 .ldr-ring { position: absolute; inset: -2px; border-radius: 24px; opacity: 0; }
 .mebi-lab-loader.is-ready .ldr-mark { animation: none; }

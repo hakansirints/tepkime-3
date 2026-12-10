@@ -214,24 +214,6 @@
       return '<details class="prediction-history-record"><summary>' + record.pair.map(function(id) { return esc(window.MebiData.getReagent(id).f); }).join(' + ') + ' · ' + esc(new Date(record.createdAt).toLocaleString('tr-TR')) + ' · ' + (record.startedAt ? 'Deney öncesi kayıt' : 'Deney henüz başlamadı') + '</summary>' + answersHTML(record.answers) + '</details>';
     }).join('') + '</details>';
   }
-  // Ratio-dependent pairs: the "Gözlem" column belongs to the condition chosen before pouring.
-  function conditionLineHTML(state) {
-    var rx = state.activeReaction, S = window.MebiStoichiometry;
-    if (!rx || !rx.condition || !S || !S.conditionSpec) return '';
-    var spec = S.conditionSpec([state.selectedSlot1, state.selectedSlot2].sort().join('|'), rx.condition);
-    return spec ? '<p class="prediction-temperature">Deney koşulu: ' + esc(spec.label) + '</p>' : '';
-  }
-  function feedbackHTML(state) {
-    var actual = outcomes(state.activeReaction);
-    var answers = state.predictionRecord && state.predictionRecord.answers;
-    if (!answers) return '';
-    return '<div class="prediction-comparison"><div class="prediction-comparison-head"><span>Belirti</span><span>Tahminim</span><span>Gözlem</span></div>' + (answers.temp ? questions : items).map(function(item) {
-      var choice = answers[item.key].choice, temp = item.key === 'temp';
-      var expected = temp ? actual.temp : (actual[item.key] ? 'yes' : 'no');
-      var feedback = choice === 'unsure' ? 'Kararsızdım' : (choice === expected ? 'Uyumlu' : 'Farklı');
-      return '<div class="prediction-comparison-row"><strong>' + item.label + '</strong><span>' + (temp ? tempLabel(choice) : label(choice)) + '</span><span>' + (temp ? tempLabel(actual.temp) : actual[item.key] ? 'Var' : 'Yok') + '</span><small class="' + (feedback === 'Uyumlu' ? 'is-match' : feedback === 'Farklı' ? 'is-different' : '') + '">' + feedback + '</small></div>';
-    }).join('') + '</div>' + conditionLineHTML(state) + '<p class="prediction-temperature">Termometre: ' + Number(state.activeReaction.tempInit).toFixed(1) + ' → ' + Number(state.activeReaction.tempFinal).toFixed(1) + ' °C · ' + (state.activeReaction.hasTempRise || state.activeReaction.hasTempFall ? 'belirgin değişim' : 'belirgin değişim yok (|ΔT| < ' + NOTICEABLE_TEXT + ')') + '</p><details class="prediction-reasons"><summary>Kaydettiğim gerekçeler</summary>' + answersHTML(answers) + '</details><p class="prediction-reflection">Düşünceni hangi gözlem değiştirdi? Açıkla adımında değerlendir.</p>';
-  }
   function decisionListHTML(state) {
     var answers = state.predictionRecord.answers;
     return shownAnswers(answers).map(function(row) { return '<div class="dock-obs-chip is-locked"><span class="dock-chip-left"><span class="dock-chip-icon">' + window.MebiSVG.icon(row.item.icon) + '</span><span class="dock-chip-label">' + row.item.label + '</span></span><span class="dock-chip-status status-neutral">' + row.choice + '</span></div>'; }).join('');
@@ -287,5 +269,5 @@
     if (editable(state)) updateStatus(state);
   }
   window.MebiPrediction = { items:items, questions:questions, tempOptions:tempOptions, choiceButtonHTML:choiceButtonHTML, tempChoicesHTML:tempChoicesHTML, reagentPairHTML:reagentPairHTML, reset:reset, setChoice:setChoice, setReason:setReason, toggleNone:toggleNone, complete:complete, save:save, edit:edit, begin:begin,
-    started:started, outcomes:outcomes, matches:matches, render:render, reviewHTML:reviewHTML, wireInputs:wireInputs, feedbackHTML:feedbackHTML, decisionListHTML:decisionListHTML };
+    started:started, outcomes:outcomes, matches:matches, render:render, reviewHTML:reviewHTML, wireInputs:wireInputs, decisionListHTML:decisionListHTML };
 })(window);
