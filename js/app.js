@@ -452,7 +452,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=dd32ac6fef6f)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=091da4d0b669)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -638,7 +638,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=dd32ac6fef6f" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=091da4d0b669" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -1855,12 +1855,26 @@
       if (title) { title.focus({ preventScroll:true }); if (title.scrollIntoView) title.scrollIntoView({ block:'nearest' }); }
     },
     showReason: function(key) {
+      // One reason open at a time. The pressed button stays under the finger: closing a reason above
+      // it would pull the list up, so its scroller is shifted back by the same amount; then the
+      // opened reason is brought into view if it falls below the visible part.
+      var sel = '.key-why-btn[data-arg="' + key + '"]';
+      var scrollerOf = function(el) { for (var n = el && el.parentElement; n && n !== document.body; n = n.parentElement) { var oy = getComputedStyle(n).overflowY; if ((oy === 'auto' || oy === 'scroll') && n.scrollHeight > n.clientHeight + 1) return n; } return null; };
+      var before = document.querySelector(sel), top0 = before ? before.getBoundingClientRect().top : null;
       if (!window.MebiObservation.showReason(S, key)) return;
       var dlg = document.getElementById('explanationPredictionDialog'), body = document.getElementById('observationPanelModal');
       if (dlg && dlg.open && body) body.innerHTML = window.MebiObservation.reviewBodyHTML(S);
       else render(false);
+      var btn = document.querySelector(sel), scroller = scrollerOf(btn);
+      if (btn && scroller && top0 != null) scroller.scrollTop += btn.getBoundingClientRect().top - top0;
       var box = document.getElementById('keyWhy-' + key);
-      if (box) box.focus({ preventScroll:false });
+      if (box) {
+        box.focus({ preventScroll:true });
+        if (scroller) {
+          var sr = scroller.getBoundingClientRect(), br = box.getBoundingClientRect();
+          if (br.bottom > sr.bottom - 8) scroller.scrollTop += Math.min(br.bottom - sr.bottom + 12, br.top - sr.top - 8);
+        }
+      } else if (btn) btn.focus({ preventScroll:true });
     },
     backToExplanation: function() {
       if (S.screen!=='model') return;

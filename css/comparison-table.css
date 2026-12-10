@@ -116,6 +116,14 @@
 #app .observation-compare-layout .key-why:focus-visible { box-shadow:0 0 0 2px #38bdf8; }
 #app .observation-compare-layout .key-why-btn { display:inline-flex; align-items:center; margin-top:5px; min-height:28px; font:inherit; font-size:11px; font-weight:700; color:var(--key); background:var(--cmp-card, #fff); border:1px solid var(--key-line); border-radius:999px; padding:2px 12px; cursor:pointer; }
 #app .observation-compare-layout .key-why-btn:hover { background:var(--key-lock); }
+/* One reason at a time: the open row's button is filled and its arrow turns; read rows keep a ✓. */
+#app .observation-compare-layout .key-why-btn { gap:5px; }
+#app .observation-compare-layout .key-why-chev { flex:none; transition:transform .2s; }
+#app .observation-compare-layout .key-why-btn.is-open { background:var(--key); border-color:var(--key); color:#fff; }
+#app .observation-compare-layout .key-why-btn.is-open .key-why-chev { transform:rotate(180deg); }
+#app .observation-compare-layout .key-why-read { font-size:10px; font-weight:900; color:#059669; }
+#app .observation-compare-layout .key-why-btn.is-open .key-why-read { color:#fff; }
+@media (prefers-reduced-motion:reduce) { #app .observation-compare-layout .key-why-chev { transition:none; } }
 #app .observation-compare-layout .key-why-btn:focus-visible { outline:3px solid #38bdf8; outline-offset:2px; }
 [data-theme="dark"] #app .observation-compare-layout .key-why-lock { color:#94a3b8; }
 [data-theme="dark"] #app .observation-compare-layout :is(.key-why, .key-why-btn) { background:#0f172a; }
@@ -123,6 +131,9 @@
 [data-theme="dark"] #app .observation-compare-layout .key-why.is-diff em { color:#93c5fd; }
 @keyframes key-in { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
 @media (prefers-reduced-motion:reduce) { #app .observation-compare-layout :is(.key-panel, .key-why) { animation:none; } }
+[data-theme="dark"] #app .observation-compare-layout .key-why-btn.is-open { background:var(--key); border-color:var(--key); color:#042f2e; }
+[data-theme="dark"] #app .observation-compare-layout .key-why-btn.is-open .key-why-read { color:#042f2e; }
+[data-theme="dark"] #app .observation-compare-layout .key-why-read { color:#34d399; }
 @media (max-width:560px) { #app .observation-compare-layout .key-cta { flex-wrap:wrap; } #app .observation-compare-layout .key-open { width:100%; } }
 /* Layout A: own record left (table, note, reflection), scientific observation alone on the right.
    DOM order is table → key → own notes; on two columns the key spans both rows. */

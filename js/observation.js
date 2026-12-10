@@ -207,12 +207,17 @@
     if (!get(state).record) return false;
     var o = get(state); o.keyOpen = true; o.reasonsOpen = true; writeEntry(state, 'reasons'); return true;
   }
-  // Rows that agree with the student's record open on request ("Neden?"), one at a time.
+  // One reason is open at a time: "Neden?" opens a row's reason and closes the one that was open;
+  // pressing it again closes it. Rows already read keep a ✓ on their button.
   function showReason(state, key) {
     var o = get(state);
     if (!o.reasonsOpen || !KEY_NAMES[key]) return false;
-    o.whyShown = o.whyShown || {}; o.whyShown[key] = true; return true;
+    o.whyShown = o.whyShown || {};
+    if (o.whyOpen === key) o.whyOpen = '';
+    else { o.whyOpen = key; o.whyShown[key] = true; }
+    return true;
   }
+  function openReasonKey(state) { var o = get(state); return o.whyOpen || ''; }
   var reasonCache = {};
   function reasonText(state, key) {
     var R = window.MebiReasons, id = state.selectedSlot1 + '|' + state.selectedSlot2;
@@ -220,13 +225,17 @@
     var set = reasonCache[id];
     return set && set.rows && set.rows[key] ? set.rows[key].text : '';
   }
-  function whyHTML(state, row) {
+  // { btn, box }: the button (or the lock) sits in the value column, an open reason spans the row.
+  function whyParts(state, row) {
     var o = get(state), text = reasonText(state, row.key);
-    if (!text) return '';
-    if (!o.reasonsOpen) return '<span class="key-why-lock">' + LOCK + 'Neden? · Açıklamanı kaydedince açılır</span>';
-    if (row.relation !== 'same' || (o.whyShown && o.whyShown[row.key]))
-      return '<span class="key-why' + (row.relation !== 'same' ? ' is-diff' : '') + '" id="keyWhy-' + row.key + '" tabindex="-1"><em>Neden?</em>' + esc(text) + '</span>';
-    return '<button type="button" class="key-why-btn" data-action="showReason" data-arg="' + row.key + '" aria-expanded="false" aria-controls="keyWhy-' + row.key + '">Neden?</button>';
+    if (!text) return { btn:'', box:'' };
+    if (!o.reasonsOpen) return { btn:'<span class="key-why-lock">' + LOCK + 'Neden? · Açıklamanı kaydedince açılır</span>', box:'' };
+    var open = o.whyOpen === row.key, read = !!(o.whyShown && o.whyShown[row.key]);
+    return {
+      btn:'<button type="button" class="key-why-btn' + (open ? ' is-open' : '') + (read ? ' is-read' : '') + '" data-action="showReason" data-arg="' + row.key + '" aria-expanded="' + open + '" aria-controls="keyWhy-' + row.key + '">' +
+        (read ? '<span class="key-why-read" aria-label="okundu">✓</span>' : '') + 'Neden?<svg class="key-why-chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>',
+      box:open ? '<span class="key-why' + (row.relation !== 'same' ? ' is-diff' : '') + '" id="keyWhy-' + row.key + '" tabindex="-1"><em>Neden?</em>' + esc(text) + '</span>' : ''
+    };
   }
   function capital(text) { return text.charAt(0).toLocaleUpperCase('tr-TR') + text.slice(1); }
   // The new solid as an observer describes it, read from the products ("PbI₂(k) · sarı çökelti"):
@@ -267,15 +276,21 @@
   var KEY_NAMES = { gas:'Gaz', precipitate:'Çökelti', color:'Renk', temp:'Sıcaklık' };
   var KEY_VALUES = { yes:{ glyph:'✓', label:'Var' }, no:{ glyph:'✕', label:'Yok' }, up:{ glyph:'↑', label:'Arttı' }, down:{ glyph:'↓', label:'Azaldı' }, flat:{ glyph:'≈', label:'Değişmedi' } };
   function scienceKeyHTML(state, record) {
-    var rows = scienceKeyRows(state, record), open = get(state).reasonsOpen;
-    var lead = open ? 'Gözleminden farklı ya da emin olmadığın satırların nedeni açık. Diğerlerini “Neden?” ile açabilirsin.' : 'Bu deneyde dikkatli bir gözlemci şunları görür:';
+    var rows = scienceKeyRows(state, record), o = get(state), open = o.reasonsOpen;
+    // The first time the reasons show, the first row that differs (or was unsure) opens as the example.
+    if (open && o.whyOpen === undefined) {
+      var first = rows.filter(function(row) { return row.relation !== 'same' && reasonText(state, row.key); })[0];
+      o.whyOpen = first ? first.key : '';
+      if (first) { o.whyShown = o.whyShown || {}; o.whyShown[first.key] = true; }
+    }
+    var lead = open ? (o.whyOpen && rows.some(function(row) { return row.key === o.whyOpen && row.relation !== 'same'; }) ? 'Gözleminden farklı bir satırın nedeni açık. ' : '') + 'Bir satırın nedenini görmek için “Neden?” düğmesine dokun; bir seferde bir neden açılır.' : 'Bu deneyde dikkatli bir gözlemci şunları görür:';
     return '<section class="key-panel' + (open ? ' has-reasons' : '') + '" aria-labelledby="scienceKeyTitle"><h3 id="scienceKeyTitle" tabindex="-1">Bilimsel gözlem</h3><p class="key-lead">' + lead + '</p><ul>' + rows.map(function(row) {
       var v = KEY_VALUES[row.value], name = row.key === 'precipitate' && solidRx(state) ? 'Yeni katı' : KEY_NAMES[row.key];
       var tag = row.relation === 'different' ? '<span class="key-diff">Gözleminden farklı</span>' : row.relation === 'unsure' ? '<span class="key-unsure">Gözleminde emin değildin</span>' : '';
       // An open reason spans the whole row (under the sign's name too); the button and the lock stay
       // in the value column.
-      var why = whyHTML(state, row), wide = why.indexOf('class="key-why ') > -1 || why.indexOf('class="key-why"') > -1;
-      return '<li data-key="' + row.key + '" data-relation="' + row.relation + '"><b>' + esc(name) + '</b><span><span class="key-value"><i data-v="' + row.value + '" aria-hidden="true">' + v.glyph + '</i>' + v.label + '</span>' + tag + '<span class="key-note">' + esc(row.text) + '</span>' + (wide ? '' : why) + '</span>' + (wide ? why : '') + '</li>';
+      var why = whyParts(state, row);
+      return '<li data-key="' + row.key + '" data-relation="' + row.relation + '"' + (why.box ? ' class="is-why-open"' : '') + '><b>' + esc(name) + '</b><span><span class="key-value"><i data-v="' + row.value + '" aria-hidden="true">' + v.glyph + '</i>' + v.label + '</span>' + tag + '<span class="key-note">' + esc(row.text) + '</span>' + why.btn + '</span>' + why.box + '</li>';
     }).join('') + '</ul>' + thresholdHTML() + '</section>';
   }
   var LOCK = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
@@ -530,5 +545,5 @@
   }
 
   window.MebiObservation = { pairHTML:pairHTML, answerSummary:answerSummary, reset:reset, get:get, editable:editable, complete:complete, setChoice:setChoice, setNote:setNote, save:save,
-    setTab:setTab, openKey:openKey, openReasons:openReasons, showReason:showReason, reasonsOpen:function(state) { return !!(state.observation && get(state).reasonsOpen); }, scienceKeyRows:scienceKeyRows, showLab:showLab, setReflection:setReflection, saveReflection:saveReflection, render:render, deskHTML:deskHTML, reviewModalHTML:reviewModalHTML, reviewBodyHTML:function(state) { return comparisonHTML(state, true); }, wireInputs:wireInputs };
+    setTab:setTab, openKey:openKey, openReasons:openReasons, showReason:showReason, openReasonKey:openReasonKey, reasonsOpen:function(state) { return !!(state.observation && get(state).reasonsOpen); }, scienceKeyRows:scienceKeyRows, showLab:showLab, setReflection:setReflection, saveReflection:saveReflection, render:render, deskHTML:deskHTML, reviewModalHTML:reviewModalHTML, reviewBodyHTML:function(state) { return comparisonHTML(state, true); }, wireInputs:wireInputs };
 })(window);

@@ -74,9 +74,12 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       // 3 · reasons dialog: rows that differ or were unsure open, others behind "Neden?"
       assert.match(await page.textContent('#predictionReviewTitle'), /Gözlemlerin nedenleri/, name + ': dialog title');
       const rel = await page.$$eval('dialog[open] .key-panel li[data-key]', lis => lis.map(li => ({ key: li.dataset.key, rel: li.dataset.relation, open: !!li.querySelector('.key-why'), btn: !!li.querySelector('.key-why-btn'), text: (li.querySelector('.key-why') || {}).textContent || '' })));
+      // One reason open at a time: the first row that differs (or was unsure) opens as the example.
+      const firstDiff = rel.find(r => r.rel !== 'same');
+      assert.equal(rel.filter(r => r.open).length, firstDiff ? 1 : 0, name + ': at most one reason open');
+      if (firstDiff) assert(rel.find(r => r.key === firstDiff.key).open, name + ': first differing row open');
       for (const r of rel) {
-        assert.equal(r.open, r.rel !== 'same', name + ': ' + r.key + ' open only if not the same');
-        assert.equal(r.btn, r.rel === 'same', name + ': ' + r.key + ' button only if the same');
+        assert(r.btn, name + ': ' + r.key + ' has a Neden? button');
         if (r.open) assert(r.text.length > 30 && !/undefined|NaN/.test(r.text), name + ': ' + r.key + ' reason text');
       }
       if (pair[0] === 'AgNO3') assert(rel.some(r => r.key === 'gas' && r.rel === 'different' && r.open), name + ': the differing gas row is open');
@@ -90,7 +93,14 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       if (same) {
         await page.click(`dialog[open] .key-why-btn[data-arg="${same.key}"]`); await page.waitForTimeout(300);
         assert.equal(await page.evaluate(() => document.activeElement.id), 'keyWhy-' + same.key, name + ': opened reason gets focus');
+        assert.equal(await page.locator('dialog[open] .key-why').count(), 1, name + ': opening one closes the other');
+        assert.equal(await page.getAttribute(`dialog[open] .key-why-btn[data-arg="${same.key}"]`, 'aria-expanded'), 'true', name + ': button says open');
+        if (firstDiff) assert.equal(await page.locator(`dialog[open] .key-why-btn.is-read[data-arg="${firstDiff.key}"]`).count(), 1, name + ': read row keeps its mark');
         await page.screenshot({ path: path.join(output, name + '-3-istege-bagli.png') });
+        // pressing it again closes it; the button keeps focus
+        await page.click(`dialog[open] .key-why-btn[data-arg="${same.key}"]`); await page.waitForTimeout(300);
+        assert.equal(await page.locator('dialog[open] .key-why').count(), 0, name + ': second press closes');
+        assert.equal(await page.evaluate(() => document.activeElement.dataset.arg), same.key, name + ': focus stays on the button');
       }
 
       // 5 · "Açıklamamı Düzenle" goes back; the button now goes straight to the model, the dialog is the normal review
@@ -99,7 +109,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       assert.match(await page.textContent('#predictionReviewTitle'), /Tahminim ve Gözlemim/, name + ': review dialog back to normal');
       await d('openPredictionDialog'); await page.waitForTimeout(500);
       assert.equal(await page.locator('dialog[open] .key-why-lock').count(), 0, name + ': reasons stay unlocked');
-      assert(await page.locator('dialog[open] .key-why').count() >= rel.filter(r => r.rel !== 'same').length, name + ': reasons stay open');
+      assert(await page.locator('dialog[open] .key-why').count() <= 1, name + ': still at most one reason open');
+      assert.equal(await page.locator('dialog[open] .key-why-btn').count(), rel.length, name + ': reasons stay unlocked with buttons');
       await d('closePredictionDialog'); await page.waitForTimeout(700);
 
       // 6 · from the reasons dialog, "Model Aşamasına Geç" reaches the model stage
