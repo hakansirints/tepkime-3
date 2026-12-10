@@ -308,13 +308,11 @@
 :root:not([data-theme="dark"]) .explanation-prediction-dialog {
   background: #f0faf8 !important;
   border: 1.5px solid #ccede5 !important;
-  border-left: 5px solid #0d9488 !important;
   box-shadow: 0 24px 60px -12px rgba(13, 148, 136, 0.18), 0 0 0 1px rgba(13, 148, 136, 0.06) !important;
 }
 [data-theme="dark"] .explanation-prediction-dialog {
   background: #111a19 !important;
   border: 1.5px solid rgba(45, 212, 191, 0.28) !important;
-  border-left: 5px solid #2dd4bf !important;
   box-shadow: 0 24px 60px -12px rgba(0, 0, 0, 0.8) !important;
 }
 
@@ -2800,7 +2798,7 @@
 /* Job 6 · A: feedback card after saving (own answer | scientific explanation | feedback). Neutral marks only. */
 #explanationCard { position:relative; }
 #explanationCard .exp-fb-backdrop { position:absolute; inset:0; z-index:30; display:grid; place-items:center; padding:18px 22px; background:rgba(15,23,42,.38); border-radius:inherit; }
-#explanationCard .exp-fb { width:100%; max-width:1180px; max-height:100%; display:flex; flex-direction:column; overflow:hidden; background:#f3fbf8; border-radius:20px; border-left:6px solid #0d9488; box-shadow:0 30px 70px -20px rgba(15,23,42,.55); color:#0f172a; }
+#explanationCard .exp-fb { width:100%; max-width:1180px; max-height:100%; display:flex; flex-direction:column; overflow:hidden; background:#f3fbf8; border-radius:20px; box-shadow:0 30px 70px -20px rgba(15,23,42,.55); color:#0f172a; }
 #explanationCard .exp-fb-head { display:flex; align-items:center; gap:12px; padding:11px 20px; background:#e6f6f1; border-bottom:1px solid #cdeee3; }
 #explanationCard .exp-fb-head h2 { margin:0; font-size:15px; font-weight:800; color:#1e3a8a; outline:none; }
 #explanationCard .exp-fb-badge { font-size:12.5px; font-weight:800; color:#0f766e; background:#ccfbf1; border:1px solid #99f6e4; border-radius:8px; padding:3px 9px; white-space:nowrap; }

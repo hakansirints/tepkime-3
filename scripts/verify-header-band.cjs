@@ -90,7 +90,8 @@ const close = (a, b, msg) => assert(Math.abs(a - b) <= 1.5, msg + ' ' + a + ' vs
       // Hidden-lab particle card is the full-width card under the band.
       await page.locator('[data-action="openParticleInspection"]').first().click();
       await page.waitForFunction(() => LabScene.getParticleState()?.renderer === '2d');
-      s = await settle();
+      // The card slides in (Web Animations); the band attaches it when the motion ends.
+      await page.waitForTimeout(700); s = await settle();
       if (await page.evaluate(() => document.body.dataset.particleLab === 'hidden')) unit(s, 'particle card');
       await page.screenshot({ path: path.join(output, tag + '-tanecik.png') });
       assert.deepEqual(errors, [], tag);

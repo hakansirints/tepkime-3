@@ -439,7 +439,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 :root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) {
   background: #fffdf7 !important;
   border: 1.5px solid #fed7aa !important;
-  border-left: 5px solid #d97706 !important;
   border-radius: 20px !important;
   box-shadow: 0 20px 45px -12px rgba(217, 119, 6, 0.16), 0 0 0 1px rgba(217, 119, 6, 0.05) !important;
 }
@@ -537,7 +536,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 :root:not([data-theme="dark"]) #app .experiment-safety-card.is-all-approved {
   background: #f2faf5 !important;
   border: 1.5px solid #a7f3d0 !important;
-  border-left: 5px solid #059669 !important;
   border-radius: 20px !important;
   box-shadow: 0 20px 45px -12px rgba(16, 185, 129, 0.18), 0 0 0 1px rgba(16, 185, 129, 0.06) !important;
 }
@@ -649,7 +647,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 [data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) {
   background: #191511 !important;
   border: 1.5px solid rgba(245, 158, 11, 0.28) !important;
-  border-left: 5px solid #f59e0b !important;
   border-radius: 20px !important;
   box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7) !important;
 }
@@ -738,7 +735,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 [data-theme="dark"] #app .experiment-safety-card.is-all-approved {
   background: #101915 !important;
   border: 1.5px solid rgba(16, 185, 129, 0.32) !important;
-  border-left: 5px solid #10b981 !important;
   border-radius: 20px !important;
   box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7) !important;
 }
@@ -1470,7 +1466,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 :root:not([data-theme="dark"]) #app .prediction-card:not(.observation-card):not(.explanation-card):not(.model-card):not(.is-collapsed) {
   background: #fdfbf7 !important;
   border-color: #ede4d4 !important;
-  border-left: 5px solid #d97706 !important;
 }
 :root:not([data-theme="dark"]) #app .prediction-card:not(.observation-card):not(.explanation-card):not(.model-card):not(.is-collapsed) > .learning-card-header {
   background: #f7f2e7 !important;
@@ -1494,7 +1489,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 :root:not([data-theme="dark"]) #app :is(.observation-card, #observationCard):not(.is-comparing):not(.is-collapsed) {
   background: #f3f8fd !important;
   border-color: #dbe7f3 !important;
-  border-left: 5px solid #0284c7 !important;
 }
 :root:not([data-theme="dark"]) #app :is(.observation-card, #observationCard):not(.is-comparing):not(.is-collapsed) > .learning-card-header {
   background: #e8f2fa !important;
@@ -1518,7 +1512,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 :root:not([data-theme="dark"]) #app :is(.observation-card, #observationCard).is-comparing:not(.is-collapsed) {
   background: #f0faf8 !important;
   border-color: #ccede5 !important;
-  border-left: 5px solid #0d9488 !important;
 }
 :root:not([data-theme="dark"]) #app :is(.observation-card, #observationCard).is-comparing:not(.is-collapsed) > .learning-card-header {
   background: #e2f5f1 !important;
@@ -1542,7 +1535,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 :root:not([data-theme="dark"]) #app :is(.explanation-unified, #explanationCard):not(.model-card):not(.is-collapsed) {
   background: #f2faf5 !important;
   border-color: #d8ecdf !important;
-  border-left: 5px solid #059669 !important;
 }
 :root:not([data-theme="dark"]) #app :is(.explanation-unified, #explanationCard):not(.model-card):not(.is-collapsed) > .learning-card-header {
   background: #e7f5ec !important;
@@ -1566,7 +1558,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 :root:not([data-theme="dark"]) #app :is(.model-card, #modelCard):not(.is-collapsed) {
   background: #f8f6fe !important;
   border-color: #e7e0f7 !important;
-  border-left: 5px solid #7c3aed !important;
 }
 :root:not([data-theme="dark"]) #app :is(.model-card, #modelCard):not(.is-collapsed) > .learning-card-header {
   background: #f0ebfa !important;
@@ -1590,7 +1581,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
    KARANLIK MOD İÇİN SOFT VURGU VE KENARLIK AYARLARI
    ========================================================================== */
 [data-theme="dark"] #app .prediction-card:not(.observation-card):not(.explanation-card):not(.model-card):not(.is-collapsed) {
-  border-left: 5px solid #f59e0b !important;
 }
 [data-theme="dark"] #app .prediction-card:not(.observation-card):not(.explanation-card):not(.model-card) .prediction-eyebrow {
   background: rgba(245, 158, 11, 0.16) !important;
@@ -1599,7 +1589,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 
 [data-theme="dark"] #app :is(.observation-card, #observationCard):not(.is-comparing):not(.is-collapsed) {
-  border-left: 5px solid #38bdf8 !important;
 }
 [data-theme="dark"] #app :is(.observation-card, #observationCard):not(.is-comparing) .prediction-eyebrow {
   background: rgba(56, 189, 248, 0.16) !important;
@@ -1608,7 +1597,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 
 [data-theme="dark"] #app :is(.observation-card, #observationCard).is-comparing:not(.is-collapsed) {
-  border-left: 5px solid #2dd4bf !important;
 }
 [data-theme="dark"] #app :is(.observation-card, #observationCard).is-comparing .prediction-eyebrow {
   background: rgba(45, 212, 191, 0.16) !important;
@@ -1617,7 +1605,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 
 [data-theme="dark"] #app :is(.explanation-unified, #explanationCard):not(.model-card):not(.is-collapsed) {
-  border-left: 5px solid #34d399 !important;
 }
 [data-theme="dark"] #app :is(.explanation-unified, #explanationCard):not(.model-card) .prediction-eyebrow {
   background: rgba(52, 211, 153, 0.16) !important;
@@ -1626,7 +1613,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 
 [data-theme="dark"] #app :is(.model-card, #modelCard):not(.is-collapsed) {
-  border-left: 5px solid #a78bfa !important;
 }
 [data-theme="dark"] #app :is(.model-card, #modelCard) .prediction-eyebrow {
   background: rgba(167, 139, 250, 0.16) !important;

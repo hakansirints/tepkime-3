@@ -64,8 +64,8 @@ async function run() {
     });
     console.log('Tahmin Card Styles:', tahminStyles);
     assert.equal(tahminStyles.bg, 'rgb(253, 251, 247)', 'Tahmin card has soft warm ivory background');
-    assert.equal(tahminStyles.borderLeftColor, 'rgb(217, 119, 6)', 'Tahmin card has amber accent left border');
-    passed.push('Stage 2 (Tahmin): Soft warm ivory background (#fdfbf7) & amber accent border verified');
+    assert.ok(parseFloat(tahminStyles.borderLeftWidth) <= 1.5, 'Tahmin card has no coloured left stripe');
+    passed.push('Stage 2 (Tahmin): Soft warm ivory background (#fdfbf7), no left stripe');
 
     await page.screenshot({ path: path.join(brainDir, 'stage-2-tahmin-soft.png') });
 
@@ -100,8 +100,8 @@ async function run() {
     });
     console.log('Observation Card Styles:', obsStyles);
     assert.equal(obsStyles.bg, 'rgb(243, 248, 253)', 'Observation card has soft ice blue background');
-    assert.equal(obsStyles.borderLeftColor, 'rgb(2, 132, 199)', 'Observation card has ocean blue accent left border');
-    passed.push('Stage 3 (Gözlem): Soft ice blue background (#f3f8fd) & blue accent border verified');
+    assert.ok(parseFloat(obsStyles.borderLeftWidth) <= 1.5, 'Observation card has no coloured left stripe');
+    passed.push('Stage 3 (Gözlem): Soft ice blue background (#f3f8fd), no left stripe');
 
     await page.screenshot({ path: path.join(brainDir, 'stage-3-deney-soft.png') });
 
@@ -127,8 +127,8 @@ async function run() {
     });
     console.log('Explanation Card Styles:', aciklaStyles);
     assert.equal(aciklaStyles.bg, 'rgb(242, 250, 245)', 'Explanation card has soft sage mint background');
-    assert.equal(aciklaStyles.borderLeftColor, 'rgb(5, 150, 105)', 'Explanation card has emerald mint accent left border');
-    passed.push('Stage 4 (Açıkla): Soft sage/mint background (#f2faf5) & mint accent border verified');
+    assert.ok(parseFloat(aciklaStyles.borderLeftWidth) <= 1.5, 'Explanation card has no coloured left stripe');
+    passed.push('Stage 4 (Açıkla): Soft sage/mint background (#f2faf5), no left stripe');
 
     await page.screenshot({ path: path.join(brainDir, 'stage-4-acikla-soft.png') });
 
@@ -153,8 +153,8 @@ async function run() {
     });
     console.log('Model Card Styles:', modelStyles);
     assert.equal(modelStyles.bg, 'rgb(248, 246, 254)', 'Model card has soft lavender background');
-    assert.equal(modelStyles.borderLeftColor, 'rgb(124, 58, 237)', 'Model card has purple accent left border');
-    passed.push('Stage 5 (Model): Soft lavender background (#f8f6fe) & purple accent border verified');
+    assert.ok(parseFloat(modelStyles.borderLeftWidth) <= 1.5, 'Model card has no coloured left stripe');
+    passed.push('Stage 5 (Model): Soft lavender background (#f8f6fe), no left stripe');
 
     await page.screenshot({ path: path.join(brainDir, 'stage-5-model-soft.png') });
 

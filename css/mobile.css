@@ -137,7 +137,7 @@
 /* Text boxes match the 12–13px labels around them. The iOS focus zoom is stopped by the viewport
    script in index.html (maximum-scale=1 on iOS only), so the boxes no longer need 16px. */
 @media (pointer:coarse) and (max-width:1024px) {
-  #app :is(.prediction-reason,.observation-textarea,#explanationEditor,.gallery-search input) { font-size:13px !important; }
+  #app :is(.prediction-reason,.observation-textarea,#explanationEditor,.gallery-search input,.temp-read-field input) { font-size:13px !important; }
   #app .prediction-card .prediction-reason,#app .observation-card .observation-textarea { height:calc(2.8em + 5px) !important; max-height:calc(2.8em + 5px) !important; line-height:1.4 !important; }
   #explanationEditor { min-height:100px; height:100px; line-height:1.55; }
   /* A quick double tap on a button must not zoom the page; pinch zoom is unaffected. */

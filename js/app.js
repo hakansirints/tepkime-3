@@ -96,7 +96,7 @@
         root.setProperty('--lab-band-right', Math.round(document.documentElement.clientWidth - edge.right) + 'px');
         root.setProperty('--lab-band-width', Math.round(edge.width) + 'px');
       }
-      document.body.dataset.benchStrip = String(app.dataset.screen === 'lab' && !!app.querySelector('.lab-experiment-heading'));
+      document.body.dataset.benchStrip = String(app.dataset.screen === 'lab' && !!app.querySelector('.lab-experiment-heading, .observation-live-dock > .experiment-live-data'));
       var stripBelow = card && card.id === 'observationCard' && card.classList.contains('is-collapsed') ? card.offsetHeight + gap : 0;
       app.style.setProperty('--lab-card-top', Math.ceil(bottom + (card ? stripBelow : gap)) + 'px');
       app.dataset.headerManaged = 'true';
@@ -133,6 +133,9 @@
       for (var i = 0; i < list.length && !card; i++) {
         // The leaving card's copy (card swap) is never the band's card.
         if (list[i].hasAttribute('data-floating-ghost')) continue;
+        // A card still sliding in (Web Animations) is measured mid-way, above the band: measure again
+        // once its motion has finished, or it stays free-standing with a gap under the band.
+        settleAfterMotion(list[i]);
         var r = list[i].getBoundingClientRect(), css = window.getComputedStyle(list[i]);
         if (!r.width || !r.height || css.display === 'none' || css.visibility === 'hidden') continue;
         if (r.width < br.width * .7 || Math.abs(r.left + r.width / 2 - (br.left + br.width / 2)) > 80) continue;
@@ -159,6 +162,15 @@
     // The safety card hangs from the band wherever the band ends up.
     if (window.MebiExperiment && window.MebiExperiment.dockSafety) window.MebiExperiment.dockSafety();
     return card;
+  }
+  var watchedMotion = window.WeakSet ? new WeakSet() : null;
+  function settleAfterMotion(el) {
+    if (!watchedMotion || !el.getAnimations) return;
+    el.getAnimations().forEach(function(a) {
+      if (a.playState !== 'running' || watchedMotion.has(a)) return;
+      watchedMotion.add(a);
+      a.finished.then(scheduleStageLayout, scheduleStageLayout);
+    });
   }
   function scheduleStageLayout() {
     if (headerLayoutFrame) return;
@@ -440,7 +452,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=0c31e5f10900)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=64afa8a6d8ff)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -626,7 +638,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=0c31e5f10900" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=64afa8a6d8ff" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
