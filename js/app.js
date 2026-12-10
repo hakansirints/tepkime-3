@@ -452,7 +452,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=dd3dc13cb529)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=7236ade2cba5)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -638,7 +638,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=dd3dc13cb529" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=7236ade2cba5" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -2414,6 +2414,15 @@
     var fn = S.stageReview ? stageReviewHTML : SCREENS[S.screen] || screenMenu;
     var oldList = app.querySelector('.prediction-content, .reagent-gallery-grid, .collection-grid, .lab-reagent-list, .observation-dock');
     var listScroll = oldList ? oldList.scrollTop : 0;
+    // The scroll is kept only for the same card redrawn: a new card (observation → explanation)
+    // opens at its top, not at the old card's scroll.
+    function listOwner(list) {
+      if (!list) return '';
+      var top = list;
+      while (top.parentElement && top.parentElement.id !== 'app') top = top.parentElement;
+      return top.id || top.tagName + '.' + (top.classList[0] || '');
+    }
+    var listCard = listOwner(oldList);
     var oldObservationPanel = app.querySelector('#observationPanel');
     var observationScroll = oldObservationPanel ? oldObservationPanel.scrollTop : 0;
     if (S.screen !== 'pool') S.safetyNoticeOpen = false;
@@ -2421,7 +2430,7 @@
     var swapGhost = cardChanged(nextHeaderScreen) ? takeCardGhost(app) : null;
     app.innerHTML = fn() + repeatPairDialogHTML() + safetyNoticeDialogHTML();
     var newList = app.querySelector('.prediction-content, .reagent-gallery-grid, .collection-grid, .lab-reagent-list, .observation-dock');
-    if (newList) newList.scrollTop = listScroll;
+    if (newList) newList.scrollTop = listOwner(newList) === listCard ? listScroll : 0;
     var newObservationPanel = app.querySelector('#observationPanel');
     if (newObservationPanel) newObservationPanel.scrollTop = observationScroll;
     app.dataset.screen = S.stageReview === 'pool' ? 'pool' : S.stageReview ? 'lab' : S.screen;
@@ -2610,6 +2619,37 @@
     if (typingNow() || S.screen === 'menu') return;
     if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
   }
+  // While typing on a phone, the cards are pinned to the screen but the keyboard covers its lower
+  // part: the card holding the text box (e.g. the temperature reading) is lifted just enough to keep
+  // the box above the keyboard, and put back when typing ends.
+  var liftedCard = null, liftFrame = 0;
+  function fixedHost(el) {
+    for (var node = el; node && node !== document.body; node = node.parentElement) if (window.getComputedStyle(node).position === 'fixed') return node;
+    return null;
+  }
+  function liftForKeyboard() {
+    liftFrame = 0;
+    var vv = window.visualViewport, field = document.activeElement;
+    // Only while an on-screen keyboard is open (the visible area is clearly shorter than the page).
+    var keyboard = vv && vv.height < window.innerHeight - 80;
+    var host = keyboard && typingNow() && field.closest && field.closest('#app') ? fixedHost(field) : null;
+    if (liftedCard && liftedCard !== host) { liftedCard.style.removeProperty('translate'); liftedCard = null; }
+    if (!host) return;
+    host.style.removeProperty('translate');
+    // A tall text box only needs its first lines in view (the caret starts there).
+    var r = field.getBoundingClientRect(), top = vv.offsetTop + 8, bottom = vv.offsetTop + vv.height - 10, shift = 0;
+    var need = Math.min(r.bottom, r.top + 64);
+    if (need > bottom) shift = need - bottom;
+    if (r.top - shift < top) shift = Math.max(0, r.top - top);
+    if (shift > 1) { host.style.setProperty('translate', '0 ' + (-Math.round(shift)) + 'px'); liftedCard = host; }
+  }
+  function scheduleLift() { if (!liftFrame) liftFrame = window.requestAnimationFrame(liftForKeyboard); }
+  document.addEventListener('focusin', function() { window.setTimeout(scheduleLift, 60); }, true);
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', scheduleLift);
+    window.visualViewport.addEventListener('scroll', scheduleLift);
+  }
+  document.addEventListener('focusout', function() { window.setTimeout(scheduleLift, 120); }, true);
   document.addEventListener('focusout', function() { window.setTimeout(restorePageScroll, 120); }, true);
   window.addEventListener('scroll', function() { window.setTimeout(restorePageScroll, 0); }, {passive:true});
   if (window.visualViewport) window.visualViewport.addEventListener('resize', function() { window.setTimeout(restorePageScroll, 120); });

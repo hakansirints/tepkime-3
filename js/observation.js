@@ -272,7 +272,10 @@
     return '<section class="key-panel' + (open ? ' has-reasons' : '') + '" aria-labelledby="scienceKeyTitle"><h3 id="scienceKeyTitle" tabindex="-1">Bilimsel gözlem</h3><p class="key-lead">' + lead + '</p><ul>' + rows.map(function(row) {
       var v = KEY_VALUES[row.value], name = row.key === 'precipitate' && solidRx(state) ? 'Yeni katı' : KEY_NAMES[row.key];
       var tag = row.relation === 'different' ? '<span class="key-diff">Gözleminden farklı</span>' : row.relation === 'unsure' ? '<span class="key-unsure">Gözleminde emin değildin</span>' : '';
-      return '<li data-key="' + row.key + '" data-relation="' + row.relation + '"><b>' + esc(name) + '</b><span><span class="key-value"><i data-v="' + row.value + '" aria-hidden="true">' + v.glyph + '</i>' + v.label + '</span>' + tag + '<span class="key-note">' + esc(row.text) + '</span>' + whyHTML(state, row) + '</span></li>';
+      // An open reason spans the whole row (under the sign's name too); the button and the lock stay
+      // in the value column.
+      var why = whyHTML(state, row), wide = why.indexOf('class="key-why ') > -1 || why.indexOf('class="key-why"') > -1;
+      return '<li data-key="' + row.key + '" data-relation="' + row.relation + '"><b>' + esc(name) + '</b><span><span class="key-value"><i data-v="' + row.value + '" aria-hidden="true">' + v.glyph + '</i>' + v.label + '</span>' + tag + '<span class="key-note">' + esc(row.text) + '</span>' + (wide ? '' : why) + '</span>' + (wide ? why : '') + '</li>';
     }).join('') + '</ul>' + thresholdHTML() + '</section>';
   }
   var LOCK = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';

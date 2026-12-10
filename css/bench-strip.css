@@ -27,6 +27,17 @@ html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observatio
   min-width:0; margin:0!important; padding:0 0 0 18px!important; border:0!important; border-left:1px solid var(--mebi-border,#e5e7eb)!important;
 }
 
+/* Pairs with a reaction condition (e.g. Cu(NO₃)₂ + NH₃): the condition chips get their own column,
+   so the temperature cells keep theirs and never slide under the zoom tools. */
+html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) > .experiment-live-data:has(> .experiment-condition) {
+  grid-template-columns:150px auto repeat(3,minmax(0,1fr)) minmax(0,1.25fr) var(--zoom-slot);
+}
+html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-condition {
+  flex-wrap:wrap; max-width:190px; gap:2px 4px; margin:0!important; padding:0!important; border:0!important;
+}
+html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-condition button { flex:0 0 auto; }
+html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-condition-note { line-height:1.1; }
+
 /* Step card: its right edge is the band's right edge; it stops above the strip. */
 html body.lab-3d-active[data-bench-strip="true"] #app[data-screen="lab"] #benchDock:not(.observation-live-dock):not(.beaker-particle-panel) {
   top:var(--lab-card-top,86px)!important; right:var(--lab-band-right,18px)!important; left:auto!important;
@@ -48,6 +59,13 @@ html body[data-bench-strip="true"] #labCameraTools.lab-camera-tools {
   html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) > .experiment-live-data {
     grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.6fr) var(--zoom-slot); gap:0 10px; padding:0 10px 0 12px!important;
   }
+  html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) > .experiment-live-data:has(> .experiment-condition) {
+    grid-template-columns:auto repeat(3,minmax(0,1fr)) minmax(0,1.6fr) var(--zoom-slot);
+  }
+  html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-condition { max-width:150px; }
+  html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-condition-label { display:none; }
+  html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-condition button { min-height:22px; padding:1px 6px; font-size:10px; }
+  html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-condition-note { font-size:9.5px; }
   html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) :is(.experiment-card-heading,.experiment-row-bar) { display:none!important; }
   html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-row { padding-left:10px!important; }
   html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-row.is-first { padding-left:0!important; border-left:0!important; }
