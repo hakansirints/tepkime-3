@@ -452,7 +452,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=7236ade2cba5)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=3715a797a5f9)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -638,7 +638,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=7236ade2cba5" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=3715a797a5f9" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -2321,8 +2321,8 @@
     });
   }
 
-  // Card to card: the old card folds up under the header band, then the new one comes down from
-  // under it (the same motion as the observation strip). The cards themselves are unchanged.
+  // Card to card: the old card fades out with a small lift, then the new one fades in under the
+  // header band. The cards themselves are unchanged.
   var lastCardKey = null, CARD_SWAP_MS = 340, CARD_SWAP_EASE = 'cubic-bezier(.22,.8,.24,1)';
   function cardMotionOK() {
     // Automated checks (navigator.webdriver) read the new card at once, without a copy of the old one.
@@ -2376,22 +2376,22 @@
       if (id && !document.getElementById(id)) el.id = id;
     });
     app.appendChild(ghost.el);
-    var round = ' round 0 0 ' + ghost.radius + ' ' + ghost.radius;
+    // A short fade, not a fold: folding the card up under the band left only its lower edge in
+    // view, which read as a strip shrinking across the middle of the screen.
     var up = ghost.el.animate([
-      { translate: '0 0', clipPath: 'inset(0 0 0 0' + round + ')' },
-      { translate: '0 -100%', clipPath: 'inset(100% 0 0 0)' }
-    ], { duration: CARD_SWAP_MS, easing: CARD_SWAP_EASE, fill: 'forwards' });
+      { opacity: 1, translate: '0 0' },
+      { opacity: 0, translate: '0 -10px' }
+    ], { duration: CARD_SWAP_MS * .6, easing: 'ease-in', fill: 'forwards' });
     var drop = function() { if (ghost.el.parentNode) { ghost.el.parentNode.removeChild(ghost.el); scheduleStageLayout(); } };
     up.onfinish = drop; up.oncancel = drop;
     window.setTimeout(drop, CARD_SWAP_MS + 400);
     // The observation strip brings its own entrance (js/floating-cards.js).
     if (!next || next.id === 'observationCard' && next.classList.contains('is-collapsed')) return;
-    var r = window.getComputedStyle(next).borderBottomLeftRadius;
     next.setAttribute('data-card-swap', '');
     var down = next.animate([
-      { translate: '0 -100%', clipPath: 'inset(100% 0 0 0)' },
-      { translate: '0 0', clipPath: 'inset(0 0 0 0 round 0 0 ' + r + ' ' + r + ')' }
-    ], { duration: CARD_SWAP_MS, delay: CARD_SWAP_MS * .85, easing: CARD_SWAP_EASE, fill: 'backwards' });
+      { opacity: 0, translate: '0 -10px' },
+      { opacity: 1, translate: '0 0' }
+    ], { duration: CARD_SWAP_MS, delay: CARD_SWAP_MS * .45, easing: CARD_SWAP_EASE, fill: 'backwards' });
     var settle = function() { next.removeAttribute('data-card-swap'); scheduleStageLayout(); };
     down.onfinish = settle; down.oncancel = settle;
   }
@@ -2631,17 +2631,20 @@
     liftFrame = 0;
     var vv = window.visualViewport, field = document.activeElement;
     // Only while an on-screen keyboard is open (the visible area is clearly shorter than the page).
-    var keyboard = vv && vv.height < window.innerHeight - 80;
+    // (iOS keeps the layout height in clientHeight; innerHeight may follow the visible area.)
+    var keyboard = vv && vv.height < Math.max(window.innerHeight, document.documentElement.clientHeight) - 80;
     var host = keyboard && typingNow() && field.closest && field.closest('#app') ? fixedHost(field) : null;
     if (liftedCard && liftedCard !== host) { liftedCard.style.removeProperty('translate'); liftedCard = null; }
     if (!host) return;
     host.style.removeProperty('translate');
-    // A tall text box only needs its first lines in view (the caret starts there).
+    // A tall text box only needs its first lines in view (the caret starts there). Safari may also
+    // scroll the visible area down to the bottom of the page, past the box: then the card comes
+    // down instead (a negative shift).
     var r = field.getBoundingClientRect(), top = vv.offsetTop + 8, bottom = vv.offsetTop + vv.height - 10, shift = 0;
     var need = Math.min(r.bottom, r.top + 64);
     if (need > bottom) shift = need - bottom;
-    if (r.top - shift < top) shift = Math.max(0, r.top - top);
-    if (shift > 1) { host.style.setProperty('translate', '0 ' + (-Math.round(shift)) + 'px'); liftedCard = host; }
+    if (r.top - shift < top) shift = r.top - top;
+    if (Math.abs(shift) > 1) { host.style.setProperty('translate', '0 ' + (-Math.round(shift)) + 'px'); liftedCard = host; }
   }
   function scheduleLift() { if (!liftFrame) liftFrame = window.requestAnimationFrame(liftForKeyboard); }
   document.addEventListener('focusin', function() { window.setTimeout(scheduleLift, 60); }, true);

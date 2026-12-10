@@ -1,5 +1,6 @@
 /* Centred cards (safety protocol, prediction/observation comparison) move like the other cards:
- * they come down out of their own top edge when they open and fold back up when they close. */
+ * a short fade with a small drop when they open, and a fade with a small lift when they close
+ * (a fold under the top edge left a shrinking strip in the middle of the screen). */
 (function(window) {
   'use strict';
   var MS = 340, EASE = 'cubic-bezier(.22,.8,.24,1)', present = {};
@@ -7,12 +8,11 @@
     // Automated checks (navigator.webdriver) see the card at once, as with the card swap.
     return !!(el && el.animate && !navigator.webdriver && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches));
   }
-  function round(el) { return ' round ' + (window.getComputedStyle(el).borderTopLeftRadius || '0px'); }
   function slideIn(el, backdrop) {
     if (!ok(el)) return;
     el.animate([
-      { translate: '0 -100%', clipPath: 'inset(100% 0 0 0)' },
-      { translate: '0 0', clipPath: 'inset(0 0 0 0' + round(el) + ')' }
+      { opacity: 0, translate: '0 -10px' },
+      { opacity: 1, translate: '0 0' }
     ], { duration: MS, easing: EASE });
     if (backdrop && backdrop.animate) backdrop.animate([{ opacity: 0 }, { opacity: 1 }], { duration: MS * .7, easing: 'ease-out' });
   }
@@ -22,9 +22,9 @@
     el.style.pointerEvents = 'none';
     if (backdrop) backdrop.style.pointerEvents = 'none';
     var motion = el.animate([
-      { translate: '0 0', clipPath: 'inset(0 0 0 0' + round(el) + ')' },
-      { translate: '0 -100%', clipPath: 'inset(100% 0 0 0)' }
-    ], { duration: MS, easing: EASE, fill: 'forwards' });
+      { opacity: 1, translate: '0 0' },
+      { opacity: 0, translate: '0 -10px' }
+    ], { duration: MS * .6, easing: 'ease-in', fill: 'forwards' });
     if (backdrop && backdrop.animate) backdrop.animate([{ opacity: 1 }, { opacity: 0 }], { duration: MS, easing: 'ease-in', fill: 'forwards' });
     motion.onfinish = end; motion.oncancel = end;
     window.setTimeout(end, MS + 300);

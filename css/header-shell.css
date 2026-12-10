@@ -153,5 +153,8 @@ html body #app#app #observationCard > .observation-peek-toggle span {
 html body #app#app #observationCard > .observation-peek-toggle span { animation:peek-label-in .18s ease-out; }
 @keyframes peek-label-in { from { opacity:0; } }
 @media (prefers-reduced-motion: reduce) { html body #app#app #observationCard > .observation-peek-toggle span { animation:none; } }
+/* The open card's header keeps the toggle's room (158px + 16px offset + a gap), so the pair's
+   formulas never slide under it. */
+html body #app#app #observationCard.is-header-attached:not(.is-collapsed) > .learning-card-header { padding-right:186px !important; }
 /* Kept after the landscape block so its padding shorthand does not take this room back. */
 html body #app#app #observationCard.is-collapsed.is-header-attached { padding-right:calc(var(--peek-w, 190px) + 24px) !important; }
