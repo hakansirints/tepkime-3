@@ -77,6 +77,14 @@
         el.scrollBy({top:el.clientHeight*.8,behavior:'smooth'});
       });
       entry.portal.appendChild(more); entry.more = more;
+      // Edge shades: a crisp line and short shadow where the content continues.
+      entry.shades = {};
+      ['top','bottom'].forEach(function(side) {
+        var shade = document.createElement('div');
+        shade.className = 'capsule-shade'; shade.dataset.side = side; shade.hidden = true;
+        shade.setAttribute('aria-hidden','true');
+        entry.portal.appendChild(shade); entry.shades[side] = shade;
+      });
     }
     entry.hover = function(event) { setFlag(entry,'data-hover',event.type === 'mouseenter'); };
     el.addEventListener('mouseenter',entry.hover); el.addEventListener('mouseleave',entry.hover);
@@ -98,6 +106,7 @@
     entry.children.forEach(function(child) { resize.unobserve(child); });
     entry.axes.forEach(function(control) { control.rail.remove(); });
     if (entry.more) entry.more.remove();
+    if (entry.shades) { entry.shades.top.remove(); entry.shades.bottom.remove(); }
     clearTimeout(entry.idle);
     entry.el.removeEventListener('mouseenter',entry.hover); entry.el.removeEventListener('mouseleave',entry.hover);
     entry.el.removeAttribute('data-capsule-edge');
@@ -114,6 +123,7 @@
     if (!/^(auto|scroll)$/.test(css.overflowY) && !/^(auto|scroll)$/.test(css.overflowX)) { detach(entry); return; }
     entry.axes.forEach(function(control) { control.rail.hidden = true; });
     entry.wantMore = false;
+    entry.wantShade = {};
     var edge = '';
     if (!entry.field && /^(auto|scroll)$/.test(css.overflowY) && el.clientHeight >= FADE_MIN) {
       // Soft top/bottom edges tell where the content continues (masked, so any card colour works).
@@ -138,6 +148,19 @@
       }
     }
     if (bounds.right-bounds.left < 24 || bounds.bottom-bounds.top < 24) return;
+    if (entry.shades && edge) {
+      var inner = {left:Math.max(bounds.left,rect.left+el.clientLeft),right:Math.min(bounds.right,rect.left+el.clientLeft+el.clientWidth)};
+      ['top','bottom'].forEach(function(side) {
+        if (edge.indexOf(side) < 0) return;
+        var top = side === 'top' ? rect.top+el.clientTop : rect.top+el.clientTop+el.clientHeight-7;
+        // Only on the scroller's own edge, where it is in front (not under another card).
+        if (top < bounds.top-1 || top+7 > bounds.bottom+1) return;
+        var hit = document.elementFromPoint((inner.left+inner.right)/2,side === 'top' ? top+3 : top+4);
+        if (!hit || !(hit === el || el.contains(hit))) return;
+        entry.shades[side].style.cssText = 'left:'+inner.left+'px;top:'+top+'px;width:'+(inner.right-inner.left)+'px;';
+        entry.wantShade[side] = true;
+      });
+    }
     var vertical = /^(auto|scroll)$/.test(css.overflowY) && el.scrollHeight-el.clientHeight > 1;
     var horizontal = /^(auto|scroll)$/.test(css.overflowX) && el.scrollWidth-el.clientWidth > 1;
     var W = coarse.matches ? 24 : 14;
@@ -182,6 +205,10 @@
         observeChildren(entry); position(entry);
         // Toggle the chip only on a real change, so its entry animation does not restart every frame.
         if (entry.more && entry.more.hidden === !!entry.wantMore) entry.more.hidden = !entry.wantMore;
+        if (entry.shades) ['top','bottom'].forEach(function(side) {
+          var want = !!(entry.wantShade && entry.wantShade[side]);
+          if (entry.shades[side].hidden === want) entry.shades[side].hidden = !want;
+        });
       }
     });
     root.style.visibility = '';

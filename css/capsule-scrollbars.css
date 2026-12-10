@@ -80,14 +80,20 @@ body #app .mebi-capsule-scroller::-webkit-scrollbar { width: 0 !important; heigh
   .mebi-capsule-scrollbars .capsule-rail:not([data-active]):not([data-dragging]):not([data-field]) .capsule-thumb { pointer-events: none; }
 }
 
-/* Edge fades: the content softens where it continues (mask keeps any card background). */
-.mebi-capsule-scroller[data-capsule-edge] {
-  --capsule-fade-top: 0px; --capsule-fade-bottom: 0px;
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--capsule-fade-top), #000 calc(100% - var(--capsule-fade-bottom)), transparent 100%);
-          mask-image: linear-gradient(to bottom, transparent 0, #000 var(--capsule-fade-top), #000 calc(100% - var(--capsule-fade-bottom)), transparent 100%);
+/* Edge shade: where the content continues, a crisp line with a short, light shadow falling onto
+   the content (no long fade). The script places it over the scroller's visible edge. */
+.mebi-capsule-scrollbars .capsule-shade {
+  position: absolute; height: 7px; pointer-events: none;
+  border-top: 1px solid rgba(15,23,42,.13);
+  background: linear-gradient(to bottom, rgba(15,23,42,.10), rgba(15,23,42,0));
 }
-.mebi-capsule-scroller[data-capsule-edge~="top"] { --capsule-fade-top: 18px; }
-.mebi-capsule-scroller[data-capsule-edge~="bottom"] { --capsule-fade-bottom: 22px; }
+.mebi-capsule-scrollbars .capsule-shade[data-side="bottom"] {
+  border-top: 0; border-bottom: 1px solid rgba(15,23,42,.13);
+  background: linear-gradient(to top, rgba(15,23,42,.10), rgba(15,23,42,0));
+}
+[data-theme="dark"] .mebi-capsule-scrollbars .capsule-shade { border-color: rgba(0,0,0,.5); background: linear-gradient(to bottom, rgba(0,0,0,.32), rgba(0,0,0,0)); }
+[data-theme="dark"] .mebi-capsule-scrollbars .capsule-shade[data-side="bottom"] { background: linear-gradient(to top, rgba(0,0,0,.32), rgba(0,0,0,0)); }
+.mebi-capsule-scrollbars .capsule-shade[hidden] { display: none !important; }
 
 /* "↓ Devamı" chip (touch only; the script shows it before the first scroll of a long card). */
 .mebi-capsule-scrollbars .capsule-more {

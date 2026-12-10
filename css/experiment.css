@@ -684,7 +684,8 @@
 }
 #app#app .experiment-safety-backdrop.is-docked .experiment-safety-content { grid-template-columns:repeat(4,minmax(0,1fr)); }
 #app#app .experiment-safety-backdrop.is-docked .experiment-safety-content > .is-specific { grid-column:1 / -1; }
-body.has-safety-dock #app #mebiStageHeader, body.has-safety-dock #app #mebiHeaderRecall { position:relative; z-index:1501 !important; border-bottom-left-radius:0 !important; border-bottom-right-radius:0 !important; }
+body.has-safety-dock #app #mebiStageHeader { position:relative; }
+body.has-safety-dock #app #mebiStageHeader, body.has-safety-dock #app #mebiHeaderRecall { z-index:1501 !important; border-bottom-left-radius:0 !important; border-bottom-right-radius:0 !important; }
 body.has-safety-dock #app #mebiStageHeader .mebi-stepper { border-bottom-left-radius:0 !important; border-bottom-right-radius:0 !important; }
 @media (max-width:1100px), (max-height:650px) and (orientation:landscape) {
   #app#app .experiment-safety-backdrop.is-docked .experiment-safety-content { grid-template-columns:repeat(2,minmax(0,1fr)); }

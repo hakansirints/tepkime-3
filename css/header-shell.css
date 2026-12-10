@@ -19,6 +19,15 @@ body #app .mebi-step-strip:hover { background:#fff; }
 body #app .mebi-step-strip:focus-visible { outline:2px solid var(--mebi-primary); outline-offset:-3px; }
 /* The strip is the open header folded: the same five steps, smaller, and "Menü" at the right. */
 body #app .mebi-header-recall.mebi-step-strip { height:36px; padding:0 5px; gap:6px; }
+/* Pinned to the screen like the cards that hang from it: when a phone browser scrolls the page
+   (the keyboard opening, the toolbar collapsing) an in-flow strip slid off the top. It keeps out
+   of the notch / Dynamic Island (safe area) in both Safari and Chrome. */
+body #app > #mebiHeaderRecall.mebi-step-strip {
+  position:fixed; z-index:1000;
+  top:max(5px,env(safe-area-inset-top)); left:max(8px,env(safe-area-inset-left)); right:auto;
+  width:calc(100vw - max(8px,env(safe-area-inset-left)) - max(8px,env(safe-area-inset-right)));
+  margin:0;
+}
 body #app .mebi-strip-steps { display:flex; flex:1; gap:4px; min-width:0; }
 body #app .mebi-strip-step { flex:1 1 0; display:flex; align-items:center; justify-content:center; gap:5px; min-width:0; height:26px; padding:0 6px; border-radius:9px; color:#94a3b8; font-size:11.5px; white-space:nowrap; }
 body #app .mebi-strip-step i { display:grid; place-items:center; flex:none; width:16px; height:16px; border-radius:50%; background:#e2e8f0; color:#64748b; font-style:normal; font-size:10px; }

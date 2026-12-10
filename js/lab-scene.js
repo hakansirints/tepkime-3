@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 window.THREE = THREE;
 globalThis.THREE = THREE;
-import { OrbitControls } from './vendor/three/OrbitControls.js?v=64afa8a6d8ff';
-import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=64afa8a6d8ff';
-import { createPowderMotion } from './powder-motion.js?v=64afa8a6d8ff';
-import { createLiquidSurface } from './liquid-surface.js?v=64afa8a6d8ff';
-import { createPourStream } from './pour-stream.js?v=64afa8a6d8ff';
-import { createPowderPour } from './powder-pour.js?v=64afa8a6d8ff';
-import { createGasEmitter } from './gas-emitter.js?v=64afa8a6d8ff';
-import { createPrecipitate } from './precipitate.js?v=64afa8a6d8ff';
-import { createColorField } from './color-field.js?v=64afa8a6d8ff';
+import { OrbitControls } from './vendor/three/OrbitControls.js?v=d4e9e95710f9';
+import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=d4e9e95710f9';
+import { createPowderMotion } from './powder-motion.js?v=d4e9e95710f9';
+import { createLiquidSurface } from './liquid-surface.js?v=d4e9e95710f9';
+import { createPourStream } from './pour-stream.js?v=d4e9e95710f9';
+import { createPowderPour } from './powder-pour.js?v=d4e9e95710f9';
+import { createGasEmitter } from './gas-emitter.js?v=d4e9e95710f9';
+import { createPrecipitate } from './precipitate.js?v=d4e9e95710f9';
+import { createColorField } from './color-field.js?v=d4e9e95710f9';
 
 // Real load stages move the loading screen's progress (see the controller in index.html).
 function loaderProgress(value) { if (window.MebiLoader) window.MebiLoader.set(value); }
@@ -362,7 +362,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   let particleLoadError = false;
   function ensureParticleLayer() {
     if (particleLayer || particleLoading || particleLoadError) return;
-    particleLoading = import('./beaker-particles.js?v=64afa8a6d8ff').then(module => {
+    particleLoading = import('./beaker-particles.js?v=d4e9e95710f9').then(module => {
       particleLayer = module.createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature});
       particleLayer.sync(state);resize();if (labHidden()) renderParticlesOnly(); else renderFrame();
     }).catch(error => {
@@ -522,6 +522,21 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     activeView = 'desk'; closeView = false;
     if (state) state.labView = 'desk';
     moveCamera(fit.position,fit.target,reducedMotion.matches ? 1 : 650,viewFov.desk);
+  }
+
+  // Frame the beakers once the step card has finished sliding in: the framing keeps clear of it.
+  let settleFrame = 0;
+  function frameWhenSettled() {
+    const run = ++settleFrame;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const moving = document.getAnimations ? document.getAnimations().filter(a => a.playState === 'running' && a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('#app') && isFinite(a.effect.getComputedTiming().endTime)) : [];
+      const timeout = new Promise(resolve => setTimeout(resolve, 1500));
+      Promise.race([Promise.all(moving.map(a => a.finished.catch(() => {}))), timeout]).then(() => {
+        if (run !== settleFrame || !state || state.screen !== 'lab' || state.labStep !== 'ready' || drag) return;
+        refreshLayout();
+        centerBeakers();
+      });
+    }));
   }
 
   function setTemperature(value) {
@@ -792,6 +807,9 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
         main.level = 0.42; secondary.level = 0.52;
         liquidPour.clear(); powderPour.clear();
       }
+      // The experiment starts in the "Beherleri Merkeze Al" framing, so the thermometer's display
+      // can be read for the first temperature (on phones the desk view leaves it small and far).
+      if (state.labStep === 'ready' && state.screen === 'lab' && !state.particleInspection && !state.explanationReview) frameWhenSettled();
       lastStep = state.labStep;
     }
     setTemperature(state.currentTemp);

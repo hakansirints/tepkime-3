@@ -452,7 +452,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=64afa8a6d8ff)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=d4e9e95710f9)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -638,7 +638,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=64afa8a6d8ff" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=d4e9e95710f9" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -2603,6 +2603,16 @@
   // so the strip never shows a frame at its old free-standing spot.
   window.addEventListener('mebi:observation-layout', function() { syncStageHeader(); });
   if (window.visualViewport) window.visualViewport.addEventListener('resize',resizeStageHeader);
+  // Phone browsers scroll the whole page to bring a text box above the keyboard and may leave it
+  // there once the keyboard closes; every stage is laid out in a fixed screen, so put it back.
+  function typingNow() { var el = document.activeElement; return !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)); }
+  function restorePageScroll() {
+    if (typingNow() || S.screen === 'menu') return;
+    if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+  }
+  document.addEventListener('focusout', function() { window.setTimeout(restorePageScroll, 120); }, true);
+  window.addEventListener('scroll', function() { window.setTimeout(restorePageScroll, 0); }, {passive:true});
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', function() { window.setTimeout(restorePageScroll, 120); });
   window.TepkimeArenasi = {
     get state() { return S; },
     dispatch: dispatch,
