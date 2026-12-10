@@ -99,7 +99,7 @@ body #app .mebi-capsule-scroller::-webkit-scrollbar { width: 0 !important; heigh
 .mebi-capsule-scrollbars .capsule-more {
   position: absolute; transform: translate(-50%,-100%); pointer-events: auto;
   min-height: 0; margin: 0; padding: 4px 11px; border-radius: 99px;
-  font-family: inherit; font-size: 11px; font-weight: 700; line-height: 1.2; color: #5b4a8b;
+  font-family: inherit; font-size: 12px; font-weight: 700; line-height: 1.2; color: #5b4a8b;
   background: var(--capsule-glass); border: 1px solid var(--capsule-border);
   box-shadow: 0 2px 8px var(--capsule-shadow);
   backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);

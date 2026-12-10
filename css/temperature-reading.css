@@ -10,19 +10,19 @@
 #app .temp-read-title svg { width:16px; height:16px; flex:none; }
 #app .temp-read.is-done .temp-read-title { margin:0; color:#047857; font-weight:700; }
 #app .temp-read.is-done .temp-read-title strong { font-weight:800; }
-#app .temp-read-lead { margin:0 0 8px; font-size:11.5px; line-height:1.4; color:#475569; }
+#app .temp-read-lead { margin:0 0 8px; font-size:12px; line-height:1.4; color:#475569; }
 #app .temp-read-row { display:flex; gap:8px; align-items:stretch; }
 #app .temp-read-field { flex:1; min-width:0; display:flex; align-items:center; gap:4px; height:42px; padding:0 10px; border:1.5px solid #94a3b8; border-radius:10px; background:#fff; cursor:text; }
 #app .temp-read-field:focus-within { border-color:#2563eb; box-shadow:0 0 0 3px #bfdbfe; }
 #app .temp-read.has-error .temp-read-field { border-color:#ea580c; box-shadow:0 0 0 3px #fed7aa; }
 #app .temp-read-field input { flex:1; min-width:0; width:100%; border:0; outline:0; background:transparent; font:inherit; font-size:12px; font-weight:400; color:#0f172a; padding:0; }
-#app .temp-read-field input::placeholder { color:#94a3b8; font-weight:400; }
-#app .temp-read-field > span { font-size:12px; font-weight:600; color:#64748b; }
+#app .temp-read-field input::placeholder { color:#556275; font-weight:400; }
+#app .temp-read-field > span { font-size:12px; font-weight:600; color:#556275; }
 #app .temp-read-save { flex:none; min-width:74px; height:42px; border:0; border-radius:10px; background:#0f766e; color:#fff; font:inherit; font-size:13px; font-weight:700; padding:0 14px; cursor:pointer; }
 #app .temp-read-save:hover { background:#115e59; }
 #app .temp-read-save:focus-visible, #app .temp-read-field input:focus-visible { outline:none; }
 #app .temp-read-save:focus-visible { box-shadow:0 0 0 3px #38bdf8; }
-#app .temp-read-msg { margin:6px 0 0; font-size:11.5px; font-weight:600; line-height:1.4; color:#c2410c; }
+#app .temp-read-msg { margin:6px 0 0; font-size:12px; font-weight:600; line-height:1.4; color:#c2410c; }
 #app .temp-read-msg:empty { display:none; }
 #app .bench-dock .pour-card-action:disabled { opacity:.5; filter:grayscale(1); cursor:not-allowed; }
 
@@ -30,7 +30,7 @@
 #app .experiment-temperature.is-read .experiment-row-name small { font-style:italic; }
 #app .experiment-read-cells { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:4px; }
 #app .experiment-read-cell { display:flex; flex-direction:column; gap:1px; padding:4px 6px; border-radius:8px; background:#f1f5f9; min-width:0; }
-#app .experiment-read-cell small { font-size:9.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#64748b; }
+#app .experiment-read-cell small { font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#556275; }
 #app .experiment-read-cell strong { font-size:12px; font-weight:700; color:#0f172a; white-space:nowrap; }
 #app .experiment-read-cell.is-delta { background:#eff6ff; }
 #app .experiment-read-cell.is-delta strong { color:#1d4ed8; }
@@ -38,12 +38,12 @@
 /* Observation card */
 #app .prediction-card.observation-card .observation-temperature.obs-readings { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px 10px; align-items:end; }
 #app .obs-read-cell { display:flex; flex-direction:column; gap:4px; min-width:0; }
-#app .obs-read-label { font-size:10.5px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:#64748b; }
+#app .obs-read-label { font-size:12px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:#556275; }
 #app .obs-read-value { display:flex; align-items:center; gap:6px; min-height:38px; padding:0 10px; border-radius:10px; font-size:15px; font-weight:800; }
 #app .obs-read-value.is-done { background:#ecfdf5; color:#047857; }
 #app .obs-read-value.is-delta { background:#eff6ff; color:#1d4ed8; }
 #app .obs-read-value.is-missing { background:#fff7ed; color:#9a3412; font-size:12px; font-weight:700; }
-#app .obs-readings .obs-read-note, #app .obs-readings .observation-temperature-rule, #app .obs-readings .obs-read-missing { grid-column:1/-1; margin:0; font-size:11px; color:#475569; }
+#app .obs-readings .obs-read-note, #app .obs-readings .observation-temperature-rule, #app .obs-readings .obs-read-missing { grid-column:1/-1; margin:0; font-size:12px; color:#475569; }
 #app .obs-read-missing { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
 #app .obs-read-go { border:1.5px solid #0f766e; border-radius:999px; background:#fff; color:#0f766e; font:inherit; font-size:12px; font-weight:700; padding:5px 12px; min-height:32px; cursor:pointer; }
 #app .obs-read-go:focus-visible { outline:3px solid #38bdf8; outline-offset:2px; }
@@ -74,4 +74,32 @@
   #app .temp-read-lead { display:none; }
   #app .temp-read-field, #app .temp-read-save { height:38px; }
   #app .obs-read-value { min-height:32px; font-size:13px; }
+}
+
+/* Model notes under the readings (design review): one row of chips; the full sentence opens on click
+   above the note field. The evidence rule is amber (not red: no right/wrong colour). */
+#app .observation-note-chips { position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0 10px; }
+#app .observation-note-chips-head { font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#475569; margin-right:2px; }
+#app .observation-note-chip > summary { list-style:none; display:inline-flex; align-items:center; gap:6px; min-height:30px; padding:4px 11px 4px 5px; border:1px solid #d6dee8; border-radius:999px; background:#fff; color:#334155; font-size:12.5px; font-weight:600; line-height:1.2; cursor:pointer; white-space:nowrap; user-select:none; -webkit-tap-highlight-color:transparent; }
+#app .observation-note-chip > summary::-webkit-details-marker { display:none; }
+#app .observation-note-chip > summary b { display:inline-grid; place-items:center; width:20px; height:20px; border-radius:50%; background:#e2e8f0; color:#334155; font-size:12px; font-weight:800; }
+#app .observation-note-chip > summary:hover { border-color:#94a3b8; }
+#app .observation-note-chip > summary:focus-visible { outline:2px solid #0279b8; outline-offset:2px; }
+#app .observation-note-chip[open] > summary { border-color:#0369a1; background:#f0f7fc; color:#0c4a6e; }
+#app .observation-note-chip[open] > summary b { background:#0369a1; color:#fff; }
+#app .observation-note-chip.is-key > summary { border-color:#f3d39b; background:#fffaf0; color:#7c3f06; }
+#app .observation-note-chip.is-key > summary b { background:#b45309; color:#fff; }
+#app .observation-note-chip-body { position:absolute; left:0; right:0; top:calc(100% + 6px); z-index:30; padding:10px 12px; border:1px solid #d6dee8; border-radius:12px; background:#fff; box-shadow:0 10px 28px rgba(15,23,42,.16); color:#1e293b; font-size:13px; line-height:1.5; }
+[data-theme="dark"] #app .observation-note-chips-head { color:#cbd5e1; }
+[data-theme="dark"] #app .observation-note-chip > summary { background:#1e2430; border-color:#3b4658; color:#e2e8f0; }
+[data-theme="dark"] #app .observation-note-chip > summary b { background:#334155; color:#e2e8f0; }
+[data-theme="dark"] #app .observation-note-chip[open] > summary { border-color:#38bdf8; background:#0c2a3d; color:#e0f2fe; }
+[data-theme="dark"] #app .observation-note-chip[open] > summary b { background:#38bdf8; color:#0f172a; }
+[data-theme="dark"] #app .observation-note-chip.is-key > summary { background:#3a2a12; border-color:#8a5a1c; color:#fde3b5; }
+[data-theme="dark"] #app .observation-note-chip.is-key > summary b { background:#f59e0b; color:#1f1300; }
+[data-theme="dark"] #app .observation-note-chip-body { background:#1e2430; border-color:#3b4658; color:#e2e8f0; box-shadow:0 10px 28px rgba(0,0,0,.45); }
+@media (max-height:520px) {
+  #app .observation-note-chips { margin:6px 0 8px; gap:5px; }
+  #app .observation-note-chips-head { display:none; }
+  #app .observation-note-chip > summary { min-height:28px; padding:3px 9px 3px 4px; font-size:12px; }
 }

@@ -85,7 +85,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   background: none !important;
   border: none !important;
   font-size: 18px;
-  color: #64748b;
+  color: #556275;
   cursor: pointer;
   padding: 2px 6px;
   border-radius: 6px;
@@ -95,9 +95,9 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   color: #0f172a;
 }
 #app .lab-settings-panel .lab-settings-label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  color: #64748b;
+  color: #556275;
   margin-bottom: 6px;
   display: block;
 }
@@ -107,7 +107,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   border-radius: 10px !important;
   background: #f8fafc !important;
   color: #334155 !important;
-  font: 700 11px/1.2 inherit !important;
+  font: 700 12px/1.2 inherit !important;
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -118,8 +118,8 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   color: #0f172a !important;
 }
 #app .lab-settings-panel button[aria-pressed="true"] {
-  color: #0284c7 !important;
-  border-color: #0284c7 !important;
+  color: #0279b8 !important;
+  border-color: #0279b8 !important;
   background: #e0f2fe !important;
   box-shadow: inset 0 1px rgba(255, 255, 255, 0.8) !important;
 }
@@ -158,7 +158,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 
 /* Common Footer Action Buttons matching Laboratuvar Rehberi */
 #app :is(.prediction-footer,.observation-footer,.explanation-footer) .mebi-btn-primary {
- background:#0284c7 !important;
+ background:#0279b8 !important;
  border:1.5px solid #0369a1 !important;
  color:#ffffff !important;
  box-shadow:0 2px 6px rgba(2, 132, 199, 0.3) !important;
@@ -191,12 +191,12 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
  border-radius:10px !important;
 }
 #app :is(.prediction-card,.explanation-card) :is(.prediction-reason,.observation-textarea):focus {
- box-shadow:inset 0 0 0 2px #0284c7, 0 0 0 3px rgba(2, 132, 199, 0.12) !important;
+ box-shadow:inset 0 0 0 2px #0279b8, 0 0 0 3px rgba(2, 132, 199, 0.12) !important;
  background:#ffffff !important;
  outline:none !important;
 }
 #app :is(.prediction-card,.explanation-card) :is(.prediction-reason,.observation-textarea)::placeholder {
- color:#94a3b8 !important;
+ color:#556275 !important;
 }
 
 /* Dock panels and side inspection cards matching Laboratuvar Rehberi */
@@ -209,7 +209,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 #app :is(#benchDock,.beaker-particle-panel) .dock-badge {
   background:rgba(2, 132, 199, 0.1) !important;
   border:1px solid rgba(2, 132, 199, 0.18) !important;
-  color:#0284c7 !important;
+  color:#0279b8 !important;
   border-radius:6px !important;
 }
 #app :is(#benchDock,.beaker-particle-panel) .dock-title {
@@ -217,10 +217,10 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   font-weight:800 !important;
 }
 #app :is(#benchDock,.beaker-particle-panel) .dock-subtext {
-  color:#64748b !important;
+  color:#556275 !important;
 }
 #app :is(#benchDock,.beaker-particle-panel) .dock-btn-full {
-  background:#0284c7 !important;
+  background:#0279b8 !important;
   border:1.5px solid #0369a1 !important;
   color:#ffffff !important;
   box-shadow:0 2px 6px rgba(2, 132, 199, 0.3) !important;
@@ -272,7 +272,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 #app .collection-shell .collection-heading .mebi-badge {
   background: #f1f5f9 !important;
   border: 1px solid #e2e8f0 !important;
-  color: #0284c7 !important;
+  color: #0279b8 !important;
   font-weight: 800 !important;
   border-radius: 999px !important;
   padding: 4px 10px !important;
@@ -307,9 +307,9 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   cursor: default !important;
 }
 #app .collection-shell .collection-card-num {
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 800 !important;
-  color: #64748b !important;
+  color: #556275 !important;
 }
 #app .collection-shell .collection-card-formula {
   font-size: 14px !important;
@@ -317,12 +317,12 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   color: #0f172a !important;
 }
 #app .collection-shell .collection-card-type {
-  font-size: 11.5px !important;
+  font-size: 12px !important;
   font-weight: 700 !important;
-  color: #0284c7 !important;
+  color: #0279b8 !important;
 }
 #app .collection-shell .collection-card-eq {
-  font-size: 10.5px !important;
+  font-size: 12px !important;
   color: #475569 !important;
 }
 #app .collection-shell .collection-footer {
@@ -338,17 +338,17 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 #app .comparison-evidence .observation-saved-note {
   background: #f8fafc !important;
   border: 1px solid #e2e8f0 !important;
-  border-left: 3px solid #0284c7 !important;
+  border-left: 3px solid #0279b8 !important;
   border-radius: 12px !important;
   padding: 10px 12px !important;
   color: #0f172a !important;
 }
 #app .comparison-evidence .observation-saved-note strong {
-  color: #0284c7 !important;
+  color: #0279b8 !important;
   font-weight: 800 !important;
 }
 #app .comparison-evidence .observation-saved-note strong svg {
-  color: #0284c7 !important;
+  color: #0279b8 !important;
 }
 #app .comparison-evidence .observation-saved-note blockquote {
   color: #334155 !important;
@@ -358,28 +358,28 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 #app .comparison-reflection {
   background: #f8fafc !important;
   border: 1px solid #e2e8f0 !important;
-  border-left: 3px solid #0284c7 !important;
+  border-left: 3px solid #0279b8 !important;
   border-radius: 12px !important;
   padding: 10px 12px !important;
 }
 #app .comparison-reflection > .observation-label {
-  color: #0284c7 !important;
+  color: #0279b8 !important;
   font-weight: 750 !important;
 }
 #app .comparison-reflection > .observation-label svg {
-  color: #0284c7 !important;
+  color: #0279b8 !important;
 }
 #app .comparison-reflection .observation-reflect {
-  background: #0284c7 !important;
+  background: #0279b8 !important;
   color: #ffffff !important;
-  border: 1px solid #0284c7 !important;
+  border: 1px solid #0279b8 !important;
   font-weight: 700 !important;
 }
 #app .comparison-reflection .observation-reflect:hover {
   background: #0369a1 !important;
 }
 #app .observation-reason summary {
-  color: #0284c7 !important;
+  color: #0279b8 !important;
 }
 #app .observation-reason div {
   background: #f8fafc !important;
@@ -401,7 +401,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 #app .comparison-result.is-uncertain {
   background: #f8fafc !important;
   border: 1px solid #e2e8f0 !important;
-  color: #64748b !important;
+  color: #556275 !important;
 }
 /* ==========================================================================
    PEDAGOJİK DİNAMİK GÜVENLİK PROTOKOLÜ KARTI (Soft Kehribar -> Soft Zümrüt Yeşili)
@@ -453,7 +453,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 :root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-header-icon {
   background: rgba(245, 158, 11, 0.15) !important;
   border: 1px solid rgba(245, 158, 11, 0.28) !important;
-  color: #d97706 !important;
+  color: #b45309 !important;
   border-radius: 11px !important;
 }
 
@@ -497,7 +497,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 
 :root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked):not(.is-specific) .experiment-safety-icon-badge {
   background: #fff7ed !important;
-  color: #d97706 !important;
+  color: #b45309 !important;
   border: 1px solid rgba(245, 158, 11, 0.2) !important;
 }
 
@@ -523,7 +523,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 
 :root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-note-icon {
-  color: #d97706 !important;
+  color: #b45309 !important;
 }
 
 :root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) > .experiment-safety-footer {
@@ -838,8 +838,8 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 
 #app .hand-guide-pill {
   background: #ffffff !important;
-  border: 1.5px solid #0284c7 !important;
-  color: #0284c7 !important;
+  border: 1.5px solid #0279b8 !important;
+  color: #0279b8 !important;
   box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2) !important;
 }
 #app .obs-result-over {
@@ -850,7 +850,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 #app .welcome-johnstone-pill.pill-sembolik {
   background: #f8fafc !important;
   border-color: #e2e8f0 !important;
-  color: #0284c7 !important;
+  color: #0279b8 !important;
 }
 #app .explanation-prediction-dialog {
   background: #ffffff !important;
@@ -903,7 +903,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   border-radius: 12px !important;
   background: #f8fafc !important;
   border: 1px solid #e2e8f0 !important;
-  border-left: 3px solid #0284c7 !important;
+  border-left: 3px solid #0279b8 !important;
 }
 #app .observation-notes.comparison-evidence .observation-saved-note strong {
   display: flex !important;
@@ -915,7 +915,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 #app .observation-notes.comparison-evidence .observation-saved-note blockquote {
   margin: 6px 0 0 !important;
   padding-left: 8px !important;
-  border-left: 3px solid #0284c7 !important;
+  border-left: 3px solid #0279b8 !important;
   color: #475569 !important;
   font-size: 12px !important;
   line-height: 1.5 !important;
@@ -932,11 +932,11 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   padding: 10px 14px !important;
   background: #f8fafc !important;
   border: 1px solid #e2e8f0 !important;
-  border-left: 3px solid #0284c7 !important;
+  border-left: 3px solid #0279b8 !important;
   border-radius: 12px !important;
 }
 #app .model-card .explanation-help summary {
-  color: #0284c7 !important;
+  color: #0279b8 !important;
   font-weight: 750 !important;
   font-size: 12px !important;
   cursor: pointer !important;
@@ -1028,7 +1028,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 
 /* Laboratuvar Günlüğü Başlık Rozeti ve Tıklanamaz Kartlar (Item 6) */
 #app .collection-title-badge {
-  font-size: 11.5px !important;
+  font-size: 12px !important;
   padding: 6px 14px !important;
   gap: 8px !important;
   font-weight: 800 !important;
@@ -1129,7 +1129,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 #app .beaker-particle-panel .beaker-particle-modes button,
 #app .beaker-particle-panel > [data-action="closeParticleInspection"] {
   text-transform: none !important;
-  font-size: 11.5px !important;
+  font-size: 12px !important;
   font-weight: 600 !important;
   letter-spacing: normal !important;
 }
@@ -1478,7 +1478,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 :root:not([data-theme="dark"]) #app .prediction-card:not(.observation-card):not(.explanation-card):not(.model-card) .prediction-eyebrow {
   background: rgba(217, 119, 6, 0.1) !important;
-  color: #b45309 !important;
+  color: #92400e !important;
   border: 1px solid rgba(217, 119, 6, 0.22) !important;
   border-radius: 8px !important;
   padding: 3px 8px !important;
@@ -1501,7 +1501,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 :root:not([data-theme="dark"]) #app :is(.observation-card, #observationCard):not(.is-comparing) .prediction-eyebrow {
   background: rgba(2, 132, 199, 0.1) !important;
-  color: #0284c7 !important;
+  color: #0369a1 !important;
   border: 1px solid rgba(2, 132, 199, 0.22) !important;
   border-radius: 8px !important;
   padding: 3px 8px !important;
@@ -1524,7 +1524,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 :root:not([data-theme="dark"]) #app :is(.observation-card, #observationCard).is-comparing .prediction-eyebrow {
   background: rgba(13, 148, 136, 0.1) !important;
-  color: #0d9488 !important;
+  color: #115e59 !important;
   border: 1px solid rgba(13, 148, 136, 0.22) !important;
   border-radius: 8px !important;
   padding: 3px 8px !important;
@@ -1547,7 +1547,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 :root:not([data-theme="dark"]) #app :is(.explanation-unified, #explanationCard):not(.model-card) .prediction-eyebrow {
   background: rgba(16, 185, 129, 0.1) !important;
-  color: #059669 !important;
+  color: #065f46 !important;
   border: 1px solid rgba(16, 185, 129, 0.22) !important;
   border-radius: 8px !important;
   padding: 3px 8px !important;
@@ -1635,7 +1635,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   background: #ffffff !important;
   color: #475569 !important;
   font: inherit !important;
-  font-size: 11px !important;
+  font-size: 12px !important;
   font-weight: 700 !important;
   cursor: pointer !important;
   transition: all 0.15s ease !important;
@@ -1648,8 +1648,8 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 
 .collection-filter-btn.is-active {
-  background: #0284c7 !important;
-  border-color: #0284c7 !important;
+  background: #0279b8 !important;
+  border-color: #0279b8 !important;
   color: #ffffff !important;
   box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3) !important;
 }
@@ -1659,7 +1659,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   background: #f0fdf4 !important;
   border: 1.5px solid #bbf7d0 !important;
 }
-#app .collection-shell .collection-card.is-ppt .collection-card-num { color: #059669 !important; }
+#app .collection-shell .collection-card.is-ppt .collection-card-num { color: #047857 !important; }
 #app .collection-shell .collection-card.is-ppt .collection-card-type { color: #047857 !important; }
 
 #app .collection-shell .collection-card.is-acidbase {
@@ -1673,7 +1673,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   background: #f0f9ff !important;
   border: 1.5px solid #bae6fd !important;
 }
-#app .collection-shell .collection-card.is-redox .collection-card-num { color: #0284c7 !important; }
+#app .collection-shell .collection-card.is-redox .collection-card-num { color: #0279b8 !important; }
 #app .collection-shell .collection-card.is-redox .collection-card-type { color: #0369a1 !important; }
 
 #app .collection-shell .collection-card.is-complex {
@@ -1733,5 +1733,5 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 #app .collection-shell .collection-heading { flex-wrap:nowrap !important; }
 
 /* Classification criterion line in the laboratory log. */
-#app .collection-shell .collection-criterion { flex:none; margin:10px 0 0; padding:0 22px; font-size:11.5px; line-height:1.45; color:var(--mebi-text-secondary); }
-@media (max-height:650px) and (orientation:landscape) { #app .collection-shell .collection-criterion { margin:4px 0 0; padding:0 12px; font-size:10.5px; line-height:1.35; } }
+#app .collection-shell .collection-criterion { flex:none; margin:10px 0 0; padding:0 22px; font-size:12px; line-height:1.45; color:var(--mebi-text-secondary); }
+@media (max-height:650px) and (orientation:landscape) { #app .collection-shell .collection-criterion { margin:4px 0 0; padding:0 12px; font-size:12px; line-height:1.35; } }

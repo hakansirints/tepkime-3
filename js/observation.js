@@ -315,9 +315,21 @@
     return '<div class="observation-temperature obs-readings" role="group" aria-label="Termometre okumaların">' +
       cell('İlk (dökmeden önce)', r.initial) + cell('Son', r.final) +
       '<div class="obs-read-cell"><span class="obs-read-label">ΔT</span><strong class="obs-read-value is-delta">' + (both ? signedNumber(r.final.value - r.initial.value) + ' °C' : '—') + '</strong></div>' +
-      (both ? '<small class="obs-read-note">Kendi okumalarından hesaplandı · termometre ±' + number(T.uncertainty) + ' °C · |ΔT| &lt; ' + number(T.noticeable) + ' °C ise belirgin değişim yok sayılır</small>' :
-        '<p class="obs-read-missing">Son sıcaklığı masadaki termometreden oku. <button type="button" class="obs-read-go" data-action="showObservationDesk">Masaya dön ve oku</button></p>') +
-      '<small class="observation-temperature-rule is-evidence">Sıcaklık değişimi tek başına kimyasal tepkime kanıtı değildir; çözünme de ısı alıp verebilir.</small></div>';
+      (both ? '' : '<p class="obs-read-missing">Son sıcaklığı masadaki termometreden oku. <button type="button" class="obs-read-go" data-action="showObservationDesk">Masaya dön ve oku</button></p>') +
+      '</div>';
+  }
+  // The notes under the readings, as one row of chips (design review): each chip's label is a short
+  // summary, its full sentence (word for word) opens on click. The evidence rule stays highlighted.
+  function noteChipsHTML(state) {
+    var o = get(state), E = window.MebiExperiment, r = o.record && o.record.temperature.read ? o.record.temperature.read : E.reading(state);
+    var T = window.MebiData.temperature || { uncertainty:0.5, noticeable:1 }, items = [];
+    if (r.initial != null && r.final != null) items.push({ icon:'±', label:'Ölçüm: ±' + number(T.uncertainty) + ' °C',
+      body:'Kendi okumalarından hesaplandı · termometre ±' + number(T.uncertainty) + ' °C · |ΔT| &lt; ' + number(T.noticeable) + ' °C ise belirgin değişim yok sayılır' });
+    items.push({ icon:'!', cls:'is-key', label:'Sıcaklık tek başına kanıt değil', body:'Sıcaklık değişimi tek başına kimyasal tepkime kanıtı değildir; çözünme de ısı alıp verebilir.' });
+    timeNotes(state).forEach(function(n) { items.push(n); });
+    return '<div class="observation-note-chips" role="group" aria-label="Model notları"><span class="observation-note-chips-head">Model notları</span>' + items.map(function(it) {
+      return '<details class="observation-note-chip' + (it.cls ? ' ' + it.cls : '') + '"><summary><b aria-hidden="true">' + it.icon + '</b>' + it.label + '</summary><div class="observation-note-chip-body" role="note">' + it.body + '</div></details>';
+    }).join('') + '</div>';
   }
   function temperatureHTML(state) {
     var o = get(state), t = o.record ? o.record.temperature : {
@@ -333,19 +345,24 @@
     var min = value / 60;
     return (min === Math.round(min) ? String(min) : min.toLocaleString('tr-TR', { maximumFractionDigits:1 })) + ' dk';
   }
-  function timeNoteHTML(state) {
+  // The model notes of one experiment: { head, label (chip summary), icon, cls, body (full sentence) }.
+  function timeNotes(state) {
     var rx = state.activeReaction || {}, St = window.MebiStoichiometry;
     var p = St && St.profile ? St.profile(state.selectedSlot1, state.selectedSlot2, rx.condition) : null;
     var scale = p && p.kinetics ? p.kinetics.timeScale : 1, rows = [];
     var half = p && p.kinetics && p.kinetics.halfLife ? ' Yarılanma süresi ≈ ' + seconds(p.kinetics.halfLife) + ' alınmıştır; bu temsili bir model değeridir, ölçülmüş bir süre değildir.' : '';
-    if (scale > 1) rows.push('<p><strong>Zaman</strong> · Gösterim hızlandırılmıştır (×' + scale + '): ekranda izlenen 10 s ≈ gerçekte ' + seconds(10 * scale) + '. Süreler ve tanecik hareketleri temsili değerlerdir.' + half + '</p>');
-    if (rx.gasNote) rows.push('<p><strong>Gaz</strong> · ' + esc(rx.gasNote) + '</p>');
+    if (scale > 1) rows.push({ head:'Zaman', icon:'⏱', label:'Zaman ×' + scale + ' hızlı', body:'Gösterim hızlandırılmıştır (×' + scale + '): ekranda izlenen 10 s ≈ gerçekte ' + seconds(10 * scale) + '. Süreler ve tanecik hareketleri temsili değerlerdir.' + half });
+    if (rx.gasNote) rows.push({ head:'Gaz', icon:'○', label:'Gaz notu', body:esc(rx.gasNote) });
     // A coloured solution mixed with another solution only gets paler: dilution, not a new substance.
     var D = window.MebiData, r1 = D.getReagent(state.selectedSlot1), r2 = D.getReagent(state.selectedSlot2);
     if (rx.typeCategory === 'none' && r1 && r2 && !r1.solid && !r2.solid && (r1.id === 'Cu(NO3)2' || r2.id === 'Cu(NO3)2'))
-      rows.push('<p class="is-dilution"><strong>Renk</strong> · Renk biraz açıldı: bu seyrelmedir, yeni madde oluşumu değildir.</p>');
+      rows.push({ head:'Renk', icon:'i', cls:'is-dilution', label:'Renk açıldı: seyrelme', body:'Renk biraz açıldı: bu seyrelmedir, yeni madde oluşumu değildir.' });
     // Teacher review (temperature): the model's assumptions, shown with every experiment.
-    rows.push('<p class="is-temperature-model"><strong>Sıcaklık</strong> · Sıcaklıklar yaklaşık model değerleridir. Seyreltik çözeltilerin yoğunluğu ve özgül ısı kapasitesi suya yakın kabul edilmiştir. Kabın ısı kapasitesi ihmal edilmiştir. Derişik çözeltilerde tahminin belirsizliği daha büyüktür.</p>');
+    rows.push({ head:'Sıcaklık', icon:'i', cls:'is-temperature-model', label:'Sıcaklık modeli', body:'Sıcaklıklar yaklaşık model değerleridir. Seyreltik çözeltilerin yoğunluğu ve özgül ısı kapasitesi suya yakın kabul edilmiştir. Kabın ısı kapasitesi ihmal edilmiştir. Derişik çözeltilerde tahminin belirsizliği daha büyüktür.' });
+    return rows;
+  }
+  function timeNoteHTML(state) {
+    var rows = timeNotes(state).map(function(n) { return '<p' + (n.cls ? ' class="' + n.cls + '"' : '') + '><strong>' + n.head + '</strong> · ' + n.body + '</p>'; });
     return rows.length ? '<div class="observation-time-note" role="note">' + rows.join('') + '</div>' : '';
   }
   // Measurement rule shown with the readings, so 22,0 → 22,5 °C is not silently read as "no change".
@@ -432,7 +449,7 @@
         return '<td class="sign-cell">' + P.choiceButtonHTML({ value:choice.value, action:'setObservationChoice', arg:item.key + ':' + choice.value, controlAttr:'data-observation-control', control:item.key + '-' + choice.value,
           aria:label + ': ' + choice.label, title:choice.label, glyph:choice.glyph, pressed:o.answers[item.key] === choice.value }) + '</td>';
       }).join('') + '</tr>' + (item.key === 'color' && whereNeeded(o.answers) ? whereRowHTML(o, rowError, state) : '');
-    }).join('') + '</tbody></table></div><div class="observation-notes">' + readingsHTML(state) + timeNoteHTML(state) + '<label class="observation-label" for="observationNote">Gözlem Notum</label><textarea class="observation-textarea' + (errNote ? ' has-error' : '') + '" id="observationNote" data-observation-control="note" rows="4" maxlength="400" placeholder="' + esc(notePlaceholder) + '" aria-describedby="observationNoteHint">' + esc(o.note) + '</textarea>' +
+    }).join('') + '</tbody></table></div><div class="observation-notes">' + readingsHTML(state) + noteChipsHTML(state) + '<label class="observation-label" for="observationNote">Gözlem Notum</label><textarea class="observation-textarea' + (errNote ? ' has-error' : '') + '" id="observationNote" data-observation-control="note" rows="4" maxlength="400" placeholder="' + esc(notePlaceholder) + '" aria-describedby="observationNoteHint">' + esc(o.note) + '</textarea>' +
       '<div class="observation-note-meta"><span id="observationNoteHint" class="' + (interpretationWarning(o.note) ? 'is-warning' : '') + '" role="status" aria-live="polite">' + esc(interpretationWarning(o.note) || noteHelp) + '</span><span id="observationNoteCount">' + o.note.length + ' / 400</span></div>' + hintChipsHTML() + '</div></div>';
   }
   // Opens under "Renk değişimi" once it is "Gözledim": where the colour was seen (more than one allowed).
@@ -528,6 +545,11 @@
       }
     }
     if (note) note.addEventListener('input', noteChanged);
+    // Model note chips: one open at a time.
+    var chips = document.querySelectorAll('.observation-note-chip');
+    chips.forEach(function(chip) {
+      chip.addEventListener('toggle', function() { if (chip.open) chips.forEach(function(other) { if (other !== chip) other.open = false; }); });
+    });
     // Hint chips append a starter ("Renk: ") and leave the cursor after it, without re-rendering the card.
     if (note) document.querySelectorAll('[data-observation-hint]').forEach(function(chip) {
       chip.addEventListener('click', function() {

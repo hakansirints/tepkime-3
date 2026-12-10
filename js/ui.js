@@ -525,7 +525,8 @@
     // Öğrenci Arenayı açtığında otomatik gösterim kontrolü
     var hideWelcome = false;
     try {
-      hideWelcome = (localStorage.getItem('mebi_hide_welcome_modal') === 'true');
+      // Shown on the first visit only; afterwards the guide stays one click away ("Laboratuvar Rehberi").
+      hideWelcome = (localStorage.getItem('mebi_hide_welcome_modal') === 'true') || (localStorage.getItem('mebi_welcome_seen') === 'true');
     } catch (e) {}
 
     var isPortrait = (window.innerHeight > window.innerWidth) || (window.matchMedia && window.matchMedia('(orientation: portrait)').matches);
@@ -534,6 +535,7 @@
     if (!hideWelcome && (!isPortrait || !isMobileOrTablet)) {
       setTimeout(function() {
         openWelcomeModal();
+        try { localStorage.setItem('mebi_welcome_seen', 'true'); } catch (e) {}
       }, 350);
     }
   });

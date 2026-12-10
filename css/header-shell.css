@@ -29,8 +29,8 @@ body #app > #mebiHeaderRecall.mebi-step-strip {
   margin:0;
 }
 body #app .mebi-strip-steps { display:flex; flex:1; gap:4px; min-width:0; }
-body #app .mebi-strip-step { flex:1 1 0; display:flex; align-items:center; justify-content:center; gap:5px; min-width:0; height:26px; padding:0 6px; border-radius:9px; color:#94a3b8; font-size:11.5px; white-space:nowrap; }
-body #app .mebi-strip-step i { display:grid; place-items:center; flex:none; width:16px; height:16px; border-radius:50%; background:#e2e8f0; color:#64748b; font-style:normal; font-size:10px; }
+body #app .mebi-strip-step { flex:1 1 0; display:flex; align-items:center; justify-content:center; gap:5px; min-width:0; height:26px; padding:0 6px; border-radius:9px; color:#556275; font-size:12px; white-space:nowrap; }
+body #app .mebi-strip-step i { display:grid; place-items:center; flex:none; width:16px; height:16px; border-radius:50%; background:#e2e8f0; color:#556275; font-style:normal; font-size:12px; }
 body #app .mebi-strip-step i svg { width:10px; height:10px; }
 body #app .mebi-strip-step b { overflow:hidden; text-overflow:ellipsis; font-weight:700; }
 body #app .mebi-strip-step.is-done { color:#475569; }
@@ -94,9 +94,9 @@ body #app > :is(.reagent-gallery,section.prediction-card:not(.is-collapsed)) {
     gap:8px !important; padding:8px 12px !important; min-width:0;
   }
   body #app .collection-heading > div:first-child { display:flex; flex:1; min-width:0; gap:6px !important; }
-  body #app .collection-title-badge { font-size:9px; white-space:normal; }
+  body #app .collection-title-badge { font-size:12px; white-space:normal; }
   body #app .collection-filter-bar { display:flex; flex-wrap:wrap; gap:4px; }
-  body #app .collection-filter-btn { min-height:28px; padding:4px 8px; font-size:10px; }
+  body #app .collection-filter-btn { min-height:28px; padding:4px 8px; font-size:12px; }
   body #app .collection-shell .collection-grid {
     flex:1 1 0 !important; min-height:0 !important; overflow:auto !important;
     grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:max-content;

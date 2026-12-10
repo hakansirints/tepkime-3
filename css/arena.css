@@ -113,7 +113,7 @@ html, body {
 }
 
 .arena-menu-btn-sub {
-  font-size: 11px;
+  font-size: 12px;
   opacity: 0.88;
   font-weight: 500;
   text-transform: none;
@@ -256,7 +256,7 @@ html, body {
   gap: 5px;
   padding: 4px 10px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   background: var(--mebi-bg-subtle);
   border: 1px solid var(--mebi-border);
@@ -299,7 +299,7 @@ html, body {
 
 .arena-menu-16-9 .arena-menu-btn-hero {
   grid-column: span 2;
-  background: linear-gradient(135deg, #059669 0%, #0d9488 50%, #0284c7 100%) !important;
+  background: linear-gradient(135deg, #059669 0%, #0d9488 50%, #0279b8 100%) !important;
   color: #ffffff !important;
   border: 1px solid rgba(255, 255, 255, 0.25) !important;
   box-shadow: 0 4px 16px rgba(5, 150, 105, 0.35) !important;
@@ -346,7 +346,7 @@ html, body {
 }
 
 .arena-menu-16-9 .arena-menu-btn-sub {
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.25;
   opacity: 0.85;
 }
@@ -830,7 +830,7 @@ html, body {
     font-size: 20px;
   }
   .arena-menu-mint-16-9 .arena-mint-subtitle {
-    font-size: 11px;
+    font-size: 12px;
     line-height: 1.35;
     max-width: 100%;
   }
@@ -854,10 +854,10 @@ html, body {
     height: 16px;
   }
   .arena-menu-mint-16-9 .pill-btn-text {
-    font-size: 11.5px;
+    font-size: 12px;
   }
   .arena-menu-mint-16-9 .arena-mint-reset-link {
-    font-size: 11px;
+    font-size: 12px;
     padding: 2px 6px;
   }
 }
@@ -886,7 +886,7 @@ html, body {
   height: 26px;
   padding: 0 12px;
   border-radius: var(--mebi-radius-full);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.2px;
   background: var(--mebi-bg-subtle);
@@ -1093,7 +1093,7 @@ html, body {
 }
 
 .card-cat-tag {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   padding: 1.5px 6px;
   border-radius: var(--mebi-radius-full);
@@ -1138,7 +1138,7 @@ html, body {
 }
 
 .card-state-pill {
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 600;
   padding: 1px 5px;
   border-radius: var(--mebi-radius-full);
@@ -1149,7 +1149,7 @@ html, body {
 }
 
 .card-sel-badge {
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
   padding: 1.5px 5.5px;
   border-radius: var(--mebi-radius-full);
@@ -1208,7 +1208,7 @@ html, body {
 }
 
 .card-name {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--mebi-text-main);
   margin-top: 1px;
@@ -1254,7 +1254,7 @@ html, body {
     font-size: 14px;
   }
   .card-name {
-    font-size: 10.5px;
+    font-size: 12px;
   }
   .staging-area {
     margin-top: 8px;
@@ -1395,7 +1395,7 @@ html, body {
 }
 
 .slot-order-tag {
-  font-size: 8.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.3px;
   opacity: 0.85;
@@ -1486,14 +1486,14 @@ html, body {
 /* ----------------- 3. DENEY TEZGAHI VE SİMÜLASYON (GERÇEK LABORATUVAR MASASI) ----------------- */
 .lab-bench {
   background-color: #0b0f19;
-  background-image: url('../image/deney-masa.jpg?v=211eb8c83359');
+  background-image: url('../image/deney-masa.jpg?v=46555f9aa7fd');
   background-image: -webkit-image-set(
-    url('../image/deney-masa.webp?v=211eb8c83359') 1x,
-    url('../image/deney-masa.jpg?v=211eb8c83359') 1x
+    url('../image/deney-masa.webp?v=46555f9aa7fd') 1x,
+    url('../image/deney-masa.jpg?v=46555f9aa7fd') 1x
   );
   background-image: image-set(
-    url('../image/deney-masa.webp?v=211eb8c83359') type('image/webp'),
-    url('../image/deney-masa.jpg?v=211eb8c83359') type('image/jpeg')
+    url('../image/deney-masa.webp?v=46555f9aa7fd') type('image/webp'),
+    url('../image/deney-masa.jpg?v=46555f9aa7fd') type('image/jpeg')
   );
   background-size: cover;
   background-position: center bottom;
@@ -1588,7 +1588,7 @@ html, body {
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   padding: 5px 10px;
   border-radius: var(--mebi-radius-full);
@@ -1641,7 +1641,7 @@ html, body {
 }
 
 .sensor-temp-badge {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   padding: 4px 10px;
   border-radius: var(--mebi-radius-full);
@@ -1765,7 +1765,7 @@ html, body {
 
 .dock-badge {
   align-self: flex-start;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.5px;
   text-transform: uppercase;
@@ -1784,7 +1784,7 @@ html, body {
 }
 
 .dock-subtext {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--mebi-text-secondary);
   line-height: 1.35;
   margin: 0;
@@ -1910,7 +1910,7 @@ html, body {
 
 /* Çip İçerisindeki Durum / Geri Bildirim Rozeti */
 .dock-chip-status {
-  font-size: 9.5px;
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.3px;
   padding: 2px 6px;
@@ -2010,7 +2010,7 @@ html, body {
 .dock-summary-label {
   font-weight: 700;
   color: var(--mebi-text-secondary);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .dock-summary-pills {
@@ -2020,7 +2020,7 @@ html, body {
 }
 
 .dock-summary-pill {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 5px;
@@ -2036,7 +2036,7 @@ html, body {
   padding: 10px 12px;
   border-radius: var(--mebi-radius-md);
   background: var(--mebi-bg-subtle);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--mebi-text-main);
   line-height: 1.4;
@@ -2053,7 +2053,7 @@ html, body {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--mebi-text-main);
   padding: 5px 8px;
@@ -2175,7 +2175,7 @@ html, body {
 }
 
 .digital-brand-label {
-  font-size: 6.5px;
+  font-size: 12px;
   font-weight: 800;
   color: #38bdf8;
   letter-spacing: 0.4px;
@@ -2240,9 +2240,9 @@ html, body {
 
 .digital-temp-unit {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
-  color: #94a3b8;
+  color: #556275;
   margin-left: 2px;
   line-height: 1;
 }
@@ -2256,9 +2256,9 @@ html, body {
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  font-size: 5.5px;
+  font-size: 12px;
   font-weight: 700;
-  color: #64748b;
+  color: #556275;
   padding: 0 1px;
 }
 
@@ -2271,7 +2271,7 @@ html, body {
   color: #38bdf8;
   padding: 0 2px;
   border-radius: 2px;
-  font-size: 5px;
+  font-size: 12px;
 }
 
 /* Prob Bağlantı Halkası / Boğaz (Göstergenin hemen altında) */
@@ -2595,14 +2595,14 @@ html, body {
 }
 
 .reagent-name {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
-  color: #cbd5e1;
+  color: #556275;
   margin-top: 2px;
 }
 
 .reagent-state {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 700;
   color: #38bdf8;
   margin-top: 1px;
@@ -2767,7 +2767,7 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-size: 11.5px;
+  font-size: 12px;
   padding: 8px 10px;
   border-radius: var(--mebi-radius-sm);
   background: var(--mebi-bg-subtle);
@@ -2789,7 +2789,7 @@ html, body {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   padding: 5px 8px;
   border-radius: var(--mebi-radius-full);
@@ -2915,7 +2915,7 @@ html, body {
   height: 42px !important;
   border-radius: 12px !important;
   background: rgba(2, 132, 199, 0.1) !important;
-  color: #0284c7 !important;
+  color: #0279b8 !important;
   border: 1px solid rgba(2, 132, 199, 0.18) !important;
   display: flex !important;
   align-items: center !important;
@@ -2935,7 +2935,7 @@ html, body {
 
 .welcome-modal-subtitle {
   font-size: 12px !important;
-  color: #64748b !important;
+  color: #556275 !important;
   margin: 2px 0 0 0 !important;
   line-height: 1.3 !important;
   font-weight: 500 !important;
@@ -2944,7 +2944,7 @@ html, body {
 .welcome-modal-close-btn {
   background: #f1f5f9 !important;
   border: none !important;
-  color: #64748b !important;
+  color: #556275 !important;
   font-size: 14px !important;
   font-weight: 700 !important;
   width: 32px !important;
@@ -3024,7 +3024,7 @@ html, body {
 }
 
 .welcome-tab-btn:hover:not(.tab-active) {
-  color: #0284c7 !important;
+  color: #0279b8 !important;
   background: rgba(255, 255, 255, 0.6) !important;
 }
 
@@ -3034,7 +3034,7 @@ html, body {
   border-radius: 50% !important;
   background: #e2e8f0 !important;
   color: #475569 !important;
-  font-size: 11.5px !important;
+  font-size: 12px !important;
   font-weight: 900 !important;
   display: flex !important;
   align-items: center !important;
@@ -3043,14 +3043,14 @@ html, body {
 }
 
 .welcome-tab-btn.tab-active {
-  background: #0284c7 !important;
+  background: #0279b8 !important;
   color: #ffffff !important;
   box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35) !important;
 }
 
 .welcome-tab-btn.tab-active .tab-num {
   background: #ffffff !important;
-  color: #0284c7 !important;
+  color: #0279b8 !important;
 }
 
 /* Adım İçerik Kartı */
@@ -3123,7 +3123,7 @@ html, body {
   flex-shrink: 0 !important;
 }
 
-.welcome-step-badge.bg-sky { background: #0284c7 !important; }
+.welcome-step-badge.bg-sky { background: #0279b8 !important; }
 .welcome-step-badge.bg-amber { background: #f59e0b !important; }
 .welcome-step-badge.bg-cyan { background: #06b6d4 !important; }
 .welcome-step-badge.bg-emerald { background: #10b981 !important; }
@@ -3184,7 +3184,7 @@ html, body {
 .welcome-johnstone-label {
   font-size: 12px !important;
   font-weight: 800 !important;
-  color: #64748b !important;
+  color: #556275 !important;
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
 }
@@ -3266,12 +3266,12 @@ html, body {
 .welcome-step-counter {
   font-size: 13px !important;
   font-weight: 800 !important;
-  color: #64748b !important;
+  color: #556275 !important;
   padding: 0 4px !important;
 }
 
 .welcome-nav-next {
-  background: #0284c7 !important;
+  background: #0279b8 !important;
   border: 1.5px solid #0369a1 !important;
   color: #ffffff !important;
   padding: 6px 16px !important;
@@ -3307,7 +3307,7 @@ html, body {
 }
 
 .welcome-modal-dont-show input[type="checkbox"] {
-  accent-color: #0284c7 !important;
+  accent-color: #0279b8 !important;
   cursor: pointer !important;
   width: 16px !important;
   height: 16px !important;
@@ -3457,7 +3457,7 @@ html, body {
     font-size: 14.5px !important;
   }
   .welcome-modal-subtitle {
-    font-size: 11px !important;
+    font-size: 12px !important;
   }
   .welcome-modal-body {
     padding: 12px 14px !important;
@@ -3470,13 +3470,13 @@ html, body {
   .welcome-tab-btn {
     min-width: 86px !important;
     padding: 5px 8px !important;
-    font-size: 11px !important;
+    font-size: 12px !important;
     gap: 4px !important;
   }
   .welcome-tab-btn .tab-num {
     width: 16px !important;
     height: 16px !important;
-    font-size: 9px !important;
+    font-size: 12px !important;
   }
   .welcome-step-card {
     flex-direction: column !important;
@@ -3498,11 +3498,11 @@ html, body {
     font-size: 13.5px !important;
   }
   .welcome-step-desc {
-    font-size: 11px !important;
+    font-size: 12px !important;
     line-height: 1.4 !important;
   }
   .welcome-tip-box {
-    font-size: 10.5px !important;
+    font-size: 12px !important;
     padding: 5px 8px !important;
   }
   .welcome-stepper-ctrl-bar {
@@ -3518,7 +3518,7 @@ html, body {
     padding: 10px 14px !important;
   }
   .welcome-modal-dont-show {
-    font-size: 10.5px !important;
+    font-size: 12px !important;
   }
 }
 
@@ -3554,12 +3554,12 @@ html, body {
   .welcome-tab-btn {
     padding: 3px 8px !important;
     min-width: 78px !important;
-    font-size: 10px !important;
+    font-size: 12px !important;
   }
   .welcome-tab-btn .tab-num {
     width: 14px !important;
     height: 14px !important;
-    font-size: 8.5px !important;
+    font-size: 12px !important;
   }
   .welcome-step-card {
     padding: 6px 10px !important;
@@ -3579,11 +3579,11 @@ html, body {
     font-size: 12px !important;
   }
   .welcome-step-desc {
-    font-size: 10px !important;
+    font-size: 12px !important;
     line-height: 1.3 !important;
   }
   .welcome-tip-box {
-    font-size: 9.5px !important;
+    font-size: 12px !important;
     padding: 3px 6px !important;
     margin-top: 1px !important;
   }
@@ -3592,19 +3592,19 @@ html, body {
     padding-top: 0 !important;
   }
   .welcome-johnstone-label {
-    font-size: 9.5px !important;
+    font-size: 12px !important;
   }
   .welcome-johnstone-pill {
-    font-size: 9.5px !important;
+    font-size: 12px !important;
     padding: 2px 7px !important;
   }
   .welcome-nav-prev,
   .welcome-nav-next {
-    font-size: 10px !important;
+    font-size: 12px !important;
     padding: 3px 8px !important;
   }
   .welcome-step-counter {
-    font-size: 10px !important;
+    font-size: 12px !important;
   }
   .welcome-modal-footer {
     padding: 5px 14px !important;
@@ -3612,11 +3612,11 @@ html, body {
   }
   .welcome-btn-close-footer {
     padding: 3px 10px !important;
-    font-size: 10.5px !important;
+    font-size: 12px !important;
     min-height: 26px !important;
   }
   .welcome-modal-dont-show {
-    font-size: 9.5px !important;
+    font-size: 12px !important;
   }
 }
 
@@ -3653,7 +3653,7 @@ html, body {
 }
 
 .collection-card-num {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   color: var(--mebi-text-muted);
   text-transform: uppercase;
@@ -3666,7 +3666,7 @@ html, body {
 }
 
 .collection-card-type {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--mebi-primary);
   font-weight: 700;
 }
@@ -3677,7 +3677,7 @@ html, body {
 
 .collection-card-eq {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--mebi-text-secondary);
   margin-top: 2px;
 }
@@ -3711,7 +3711,7 @@ html, body {
     margin-bottom: 2px;
   }
   .sensor-status-chip {
-    font-size: 11px;
+    font-size: 12px;
     gap: 6px;
   }
   .sensor-detectors-wrap {
@@ -3719,7 +3719,7 @@ html, body {
   }
   .sensor-detector-pill {
     padding: 2px 7px;
-    font-size: 10px;
+    font-size: 12px;
   }
   .sensor-temp-block {
     gap: 6px;
@@ -3728,7 +3728,7 @@ html, body {
     font-size: 12px;
   }
   .sensor-temp-badge {
-    font-size: 9.5px;
+    font-size: 12px;
     padding: 2px 6px;
   }
   .bench-stage {
@@ -3769,7 +3769,7 @@ html, body {
   }
   .dock-obs-chip {
     padding: 4px 8px;
-    font-size: 10.5px;
+    font-size: 12px;
   }
   .dock-chip-icon {
     width: 15px;
@@ -3781,7 +3781,7 @@ html, body {
   }
   .dock-btn-full {
     height: 32px;
-    font-size: 11.5px;
+    font-size: 12px;
   }
   .staging-area {
     margin-top: 2px;
@@ -3804,7 +3804,7 @@ html, body {
     font-size: 12px;
   }
   .slot-sub-text {
-    font-size: 10px;
+    font-size: 12px;
   }
   .staging-start-btn {
     height: 44px !important;
@@ -3820,15 +3820,15 @@ body.mebi-mobile-landscape #app .mebi-top-shell { margin-bottom:5px; border-radi
 body.mebi-mobile-landscape #app .mebi-top-shell.has-stage { margin-bottom:0 !important; border:0 !important; background:transparent !important; box-shadow:none !important; height:0 !important; min-height:0 !important; }
 body.mebi-mobile-landscape #app .mebi-top-shell > .mebi-topbar { min-height:39px; height:39px; padding:0 8px; border-radius:11px 11px 0 0; }
 body.mebi-mobile-landscape #app .mebi-top-shell > .mebi-stepper { min-height:36px; height:36px; padding:2px 8px; border-radius:0 0 11px 11px; }
-body.mebi-mobile-landscape #app .mebi-step-node { width:20px; height:20px; font-size:9px; }
-body.mebi-mobile-landscape #app .mebi-step-label { margin-top:1px; font-size:7px; }
+body.mebi-mobile-landscape #app .mebi-step-node { width:20px; height:20px; font-size:12px; }
+body.mebi-mobile-landscape #app .mebi-step-label { margin-top:1px; font-size:12px; }
 body.mebi-mobile-landscape #app .mebi-step-line { top:12px; }
-body.mebi-mobile-landscape #app .mebi-brand { font-size:11px; gap:5px; white-space:nowrap; }
+body.mebi-mobile-landscape #app .mebi-brand { font-size:12px; gap:5px; white-space:nowrap; }
 body.mebi-mobile-landscape #app .mebi-brand-icon { width:25px; height:25px; }
 body.mebi-mobile-landscape #app .mebi-progress-wrapper { display:none; }
 body.mebi-mobile-landscape #app .mebi-topbar-tools { gap:3px; }
 body.mebi-mobile-landscape #app .mebi-topbar-tools .mebi-btn-icon { width:27px; min-width:27px; height:27px; }
-body.mebi-mobile-landscape #app .mebi-topbar-tools .mebi-btn { min-height:27px; padding:0 6px; font-size:8px; }
+body.mebi-mobile-landscape #app .mebi-topbar-tools .mebi-btn { min-height:27px; padding:0 6px; font-size:12px; }
 body.mebi-mobile-landscape #app[data-screen="menu"] .arena-menu-card.arena-menu-16-9 {
   width: min(840px, 98vw) !important;
   aspect-ratio: 16 / 9 !important;
@@ -3840,18 +3840,18 @@ body.mebi-mobile-landscape #app[data-screen="menu"] .arena-menu-card.arena-menu-
   overflow: hidden !important;
 }
 body.mebi-mobile-landscape .arena-menu-16-9 .arena-hero-badge { margin-bottom: 2px !important; }
-body.mebi-mobile-landscape .arena-menu-16-9 .arena-hero-badge .mebi-badge { min-width: 0 !important; padding: 2px 8px !important; font-size: 8px !important; }
+body.mebi-mobile-landscape .arena-menu-16-9 .arena-hero-badge .mebi-badge { min-width: 0 !important; padding: 2px 8px !important; font-size: 12px !important; }
 body.mebi-mobile-landscape .arena-menu-16-9 .arena-brand-glow-icon { width: 30px !important; height: 30px !important; min-width: 30px !important; }
 body.mebi-mobile-landscape .arena-menu-16-9 .arena-brand-glow-icon svg { width: 18px !important; height: 18px !important; }
 body.mebi-mobile-landscape .arena-menu-16-9 .arena-title { font-size: 16px !important; margin: 0 !important; }
-body.mebi-mobile-landscape .arena-menu-16-9 .arena-lead { font-size: 9px !important; line-height: 1.25 !important; margin: 0 !important; }
+body.mebi-mobile-landscape .arena-menu-16-9 .arena-lead { font-size: 12px !important; line-height: 1.25 !important; margin: 0 !important; }
 body.mebi-mobile-landscape .arena-menu-16-9 .arena-status-pills { margin-top: 2px !important; gap: 4px !important; }
-body.mebi-mobile-landscape .arena-menu-16-9 .arena-status-pill { padding: 1px 6px !important; font-size: 8px !important; }
+body.mebi-mobile-landscape .arena-menu-16-9 .arena-status-pill { padding: 1px 6px !important; font-size: 12px !important; }
 body.mebi-mobile-landscape .arena-menu-16-9 .arena-menu-actions-grid { gap: 6px !important; }
 body.mebi-mobile-landscape .arena-menu-16-9 .arena-menu-btn { min-height: 34px !important; height: 34px !important; padding: 4px 8px !important; gap: 6px !important; border-radius: 8px !important; }
 body.mebi-mobile-landscape .arena-menu-16-9 .arena-menu-btn-icon { width: 22px !important; height: 22px !important; min-width: 22px !important; }
-body.mebi-mobile-landscape .arena-menu-16-9 .arena-menu-btn-main { font-size: 9px !important; }
-body.mebi-mobile-landscape .arena-menu-16-9 .arena-menu-btn-sub { font-size: 7.5px !important; }
+body.mebi-mobile-landscape .arena-menu-16-9 .arena-menu-btn-main { font-size: 12px !important; }
+body.mebi-mobile-landscape .arena-menu-16-9 .arena-menu-btn-sub { font-size: 12px !important; }
 body.mebi-mobile-landscape #app[data-screen="menu"] .arena-menu-card.arena-menu-mint-16-9 {
   width: min(840px, 98vw) !important;
   aspect-ratio: 16 / 9 !important;
@@ -3877,7 +3877,7 @@ body.mebi-mobile-landscape .arena-menu-mint-16-9 .arena-mint-title {
   margin: 0 !important;
 }
 body.mebi-mobile-landscape .arena-menu-mint-16-9 .arena-mint-subtitle {
-  font-size: 9.5px !important;
+  font-size: 12px !important;
   line-height: 1.3 !important;
   max-width: 280px !important;
   margin: 0 !important;
@@ -3903,10 +3903,10 @@ body.mebi-mobile-landscape .arena-menu-mint-16-9 .pill-btn-icon-wrap svg {
   height: 14px !important;
 }
 body.mebi-mobile-landscape .arena-menu-mint-16-9 .pill-btn-text {
-  font-size: 10px !important;
+  font-size: 12px !important;
 }
 body.mebi-mobile-landscape .arena-menu-mint-16-9 .arena-mint-reset-link {
-  font-size: 10px !important;
+  font-size: 12px !important;
   padding: 2px 6px !important;
 }
 
@@ -3961,7 +3961,7 @@ body.mebi-mobile-landscape .arena-menu-mint-16-9 .arena-mint-reset-link {
   margin-bottom: 2px !important;
 }
 .digital-brand-label {
-  font-size: 6px !important;
+  font-size: 12px !important;
   font-weight: 800 !important;
   color: #73c8ca !important;
   letter-spacing: 0.2px !important;
@@ -3971,7 +3971,7 @@ body.mebi-mobile-landscape .arena-menu-mint-16-9 .arena-mint-reset-link {
   display: flex !important;
   align-items: center !important;
   gap: 2px !important;
-  font-size: 5px !important;
+  font-size: 12px !important;
   font-weight: 800 !important;
   color: #73c8ca !important;
 }
@@ -4015,7 +4015,7 @@ body.mebi-mobile-landscape .arena-menu-mint-16-9 .arena-mint-reset-link {
   text-shadow: 0 0 8px rgba(251,191,36,0.6) !important;
 }
 .digital-head-bottom {
-  font-size: 5px !important;
+  font-size: 12px !important;
   font-weight: 800 !important;
   color: #589b9d !important;
   width: 100% !important;
@@ -4049,7 +4049,7 @@ body.mebi-mobile-landscape .arena-menu-mint-16-9 .arena-mint-reset-link {
     min-width: 0 !important;
   }
   .mebi-step-label {
-    font-size: 8.5px !important;
+    font-size: 12px !important;
     letter-spacing: -0.2px !important;
     white-space: nowrap !important;
   }
@@ -4115,24 +4115,24 @@ body.mebi-mobile-landscape .arena-menu-mint-16-9 .arena-mint-reset-link {
 }
 
 .mebi-toast-circle-meter {
-  stroke: var(--mebi-primary, #0284c7) !important;
+  stroke: var(--mebi-primary, #0279b8) !important;
 }
 
 /* Toast tipleri ikon ve vurgu renkleri - Aydınlık Tema */
 .mebi-toast-settings .mebi-toast-icon,
 .mebi-toast-info .mebi-toast-icon {
   background: rgba(2, 132, 199, 0.12) !important;
-  color: #0284c7 !important;
+  color: #0279b8 !important;
 }
 
 .mebi-toast-success .mebi-toast-icon {
   background: rgba(16, 185, 129, 0.15) !important;
-  color: #059669 !important;
+  color: #047857 !important;
 }
 
 .mebi-toast-warning .mebi-toast-icon {
   background: rgba(245, 158, 11, 0.15) !important;
-  color: #d97706 !important;
+  color: #b45309 !important;
 }
 
 .mebi-toast-danger .mebi-toast-icon {
@@ -4184,5 +4184,5 @@ body.mebi-mobile-landscape .arena-menu-mint-16-9 .arena-mint-reset-link {
 
 
 /* Time-compression pill: minimal, thin frame, right under the reacting beaker (lab-scene.js). */
-.lab-time-scale { position:absolute; left:0; top:0; z-index:5; pointer-events:none; padding:2px 10px; border:1px solid rgba(248,250,252,.55); border-radius:999px; background:rgba(15,23,42,.16); color:#f8fafc; font:600 11px/1.5 system-ui,sans-serif; letter-spacing:.02em; white-space:nowrap; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); text-shadow:0 1px 2px rgba(15,23,42,.35); }
+.lab-time-scale { position:absolute; left:0; top:0; z-index:5; pointer-events:none; padding:2px 10px; border:1px solid rgba(248,250,252,.55); border-radius:999px; background:rgba(15,23,42,.62); color:#f8fafc; font:600 12px/1.5 system-ui,sans-serif; letter-spacing:.02em; white-space:nowrap; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); text-shadow:0 1px 2px rgba(15,23,42,.35); }
 .lab-time-scale[hidden] { display:none; }

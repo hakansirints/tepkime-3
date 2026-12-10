@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 window.THREE = THREE;
 globalThis.THREE = THREE;
-import { OrbitControls } from './vendor/three/OrbitControls.js?v=211eb8c83359';
-import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=211eb8c83359';
-import { createPowderMotion } from './powder-motion.js?v=211eb8c83359';
-import { createLiquidSurface } from './liquid-surface.js?v=211eb8c83359';
-import { createPourStream } from './pour-stream.js?v=211eb8c83359';
-import { createPowderPour } from './powder-pour.js?v=211eb8c83359';
-import { createGasEmitter } from './gas-emitter.js?v=211eb8c83359';
-import { createPrecipitate } from './precipitate.js?v=211eb8c83359';
-import { createColorField } from './color-field.js?v=211eb8c83359';
+import { OrbitControls } from './vendor/three/OrbitControls.js?v=46555f9aa7fd';
+import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=46555f9aa7fd';
+import { createPowderMotion } from './powder-motion.js?v=46555f9aa7fd';
+import { createLiquidSurface } from './liquid-surface.js?v=46555f9aa7fd';
+import { createPourStream } from './pour-stream.js?v=46555f9aa7fd';
+import { createPowderPour } from './powder-pour.js?v=46555f9aa7fd';
+import { createGasEmitter } from './gas-emitter.js?v=46555f9aa7fd';
+import { createPrecipitate } from './precipitate.js?v=46555f9aa7fd';
+import { createColorField } from './color-field.js?v=46555f9aa7fd';
 
 // Real load stages move the loading screen's progress (see the controller in index.html).
 function loaderProgress(value) { if (window.MebiLoader) window.MebiLoader.set(value); }
@@ -362,7 +362,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   let particleLoadError = false;
   function ensureParticleLayer() {
     if (particleLayer || particleLoading || particleLoadError) return;
-    particleLoading = import('./beaker-particles.js?v=211eb8c83359').then(module => {
+    particleLoading = import('./beaker-particles.js?v=46555f9aa7fd').then(module => {
       particleLayer = module.createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature});
       particleLayer.sync(state);resize();if (labHidden()) renderParticlesOnly(); else renderFrame();
     }).catch(error => {
@@ -409,7 +409,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   cameraTools.setAttribute('role','toolbar');
   cameraTools.setAttribute('aria-label','Laboratuvar Kamera Kontrolleri');
   cameraTools.hidden = true;
-  cameraTools.innerHTML = [['out','Uzaklaştır','−'],['in','Yakınlaştır','+'],['center','Beherleri Merkeze Al',null]].map(([action,label,symbol]) => '<button type="button" data-lab-camera="' + action + '" aria-label="' + label + '" title="' + label + '">' + (symbol ? '<span class="lab-zoom-symbol" aria-hidden="true">' + symbol + '</span>' : window.MebiSVG.icon('focus')) + '</button>').join('');
+  cameraTools.innerHTML = [['in','Yakınlaştır','+'],['out','Uzaklaştır','−'],['center','Beherleri Merkeze Al',null]].map(([action,label,symbol]) => '<button type="button" data-lab-camera="' + action + '" aria-label="' + label + '" title="' + label + '">' + (symbol ? '<span class="lab-zoom-symbol" aria-hidden="true">' + symbol + '</span>' : window.MebiSVG.icon('focus')) + '</button>').join('');
   cameraTools.addEventListener('click',event => {
     const button = event.target.closest('[data-lab-camera]');
     if (!button || cameraTools.hidden) return;
@@ -988,7 +988,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
         if (sensorEl) {
           const curD = Math.round((state.currentTemp - rx.tempInit) * 10) / 10;
           const curSign = (curD > 0 ? '+' : '') + curD.toFixed(1).replace('.', ',');
-          sensorEl.innerHTML = window.MebiSVG.icon('temp') + '<span>' + state.currentTemp.toFixed(1).replace('.', ',') + ' °C</span><span style="font-size:11px;opacity:0.85;margin-left:4px;">(ΔT: ' + curSign + ' °C)</span>';
+          sensorEl.innerHTML = window.MebiSVG.icon('temp') + '<span>' + state.currentTemp.toFixed(1).replace('.', ',') + ' °C</span><span style="font-size:12px;opacity:0.9;margin-left:4px;">(ΔT: ' + curSign + ' °C)</span>';
         }
       }
       if (experiment.mode === 'idle' && !experiment.safetyOpen) controls.enabled = true;

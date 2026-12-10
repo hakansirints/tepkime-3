@@ -41,7 +41,7 @@
 
 /* Entrance cards retain the existing blue identity with dark inner surfaces. */
 [data-theme="dark"] body #app[data-screen="menu"] .entrance-card .entrance-step {
-  background: #1e293b !important; border-color: #526482 !important; color: #bfdbfe !important;
+  background: transparent !important; border-color: transparent !important; color: #bfdbfe !important;
 }
 [data-theme="dark"] #app .entrance-brand-icon { background: #1e3553 !important; color: #bfdbfe !important; }
 [data-theme="dark"] #app :is(.entrance-step-icon,.entrance-step-label) { color: #dbeafe !important; }

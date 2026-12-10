@@ -50,7 +50,7 @@
   box-sizing: border-box !important;
 }
 #app button.mebi-step-item:hover:not(.is-active):not(:disabled) {
-  color: #0284c7 !important;
+  color: #0279b8 !important;
   background: rgba(255, 255, 255, 0.7) !important;
 }
 #app button.mebi-step-item:disabled {
@@ -64,7 +64,7 @@
   border-radius: 50% !important;
   background: #e2e8f0 !important;
   color: #475569 !important;
-  font-size: 11.5px !important;
+  font-size: 12px !important;
   font-weight: 900 !important;
   display: flex !important;
   align-items: center !important;
@@ -90,13 +90,13 @@
 }
 
 #app button.mebi-step-item.is-active {
-  background: #0284c7 !important;
+  background: #0279b8 !important;
   color: #ffffff !important;
   box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35) !important;
 }
 #app button.mebi-step-item.is-active .mebi-step-node {
   background: #ffffff !important;
-  color: #0284c7 !important;
+  color: #0279b8 !important;
 }
 #app button.mebi-step-item.is-active .mebi-step-label {
   color: #ffffff !important;
@@ -105,13 +105,13 @@
 
 #app button.mebi-step-item.is-done .mebi-step-node {
   background: #e0f2fe !important;
-  color: #0284c7 !important;
+  color: #0279b8 !important;
 }
 
 #app .mebi-stage-toggle {
   background: #f1f5f9 !important;
   border: 1px solid #e2e8f0 !important;
-  color: #64748b !important;
+  color: #556275 !important;
   border-radius: 9px !important;
   width: 32px !important;
   height: 32px !important;
@@ -129,7 +129,7 @@
 #app .mebi-brand-icon {
   background: rgba(2, 132, 199, 0.1) !important;
   border: 1px solid rgba(2, 132, 199, 0.18) !important;
-  color: #0284c7 !important;
+  color: #0279b8 !important;
   border-radius: 10px !important;
 }
 #app .mebi-brand span {
@@ -147,7 +147,7 @@
   background: #e2e8f0 !important;
 }
 #app .mebi-progress-fill-mini {
-  background: #0284c7 !important;
+  background: #0279b8 !important;
 }
 #app .mebi-topbar-tools .mebi-btn {
   background: #ffffff !important;
@@ -162,12 +162,12 @@
   border-color: #94a3b8 !important;
 }
 #app .mebi-topbar-tools .mebi-btn.is-active {
-  background: #0284c7 !important;
+  background: #0279b8 !important;
   border-color: #0369a1 !important;
   color: #ffffff !important;
 }
 
-#app button.mebi-step-item:focus-visible, .mebi-stage-toggle:focus-visible { outline:2px solid #0284c7; outline-offset:2px; border-radius:8px; }
+#app button.mebi-step-item:focus-visible, .mebi-stage-toggle:focus-visible { outline:2px solid #0279b8; outline-offset:2px; border-radius:8px; }
 .mebi-stage-toggle { display:grid; place-items:center; flex:none; margin-left:8px; padding:5px; border:0; }
 .mebi-stage-toggle svg { width:17px; height:17px; }
 .mebi-stage-toggle:not(.is-compact) svg { transform:rotate(180deg); }
@@ -181,9 +181,9 @@
   body.mebi-mobile-landscape #app .mebi-top-shell.has-stage.is-header-expanded { height:auto !important; min-height:0 !important; background:#ffffff !important; border-radius:12px; }
   body.mebi-mobile-landscape #app .has-stage.is-header-expanded > .mebi-topbar { display:flex !important; min-height:42px; height:42px; padding:4px 10px; }
   body.mebi-mobile-landscape #app .has-stage.is-header-expanded > .mebi-stepper { position:relative !important; inset:auto !important; height:38px !important; padding:2px 8px !important; }
-  body.mebi-mobile-landscape #app button.mebi-step-item { padding:2px 6px !important; min-height:28px !important; font-size:11px !important; gap:4px !important; }
-  body.mebi-mobile-landscape #app .mebi-step-node { width:18px !important; height:18px !important; font-size:10px !important; }
-  body.mebi-mobile-landscape #app .mebi-step-label { font-size:10.5px !important; }
+  body.mebi-mobile-landscape #app button.mebi-step-item { padding:2px 6px !important; min-height:28px !important; font-size:12px !important; gap:4px !important; }
+  body.mebi-mobile-landscape #app .mebi-step-node { width:18px !important; height:18px !important; font-size:12px !important; }
+  body.mebi-mobile-landscape #app .mebi-step-label { font-size:12px !important; }
   body.mebi-mobile-landscape #app .mebi-top-shell.has-stage.is-header-expanded .mebi-stepper-inline-tools { display:none !important; }
   body.mebi-mobile-landscape #app:has(.is-header-expanded) .prediction-card { margin-top:8px; height:calc(100dvh - 108px); max-height:calc(100dvh - 108px); }
   body.mebi-mobile-landscape #app:has(.is-header-expanded) .reagent-gallery { margin-top:8px; max-height:calc(100dvh - 108px); }
@@ -220,7 +220,7 @@ body #app .is-unified-header .mebi-progress-wrapper {
   min-width:0;
   gap:7px;
   padding:6px 9px;
-  font-size:11px;
+  font-size:12px;
   line-height:20px;
   white-space:nowrap;
   font-variant-numeric:tabular-nums;
@@ -237,18 +237,18 @@ body #app .is-unified-header .mebi-stepper-inline-tools {
 body #app .is-unified-header .mebi-stage-toggle { margin-left:0; }
 body #app .is-unified-header.is-stages-minimized .mebi-progress-wrapper { margin-right:auto; }
 @media(max-width:1000px) {
-  body #app .is-unified-header .mebi-progress-wrapper { gap:5px; padding:5px 7px; font-size:10px; }
+  body #app .is-unified-header .mebi-progress-wrapper { gap:5px; padding:5px 7px; font-size:12px; }
   body #app .is-unified-header .mebi-progress-caption { display:none; }
   body #app .is-unified-header .mebi-progress-bar-mini { width:38px; }
   body #app .is-unified-header .mebi-progress-percent { display:none; }
-  body #app .is-unified-header .mebi-step-label { font-size:11px !important; }
+  body #app .is-unified-header .mebi-step-label { font-size:12px !important; }
   body #app .is-unified-header button.mebi-step-item { gap:4px !important; padding:5px 4px !important; }
 }
 @media(max-width:700px) {
   body #app .mebi-top-shell.is-unified-header > .mebi-stepper { gap:4px; padding:4px 7px !important; }
   body #app .is-unified-header .mebi-stepper-track { gap:2px !important; padding:3px !important; }
   body #app .is-unified-header .mebi-step-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-  body #app .is-unified-header .is-active .mebi-step-label { position:static; width:auto; height:auto; overflow:visible; clip-path:none; font-size:10.5px !important; }
+  body #app .is-unified-header .is-active .mebi-step-label { position:static; width:auto; height:auto; overflow:visible; clip-path:none; font-size:12px !important; }
   body #app .is-unified-header button.mebi-step-item.is-active { flex:1.8 1 0 !important; }
   body #app .is-unified-header button.mebi-step-item { padding:4px 2px !important; }
   body #app .is-unified-header .mebi-stepper-inline-tools { gap:2px; }

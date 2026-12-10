@@ -452,7 +452,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=211eb8c83359)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=46555f9aa7fd)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -464,6 +464,25 @@
       '<span class="entrance-teacher-go" aria-hidden="true">İncele →</span></a>';
   }
 
+  // "Kaldığın yer": which pair, which of the five stages, and one button back into it.
+  function resumeCardHTML() {
+    var lab = S.resumeLabStep || S.labStep;
+    var stage = S.resumeScreen === 'model' ? 5 : S.resumeScreen === 'card' ? 4 : S.resumeScreen === 'lab' ? (/^(predict|predictionSaved)$/.test(lab) ? 2 : 3) : 1;
+    var where = ['', 'Seç · maddelerin hazır', 'Tahmin · tahminini yazıyorsun', 'Deney · karıştırıyor ve gözlüyorsun', 'Açıkla · gözlemini açıklıyorsun', 'Model · tanecikleri ilişkilendiriyorsun'][stage];
+    var a = window.MebiData.getReagent(S.selectedSlot1), b = window.MebiData.getReagent(S.selectedSlot2);
+    var bar = '';
+    for (var i = 1; i <= 5; i++) bar += '<i class="' + (i < stage ? 'is-done' : i === stage ? 'is-current' : '') + '"></i>';
+    return '<div class="entrance-resume-card">' +
+      '<span class="entrance-resume-kicker">Kaldığın yer</span>' +
+      '<b class="entrance-resume-pair">' + esc(a ? a.f : '') + ' + ' + esc(b ? b.f : '') + '</b>' +
+      '<span class="entrance-resume-where">' + stage + '. ' + where + '</span>' +
+      '<span class="entrance-resume-bar" role="img" aria-label="5 aşamadan ' + stage + '. aşamadasın">' + bar + '</span>' +
+      '<button type="button" class="arena-mint-pill-btn is-primary entrance-resume" data-action="resumeExperiment">' +
+        '<span class="pill-btn-icon-wrap mint-icon" aria-hidden="true">' + entranceIcon('arrow-right') + '</span>' +
+        '<span class="pill-btn-text">Devam et</span></button>' +
+    '</div>';
+  }
+
   function screenMenu() {
     var steps = [
       ['Maddeleri seç', 'flask'],
@@ -473,11 +492,11 @@
       ['Tanecikleri ilişkilendir', 'graph']
     ];
     var canResume = S.resumeScreen && S.resumeScreen !== 'menu' && S.resumeScreen !== 'collection' && S.selectedSlot1 && S.selectedSlot2;
-    var actions = (canResume ? [['resumeExperiment', 'Kaldığın yerden devam et', 'arrow-right', 'is-primary entrance-resume']] : []).concat([
+    var actions = [
       ['goPool', canResume ? 'Yeni deney' : 'Deneye Başla', 'flask', canResume ? 'is-white' : 'is-primary'],
       ['goCollection', 'Tepkime Koleksiyonum', 'graph', 'is-white'],
       ['openGuideDrawer', 'Laboratuvar Rehberi', 'book-open', 'is-white']
-    ]);
+    ];
     return '<section class="mebi-card arena-menu-card entrance-card" aria-labelledby="entranceTitle">' +
       '<div class="entrance-overview"><header class="entrance-brand">' +
         '<span class="entrance-brand-icon" aria-hidden="true">' + entranceIcon('flask') + '</span>' +
@@ -489,7 +508,7 @@
           '<span class="entrance-step-icon" aria-hidden="true">' + entranceIcon(step[1]) + '</span>' +
           '<span class="entrance-step-label">' + step[0] + '</span></li>';
       }).join('') + '</ol>' + teacherReviewLinkHTML() + '</div>' +
-      '<nav class="entrance-menu" aria-label="Giriş menüsü">' + actions.map(function(action) {
+      '<nav class="entrance-menu" aria-label="Giriş menüsü">' + (canResume ? resumeCardHTML() : '') + actions.map(function(action) {
         return '<button type="button" class="arena-mint-pill-btn ' + action[3] + '" data-action="' + action[0] + '"' +
           (action[0] === 'goPool' ? ' data-arg="fromMenu"' : '') + '>' +
           '<span class="pill-btn-icon-wrap mint-icon" aria-hidden="true">' + entranceIcon(action[2]) + '</span>' +
@@ -638,7 +657,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=211eb8c83359" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=46555f9aa7fd" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -1046,6 +1065,24 @@
   }
   if (window.addEventListener) window.addEventListener('resize', placeReportPicker);
 
+  // Empty notebook: one guided card instead of two "nothing yet" lines. The 36 slots are the
+  // discoverable reactions (the same total as the progress counter in the stage bar).
+  function collectionEmptyHTML() {
+    var slots = '';
+    for (var i = 0; i < 36; i++) slots += '<i></i>';
+    var legend = Object.keys(COLLECTION_TYPES).map(function(k) {
+      return '<span><i style="background:' + COLLECTION_TYPES[k][1] + '"></i>' + COLLECTION_TYPES[k][0] + '</span>';
+    }).join('');
+    return '<div class="collection-empty collection-empty-guide">' +
+      '<div class="collection-discovery" aria-label="Keşfedilen tepkimeler: 0 / 36"><div class="collection-discovery-head"><b>Keşif haritan</b><span>0 / 36</span></div>' +
+        '<div class="collection-discovery-grid" aria-hidden="true">' + slots + '</div>' +
+        '<div class="collection-discovery-legend">' + legend + '</div></div>' +
+      '<div class="collection-empty-cta"><span class="collection-empty-art" aria-hidden="true">' + window.MebiSVG.icon('beakerIc') + '</span>' +
+        '<div><b>Sıradaki keşfin seni bekliyor</b><p>Tamamladığın her deney, kaydettiğin modelle birlikte burada saklanır.</p>' +
+        '<button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="startNewExperiment">' + window.MebiSVG.icon('beakerIc') + '<span>Yeni deney başlat</span></button></div></div>' +
+    '</div>';
+  }
+
   function screenCollection() {
     var total = S.collection.length;
     var currentFilter = S.collectionFilter || 'all';
@@ -1061,7 +1098,7 @@
       }).join('') + '</div>';
 
     var gridHTML;
-    if (!total) gridHTML = '<div class="collection-empty"><p>Henüz kaydedilmiş bir deney modelin yok. Deneylerini tamamladıkça burada listelenecek.</p></div>';
+    if (!total) gridHTML = collectionEmptyHTML();
     else if (!filtered.length) gridHTML = '<div class="collection-empty"><p>Bu filtreye uygun kaydedilmiş deney yok.</p></div>';
     else gridHTML = '<div class="collection-grid">' + filtered.map(function(c) {
       var index = S.collection.indexOf(c), rx = collectionReaction(c), cats = collectionCategories(c, rx);
@@ -1088,16 +1125,16 @@
           '<span class="collection-count">' + total + ' deney</span>' +
           '<button type="button" class="collection-info" title="' + esc(criterion) + '" aria-label="' + esc(criterion) + '">i</button>' +
           (S.experimentCompleted
-            ? '<button class="mebi-btn mebi-btn-primary mebi-btn-sm collection-new" data-action="startNewExperiment">' + window.MebiSVG.icon('flask') + '<span>Yeni Bir Deney Yap</span></button>'
+            ? '<button class="mebi-btn mebi-btn-primary mebi-btn-sm collection-new" data-action="startNewExperiment">' + window.MebiSVG.icon('beakerIc') + '<span>Yeni Bir Deney Yap</span></button>'
             : '<button class="collection-close" data-action="closeCollection" title="Laboratuvar günlüğünü kapat" aria-label="Laboratuvar günlüğünü kapat">✕</button>') +
         '</div>' +
         filterButtonsHTML +
         '<div class="collection-split">' +
           '<div class="collection-list">' + gridHTML + '</div>' +
-          '<aside class="collection-detail" aria-live="polite">' +
+          (total ? '<aside class="collection-detail" aria-live="polite">' +
             (selected !== null ? collectionDetailHTML(S.collection[selected], selected)
-              : '<p class="collection-detail-empty">' + (total ? 'Ayrıntısını görmek için bir deney seç.' : 'Tamamladığın deneyler burada görünecek.') + '</p>') +
-          '</aside>' +
+              : '<p class="collection-detail-empty">Ayrıntısını görmek için bir deney seç.</p>') +
+          '</aside>' : '') +
         '</div>' +
         '<div class="collection-footer">' +
           '<span>Kartlar, deneyi kaydettiğin anki modelini saklar.</span>' +
@@ -1664,7 +1701,7 @@
         if (sensorEl) {
           var curD = Math.round((S.currentTemp - rx.tempInit) * 10) / 10;
           var curSign = (curD > 0 ? '+' : '') + curD.toFixed(1).replace('.', ',');
-          sensorEl.innerHTML = window.MebiSVG.icon('temp') + '<span>' + S.currentTemp.toFixed(1).replace('.', ',') + ' °C</span><span style="font-size:11px;opacity:0.85;margin-left:4px;">(ΔT: ' + curSign + ' °C)</span>';
+          sensorEl.innerHTML = window.MebiSVG.icon('temp') + '<span>' + S.currentTemp.toFixed(1).replace('.', ',') + ' °C</span><span style="font-size:12px;opacity:0.9;margin-left:4px;">(ΔT: ' + curSign + ' °C)</span>';
         }
 
         if (count >= 10) clearInterval(tempInterval);

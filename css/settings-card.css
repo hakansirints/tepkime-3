@@ -28,10 +28,10 @@
 #app #labSettingsPanel .lab-settings-row:first-child { border-top: 0 !important; }
 #app #labSettingsPanel .lab-settings-row.is-static { cursor: default; }
 #app #labSettingsPanel button.lab-settings-row:hover { background: none !important; }
-#app #labSettingsPanel button.lab-settings-row:hover .lab-settings-row-label { color: #0284c7; }
+#app #labSettingsPanel button.lab-settings-row:hover .lab-settings-row-label { color: #0279b8; }
 #app #labSettingsPanel .lab-settings-row:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; border-radius: 8px !important; }
 
-#app #labSettingsPanel .lab-settings-row-icon { flex: none; width: 20px; height: 20px; color: #64748b; }
+#app #labSettingsPanel .lab-settings-row-icon { flex: none; width: 20px; height: 20px; color: #556275; }
 #app #labSettingsPanel .lab-settings-row-label { flex: 1; min-width: 0; transition: color .15s; }
 
 /* On/off switch */
@@ -56,7 +56,7 @@
   box-shadow: 0 1px 3px rgba(15, 23, 42, .3);
   transition: transform .18s ease;
 }
-#app #labSettingsPanel .lab-settings-row[aria-checked="true"] .lab-settings-switch { background: #0284c7; }
+#app #labSettingsPanel .lab-settings-row[aria-checked="true"] .lab-settings-switch { background: #0279b8; }
 #app #labSettingsPanel .lab-settings-row[aria-checked="true"] .lab-settings-switch::after { transform: translateX(16px); }
 
 /* Light / dark segmented control */
@@ -75,8 +75,8 @@
   border-radius: 999px !important;
   background: none !important;
   box-shadow: none !important;
-  color: #64748b !important;
-  font: 700 11px/1.2 inherit !important;
+  color: #556275 !important;
+  font: 700 12px/1.2 inherit !important;
   transform: none !important;
 }
 #app #labSettingsPanel .lab-settings-seg button[aria-pressed="true"] {
@@ -85,9 +85,9 @@
   box-shadow: 0 1px 3px rgba(15, 23, 42, .16) !important;
   cursor: default;
 }
-#app #labSettingsPanel .lab-settings-seg button:not([aria-pressed="true"]):hover { color: #0284c7 !important; }
+#app #labSettingsPanel .lab-settings-seg button:not([aria-pressed="true"]):hover { color: #0279b8 !important; }
 
-#app #labSettingsPanel .lab-settings-chevron { flex: none; color: #94a3b8; font-size: 18px; line-height: 1; }
+#app #labSettingsPanel .lab-settings-chevron { flex: none; color: #556275; font-size: 18px; line-height: 1; }
 
 /* Dark theme */
 [data-theme="dark"] #app #labSettingsPanel .lab-settings-row { color: #f4f4f5 !important; border-top-color: #38383e !important; background: none !important; }

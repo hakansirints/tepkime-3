@@ -17,8 +17,8 @@
   .learning-card-header .prediction-pair { width:100%; justify-self:stretch; min-width:0; }
   .learning-card-header .prediction-material { flex:1 1 0; min-width:0; }
   .learning-card-header .prediction-material small { display:none !important; }
-  .learning-card-header .prediction-material strong { font-size:11px; }
-  #app .prediction-card .arena-stage-heading { font-size:11px; line-height:1.3; gap:4px 6px; letter-spacing:.02em; }
+  .learning-card-header .prediction-material strong { font-size:12px; }
+  #app .prediction-card .arena-stage-heading { font-size:12px; line-height:1.3; gap:4px 6px; letter-spacing:.02em; }
   #app .prediction-card .arena-stage-heading h1 { min-width:0; overflow-wrap:anywhere; }
   #app .prediction-card > .prediction-content { min-width:0; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
   .prediction-footer { min-width:0; padding-top:5px; gap:4px; }
@@ -28,7 +28,7 @@
   .prediction-footer .prediction-saved-status { max-width:none; }
   #app .prediction-card[aria-labelledby="predictionTitle"] .prediction-actions { display:flex; justify-content:flex-end !important; }
   #app .prediction-card[aria-labelledby="predictionTitle"] .prediction-save-group { display:flex; flex:0 1 auto; align-items:center; justify-content:flex-end; gap:3px; }
-  #app .prediction-card[aria-labelledby="predictionTitle"] .prediction-actions .mebi-btn { flex:0 1 auto; width:auto; min-height:32px; padding:5px 10px; font-size:10px; }
+  #app .prediction-card[aria-labelledby="predictionTitle"] .prediction-actions .mebi-btn { flex:0 1 auto; width:auto; min-height:32px; padding:5px 10px; font-size:12px; }
   .reagent-gallery-toolbar { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
   .reagent-gallery-tools { width:100%; max-width:none; gap:8px; }
   .reagent-gallery-heading { min-width:0; }
@@ -47,18 +47,18 @@
     display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); width:100%; gap:4px;
   }
   #app .observation-card:not(.is-comparing) .observation-footer .prediction-actions .mebi-btn {
-    width:100%; max-width:none; min-width:0; min-height:32px; padding:4px 5px; margin:0; font-size:9px;
+    width:100%; max-width:none; min-width:0; min-height:32px; padding:4px 5px; margin:0; font-size:12px;
   }
   #app .observation-card.is-comparing .observation-footer { flex-direction:row; align-items:center; }
   #app .observation-card.is-comparing .prediction-actions { display:flex; flex-wrap:wrap; }
   #app .explanation-footer { gap:5px; }
   #explanationCard .explanation-footer { flex-direction:column; align-items:stretch; }
   #explanationCard .explanation-feedback { max-width:none; }
-  #explanationCard .explanation-feedback p { font-size:10px; line-height:1.3; }
+  #explanationCard .explanation-feedback p { font-size:12px; line-height:1.3; }
   #explanationCard .explanation-footer .prediction-actions { display:flex; justify-content:flex-end; width:100%; gap:4px; }
   #explanationCard .prediction-actions > * { flex:0 1 auto; margin:0; min-width:0; max-width:none; width:auto; }
   #explanationCard .prediction-actions > [data-action="backToObservation"] { margin-right:auto; }
-  #explanationCard .prediction-actions .mebi-btn { min-height:30px; font-size:10px; line-height:1.2; padding:4px 6px; white-space:normal; }
+  #explanationCard .prediction-actions .mebi-btn { min-height:30px; font-size:12px; line-height:1.2; padding:4px 6px; white-space:normal; }
   #modelCard .explanation-feedback { max-width:44%; }
   #modelCard .prediction-actions { display:flex; flex-wrap:nowrap; gap:4px; }
   #modelCard .prediction-actions .mebi-btn { min-width:0; padding:5px 8px; }
@@ -66,7 +66,7 @@
   #modelCard .explanation-step-heading { flex-wrap:wrap; gap:5px; margin-bottom:8px; }
   #modelCard .explanation-step-tools { max-width:none; }
   #modelCard .explanation-species select { min-height:32px; }
-  .lab-hand-guide { max-width:124px !important; font-size:9px !important; }
+  .lab-hand-guide { max-width:124px !important; font-size:12px !important; }
   body.mebi-mobile-landscape #app #benchDock.beaker-particle-panel {
     max-height:calc(100dvh - var(--lab-card-top,var(--lab-top)) - 8px) !important;
     overflow:hidden; gap:6px;
@@ -89,13 +89,13 @@
   body.lab-3d-active #app[data-screen="collection"]:has(.is-header-expanded) > .collection-shell { margin-top:8px; height:calc(100dvh - 108px); max-height:calc(100dvh - 108px); }
   .collection-heading { flex:none; flex-wrap:nowrap !important; margin-bottom:0 !important; gap:8px !important; }
   .collection-heading h2 { font-size:16px !important; line-height:1.3; }
-  .collection-heading .mebi-badge { font-size:9px; }
-  .collection-heading .mebi-btn { font-size:10px; padding:6px 9px; min-height:32px; white-space:normal; }
+  .collection-heading .mebi-badge { font-size:12px; }
+  .collection-heading .mebi-btn { font-size:12px; padding:6px 9px; min-height:32px; white-space:normal; }
   .collection-shell .collection-grid { flex:1 1 auto; min-height:0; overflow:auto; overscroll-behavior:contain; grid-template-columns:repeat(2,minmax(0,1fr)); align-content:start; margin:0; }
   .collection-card-eq { overflow-wrap:anywhere; }
   .collection-footer { flex:none; flex-wrap:nowrap !important; margin-top:0 !important; gap:6px !important; }
   .collection-footer > div { flex:1; flex-wrap:nowrap !important; gap:6px !important; }
-  .collection-footer .mebi-btn { flex:1; min-width:0; min-height:32px; font-size:9px; line-height:1.2; padding:5px 7px; white-space:normal; }
+  .collection-footer .mebi-btn { flex:1; min-width:0; min-height:32px; font-size:12px; line-height:1.2; padding:5px 7px; white-space:normal; }
   .collection-empty { flex:1 1 auto; min-height:0; overflow:auto; padding:12px 6px !important; }
   .collection-empty p { font-size:13px !important; margin-bottom:12px !important; }
   .lab-settings-panel { position:fixed; top:48px; right:8px; max-width:calc(100vw - 24px); max-height:calc(100dvh - 55px); overflow:auto; overscroll-behavior:contain; }
@@ -110,7 +110,7 @@
   .prediction-pair { gap:4px; }
   .prediction-none > span { display:none; }
   .prediction-progress { gap:2px; }
-  .prediction-saved-status { font-size:9px; }
+  .prediction-saved-status { font-size:12px; }
   #app .prediction-card .observation-form-layout,#app .prediction-card .observation-compare-layout { grid-template-columns:minmax(0,1fr); gap:10px; }
   .observation-notes { border-left:0; padding-left:0; }
   .observation-matrix .learning-choice-col { width:24%; }
@@ -120,7 +120,7 @@
   #explanationCard .explanation-interpretation-grid { grid-template-columns:minmax(0,1fr); }
   #explanationCard .explanation-evidence-list { grid-template-columns:repeat(5,minmax(0,1fr)); }
   #explanationCard .explanation-evidence-list label { gap:3px; padding:5px; }
-  #explanationCard .explanation-evidence-list strong { font-size:10px; }
+  #explanationCard .explanation-evidence-list strong { font-size:12px; }
   #modelCard .explanation-map-path { gap:5px; grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr); }
   #modelCard .explanation-step-tools .mebi-btn { min-height:32px; }
   .gallery-actions button { padding:5px 8px; }
@@ -128,11 +128,11 @@
   .reagent-card-visual { flex-basis:46px; }
   .reagent-card-caption { padding:4px 6px; }
   .reagent-card-caption strong { font-size:13px; }
-  .reagent-card-caption > span:not(.reagent-card-tags) { font-size:9px; line-height:1.25; }
+  .reagent-card-caption > span:not(.reagent-card-tags) { font-size:12px; line-height:1.25; }
   .gallery-selected-slots { gap:4px; }
   .gallery-selected-slot { padding:4px 5px; }
-  .gallery-selected-slot.is-filled > span { font-size:9px; }
-  .gallery-selected-slot strong { font-size:11px; }
+  .gallery-selected-slot.is-filled > span { font-size:12px; }
+  .gallery-selected-slot strong { font-size:12px; }
 }
 /* Text boxes match the 12–13px labels around them. The iOS focus zoom is stopped by the viewport
    script in index.html (maximum-scale=1 on iOS only), so the boxes no longer need 16px. */
@@ -183,30 +183,30 @@
     margin:-9px -12px 2px;
   }
   #app .reagent-gallery-heading { flex:0 1 auto; gap:6px; white-space:nowrap; }
-  #app .reagent-gallery-eyebrow { font-size:11px !important; letter-spacing:0; }
+  #app .reagent-gallery-eyebrow { font-size:12px !important; letter-spacing:0; }
   #app .gallery-heading-icon { width:24px; height:24px; border-radius:7px !important; }
   #app .gallery-heading-icon > svg { width:17px; height:17px; }
   #app .reagent-gallery-tools { flex:1 1 0; width:auto; gap:6px; justify-content:flex-end; }
   #app .gallery-search { flex:1 1 120px; min-width:80px; max-width:180px; }
   #app .gallery-search input { height:30px; padding-inline:7px; }
   #app .gallery-filters { gap:0; }
-  #app .gallery-filters button { min-height:30px; padding:4px 7px; font-size:10px; }
+  #app .gallery-filters button { min-height:30px; padding:4px 7px; font-size:12px; }
   #app .reagent-gallery-grid { grid-template-columns:repeat(4,minmax(0,1fr)); grid-auto-rows:96px; gap:6px; flex:1 1 0; }
   #app .reagent-gallery-card { flex-direction:row; }
   #app .reagent-card-visual { flex:0 0 48px; margin:3px 0 3px 3px; }
   #app .reagent-card-caption { padding:5px; gap:2px; }
   #app .reagent-card-caption strong { font-size:12px; }
-  #app .reagent-card-caption > span:not(.reagent-card-tags) { font-size:9px; line-height:1.25; }
-  #app .reagent-chip { padding:1px 5px; font-size:9px; gap:3px; }
-  #app .reagent-card-slot { top:3px; left:3px; width:18px; height:18px; font-size:10px; }
+  #app .reagent-card-caption > span:not(.reagent-card-tags) { font-size:12px; line-height:1.25; }
+  #app .reagent-chip { padding:1px 5px; font-size:12px; gap:3px; }
+  #app .reagent-card-slot { top:3px; left:3px; width:18px; height:18px; font-size:12px; }
 
   #app .prediction-card:not(.is-collapsed) > .learning-card-header {
     grid-template-columns:minmax(0,1fr) auto !important; align-items:center; gap:8px !important;
   }
   #app .prediction-card:not(.is-collapsed) .arena-stage-heading { flex-wrap:nowrap; gap:6px; letter-spacing:0; }
-  #app .prediction-card:not(.is-collapsed) .arena-stage-heading h1 { font-size:11.5px !important; line-height:1.3 !important; }
+  #app .prediction-card:not(.is-collapsed) .arena-stage-heading h1 { font-size:12px !important; line-height:1.3 !important; }
   #app .prediction-card[aria-labelledby="predictionTitle"] .arena-stage-heading h1 { white-space:nowrap; }
-  #app .learning-card-header .prediction-eyebrow { font-size:9px; gap:4px; }
+  #app .learning-card-header .prediction-eyebrow { font-size:12px; gap:4px; }
   #app .learning-card-header .prediction-eyebrow svg { width:13px; height:13px; }
   #app .learning-card-header .prediction-pair { width:clamp(180px,30vw,260px); max-width:100%; padding:4px 6px; }
   #app .learning-card-header .prediction-material { flex:1 1 0; gap:4px; }
@@ -225,8 +225,8 @@
   body[data-particle-inspection="true"] .pair-badge-item { flex:1 1 0; min-width:0; gap:6px; }
   body[data-particle-inspection="true"] .pair-badge-info { min-width:0; }
   body[data-particle-inspection="true"] .pair-badge-thumb { width:26px; height:26px; }
-  body[data-particle-inspection="true"] .pair-badge-name { font-size:11px; }
-  body[data-particle-inspection="true"] .pair-badge-desc { font-size:9px; white-space:normal; }
+  body[data-particle-inspection="true"] .pair-badge-name { font-size:12px; }
+  body[data-particle-inspection="true"] .pair-badge-desc { font-size:12px; white-space:normal; }
 }
 
 /* Mobile actions stay as wide as their labels; taps use the whole mark. */
@@ -251,7 +251,7 @@
     box-shadow:none !important; pointer-events:none;
   }
   #app .learning-matrix button.learning-mark svg { width:18px; height:18px; pointer-events:none; }
-  #app .learning-matrix button.learning-mark[aria-pressed="true"] { background:#0284c7 !important; border-color:#0284c7 !important; color:#fff !important; }
+  #app .learning-matrix button.learning-mark[aria-pressed="true"] { background:#0279b8 !important; border-color:#0279b8 !important; color:#fff !important; }
   [data-theme="dark"] #app .learning-matrix button.learning-mark { background:#303b50 !important; border-color:#607391 !important; }
   [data-theme="dark"] #app .learning-matrix button.learning-mark[aria-pressed="true"] { background:#0284c7 !important; border-color:#38bdf8 !important; color:#fff !important; }
   #app .learning-matrix button.learning-mark:focus-visible { outline:2px solid var(--mebi-primary); outline-offset:3px; }
@@ -273,7 +273,7 @@
   }
   #app .beaker-particle-legend.is-merged .beaker-particle-key { gap:5px !important; min-height:30px !important; }
   #app .beaker-particle-legend.is-merged .beaker-particle-key svg { width:28px !important; height:25px !important; flex-basis:28px !important; }
-  #app .beaker-particle-legend.is-merged .beaker-particle-key span { min-width:0; font-size:10px !important; }
+  #app .beaker-particle-legend.is-merged .beaker-particle-key span { min-width:0; font-size:12px !important; }
   #app .explanation-prediction-dialog.mebi-comparison-dialog { height:calc(100dvh - 24px) !important; }
   #app .mebi-comparison-dialog > .prediction-content { flex:1 1 auto !important; min-height:80px; overflow:auto !important; }
 }
