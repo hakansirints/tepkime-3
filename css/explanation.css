@@ -2655,13 +2655,9 @@
   }
 }
 
-/* Keep equation checking centered and show readiness before checking. */
+/* Live-check error under the equation, centered. */
 .equation-action-row {display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 6px;flex-wrap:wrap;}
 .equation-inline-error {flex-basis:100%;justify-content:center;}
-#app .equation-check-button.is-balanced {border-color:#34d399;color:#047857;background:#ecfdf5;box-shadow:0 0 0 3px #34d39926,0 0 18px #34d39955;animation:equationCheckGlow 1.8s ease-in-out infinite;}
-[data-theme="dark"] #app .equation-check-button.is-balanced {color:#a7f3d0;background:#064e3b;border-color:#34d399;}
-@keyframes equationCheckGlow {50% {box-shadow:0 0 0 5px #34d39918,0 0 25px #34d39988;}}
-@media(prefers-reduced-motion:reduce) {#app .equation-check-button.is-balanced {animation:none;}}
 
 /* Shared evidence tools in reaction and nonreaction explanations. */
 #app #explanationCard.prediction-card :is(.explanation-decision-actions,.nr-decision-tools) > button[data-action] {

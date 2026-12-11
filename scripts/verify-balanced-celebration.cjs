@@ -124,29 +124,29 @@ const OUT_DIR = path.resolve('C:/Users/hakan/.gemini/antigravity/brain/5a4a6705-
 
   await page.click('.equation-source-chips[data-source-group="products"] button[data-kind="H2O"]');
   await page.waitForTimeout(200);
-  // The celebration modal no longer opens on its own when the equation balances (js/model.js:496-498);
-  // it opens when the student presses the check button.
-  await page.click('.equation-check-button[data-action="checkEquation"]');
+  // There is no check button any more: the page checks live and celebrates (confetti + sound) the
+  // first time the draft becomes the selected, balanced reaction, with no dialog.
   await page.waitForTimeout(500);
 
   const celebrationState = await page.evaluate(() => {
-    const modal = document.querySelector('.equation-modal-card.is-celebration');
-    const messageEl = modal ? modal.querySelector('.equation-modal-message') : null;
-    const saveBtn = modal ? modal.querySelector('[data-action="saveEquation"]') : null;
+    const saveBtn = document.querySelector('.prediction-actions [data-action="saveEquation"]');
     return {
       confettiFired: window.__confettiFired,
-      modalPresent: !!modal,
-      messageText: messageEl ? messageEl.innerText.trim() : null,
-      saveButtonText: saveBtn ? saveBtn.innerText.trim() : null
+      checkButtonPresent: !!document.querySelector('.equation-check-button, .equation-action-row [data-action="checkEquation"]'),
+      modalPresent: !!document.querySelector('.equation-modal-card.is-celebration'),
+      tipText: (document.querySelector('.eqa-tip.is-ok') || {}).innerText || null,
+      saveButtonEnabled: !!saveBtn && !saveBtn.disabled
     };
   });
 
-  console.log('Celebration modal result:', celebrationState);
+  console.log('Live celebration result:', celebrationState);
+  if (!celebrationState.confettiFired || celebrationState.checkButtonPresent || celebrationState.modalPresent || !celebrationState.saveButtonEnabled) {
+    throw new Error('Balanced equation should celebrate on its own, with no check button and no dialog, and enable saving');
+  }
 
-  // Capture celebration modal screenshot
-  const shot1Path = path.join(OUT_DIR, 'verified-celebration-modal.png');
+  const shot1Path = path.join(OUT_DIR, 'verified-live-celebration.png');
   await page.screenshot({ path: shot1Path });
-  console.log('Saved celebration modal screenshot:', shot1Path);
+  console.log('Saved live celebration screenshot:', shot1Path);
 
   console.log('--- Step 3: Click "Denklemi Tepkime Koleksiyonuma Kaydet" ---');
   await page.evaluate(() => {
@@ -160,7 +160,7 @@ const OUT_DIR = path.resolve('C:/Users/hakan/.gemini/antigravity/brain/5a4a6705-
     };
   });
 
-  await page.click('.equation-modal-card.is-celebration [data-action="saveEquation"]');
+  await page.click('.prediction-actions [data-action="saveEquation"]');
   await page.waitForTimeout(500);
 
   const choiceState = await page.evaluate(() => {

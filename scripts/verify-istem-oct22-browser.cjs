@@ -104,7 +104,7 @@ async function shot(page, name) { await page.screenshot({ path: path.join(out, n
   assert(bounds.y >= rowBounds.y && bounds.y + bounds.height <= rowBounds.y + rowBounds.height, 'first coefficient increment must be inside the scroll area');
   await page.locator(firstUp).first().click();
   assert.equal(await page.locator('.is-reactants .coeff-input').first().inputValue(), '2');
-  await page.locator('[data-action="checkEquation"]').first().click();
+  await dispatch(page, 'checkEquation');
   assert.equal((await page.locator('#modelStatus').textContent()).trim(), '');
   assert(await page.locator('.equation-inline-error').isVisible());
   await shot(page, 'equation-invalid-light');
@@ -113,17 +113,13 @@ async function shot(page, name) { await page.screenshot({ path: path.join(out, n
     [1, 2, 2].forEach((v, i) => m.setCoefficient(s, 'reactants', i, v));
     m.setCoefficient(s, 'products', 0, 2); m.setCoefficient(s, 'products', 1, 2); window.TepkimeArenasi.render(false);
   });
-  assert(await page.locator('.equation-check-button.is-balanced').isVisible());
-  const centers = await page.locator('.equation-check-button').evaluate(button => {
-    const b = button.getBoundingClientRect(), p = button.closest('.equation-draft-container').getBoundingClientRect();
-    return Math.abs(b.x + b.width / 2 - p.x - p.width / 2);
-  });
-  assert(centers < 2, 'check button must be centered');
+  assert(await page.locator('.eqa-tip.is-ok').isVisible());
+  assert.equal(await page.locator('.equation-check-button').count(), 0, 'no check button: the page checks live');
   await shot(page, 'equation-balanced-light');
   await dispatch(page, 'toggleTheme');
   await shot(page, 'equation-balanced-dark');
   await advance(page, '.prediction-actions [data-action="saveEquation"]', () => !!window.TepkimeArenasi.state.showCompletionModal);
-  checks.push('three-term first coefficient works; centered balanced glow; no equation error in footer; equation save ring');
+  checks.push('three-term first coefficient works; live balanced tip, no check button; no equation error in footer; equation save ring');
   await page.close();
 
   for (const [a, b, mode] of [['NaHCO3', 'CaCO3', 'dry'], ['KI', 'CaCl2', 'liquid']]) {

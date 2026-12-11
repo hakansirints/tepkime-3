@@ -697,13 +697,20 @@
     if (window.MebiNonReaction && window.MebiNonReaction.scenario(state)) return;
     var v = equationVerdict(state), draft = get(state);
     if (v.cons.isBalanced) {
-      // Do NOT auto open modal when balanced by coefficient/term editing.
-      // Modal opens strictly when clicking "Denklemi Kontrol Et"! A conserved draft that does not
-      // show the selected reaction gets its reason right away, never a congratulation.
+      // The page checks live, so there is no "check" button: the first time the draft becomes the
+      // selected, balanced reaction it celebrates once (confetti + sound, no dialog). A conserved
+      // draft that does not show the selected reaction gets its reason right away, never a congratulation.
       draft.showBalancedModal = false;
       draft.equationFeedback = { message: v.message, error: !v.ok };
       draft.error = !v.ok;
-      if (v.ok) return;
+      if (v.ok) {
+        if (!draft.hasCelebrated) {
+          draft.hasCelebrated = true;
+          if (window.MebiUI && window.MebiUI.fireConfetti) window.MebiUI.fireConfetti();
+          if (window.MebiAudio && window.MebiAudio.playSuccess) window.MebiAudio.playSuccess();
+        }
+        return;
+      }
     }
     draft.hasCelebrated = false;
   }
@@ -813,12 +820,7 @@
     var v = equationVerdict(state), draft = get(state);
     draft.equationFeedback = { message: v.message, error: !v.ok };
     draft.error = !v.ok;
-    draft.showBalancedModal = v.ok;
-    if (v.ok) {
-      draft.hasCelebrated = true;
-      if (window.MebiUI && window.MebiUI.fireConfetti) window.MebiUI.fireConfetti();
-      if (window.MebiAudio && window.MebiAudio.playSuccess) window.MebiAudio.playSuccess();
-    }
+    draft.showBalancedModal = false;
     persist(state);
     status(state);
     return v.ok;
@@ -1016,29 +1018,9 @@
     });
   }
 
-  /* ----------------- MODAL POPUPS (CELEBRATION & COMPLETION) ----------------- */
+  /* ----------------- MODAL POPUP (COMPLETION) ----------------- */
+  // The balanced-equation dialog is gone: the page checks live and celebrates without a dialog.
   function getModalsHTML(state, draft) {
-    var celebrationModalHTML = '';
-    if (draft && draft.showBalancedModal && !state.showCompletionModal) {
-      celebrationModalHTML = '<div class="equation-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="equationCelebrationTitle">' +
-        '<div class="equation-modal-card is-celebration">' +
-          '<button type="button" class="equation-modal-close" data-action="dismissBalancedModal" aria-label="Kapat" title="Kapat">✕</button>' +
-          '<div class="equation-modal-badge" aria-hidden="true">🎉</div>' +
-          '<h3 id="equationCelebrationTitle" class="equation-modal-title">Denklem Başarıyla Denkleştirildi!</h3>' +
-          '<div class="equation-modal-text">' +
-            '<p class="equation-modal-message"><strong class="equation-modal-check-pill">✓ Tebrikler!</strong> Atom sayıları ve toplam elektriksel yük tam olarak korunuyor. Denkleminiz denkleştirildi ve seçilen tepkimeyi gösteriyor. Şimdi Denklemi Tepkime Koleksiyonunuza Kaydedebilirsiniz.</p>' +
-          '</div>' +
-          '<div class="equation-modal-actions">' +
-            '<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-md" data-action="dismissBalancedModal">Denklemi İncele</button>' +
-            '<button type="button" class="mebi-btn mebi-btn-primary mebi-btn-md is-ready-to-collect" data-action="saveEquation">' +
-              '<span class="mebi-btn-badge">' + window.MebiSVG.icon('grid') + '</span>' +
-              '<span>Denklemi Tepkime Koleksiyonuma Kaydet</span>' +
-            '</button>' +
-          '</div>' +
-        '</div>' +
-      '</div>';
-    }
-
     var completionModalHTML = '';
     if (state && state.showCompletionModal) {
       completionModalHTML = '<div class="equation-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="equationCompletionTitle">' +
@@ -1061,7 +1043,7 @@
       '</div>';
     }
 
-    return celebrationModalHTML + completionModalHTML;
+    return completionModalHTML;
   }
 
   /* ----------------- SUB-VIEW SWITCHER ----------------- */
@@ -1289,13 +1271,7 @@
           balanceHTML +
           countHTML +
           (!hasInlineError ? '<p class="eqa-tip' + (verdict.ok ? ' is-ok' : '') + '">' + (verdict.ok ? '✓ ' + statusText : '<span class="equation-status-text">' + statusText + '</span>') + '</p>' : '') +
-          '<div class="equation-action-row">' +
-            '<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm equation-check-button' + (isReadyToSave ? ' is-balanced' : '') + '" data-action="checkEquation">' +
-              '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>' +
-              '<span>Denklemi kontrol et</span>' +
-            '</button>' +
-            (hasInlineError ? '<span class="equation-inline-error"><span aria-hidden="true">!</span><span>' + draft.equationFeedback.message + '</span></span>' : '') +
-          '</div>' +
+          (hasInlineError ? '<div class="equation-action-row"><span class="equation-inline-error"><span aria-hidden="true">!</span><span>' + draft.equationFeedback.message + '</span></span></div>' : '') +
         '</div>' +
         '<p class="eqa-aux">Seyirci: <strong>' + spectatorsStr + '</strong><span aria-hidden="true">·</span>Çözücü: <strong>' + solventsStr + '</strong><span aria-hidden="true">·</span>Değişmeden kalan: <strong>' + remainingsStr + '</strong></p>' +
         excessNote +

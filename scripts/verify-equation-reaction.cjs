@@ -112,7 +112,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     const live = async (label, build) => {
       await page.evaluate(build);
       await page.evaluate(() => TepkimeArenasi.render(false));
-      await page.locator('.equation-check-button[data-action="checkEquation"]').click();
+      // No check button on the page any more (it checks live); the action still runs the verdict.
+      await page.evaluate(() => TepkimeArenasi.dispatch('checkEquation'));
       await page.waitForTimeout(250);
       const r = await page.evaluate(() => ({
         feedback: MebiModel.get(TepkimeArenasi.state).equationFeedback,
@@ -142,7 +143,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     if (!typed.error || /Tebrikler/.test(typed.message)) problems.push('live typing congratulated X → X ' + JSON.stringify(typed));
     await setDraft(recipe.L, recipe.R);
     const ok = await live('live-correct', () => {});
-    if (ok.feedback.error || !ok.modal || !ok.saveReady || ok.row !== 'equal' || !/seçilen tepkimeyi gösteriyor/.test(ok.feedback.message)) problems.push('live correct equation not accepted ' + JSON.stringify(ok));
+    if (ok.feedback.error || ok.modal || !ok.saveReady || ok.row !== 'equal' || !/seçilen tepkimeyi gösteriyor/.test(ok.feedback.message)) problems.push('live correct equation not accepted ' + JSON.stringify(ok));
     if (errors.length) problems.push('page errors: ' + errors.join(' | '));
     summary = { cases: audit.cases, codes: audit.codes };
   } finally { await browser.close(); server.close(); }
