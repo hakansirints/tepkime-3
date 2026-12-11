@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 window.THREE = THREE;
 globalThis.THREE = THREE;
-import { OrbitControls } from './vendor/three/OrbitControls.js?v=fcec8d2951c6';
-import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=fcec8d2951c6';
-import { createPowderMotion } from './powder-motion.js?v=fcec8d2951c6';
-import { createLiquidSurface } from './liquid-surface.js?v=fcec8d2951c6';
-import { createPourStream } from './pour-stream.js?v=fcec8d2951c6';
-import { createPowderPour } from './powder-pour.js?v=fcec8d2951c6';
-import { createGasEmitter } from './gas-emitter.js?v=fcec8d2951c6';
-import { createPrecipitate } from './precipitate.js?v=fcec8d2951c6';
-import { createColorField } from './color-field.js?v=fcec8d2951c6';
+import { OrbitControls } from './vendor/three/OrbitControls.js?v=30c219367647';
+import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=30c219367647';
+import { createPowderMotion } from './powder-motion.js?v=30c219367647';
+import { createLiquidSurface } from './liquid-surface.js?v=30c219367647';
+import { createPourStream } from './pour-stream.js?v=30c219367647';
+import { createPowderPour } from './powder-pour.js?v=30c219367647';
+import { createGasEmitter } from './gas-emitter.js?v=30c219367647';
+import { createPrecipitate } from './precipitate.js?v=30c219367647';
+import { createColorField } from './color-field.js?v=30c219367647';
 
 // Real load stages move the loading screen's progress (see the controller in index.html).
 function loaderProgress(value) { if (window.MebiLoader) window.MebiLoader.set(value); }
@@ -362,7 +362,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   let particleLoadError = false;
   function ensureParticleLayer() {
     if (particleLayer || particleLoading || particleLoadError) return;
-    particleLoading = import('./beaker-particles.js?v=fcec8d2951c6').then(module => {
+    particleLoading = import('./beaker-particles.js?v=30c219367647').then(module => {
       particleLayer = module.createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature});
       particleLayer.sync(state);resize();if (labHidden()) renderParticlesOnly(); else renderFrame();
     }).catch(error => {
@@ -452,9 +452,11 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     // Explicit centering reserves room for the visible control cards.
     const gap = innerHeight < 650 ? 8 : 14;
     const top = Math.max(...['.mebi-top-shell','.mebi-stepper'].map(s => visibleRect(document.querySelector(s))?.bottom || 0)) + gap;
-    const base = {left:gap,right:innerWidth-gap,top,bottom:(visibleRect(cameraTools)?.top || innerHeight)-gap};
-    const selectors = '.lab-experiment-heading,.observation-live-dock>.experiment-live-data,#benchDock:not(.observation-live-dock),.observation-live-dock>.beaker-particle-entry,.prediction-card.is-minimized:not(.observation-card),.observation-card.is-collapsed,.observation-card.is-side';
-    const obstacles = [...document.querySelectorAll(selectors)].filter(n => !n.closest('[data-floating-ghost]')).map(visibleRect).filter(r => r && r.right>base.left && r.left<base.right && r.bottom>base.top && r.top<base.bottom);
+    // The zoom tools are a small column at the bench's bottom-left (not a full-width bar): they are
+    // one obstacle among the others, so they no longer cut the whole bottom of the free area.
+    const base = {left:gap,right:innerWidth-gap,top,bottom:innerHeight-gap};
+    const selectors = '#labCameraTools,.lab-experiment-heading,.observation-live-dock>.experiment-live-data,#benchDock:not(.observation-live-dock),.observation-live-dock>.beaker-particle-entry,.prediction-card.is-minimized:not(.observation-card),.observation-card.is-collapsed,.observation-card.is-side';
+    const obstacles = [...document.querySelectorAll(selectors)].filter(n => !n.closest('[data-floating-ghost]') && !n.hidden).map(visibleRect).filter(r => r && r.right>base.left && r.left<base.right && r.bottom>base.top && r.top<base.bottom);
     const xs = [base.left,base.right], ys = [base.top,base.bottom];
     for (const r of obstacles) {
       xs.push(THREE.MathUtils.clamp(r.left-gap,base.left,base.right),THREE.MathUtils.clamp(r.right+gap,base.left,base.right));
@@ -1005,14 +1007,16 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
       }
     }
     const pouring = !!experiment && experiment.mode !== 'idle' && state.screen === 'lab';
-    const replaying = !!(state?.particleInspection || state?.explanationReview);
+    // "Deneyi Tekrar Gözle" moves the camera like the real pour: the pour view while pouring, then
+    // both beakers framed beside the review card (not the student's last camera position).
+    const inspecting = !!state?.particleInspection, reviewing = !!state?.explanationReview;
     if (pouring && !pourCamera) {
       pourCamera = true;
-      if (!replaying) { setView('desk'); state.labView = 'desk'; }
+      if (!inspecting) { setView('desk'); state.labView = 'desk'; }
     } else if (!pouring && pourCamera) {
       pourCamera = false;
       // Partial pours keep the desk view; a finished transfer frames both beakers.
-      if (!replaying && state.screen === 'lab' && experiment && experiment.transfer >= 1) centerBeakers();
+      if (!inspecting && state.screen === 'lab' && experiment && (reviewing || experiment.transfer >= 1)) centerBeakers();
     }
     const progress = pouring ? experiment.path : 0;
     const reactionProgress = state?.particleInspection && state.particleReplayProgress != null ? state.particleReplayProgress : state?.explanationReview ? state.explanationReplayProgress || 0 : reacting ? (step === 'pouring' ? THREE.MathUtils.clamp((transfer - 0.03) / 0.82, 0, 1) : THREE.MathUtils.clamp((performance.now() - reactionStarted) / 1200, 0, 1)) : 0;

@@ -148,6 +148,9 @@
       }
     }
     if (bounds.right-bounds.left < 24 || bounds.bottom-bounds.top < 24) return;
+    // Coordinates are measured in the viewport, but a layer inside a dialog is positioned from the
+    // dialog's own box (the dialog is its containing block): shift by the layer's origin.
+    var origin = entry.portal.getBoundingClientRect(), ox = origin.left, oy = origin.top;
     if (entry.shades && edge) {
       var inner = {left:Math.max(bounds.left,rect.left+el.clientLeft),right:Math.min(bounds.right,rect.left+el.clientLeft+el.clientWidth)};
       ['top','bottom'].forEach(function(side) {
@@ -157,7 +160,7 @@
         if (top < bounds.top-1 || top+7 > bounds.bottom+1) return;
         var hit = document.elementFromPoint((inner.left+inner.right)/2,side === 'top' ? top+3 : top+4);
         if (!hit || !(hit === el || el.contains(hit))) return;
-        entry.shades[side].style.cssText = 'left:'+inner.left+'px;top:'+top+'px;width:'+(inner.right-inner.left)+'px;';
+        entry.shades[side].style.cssText = 'left:'+(inner.left-ox)+'px;top:'+(top-oy)+'px;width:'+(inner.right-inner.left)+'px;';
         entry.wantShade[side] = true;
       });
     }
@@ -176,7 +179,7 @@
       var hit = document.elementFromPoint(y ? cross+W/2 : start+length/2,y ? start+length/2 : cross+W/2);
       if (!hit || !(hit === el || el.contains(hit))) return;
       if (y && entry.more && coarse.matches && el.scrollTop <= 4 && el.clientHeight >= MORE_MIN && !control.rail.hasAttribute('data-active')) {
-        entry.more.style.cssText = 'left:'+((bounds.left+bounds.right)/2)+'px;top:'+(bounds.bottom-8)+'px;';
+        entry.more.style.cssText = 'left:'+((bounds.left+bounds.right)/2-ox)+'px;top:'+(bounds.bottom-8-oy)+'px;';
         entry.wantMore = true;
       }
       var viewport = y ? el.clientHeight : el.clientWidth;
@@ -186,7 +189,7 @@
       control.travel = length-control.size;
       var offset = y ? el.scrollTop : Math.abs(el.scrollLeft);
       var ratio = Math.max(0,Math.min(1,offset/control.max));
-      control.rail.style.cssText = y ? 'left:'+cross+'px;top:'+start+'px;height:'+length+'px;' : 'left:'+start+'px;top:'+cross+'px;width:'+length+'px;';
+      control.rail.style.cssText = y ? 'left:'+(cross-ox)+'px;top:'+(start-oy)+'px;height:'+length+'px;' : 'left:'+(start-ox)+'px;top:'+(cross-oy)+'px;width:'+length+'px;';
       control.thumb.style.cssText = (y ? 'height:' : 'width:')+control.size+'px;transform:translate'+(y?'Y':'X')+'('+control.travel*ratio+'px);';
       control.thumb.setAttribute('aria-valuenow',Math.round(ratio*100));
       control.rail.hidden = false;

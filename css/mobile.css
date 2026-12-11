@@ -160,8 +160,8 @@
     position:fixed !important; top:var(--lab-card-top,51px) !important;
     left:8px !important; right:8px !important; transform:none !important;
     width:calc(100vw - 16px) !important;
-    height:calc(100dvh - var(--lab-card-top,51px) - max(8px,env(safe-area-inset-bottom))) !important;
-    max-height:calc(100dvh - var(--lab-card-top,51px) - max(8px,env(safe-area-inset-bottom))) !important;
+    height:calc(100dvh - var(--lab-card-top,51px) - 8px) !important;
+    max-height:calc(100dvh - var(--lab-card-top,51px) - 8px) !important;
     min-height:0 !important; margin:0 !important;
   }
   #app .prediction-card:not(.is-collapsed) > .prediction-content,
@@ -260,7 +260,7 @@
   body.lab-3d-active #app[data-screen="lab"] .lab-experiment-heading,
   body.lab-3d-active #app[data-screen="lab"] #benchDock:not(.observation-live-dock) {
     position:fixed !important; top:var(--lab-card-top,51px) !important;
-    max-height:calc(100dvh - var(--lab-card-top,51px) - max(8px,env(safe-area-inset-bottom))) !important;
+    max-height:calc(100dvh - var(--lab-card-top,51px) - 8px) !important;
   }
   body[data-particle-inspection="true"] #app .beaker-particle-legend.is-merged {
     position:fixed !important; left:8px !important; right:auto !important;
