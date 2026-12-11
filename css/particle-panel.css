@@ -143,13 +143,13 @@ body.lab-3d-active #app[data-screen="lab"] #benchDock.beaker-particle-panel.pc-c
  #app .pc-card .pp-seg{padding:2px}#app .pc-card .pp-seg button{min-height:24px;font-size:12px}
  #app .pc-card>.pp-return{min-height:30px;padding:0 13px 0 10px;font-size:12px}
 }
-/* Camera tools move out from under the card. */
-body[data-particle-inspection="true"] #labCameraTools{right:calc(clamp(300px,36vw,400px) + 26px)!important}
+/* The camera tools are a small column at the bottom-left, already clear of the card on the right:
+   no right edge (an old full-width bar rule stretched the column into an empty box). */
+body[data-particle-inspection="true"] #labCameraTools{right:auto!important}
 /* After the reaction the canvas keeps a usable height; the summary scrolls. */
 #app .pc-card[data-step="after"] .pc-stage{flex:1 1 38%;min-height:150px}
 #app .pc-card[data-step="after"] .pc-summary{flex:0 1 auto}
 @media (max-width:1024px) and (max-height:650px) and (orientation:landscape){
- body[data-particle-inspection="true"] #labCameraTools{right:calc(min(48vw,400px) + 14px)!important}
  #app .pc-card[data-step="after"] .pc-stage{flex:0 0 34%;min-height:64px}
  #app .pc-card[data-step="after"] .pc-chips{display:none}
  #app .pc-card[data-step="after"] .pc-summary{flex:1 1 auto;max-height:none}

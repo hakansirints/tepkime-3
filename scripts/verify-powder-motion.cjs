@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url');
 (async()=>{
- const root=path.resolve(__dirname,'..'),THREE=await import(pathToFileURL(path.join(root,'js/vendor/three/three.module.js')).href);
+ const root=path.resolve(__dirname,'..'),THREE=await import(pathToFileURL(path.join(root,'js/vendor/three/three.module.min.js')).href);
  const {createPowderMotion}=await import(pathToFileURL(path.join(root,'js/powder-motion.js')).href);
  const unit=1.1/6.68,group=new THREE.Group(),powder=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,1,32),new THREE.MeshStandardMaterial()),grains=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.02),new THREE.MeshStandardMaterial(),60);group.add(powder,grains);
  const vessel={group,powder,grains,innerRadius:2.47*unit,floor:.285*unit,rimHeight:6.585*unit,spoutPoint:new THREE.Vector3(-(2.615+.79)*unit,(6.635-.145+.005)*unit,0)};

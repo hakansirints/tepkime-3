@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),path=require('node:path'),{pathToFileURL}=require('node:url');
 (async()=>{
- const root=path.resolve(__dirname,'..'),THREE=await import(pathToFileURL(path.join(root,'js/vendor/three/three.module.js')).href),{createLiquidSurface}=await import(pathToFileURL(path.join(root,'js/liquid-surface.js')).href);
+ const root=path.resolve(__dirname,'..'),THREE=await import(pathToFileURL(path.join(root,'js/vendor/three/three.module.min.js')).href),{createLiquidSurface}=await import(pathToFileURL(path.join(root,'js/liquid-surface.js')).href);
  const vessel={innerRadius:.4,surface:new THREE.Mesh(new THREE.CircleGeometry(.4,48),new THREE.MeshPhysicalMaterial({transparent:true,opacity:.24}))},surface=createLiquidSurface(vessel);
  let cases=0;
  for(const angle of[0,.25,.7,1.1,1.32])for(const plane of[.02,.2,.7,1.3]){

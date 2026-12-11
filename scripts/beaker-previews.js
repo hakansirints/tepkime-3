@@ -1,4 +1,4 @@
-import * as THREE from '../js/vendor/three/three.module.js';
+import * as THREE from '../js/vendor/three/three.module.min.js';
 import { createBeakerFactory, BEAKER_RADIUS, BEAKER_HEIGHT } from '../js/beaker-model.js';
 
 // Build-time rendering only. The selection screen loads the three finished WebPs.

@@ -313,8 +313,10 @@
   // The Word buttons download the document of the open tab; each section has its own file.
   var FILE = { reasons: 'gerekceler', report: 'olcut-raporu' };
   function wordButtons() {
-    $('trDownload').textContent = view === 'report' ? 'Ölçüt dönütümü Word olarak indir' : 'Gerekçe dönütümü Word olarak indir';
-    $('trBlank').textContent = view === 'report' ? 'Boş ölçüt belgesi indir' : 'Boş gerekçe belgesi indir';
+    // The heading names the open tab's document, so each button fits on one line.
+    $('trWordTitle').textContent = view === 'report' ? 'Ölçüt belgesi · Word' : 'Gerekçe belgesi · Word';
+    $('trDownload').textContent = 'Dönütlerimi indir';
+    $('trBlank').textContent = 'Boş belgeyi indir';
   }
   $('trDownload').addEventListener('click', function() {
     var c = view === 'report' ? rubricCounts() : counts();

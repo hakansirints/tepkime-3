@@ -196,7 +196,7 @@ function checkDocx(file, expect) {
     assert.match(await page.textContent('#trRList .tr-head'), /Ölçüt.*Puan.*Ne zaman verilir/, 'rubric headings');
 
     // Word downloads: each tab has its own document.
-    assert.equal(await page.textContent('#trDownload'), 'Gerekçe dönütümü Word olarak indir', 'reasons tab button');
+    assert.equal(await page.textContent('#trWordTitle'), 'Gerekçe belgesi · Word', 'reasons tab document');
     const [feedback] = await Promise.all([page.waitForEvent('download'), page.click('#trDownload')]);
     assert.match(feedback.suggestedFilename(), /^ogretmen-donutu-gerekceler-\d{4}-\d{2}-\d{2}\.docx$/, 'reasons file name');
     const feedbackFile = path.join(output, 'ogretmen-donutu-gerekceler.docx'); await feedback.saveAs(feedbackFile);
@@ -212,7 +212,7 @@ function checkDocx(file, expect) {
     assert(!empty.includes('Isı alan demek yeterli.') && !empty.includes('Deneme Öğretmen') && !empty.includes('Model aşamasında') && !/Önce bir özet sayfası/.test(empty), 'blank document carries no marks');
 
     await page.click('#trTabReport');
-    assert.equal(await page.textContent('#trDownload'), 'Ölçüt dönütümü Word olarak indir', 'report tab button');
+    assert.equal(await page.textContent('#trWordTitle'), 'Ölçüt belgesi · Word', 'report tab document');
     const [rfeed] = await Promise.all([page.waitForEvent('download'), page.click('#trDownload')]);
     assert.match(rfeed.suggestedFilename(), /^ogretmen-donutu-olcut-raporu-\d{4}-\d{2}-\d{2}\.docx$/, 'report file name');
     const rFile = path.join(output, 'ogretmen-donutu-olcut-raporu.docx'); await rfeed.saveAs(rFile);

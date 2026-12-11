@@ -2,7 +2,7 @@
    MEBİ TASARIM SİSTEMİ - TEMA VE KÖK DEĞİŞKENLER (mebi-theme.css)
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
+/* Fonts come from css/fonts.css (self-hosted, linked in index.html before this file). */
 
 :root {
   /* 1. Marka ve Birincil Renkler */
