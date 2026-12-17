@@ -512,7 +512,10 @@
     if (thermalCache[cacheKey]) return thermalCache[cacheKey];
     var a = reagent(id1), b = reagent(id2), T0 = D.temperature.initial;
     var V = (a ? D.initialAmount(a).solutionMl : 0) + (b ? D.initialAmount(b).solutionMl : 0);
-    var res = { initial: T0, final: T0, delta: 0, terms: [], lossIncluded: false, slow: false };
+    var res = { initial: T0, final: T0, delta: 0, terms: [], lossIncluded: false, slow: false, endDelta: 0, concentrated: false };
+    // Teacher review: a concentrated condition (≥ 1 M) gets no definite warming/cooling verdict.
+    var spec = id1 && id2 && conditionList(keyOf(id1, id2)) ? conditionSpec(keyOf(id1, id2), condition) : null;
+    res.concentrated = !!(spec && spec.molarity && Object.keys(spec.molarity).some(function (k) { return spec.molarity[k] >= 1; }));
     if (a && b && V > 0) {
       var C = V * HEAT.cp, base = PROFILES[keyOf(id1, id2)];
       if (!base) {
@@ -537,9 +540,13 @@
         // minutes, so the loss to the room limits how far the reading gets.
         res.delta = res.slow ? extreme : -sum(res.terms) / C;
         res.lossIncluded = res.slow && Math.abs(-sum(res.terms) / C - extreme) >= 0.05;
+        // Teacher review: slow processes report the extreme and the reading at the end of the observation apart.
+        res.endDelta = res.slow ? excess : res.delta;
       }
     }
     res.delta = Math.round(res.delta * 10) / 10;
+    if (!res.slow) res.endDelta = res.delta;
+    res.end = Math.round((T0 + res.endDelta) * 10) / 10;
     res.final = Math.round((T0 + res.delta) * 10) / 10;
     thermalCache[cacheKey] = res;
     return res;

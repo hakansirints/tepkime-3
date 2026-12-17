@@ -53,7 +53,7 @@
 
   // Measurement settings of the virtual thermometer. A temperature change counts as an
   // observation ("Sıcaklık değişimi") only when |ΔT| ≥ noticeable; smaller differences lie
-  // within the measurement uncertainty and are reported as "belirgin değişim yok".
+  // within the measurement uncertainty and are reported as below the model's noticeable-change threshold (never as zero).
   // The temperatures themselves come from the heat model in stoichiometry.js.
   // readingTolerance (job 4): how far a student's reading may be from the display (one digit = 0,1 °C).
   var TEMPERATURE = Object.freeze({ initial:22.0, resolution:0.1, uncertainty:0.5, noticeable:1.0, readingTolerance:0.1 });
@@ -1206,13 +1206,15 @@
   function temperatureSentence(rx) {
     var d = roundDelta(rx), signed = (d > 0 ? '+' : d < 0 ? '−' : '') + formatNumber(d) + ' °C';
     var physical = rx.typeCategory === 'none';
+    // Teacher review: concentrated conditions get no definite verdict; slow ones keep extreme and end apart.
+    if (rx.tempConcentrated) return 'Derişik koşulda model kesin bir ısınma ya da soğuma hükmü vermez (model ΔT ≈ ' + signed + '): çözeltinin ısı kapasitesi suya yakın kabul edildi, seyrelme ısısı ihmal edildi.';
+    var slow = rx.tempSlow && Math.abs(rx.tempEnd - rx.tempFinal) >= 0.1 ? ' Yavaş süreç: en uç değer ≈ ' + formatNumber(rx.tempFinal) + ' °C, gözlem sonundaki ölçüm ≈ ' + formatNumber(rx.tempEnd) + ' °C.' : '';
     if (rx.hasTempRise || rx.hasTempFall) {
-      return 'Sıcaklık yaklaşık ' + formatNumber(d) + ' °C ' + (d > 0 ? 'artar' : 'düşer') + ' (ΔT ≈ ' + signed + ').' +
+      return 'Sıcaklık yaklaşık ' + formatNumber(d) + ' °C ' + (d > 0 ? 'artar' : 'düşer') + ' (ΔT ≈ ' + signed + ').' + slow +
         (physical ? ' Bu değişim katının çözünmesinden kaynaklanır; yeni madde oluşmaz, fiziksel bir değişimdir.' : '');
     }
-    if (d === 0) return 'Sıcaklık değişmez.';
-    return 'Sıcaklıkta belirgin değişim olmaz (ΔT ≈ ' + signed + '; ' + formatNumber(TEMPERATURE.noticeable) +
-      ' °C’den küçük farklar ölçüm belirsizliği içinde kalır).';
+
+    return 'Sıcaklık farkı modelin belirgin değişim eşiğinin altında (ΔT ≈ ' + signed + '; |ΔT| < ' + formatNumber(TEMPERATURE.noticeable) + ' °C).' + slow;
   }
   // Fills the amount placeholders of the card texts from the stoichiometry engine
   // (amounts of the default pouring order and the given condition).
@@ -1245,6 +1247,9 @@
     var m = temperatureModel ? temperatureModel(id1, id2, condition) : null;
     rx.tempInit = m ? m.initial : TEMPERATURE.initial;
     rx.tempFinal = m ? m.final : TEMPERATURE.initial;
+    rx.tempEnd = m && m.end != null ? m.end : rx.tempFinal;
+    rx.tempSlow = !!(m && m.slow);
+    rx.tempConcentrated = !!(m && m.concentrated);
     var d = roundDelta(rx);
     rx.hasTempRise = d > 0 && isNoticeable(d);
     rx.hasTempFall = d < 0 && isNoticeable(d);
@@ -1252,12 +1257,12 @@
     if (rx.hasTempRise || rx.hasTempFall) obs.push('temp');
     rx.obs = obs.length ? obs : ['none'];
     rx.temperatureEstimated = !!m;
-    rx.temperatureModelNote = m ? 'Model tahmini, ±' + formatNumber(TEMPERATURE.uncertainty) + ' °C' + (m.lossIncluded ? '; ısı kaybı dahil' : '') : '';
+    rx.temperatureModelNote = m ? 'Yaklaşık model verisi, ±' + formatNumber(TEMPERATURE.uncertainty) + ' °C' + (m.lossIncluded ? '; ısı kaybı dahil' : '') : '';
     rx.temperatureText = temperatureSentence(rx);
     rx.macroProductsText = (rx.macroProductsBase ? rx.macroProductsBase + ' ' : '') + rx.temperatureText;
     rx.scenarioNote = (m ? 'Sıcaklıklar yaklaşık model değerleridir; tüm çiftlerde aynı ısı modeliyle hesaplanır: tepkimeye giren ve çözünen miktarlar, 25 °C standart oluşum entalpilerinden tepkime/çözünme entalpileri kullanılır. Model, karışımın yoğunluğunu yaklaşık 1 g/mL ve özgül ısısını suyunkine yakın (4,18 J/(g·°C)) kabul eder; çözeltinin ısı kapasitesi kütle × özgül ısı ile bulunur (100 mL için ≈ 418 J/°C). Kabın ısı kapasitesi ihmal edilir' +
       (m.slow ? ', yavaş tepkimede çevreye ısı kaybı hesaba katılır ve ulaşılan en uç değer gösterilir' : '') + '. Derişik çözeltilerde tahminin belirsizliği daha büyüktür. ' : 'Sıcaklık modeli yüklenmedi. ') +
-      'Termometre belirsizliği ±' + formatNumber(TEMPERATURE.uncertainty) + ' °C; |ΔT| < ' + formatNumber(TEMPERATURE.noticeable) + ' °C ise “belirgin değişim yok” sayılır.' +
+      'Termometre belirsizliği ±' + formatNumber(TEMPERATURE.uncertainty) + ' °C; |ΔT| < ' + formatNumber(TEMPERATURE.noticeable) + ' °C ise sıcaklık farkı modelin belirgin değişim eşiğinin altında sayılır (sıfır kabul edilmez).' +
       (SCENARIO_EXTRA[[id1, id2].sort().join('|')] ? ' ' + SCENARIO_EXTRA[[id1, id2].sort().join('|')] : '') +
       (rx.scenarioExtraText ? ' ' + rx.scenarioExtraText : '');
     return rx;

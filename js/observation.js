@@ -265,16 +265,18 @@
       { key:'gas', value:out.gas ? 'yes' : 'no', text:out.gas ? 'Kabarcık çıkar.' + (rx.gasNote ? ' Kabarcıklar geç ve seyrek görünebilir; kısa sürede kabarcık görmemek gaz oluşmadığı anlamına gelmez.' : '') : 'Kabarcık görülmez.' },
       { key:'precipitate', value:out.precipitate ? 'yes' : 'no', text:out.precipitate ? capital(solidLook(rx)) + ' oluşur.' : 'Yeni bir katı oluşmaz.' },
       { key:'color', value:out.color ? 'yes' : 'no', text:colorText },
-      { key:'temp', value:tempKey, text:'ΔT ≈ ' + signed + ' · ' + (tempKey === 'up' ? 'belirgin artış' : tempKey === 'down' ? 'belirgin azalma' : 'belirgin değişim yok') + ' (' + (tempKey === 'flat' ? '<' : '≥') + ' ' + number(T.noticeable) + ' °C).' }
+      { key:'temp', value:rx.tempConcentrated ? 'model' : tempKey, text:rx.tempConcentrated ? 'ΔT ≈ ' + signed + ' · derişik koşulda model kesin bir ısınma ya da soğuma hükmü vermez: ısı kapasitesi suya yakın kabul edildi, seyrelme ısısı ihmal edildi.' :
+        'ΔT ≈ ' + signed + ' · ' + (tempKey === 'up' ? 'belirgin artış (≥ ' : tempKey === 'down' ? 'belirgin azalma (≥ ' : 'sıcaklık farkı modelin belirgin değişim eşiğinin altında (< ') + number(T.noticeable) + ' °C).' +
+        (rx.tempSlow && Math.abs(rx.tempEnd - rx.tempFinal) >= 0.1 ? ' Yavaş süreç: termometrenin ulaştığı en uç değer ≈ ' + number(rx.tempFinal) + ' °C, gözlem sonundaki ölçüm ≈ ' + number(rx.tempEnd) + ' °C.' : '') }
     ];
     return list.map(function(row) {
       var mine = row.key === 'temp' ? tempOf(record.answers) : record.answers[row.key];
-      row.relation = mine === 'unsure' || !mine ? 'unsure' : mine === row.value ? 'same' : 'different';
+      row.relation = row.value === 'model' ? 'model' : mine === 'unsure' || !mine ? 'unsure' : mine === row.value ? 'same' : 'different';
       return row;
     });
   }
   var KEY_NAMES = { gas:'Kabarcık', precipitate:'Çökelti', color:'Renk', temp:'Sıcaklık' };
-  var KEY_VALUES = { yes:{ glyph:'✓', label:'Var' }, no:{ glyph:'✕', label:'Yok' }, up:{ glyph:'↑', label:'Arttı' }, down:{ glyph:'↓', label:'Azaldı' }, flat:{ glyph:'≈', label:'Değişmedi' } };
+  var KEY_VALUES = { yes:{ glyph:'✓', label:'Var' }, no:{ glyph:'✕', label:'Yok' }, up:{ glyph:'↑', label:'Arttı' }, down:{ glyph:'↓', label:'Azaldı' }, flat:{ glyph:'≈', label:'Eşiğin altında' }, model:{ glyph:'?', label:'Kesin hüküm yok' } };
   function scienceKeyHTML(state, record) {
     var rows = scienceKeyRows(state, record), o = get(state), open = o.reasonsOpen;
     // The first time the reasons show, the first row that differs (or was unsure) opens as the example.
@@ -313,8 +315,9 @@
     };
     var both = r.initial && r.final;
     return '<div class="observation-temperature obs-readings" role="group" aria-label="Termometre okumaların">' +
-      cell('İlk (dökmeden önce)', r.initial) + cell('Son', r.final) + windowCellHTML(state) +
+      cell('İlk (dökmeden önce)', r.initial) + cell(state.activeReaction && state.activeReaction.tempSlow ? 'Son (en uç değer)' : 'Son', r.final) + windowCellHTML(state) +
       '<div class="obs-read-cell"><span class="obs-read-label">ΔT</span><strong class="obs-read-value is-delta">' + (both ? signedNumber(r.final.value - r.initial.value) + ' °C' : '—') + '</strong></div>' +
+      '<p class="obs-read-model">Yaklaşık model verisi · termometre ±' + number(T.uncertainty) + ' °C</p>' +
       (both ? '' : '<p class="obs-read-missing">Son sıcaklığı masadaki termometreden oku. <button type="button" class="obs-read-go" data-action="showObservationDesk">Masaya dön ve oku</button></p>') +
       '</div>';
   }
@@ -333,7 +336,7 @@
     var o = get(state), E = window.MebiExperiment, r = o.record && o.record.temperature.read ? o.record.temperature.read : E.reading(state);
     var T = window.MebiData.temperature || { uncertainty:0.5, noticeable:1 }, items = [];
     if (r.initial != null && r.final != null) items.push({ icon:'±', label:'Ölçüm: ±' + number(T.uncertainty) + ' °C',
-      body:'Kendi okumalarından hesaplandı · termometre ±' + number(T.uncertainty) + ' °C · |ΔT| &lt; ' + number(T.noticeable) + ' °C ise belirgin değişim yok sayılır' });
+      body:'Kendi okumalarından hesaplandı · termometre ±' + number(T.uncertainty) + ' °C · |ΔT| &lt; ' + number(T.noticeable) + ' °C ise fark modelin belirgin değişim eşiğinin altında sayılır; sıfır kabul edilmez' });
     items.push({ icon:'!', cls:'is-key', label:'Belirti tek başına kanıt değil', body:'Katının çözünmesi, rengin seyrelmesi ve sıcaklık değişimi tek başına kimyasal değişimi kanıtlamaz. Belirti görülmemesi de tepkimenin hiç olmadığını kanıtlamaz.' });
     timeNotes(state).forEach(function(n) { items.push(n); });
     return '<div class="observation-note-chips" role="group" aria-label="Model notları"><span class="observation-note-chips-head">Model notları</span>' + items.map(function(it) {
@@ -379,7 +382,7 @@
   // Measurement rule shown with the readings, so 22,0 → 22,5 °C is not silently read as "no change".
   function thresholdHTML() {
     var T = window.MebiData.temperature || { uncertainty:0.5, noticeable:1 };
-    return '<small class="observation-temperature-rule">Termometre ±' + number(T.uncertainty) + ' °C · |ΔT| < ' + number(T.noticeable) + ' °C ise belirgin değişim yok sayılır</small>' +
+    return '<small class="observation-temperature-rule">Termometre ±' + number(T.uncertainty) + ' °C · |ΔT| < ' + number(T.noticeable) + ' °C ise fark modelin belirgin değişim eşiğinin altındadır</small>' +
       '<small class="observation-temperature-rule is-evidence">Sıcaklık değişimi tek başına kimyasal tepkime kanıtı değildir; çözünme de ısı alıp verebilir.</small>';
   }
   function observationLabel(value) { return value === 'yes' ? 'Gözledim' : value === 'no' ? 'Gözlemedim' : 'Emin Değilim'; }

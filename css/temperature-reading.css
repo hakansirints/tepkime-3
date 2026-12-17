@@ -106,3 +106,8 @@
 /* Teacher review: a fourth cell, the time window of the observation (time-compressed pairs only). */
 #app .prediction-card.observation-card .observation-temperature.obs-readings:has(.obs-read-cell:nth-child(4)) { grid-template-columns:repeat(4,minmax(0,1fr)); }
 #app .obs-read-note { font-size:11px; color:#556275; line-height:1.2; }
+
+/* Teacher review: temperatures are labelled as approximate model data. */
+#app .obs-read-model { grid-column:1 / -1; margin:0; font-size:11px; color:#556275; }
+#app .key-panel li[data-key="temp"] i[data-v="model"] { background:#e2e8f0; color:#334155; }
+[data-theme="dark"] #app .obs-read-model { color:#94a3b8; }

@@ -123,7 +123,7 @@
       ppt: p && p.ppt && p.ppt.species,
       delta: Math.round(((rx.tempFinal || 0) - (rx.tempInit || 0)) * 10) / 10
     };
-    var tempValue = oc.temp === 'up' ? 'Arttı' : oc.temp === 'down' ? 'Azaldı' : 'Değişmedi';
+    var tempValue = oc.temp === 'up' ? 'Arttı' : oc.temp === 'down' ? 'Azaldı' : 'Eşiğin altında';
     return {
       pair: a.f + ' + ' + b.f, ids: ids, title: rx.title, type: rx.typeCategory, net: rx.netIonic || '', teacherNote: rx.teacherNote || '',
       rows: {

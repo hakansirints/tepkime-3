@@ -75,7 +75,7 @@ function checkDocx(file, expect) {
       const pairs = MebiReasons.all(), bad = [];
       pairs.forEach(p => {
         const oc = MebiPrediction.outcomes(MebiData.getReaction(p.ids[0], p.ids[1]));
-        const want = { gas: oc.gas ? 'Var' : 'Yok', precipitate: oc.precipitate ? 'Var' : 'Yok', color: oc.color ? 'Var' : 'Yok', temp: oc.temp === 'up' ? 'Arttı' : oc.temp === 'down' ? 'Azaldı' : 'Değişmedi' };
+        const want = { gas: oc.gas ? 'Var' : 'Yok', precipitate: oc.precipitate ? 'Var' : 'Yok', color: oc.color ? 'Var' : 'Yok', temp: oc.temp === 'up' ? 'Arttı' : oc.temp === 'down' ? 'Azaldı' : 'Eşiğin altında' };
         Object.keys(want).forEach(k => {
           const r = p.rows[k];
           if (!r || r.value !== want[k]) bad.push(p.pair + ' ' + k + ' value');
