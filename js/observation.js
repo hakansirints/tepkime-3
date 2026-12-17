@@ -24,7 +24,7 @@
   // A pair whose new solid is not a precipitate (metallic Ag) names the row "Yeni katı oluşumu"
   // and the colour chip "Renkli katı"; the answer key stays `precipitate`.
   function solidRx(state) { var rx = state && state.activeReaction; return rx && rx.solidLabel ? rx : null; }
-  function rowLabel(state, item) { var rx = item.key === 'precipitate' && solidRx(state); return rx ? rx.solidLabel : item.label; }
+  function rowLabel(state, item) { if (item.key === 'gas') return 'Kabarcık'; var rx = item.key === 'precipitate' && solidRx(state); return rx ? rx.solidLabel : item.label; }
   function whereLabel(state, w) { return w.value === 'precipitate' && solidRx(state) ? 'Renkli katı oluştu' : w.label; }
   function items() { return window.MebiPrediction.items; }
   function rows() { return window.MebiPrediction.questions; }
@@ -48,7 +48,7 @@
   }
   function answered(answers, key) { return key === 'temp' ? !!tempOf(answers) : CHOICE.test(answers[key]) && (key !== 'color' || !whereNeeded(answers) || whereOf(answers).length > 0); }
   // One row per question for read-only evidence chips (explanation card): short name, glyph and answer.
-  var SHORT = { gas:'Gaz', precipitate:'Çökelti', color:'Renk', temp:'Sıcaklık' };
+  var SHORT = { gas:'Kabarcık', precipitate:'Çökelti', color:'Renk', temp:'Sıcaklık' };
   function answerSummary(record, state) {
     var answers = record && record.answers;
     if (!answers) return [];
@@ -262,7 +262,7 @@
       where.indexOf('precipitate') > -1 ? 'Değişen renk oluşan katının rengidir' + (function(c) { return c ? ': ' + c : ''; })(solidLook(rx).replace(/\s*(yüzey\s+)?(çökeltisi|çökelti|tortu|metalik katı|katı)$/, '')) + '.' :
       'Çözeltinin rengi değişir.';
     var list = [
-      { key:'gas', value:out.gas ? 'yes' : 'no', text:out.gas ? 'Gaz kabarcıkları çıkar.' + (rx.gasNote ? ' Kabarcıklar geç ve seyrek görünebilir.' : '') : 'Kabarcık oluşmaz.' },
+      { key:'gas', value:out.gas ? 'yes' : 'no', text:out.gas ? 'Kabarcık çıkar.' + (rx.gasNote ? ' Kabarcıklar geç ve seyrek görünebilir; kısa sürede kabarcık görmemek gaz oluşmadığı anlamına gelmez.' : '') : 'Kabarcık görülmez.' },
       { key:'precipitate', value:out.precipitate ? 'yes' : 'no', text:out.precipitate ? capital(solidLook(rx)) + ' oluşur.' : 'Yeni bir katı oluşmaz.' },
       { key:'color', value:out.color ? 'yes' : 'no', text:colorText },
       { key:'temp', value:tempKey, text:'ΔT ≈ ' + signed + ' · ' + (tempKey === 'up' ? 'belirgin artış' : tempKey === 'down' ? 'belirgin azalma' : 'belirgin değişim yok') + ' (' + (tempKey === 'flat' ? '<' : '≥') + ' ' + number(T.noticeable) + ' °C).' }
@@ -273,7 +273,7 @@
       return row;
     });
   }
-  var KEY_NAMES = { gas:'Gaz', precipitate:'Çökelti', color:'Renk', temp:'Sıcaklık' };
+  var KEY_NAMES = { gas:'Kabarcık', precipitate:'Çökelti', color:'Renk', temp:'Sıcaklık' };
   var KEY_VALUES = { yes:{ glyph:'✓', label:'Var' }, no:{ glyph:'✕', label:'Yok' }, up:{ glyph:'↑', label:'Arttı' }, down:{ glyph:'↓', label:'Azaldı' }, flat:{ glyph:'≈', label:'Değişmedi' } };
   function scienceKeyHTML(state, record) {
     var rows = scienceKeyRows(state, record), o = get(state), open = o.reasonsOpen;
@@ -313,10 +313,19 @@
     };
     var both = r.initial && r.final;
     return '<div class="observation-temperature obs-readings" role="group" aria-label="Termometre okumaların">' +
-      cell('İlk (dökmeden önce)', r.initial) + cell('Son', r.final) +
+      cell('İlk (dökmeden önce)', r.initial) + cell('Son', r.final) + windowCellHTML(state) +
       '<div class="obs-read-cell"><span class="obs-read-label">ΔT</span><strong class="obs-read-value is-delta">' + (both ? signedNumber(r.final.value - r.initial.value) + ' °C' : '—') + '</strong></div>' +
       (both ? '' : '<p class="obs-read-missing">Son sıcaklığı masadaki termometreden oku. <button type="button" class="obs-read-go" data-action="showObservationDesk">Masaya dön ve oku</button></p>') +
       '</div>';
+  }
+  // Teacher review: the time window the observation belongs to (representative time on scaled pairs).
+  function windowCellHTML(state) {
+    var St = window.MebiStoichiometry, p = St && St.profile ? St.profile(state.selectedSlot1, state.selectedSlot2, state.activeReaction && state.activeReaction.condition) : null;
+    var scale = p && p.kinetics ? p.kinetics.timeScale : 1;
+    if (!(scale > 1)) return '';
+    var pose = window.LabScene && window.LabScene.getTransferPose ? window.LabScene.getTransferPose() : null, snap = pose && pose.effects && pose.effects.snapshot;
+    var screen = snap && snap.time ? snap.time : 90, real = screen * scale;
+    return '<div class="obs-read-cell"><span class="obs-read-label">Gözlem aralığı</span><strong class="obs-read-value">0 – ' + seconds(real) + '</strong><small class="obs-read-note">temsili · ×' + scale + ' hızlı</small></div>';
   }
   // The notes under the readings, as one row of chips (design review): each chip's label is a short
   // summary, its full sentence (word for word) opens on click. The evidence rule stays highlighted.
@@ -352,7 +361,9 @@
     var scale = p && p.kinetics ? p.kinetics.timeScale : 1, rows = [];
     var half = p && p.kinetics && p.kinetics.halfLife ? ' Yarılanma süresi ≈ ' + seconds(p.kinetics.halfLife) + ' alınmıştır; bu temsili bir model değeridir, ölçülmüş bir süre değildir.' : '';
     if (scale > 1) rows.push({ head:'Zaman', icon:'⏱', label:'Zaman ×' + scale + ' hızlı', body:'Gösterim hızlandırılmıştır (×' + scale + '): ekranda izlenen 10 s ≈ gerçekte ' + seconds(10 * scale) + '. Süreler ve tanecik hareketleri temsili değerlerdir.' + half });
-    if (rx.gasNote) rows.push({ head:'Gaz', icon:'○', label:'Gaz notu', body:esc(rx.gasNote) });
+    if (rx.gasNote) rows.push({ head:'Gaz', icon:'○', label:'Kabarcık ≠ gaz', body:esc(rx.gasNote) });
+    // Teacher review: a transient colour belongs to a time window, not to the end state.
+    if (rx.colorTransient) rows.push({ head:'Renk', icon:'◐', cls:'is-transient', label:'Renk geçici', body:'Soluk sarımsı renk tepkimenin ortasında belirir, tepkime bitince solar. Renk gözlemin, rengi gördüğün zaman aralığına aittir; son durumda renk görmemek normaldir.' });
     // A coloured solution mixed with another solution only gets paler: dilution, not a new substance.
     var D = window.MebiData, r1 = D.getReagent(state.selectedSlot1), r2 = D.getReagent(state.selectedSlot2);
     if (rx.typeCategory === 'none' && r1 && r2 && !r1.solid && !r2.solid && (r1.id === 'Cu(NO3)2' || r2.id === 'Cu(NO3)2'))
@@ -445,7 +456,7 @@
           P.tempChoicesHTML({ key:'temp', rowLabel:item.label, groupLabel:item.label + ': ' + item.detail, current:tempOf(o.answers), action:'setObservationChoice', controlAttr:'data-observation-control', options:tempChoices }) + '</tr>';
       }
       var label = rowLabel(state, item);
-      return '<tr class="observation-row' + (rowError ? ' has-error' : '') + '"><th scope="row">' + esc(label) + '</th>' + choices.map(function(choice) {
+      return '<tr class="observation-row' + (rowError ? ' has-error' : '') + '"><th scope="row">' + (item.key === 'gas' ? '<div class="prediction-label is-question"><div><strong>Kabarcık</strong><small>Kabarcık gözledin mi?</small></div></div>' : esc(label)) + '</th>' + choices.map(function(choice) {
         return '<td class="sign-cell">' + P.choiceButtonHTML({ value:choice.value, action:'setObservationChoice', arg:item.key + ':' + choice.value, controlAttr:'data-observation-control', control:item.key + '-' + choice.value,
           aria:label + ': ' + choice.label, title:choice.label, glyph:choice.glyph, pressed:o.answers[item.key] === choice.value }) + '</td>';
       }).join('') + '</tr>' + (item.key === 'color' && whereNeeded(o.answers) ? whereRowHTML(o, rowError, state) : '');

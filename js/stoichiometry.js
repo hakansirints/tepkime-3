@@ -202,23 +202,25 @@
 
   // Effective profile for a pair, merged with the reaction card of the same condition so
   // that presence always follows rx.obs and colours follow the card.
-  function profile(r1, r2, condition) {
+  // `raw` (teacher review): the physical model alone, NOT gated by the card's answer key (rx.obs).
+  // Used by scripts/verify-animation-consistency.cjs to check the animation against the key.
+  function profile(r1, r2, condition, raw) {
     var id1 = r1 && r1.id || r1, id2 = r2 && r2.id || r2;
     if (!id1 || !id2) return null;
     var key = keyOf(id1, id2), base = PROFILES[key] || { nu: {} };
     var spec = base.conditions ? conditionSpec(key, condition || (data() && data().reactionCondition ? data().reactionCondition(id1, id2) : null)) : null;
     var cond = spec ? spec.id : null;
     var rx = data() ? data().getReaction(id1, id2, cond) : null;
-    var obs = rx && rx.typeCategory !== 'none' && rx.obs || [];
+    var obs = raw ? ['gas', 'precipitate', 'color'] : rx && rx.typeCategory !== 'none' && rx.obs || [];
     var p = { key: key, rx: rx, nu: base.nu, catalyst: base.catalyst || null, special: base.special || null,
       surface: base.surface || null, kinetics: base.kinetics || null, equilibrium: base.equilibrium || null,
       qualitative: !!(base.qualitative || (base.equilibrium && base.equilibrium.qualitative)), note: base.note || '',
-      conditions: base.conditions || null, condition: cond, conditionSpec: spec, active: !!(rx && rx.typeCategory !== 'none') };
+      conditions: base.conditions || null, condition: cond, conditionSpec: spec, active: raw ? !!PROFILES[key] : !!(rx && rx.typeCategory !== 'none') };
     p.gas = base.gas && obs.indexOf('gas') > -1 ? base.gas : null;
     if (base.ppt && obs.indexOf('precipitate') > -1) {
       p.ppt = Object.assign({}, base.ppt, { color: rx.precipColor || STOICH_COLORS[base.ppt.species.replace(/[₂]/g, '2')] || PPT_DEFAULT_COLOR[base.ppt.type] });
     }
-    p.colorProduct = !!(base.colorProduct && obs.indexOf('color') > -1 && rx.toColor) ? rx.toColor : null;
+    p.colorProduct = !!(base.colorProduct && obs.indexOf('color') > -1 && (rx.toColor || raw)) ? (rx.toColor || '#9a7b4f') : null;
     p.colorTransient = !!(p.colorProduct && rx.colorTransient);
     if (!p.active) { p.gas = null; p.ppt = null; p.colorProduct = null; }
     p.timeScale = Math.max(p.kinetics ? p.kinetics.timeScale : 1, p.ppt ? SETTLE[p.ppt.type].scale : 1);
@@ -253,7 +255,7 @@
 
   function createTracker(options) {
     var r1 = reagent(options.r1 && options.r1.id || options.r1), r2 = reagent(options.r2 && options.r2.id || options.r2);
-    var p = profile(r1, r2, options.condition);
+    var p = profile(r1, r2, options.condition, options.raw);
     var D = data();
     var spec = p && p.conditionSpec;
     var n1 = r1 ? startMmol(r1, spec) : 0, n2 = r2 ? startMmol(r2, spec) : 0;
@@ -439,7 +441,7 @@
       finalCache = 0;
       if (!p || !p.active) return 0;
       if (options._final) return 0;
-      var t = createTracker({ r1: r1, r2: r2, condition: p.condition, _final: true });
+      var t = createTracker({ r1: r1, r2: r2, condition: p.condition, raw: options.raw, _final: true });
       for (var i = 0; i < 240; i++) t.step(.05, Math.min(1, i / 20));
       // Kinetic profiles: extent reachable when the reaction is complete.
       var snap = t.state();
@@ -454,6 +456,25 @@
     function addWater(ml) { s.waterMl = (s.waterMl || 0) + Math.max(0, ml || 0); }
     return { step: step, settle: settle, snapshot: snapshot, addWater: addWater, profile: p, state: function () { return s; },
       reagents: [r1 && r1.id, r2 && r2.id] };
+  }
+
+  /* Teacher review: what the animation shows from the physical model alone (raw profile),
+   * over the pour and the representative observation time. Compared with rx.obs by
+   * scripts/verify-animation-consistency.cjs; it never drives the scene. */
+  var VISIBLE = { gas: 0.02, ppt: 0.02, color: 0.04 };
+  function independentOutcomes(id1, id2, condition) {
+    var t = createTracker({ r1: id1, r2: id2, condition: condition, raw: true }), p = t.profile;
+    var maxPpt = 0, maxColor = 0, vented = 0, firstBubble = null;
+    var steps = HEAT.pourSteps + Math.round(HEAT.observeSeconds / HEAT.dt);
+    for (var i = 0; i < steps; i++) {
+      var snap = t.step(HEAT.dt, Math.min(1, i / HEAT.pourSteps));
+      if (snap.gas) { vented = snap.gas.vented; if (firstBubble == null && vented > VISIBLE.gas) firstBubble = snap.time * snap.timeScale; }
+      if (snap.ppt) maxPpt = Math.max(maxPpt, snap.ppt.visible);
+      // Product colour only (a Cu²⁺ blue poured in is not a new colour): its share of the final extent.
+      if (p && p.colorProduct) { var f = snap.extentFinal > 0 ? Math.min(1, snap.extent / snap.extentFinal) : 0; maxColor = Math.max(maxColor, p.colorTransient ? 4 * f * (1 - f) * TRANSIENT_PEAK : f); }
+    }
+    return { bubbles: vented > VISIBLE.gas, precipitate: maxPpt > VISIBLE.ppt, colorProduct: !!(p && p.colorProduct) && maxColor > VISIBLE.color,
+      vented: vented, maxPpt: maxPpt, firstBubble: firstBubble, timeScale: p ? p.timeScale : 1, profiled: !!PROFILES[keyOf(id1, id2)] };
   }
 
   function discrepancies() {
@@ -550,7 +571,7 @@
   root.MebiStoichiometry = { PROFILES: PROFILES, SETTLE: SETTLE, HEAT: HEAT, REACTION_H: REACTION_H, DISSOLUTION_H: DISSOLUTION_H,
     profile: profile, conditions: conditions, defaultCondition: defaultCondition, conditionSpec: conditionSpec,
     startMmol: startMmol, createTracker: createTracker, kspExtent: kspExtent, mixColors: mixColors,
-    discrepancies: discrepancies, thermal: thermal, finalAmounts: finalAmounts };
+    discrepancies: discrepancies, thermal: thermal, finalAmounts: finalAmounts, independentOutcomes: independentOutcomes };
   // Every reaction card takes its amount figures and every pair its temperatures from this model.
   if (data() && data().setAmountModel) data().setAmountModel(finalAmounts);
   if (data() && data().setTemperatureModel) data().setTemperatureModel(thermal);

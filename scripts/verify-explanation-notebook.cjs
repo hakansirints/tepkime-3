@@ -29,7 +29,7 @@ const root=path.resolve(__dirname,'..'),output=path.join(root,'artifacts','expla
       assert.equal(await page.locator('.nrx-record,.nrx-record-chip,.nrx-quote').count(),0);
       assert.equal(await page.locator('.nrx-tool.is-obs .nrx-record-sum .nrx-glyph').count(),4);
       assert.equal(await page.locator('.nrx-tool.is-obs .nrx-glyph[data-v="unsure"],.nrx-tool.is-obs .nrx-glyph[data-v="none"]').count(),0);
-      assert.match(await page.locator('.nrx-tool.is-obs').getAttribute('aria-description'),/^Gaz .+, Sıcaklık .+$/);
+      assert.match(await page.locator('.nrx-tool.is-obs').getAttribute('aria-description'),/^Kabarcık .+, Sıcaklık .+$/);
       assert(await page.locator('.nrx-tool.is-obs .nrx-record-sum').isVisible(),'The glyphs stay visible');
       const small=viewport.width<=1024&&viewport.height<650;
       const shape=await page.evaluate(()=>{const tools=document.querySelector('.nrx-tools').getBoundingClientRect(),writing=document.querySelector('.nrx-writing').getBoundingClientRect(),decision=document.querySelector('.nrx-decision').getBoundingClientRect(),hint=document.querySelector('.nrx-tool.is-lab small');return {toolsBottom:tools.bottom,writingTop:writing.top,decisionBottom:decision.bottom,toolsTop:tools.top,toolHeights:[...document.querySelectorAll('.nrx-tool')].map(t=>t.getBoundingClientRect().height),hintShown:getComputedStyle(hint).display!=='none',labels:[...document.querySelectorAll('.nrx-tool strong')].map(s=>s.scrollWidth<=s.clientWidth+1)};});

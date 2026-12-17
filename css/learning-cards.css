@@ -66,6 +66,8 @@
  .learning-matrix tbody th,.learning-matrix tbody td { padding:3px 2px; font-size:12px; }
  .learning-matrix .prediction-label strong { font-size:12px; }
  .learning-matrix .prediction-label small,.learning-matrix .prediction-icon { display:none; }
+ /* Teacher review: the bubble row keeps its question ("Kabarcık gözledin mi?") on small screens too. */
+ .learning-matrix .prediction-label.is-question small { display:block; font-size:11px; line-height:1.2; }
  .learning-matrix .learning-mark { width:32px; height:32px; min-height:32px; }
  .learning-tick { width:19px; height:19px; border-radius:5px; }
  #app .prediction-card .prediction-reason,#app .observation-card .observation-textarea { font-size:12px !important; line-height:1.3 !important; padding:4px 6px 0 !important; height:calc(2.6em + 4px) !important; max-height:calc(2.6em + 4px) !important; }

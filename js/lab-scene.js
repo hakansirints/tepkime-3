@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 window.THREE = THREE;
 globalThis.THREE = THREE;
-import { OrbitControls } from './vendor/three/OrbitControls.js?v=a94f0f47d668';
-import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=a94f0f47d668';
-import { createPowderMotion } from './powder-motion.js?v=a94f0f47d668';
-import { createLiquidSurface } from './liquid-surface.js?v=a94f0f47d668';
-import { createPourStream } from './pour-stream.js?v=a94f0f47d668';
-import { createPowderPour } from './powder-pour.js?v=a94f0f47d668';
-import { createGasEmitter } from './gas-emitter.js?v=a94f0f47d668';
-import { createPrecipitate } from './precipitate.js?v=a94f0f47d668';
-import { createColorField } from './color-field.js?v=a94f0f47d668';
+import { OrbitControls } from './vendor/three/OrbitControls.js?v=8aa2fa55ce40';
+import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=8aa2fa55ce40';
+import { createPowderMotion } from './powder-motion.js?v=8aa2fa55ce40';
+import { createLiquidSurface } from './liquid-surface.js?v=8aa2fa55ce40';
+import { createPourStream } from './pour-stream.js?v=8aa2fa55ce40';
+import { createPowderPour } from './powder-pour.js?v=8aa2fa55ce40';
+import { createGasEmitter } from './gas-emitter.js?v=8aa2fa55ce40';
+import { createPrecipitate } from './precipitate.js?v=8aa2fa55ce40';
+import { createColorField } from './color-field.js?v=8aa2fa55ce40';
 
 // Real load stages move the loading screen's progress (see the controller in index.html).
 function loaderProgress(value) { if (window.MebiLoader) window.MebiLoader.set(value); }
@@ -362,7 +362,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   let particleLoadError = false;
   function ensureParticleLayer() {
     if (particleLayer || particleLoading || particleLoadError) return;
-    particleLoading = import('./beaker-particles.js?v=a94f0f47d668').then(module => {
+    particleLoading = import('./beaker-particles.js?v=8aa2fa55ce40').then(module => {
       particleLayer = module.createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature});
       particleLayer.sync(state);resize();if (labHidden()) renderParticlesOnly(); else renderFrame();
     }).catch(error => {
@@ -1222,7 +1222,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
 
   function effectSummary() {
     const s = lastSnapshot;
-    return { gas: gasEmitter.summary(), snapshot: s && { key: s.key, condition: s.condition, timeScale: s.timeScale, color: s.color,
+    return { gas: gasEmitter.summary(), snapshot: s && { key: s.key, condition: s.condition, timeScale: s.timeScale, time: s.time, color: s.color,
       gas: s.gas && { produced: s.gas.produced, vented: s.gas.vented, rate: s.gas.rate, active: s.gas.active },
       ppt: s.ppt && { type: s.ppt.type, formed: s.ppt.formed, settled: s.ppt.settled, suspended: s.ppt.suspended },
       solid: s.solid && { id: s.solid.id, inBeaker: s.solid.inBeaker, initial: s.solid.initial } },
@@ -1243,7 +1243,8 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     const busy = snap && transfer > .03 && /^(pouring|reacting|observed)$/.test(step) &&
       ((snap.gas && snap.gas.active && snap.gas.slow) || (snap.ppt && snap.ppt.suspended > snap.ppt.visible * .03 && snap.ppt.visible > .01));
     const parts = [];
-    if (busy && snap.timeScale > 1) parts.push('×' + snap.timeScale + ' hızlı');
+    // Teacher review: on time-compressed pairs the representative elapsed time is shown too.
+    if (busy && snap.timeScale > 1) { const real = (snap.time || 0) * snap.timeScale, m = Math.round(real / 60); parts.push('×' + snap.timeScale + ' hızlı · temsili ≈ ' + (real < 60 ? Math.round(real) + ' s' : m + ' dk')); }
     const spec = snap && snap.condition && window.MebiStoichiometry.conditionSpec(snap.key, snap.condition);
     if (spec && spec.molarity && Object.keys(spec.molarity).length && transfer > .03) parts.push('Sanal koşul: ' + spec.short);
     const text = parts.join(' · '), label = busy && snap.timeScale > 1 ? 'Zaman ' + snap.timeScale + ' kat hızlandırıldı' : text;

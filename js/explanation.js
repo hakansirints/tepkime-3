@@ -24,7 +24,7 @@
     var record=state.observation&&state.observation.record||{}, a=record.answers||{}, out=[];
     var metal=state.activeReaction&&state.activeReaction.solidLabel, read=record.temperature&&record.temperature.read;
     var dT=read?Math.round((read.final-read.initial)*10)/10:null, num=function(v){return Math.abs(v).toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});};
-    if(a.gas==='yes')out.push(['gas','Gaz çıkışı (kabarcık)']);
+    if(a.gas==='yes')out.push(['gas','Kabarcık gözledim']);
     if(a.precipitate==='yes')out.push(['precipitate',metal?'Yeni katı oluştu':'Çökelti oluştu']);
     if(a.color==='yes')out.push(['color','Renk değişti']);
     if(a.temp==='up'||a.tempRise==='yes')out.push(['temp','Sıcaklık arttı'+(dT!=null?' (+'+num(dT)+' °C)':'')]);
@@ -236,7 +236,14 @@
     var draft=get(state);
     return '<section class="exp-part" data-explanation-part="evidence" aria-labelledby="expPart1">'+partHead(1,'Ne gözledim?','Kanıt','kaydından seç')+
       '<div class="exp-picks" role="group" aria-labelledby="expPart1">'+evidenceOptions(state).map(function(o){var on=draft.picks.indexOf(o[0])>-1;return '<button type="button" class="exp-pick'+(on?' is-on':'')+'" data-explanation-pick="'+o[0]+'" aria-pressed="'+on+'">'+(on?'✓ ':'')+esc(o[1])+'</button>';}).join('')+'</div>'+
-      '<p class="exp-part-note">Yalnızca gözlem kaydındaki bulgular listelenir.</p></section>';
+      '<p class="exp-part-note">Yalnızca gözlem kaydındaki bulgular listelenir.</p>'+gasFormationHTML(state)+'</section>';
+  }
+  // Teacher review: whether a gas formed is judged apart from the bubbles seen (a gas may first dissolve).
+  var GAS_FORMED=[['yes','Gaz oluştu'],['no','Gaz oluşmadı'],['unsure','Emin değilim']];
+  function gasFormationHTML(state){
+    var v=get(state).gasFormed||'';
+    return '<div class="exp-gas" role="radiogroup" aria-labelledby="expGasTitle"><span class="exp-gas-q" id="expGasTitle">Gaz oluştu mu? <small>Kabarcık görmek ya da görmemek tek başına karar vermez: gaz önce suda çözünebilir.</small></span><span class="exp-seg">'+
+      GAS_FORMED.map(function(o){return '<button type="button" role="radio" class="is-gas-'+o[0]+(v===o[0]?' is-on':'')+'" data-explanation-gas="'+o[0]+'" aria-checked="'+(v===o[0])+'">'+o[1]+'</button>';}).join('')+'</span></div>';
   }
   function particlePartHTML(state){
     var draft=get(state), list=particles(state);
@@ -329,6 +336,11 @@
       if(i>-1)d.picks.splice(i,1);else{if(k==='none')d.picks=[];else d.picks=d.picks.filter(function(x){return x!=='none';});d.picks.push(k);}
       document.querySelectorAll('[data-explanation-pick]').forEach(function(b){var on=d.picks.indexOf(b.dataset.explanationPick)>-1;b.classList.toggle('is-on',on);b.setAttribute('aria-pressed',String(on));b.textContent=(on?'✓ ':'')+b.textContent.replace(/^✓ /,'');});
       persist(state);status(state);
+    });});
+    document.querySelectorAll('[data-explanation-gas]').forEach(function(button){button.addEventListener('click',function(){
+      var d=get(state);d.gasFormed=button.dataset.explanationGas;
+      document.querySelectorAll('[data-explanation-gas]').forEach(function(b){var on=b.dataset.explanationGas===d.gasFormed;b.classList.toggle('is-on',on);b.setAttribute('aria-checked',String(on));});
+      persist(state);
     });});
     document.querySelectorAll('[data-explanation-particle]').forEach(function(button){button.addEventListener('click',function(){
       var d=get(state),parts=button.dataset.explanationParticle.split('|');d.particles[parts[0]]=parts[1];
