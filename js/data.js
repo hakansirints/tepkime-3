@@ -1066,11 +1066,16 @@
      changes: each pair was checked for acid–base equilibria, solubility and slow processes,
      and the ones that depend on conditions carry a short note for the learner. */
   var NO_VISIBLE_CHANGE_GENERAL = 'Görünür bir belirti olmaması, hiçbir kimyasal değişim olmadığını kanıtlamaz; küçük denge kaymaları veya çok yavaş süreçler gözle fark edilmeyebilir.';
+  // Teacher review: the standard result sentence for every pair without a visible sign.
+  var NO_VISIBLE_CHANGE_RESULT = 'Bu koşullarda ve gözlem süresinde belirgin kimyasal değişim göstergesi saptanmadı. Bu sonuç tepkimenin hiç gerçekleşmediğini kanıtlamaz.';
+  // Teacher review: kept for the teacher only, never shown to the student.
+  var NO_VISIBLE_CHANGE_TEACHER_NOTES = {
+    'CaCO3|Pb(NO3)2': 'Katı yüzeyinde olası dönüşüm: PbCO₃, CaCO₃’ten çok daha az çözündüğü için Pb²⁺ iyonları yavaşça PbCO₃’e dönüşebilir (Pb²⁺ + CaCO₃(k) ⇌ PbCO₃(k) + Ca²⁺). İki katı da beyaz olduğundan bu değişim gözle ayırt edilemez.'
+  };
   var NO_VISIBLE_CHANGE_NOTES = {
     'NH3|NaHCO3': 'NH₃ ile HCO₃⁻ arasında koşula bağlı bir proton aktarımı dengesi vardır: NH₃ + HCO₃⁻ ⇌ NH₄⁺ + CO₃²⁻. Denge tamamlanmaz ve konumu derişime bağlıdır; tepkenlerin yalnızca bir kısmı dönüşür. Bu değişim gaz, çökelti veya renk oluşturmadığı için gözle fark edilmez.',
     'CaCl2|NH3': 'Amonyak suda az miktarda OH⁻ oluşturur (NH₃ + H₂O ⇌ NH₄⁺ + OH⁻). Bu derişimde OH⁻ miktarı Ca(OH)₂ çökmesine yetmez; çökelme için iyon derişimlerinin yeterince yüksek olması gerekir. Çok derişik çözeltilerde hafif bulanıklık görülebilir.',
     'NH3|NaOH': 'NaOH’ten gelen OH⁻ iyonları NH₃ + H₂O ⇌ NH₄⁺ + OH⁻ dengesini sola kaydırır. Gözle görülür bir belirti oluşmaz; çözeltide daha fazla NH₃ molekülü hâlinde kalır.',
-    'CaCO3|Pb(NO3)2': 'PbCO₃, CaCO₃’ten çok daha az çözündüğü için katı yüzeyinde Pb²⁺ iyonları yavaşça PbCO₃’e dönüşebilir (Pb²⁺ + CaCO₃(k) ⇌ PbCO₃(k) + Ca²⁺). İki katı da beyaz olduğundan bu değişim gözle ayırt edilemez.',
     'HCl|KI': 'Asidik iyodür çözeltisi havadaki O₂ ile çok yavaş yükseltgenebilir ve saatler içinde hafifçe sararabilir. Deney süresinde belirgin bir değişim gözlenmez.',
     'H2O2|NH3': 'Bazik ortam H₂O₂’nin O₂ ve suya bozunmasını yavaşça hızlandırabilir. Bu senaryonun süresinde belirgin kabarcık oluşmaz.',
     'H2O2|Na2CO3': 'Bazik karbonat çözeltisi H₂O₂’nin O₂ ve suya bozunmasını yavaşça hızlandırabilir. Bu senaryonun süresinde belirgin kabarcık oluşmaz.',
@@ -1172,6 +1177,8 @@
       typeCategories: ['none'],
       pedagogicalNote: (dry ? 'İki kuru katı fiziksel olarak karışır. Sulu ortam bulunmadığı için tanecikler hidratlanmış değildir; başlangıçtaki katı yeni oluşan çökelti sayılmaz.' : 'Bu senaryo koşullarında belirgin kimyasal değişim gözlenmez. Çözünme veya mevcut katının dağılması, yeni çökelti oluşmasıyla aynı şey değildir.') + ' ' + NO_VISIBLE_CHANGE_GENERAL + (note ? ' ' + note : ''),
       conditionNote: note,
+      resultNote: NO_VISIBLE_CHANGE_RESULT,
+      teacherNote: NO_VISIBLE_CHANGE_TEACHER_NOTES[key] || '',
       eq: f1 + ' ve ' + f2 + ' karıştırıldı; bu koşullarda belirgin bir değişim gözlenmez (denklem yazılmaz).',
       netIonic: dry ? 'Bu kuru katı karışımı için net iyon denklemi yazılmaz.' : 'Bu koşullarda belirgin tepkime gözlenmez; net iyon denklemi yazılmaz.',
       spectators: 'Bu koşullarda belirgin bir değişim gözlenmez; tanecikler karışımda ayrı ayrı bulunur.',

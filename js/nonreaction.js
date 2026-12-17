@@ -271,14 +271,23 @@
       '<p class="nrt-eqline">'+eq(s.before)+' <span aria-hidden="true">→</span> '+eq(after)+'</p></div><span class="nrt-net-progress">'+d.pairs.length+' / '+s.before.length+' çift</span></section>'+
       '<div class="nrt-net-tools">'+button('Eşleştirmeyi geri al','resetPairs',null,false,!d.pairs.length)+auxiliary(s)+'</div></div>';
   }
-  // No visible sign is not proof of no change: say so, plus any condition-dependent equilibrium for this pair.
-  // Folded by default: a short "Unutma" link the learner opens when needed.
+  function noVisibleChangeReaction(state) {
+    return state.activeReaction&&state.activeReaction.typeCategory==='none'?state.activeReaction:window.MebiData.getReaction(state.selectedSlot1,state.selectedSlot2);
+  }
+  // Teacher review: the standard result sentence, always visible (no visible sign is not proof of no change).
+  function resultNoteHTML(state) {
+    var rx=noVisibleChangeReaction(state);
+    var text=rx&&rx.resultNote||'Bu koşullarda ve gözlem süresinde belirgin kimyasal değişim göstergesi saptanmadı. Bu sonuç tepkimenin hiç gerçekleşmediğini kanıtlamaz.';
+    return '<div class="nr-result-note" role="note">'+icon('info')+'<p><strong>Bu deneyin sonucu</strong>'+esc(text)+'</p></div>';
+  }
+  // Pair-specific condition note (a condition-dependent equilibrium or slow change), folded by default.
   function conditionHTML(state) {
-    var rx=state.activeReaction&&state.activeReaction.typeCategory==='none'?state.activeReaction:window.MebiData.getReaction(state.selectedSlot1,state.selectedSlot2);
-    var note=rx&&rx.conditionNote, possible=rx&&rx.possibleEq, possibleParts=window.MebiData.splitEquation(possible);
+    var rx=noVisibleChangeReaction(state);
+    var note=rx&&rx.conditionNote, possible=rx&&rx.possibleEq;
+    if(!note&&!possible)return '';
     // A possible-but-unobserved equation gets its own labelled line, kept apart from what was seen.
     var possibleHTML=possible?'<p class="nr-possible"><span class="nr-possible-label">Olası dönüşüm <span class="nr-possible-badge">koşula bağlı · gözlenmedi</span></span><span class="nr-possible-eq">'+esc(possible)+'</span></p>':'';
-    return '<details class="nr-condition-note nrt-note"><summary>'+icon('info')+'<strong>Unutma</strong></summary><p>Görünür bir belirti olmaması, hiçbir kimyasal değişim olmadığını kanıtlamaz.'+(note?' '+esc(note)+(possible?'':' Bu temsili modelde bu küçük değişim ayrıca gösterilmez.'):' Bu çiftte, bu koşullarda belirgin bir değişim beklenmez.')+'</p>'+possibleHTML+'</details>';
+    return '<details class="nr-condition-note nrt-note"><summary>'+icon('info')+'<strong>Bu çift için not</strong></summary>'+(note?'<p>'+esc(note)+(possible?'':' Bu temsili modelde bu küçük değişim ayrıca gösterilmez.')+'</p>':'')+possibleHTML+'</details>';
   }
   function validateFrom(s,d){return d.pairs.length===s.before.length&&s.before.every(function(t){return d.pairs.indexOf(termKey(t))>=0;});}
   function renderModel(state) {
@@ -286,8 +295,8 @@
     var title=cancelling?'Net bir değişim kaldı mı?':s.mode==='dissolution'?'Katı çözüldü mü, yeni ürün mü oluştu?':s.mode==='dry'?'Kuru karışımda neler aynı kaldı?':'Karışımda hangi türler aynı kaldı?';
     var subtitle=cancelling?'Önce ve sonra aynı tür ve miktarda bulunan iyonları eşleştir.':s.mode==='dissolution'?'Her türün karışım sonrası sayısını yaz; çözünen katı yerine hangi taneciklerin geldiğine bak.':'Her türün karıştırmadan önceki ve sonraki sayısını yaz; atomlar korunuyor mu bak.';
     var question=s.mode==='mixture'&&s.after.every(function(t){return t.phase==='aqueous';})?decisionHTML(d):interpretationHTML(s,d);
-    var workspace=cancelling?cancelHTML(s,d).replace(/<\/div>$/,conditionHTML(state)+'</div>'):
-      '<div class="nr-work nrt-work">'+speciesTableHTML(s,d)+question+reasonHTML(d)+'<div class="nrt-foot-row">'+conditionHTML(state)+auxiliary(s)+'</div></div>';
+    var workspace=cancelling?cancelHTML(s,d).replace(/<\/div>$/,resultNoteHTML(state)+conditionHTML(state)+'</div>'):
+      '<div class="nr-work nrt-work">'+speciesTableHTML(s,d)+question+reasonHTML(d)+resultNoteHTML(state)+'<div class="nrt-foot-row">'+conditionHTML(state)+auxiliary(s)+'</div></div>';
     var v=validate(state);
     return '<section class="prediction-card explanation-card model-card nr-card nrt-card" id="modelCard" data-nr-root data-nr-mode="'+s.mode+'" data-nr-view="'+(cancelling?'cancel':'compare')+'" aria-labelledby="modelTitle">'+header(state,'5. Model',title,subtitle)+'<div class="prediction-content model-content nr-body">'+'<div class="nr-middle'+(cancelling?' is-net':'')+'">'+workspace+(cancelling?'':ledger(state,s,d))+'</div></div><footer class="prediction-footer explanation-footer nr-footer"><div class="prediction-actions">'+(cancelling?button('← Eşleştirmeme dön','compareView'):'<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="backToExplanation">← Açıklamama dön</button>')+(s.ionic&&!cancelling?button('Net değişimi incele →','cancelView',null,false,!v.inventory):'')+'<button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="saveNonReaction">'+compactLabel('Modelimi ve sonucumu kaydet','Kaydet')+'</button></div></footer></section>'+noticeHTML(state);
   }
@@ -324,7 +333,8 @@
   var explanationStarters=[['Gözlemimde … gördüm / görmedim.','Gözlemimde '],['Bu, … olduğunu gösteriyor.','Bu, '],['Tanecik düzeyinde …','Tanecik düzeyinde ']];
   function explanationHTML(state, html) {
     var record=state.observation.record, d=window.MebiExplanation.get(state);
-    var options=[['physical','Hayır, yeni madde oluşmadı'],['chemical','Evet, yeni madde oluştu'],['unsure','Henüz karar veremiyorum']];
+    // Teacher review: the decision stays with what was observed, not a verdict that nothing happened.
+    var options=[['physical','Hayır, belirgin bir kimyasal değişim göstergesi görmedim'],['chemical','Evet, kimyasal değişim göstergesi gördüm'],['unsure','Henüz karar veremiyorum']];
     var reviewModal = (window.MebiObservation && window.MebiObservation.reviewModalHTML) ? window.MebiObservation.reviewModalHTML(state) : '';
 
     return '<section class="prediction-card explanation-card explanation-unified nr-card nrx-card'+(d.changeType==='unsure'?' needs-evidence':'')+'" id="explanationCard" data-nr-root aria-labelledby="explanationTitle">' +
@@ -333,7 +343,7 @@
         '<div class="nrx-layout">' +
           '<div class="nrx-left">' +
             '<section class="nr-decision-card nrx-decision" id="explanationDecisionGroup" aria-labelledby="nrDecisionTitle">' +
-              '<h2 id="nrDecisionTitle">Karışımda yeni madde oluştu mu?</h2>' +
+              '<h2 id="nrDecisionTitle">Gözlemlerin yeni madde oluştuğunu gösteriyor mu?</h2>' +
               '<fieldset class="nr-radio-group nr-decision"><legend class="sr-only">Yeni madde oluşumuna ilişkin kararım</legend>' +
                 options.map(function(o){return '<label><input type="radio" name="explanationChangeType" data-explanation-change value="'+o[0]+'"'+(d.changeType===o[0]?' checked':'')+'><span>'+o[1]+'</span></label>';}).join('') +
               '</fieldset>' +

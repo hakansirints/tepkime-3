@@ -94,7 +94,8 @@
       if (!rows.length) return '';
       return '<section class="tr-pair" data-pair="' + pi + '" aria-label="' + esc(pair.pair) + '"><div class="tr-pair-head"><h3>' + esc(pair.pair) + '</h3><span class="tr-type">' + esc(pair.title) + '</span>' +
         '<button class="tr-all" type="button" data-all="' + pi + '">Bu çiftin hepsi uygun ✓</button></div>' +
-        (pair.net ? '<div class="tr-eq">' + esc(pair.net) + '</div>' : '') + headHTML('Belirti', 'Gözlenen', 'Gerekçe (öğrenciye gösterilen)') +
+        (pair.net ? '<div class="tr-eq">' + esc(pair.net) + '</div>' : '') +
+        (pair.teacherNote ? '<div class="tr-teacher-note" role="note"><b>Öğretmen notu</b> (öğrenciye gösterilmez) · ' + esc(pair.teacherNote) + '</div>' : '') + headHTML('Belirti', 'Gözlenen', 'Gerekçe (öğrenciye gösterilen)') +
         rows.map(function(s) { return rowHTML(pair, pi, s[0], s[1]); }).join('') + '</section>';
     }).join('');
     $('trList').innerHTML = html || '<p class="tr-empty">Bu süzgece uyan satır yok.</p>';

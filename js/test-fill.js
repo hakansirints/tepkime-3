@@ -136,7 +136,7 @@
     if (rx.typeCategory === 'none') {
       var sc = window.MebiNonReaction && window.MebiNonReaction.scenario(state);
       var solids = solidReagent(state), f = solids.length ? solids[0].f : 'katı';
-      return 'Gözlemimde gaz, katı ya da renk değişimi görmedim. Bu, yeni madde oluşmadığını gösteriyor. Tanecik düzeyinde ' +
+      return 'Gözlemimde gaz, katı ya da renk değişimi görmedim. Bu, bu koşullarda belirgin bir kimyasal değişim göstergesi olmadığını gösteriyor; tepkimenin hiç olmadığını kanıtlamaz. Tanecik düzeyinde ' +
         (sc && sc.mode === 'dissolution' ? f + ' suda çözünüp iyonlarına ayrıldı.'
           : sc && sc.mode === 'dry' ? 'iki katı yalnızca karıştı.'
           : sc && sc.after.some(function(t) { return t.phase === 'solid'; }) ? f + ' çözünmeden suda dağıldı, iyonlar suda kaldı.'
@@ -181,7 +181,7 @@
       d.view = 'compare'; d.pairs = []; d.checked = false; d.saved = false; d.error = false; d.message = '';
       d.decision = 'no';
       v = N.validate(state); d.interpretation = v.expectedInterpretation;
-      d.reason = 'Önce ve sonra aynı tanecikler var; atomlar ve yük korunuyor, yeni madde oluşmadı.';
+      d.reason = 'Önce ve sonra aynı tanecikler var; atomlar ve yük korunuyor; belirgin yeni ürün göstergesi yok.';
       N.persist(state);
       return true;
     }

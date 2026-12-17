@@ -125,7 +125,7 @@
     };
     var tempValue = oc.temp === 'up' ? 'Arttı' : oc.temp === 'down' ? 'Azaldı' : 'Değişmedi';
     return {
-      pair: a.f + ' + ' + b.f, ids: ids, title: rx.title, type: rx.typeCategory, net: rx.netIonic || '',
+      pair: a.f + ' + ' + b.f, ids: ids, title: rx.title, type: rx.typeCategory, net: rx.netIonic || '', teacherNote: rx.teacherNote || '',
       rows: {
         gas: { value: oc.gas ? 'Var' : 'Yok', text: gasReason(c) },
         precipitate: { value: oc.precipitate ? 'Var' : 'Yok', text: precipitateReason(c) },

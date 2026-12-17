@@ -1,4 +1,4 @@
-import {buildModel,template,COLORS,CHARGES,symbol,unique,isLattice,ionSlices,NAMES,ionicEquation,complexInfo} from './particle-models.js?v=85b2a94c65d4';
+import {buildModel,template,COLORS,CHARGES,symbol,unique,isLattice,ionSlices,NAMES,ionicEquation,complexInfo} from './particle-models.js?v=a94f0f47d668';
 
 /* Particle card: the lab stays macroscopic (the real beakers replay the pour and show the real
    effects) while a light 2D canvas inside the side card draws the particles. Every count comes
@@ -374,7 +374,7 @@ export function createBeakerParticles({THREE,camera,main,secondary,secondaryHome
    // Ammine complexes: the precipitate/complex split is a teaching model, not a measured equilibrium.
    if(model.recipe?.teachingModel)rows.push('<div class="pc-row is-eq"><b>Model</b><div><p>Amonyak miktarı arttıkça çökelti kısmen veya büyük ölçüde çözünerek kompleks iyon oluşturabilir.</p><p class="pc-qual">Öğretim modeli · gösterilen miktarlar ölçülmüş denge değeri değildir.</p></div></div>');
    else if(model.recipe?.equilibrium)rows.push('<div class="pc-row is-eq"><b>Denge</b><div><p>'+(model.recipe.equilibriumNote||'Tepkime iki yönlüdür (⇌): ürünler oluşurken bir kısmı geri döner; tepkenlerin bir kısmı çözeltide kalır.')+'</p>'+(model.recipe.qualitative?'<p class="pc-qual">Nitel model · tanecik sayıları temsilidir; dönüşüm miktarı hesaplanmaz.</p>':'')+'</div></div>');
-   const eqHTML=eq?'<div class="pc-eq"><small>Net iyon denklemi</small><p>'+eq.equation+'</p>'+[eq.stepNote,rolesOpen?eq.catalyst:''].filter(Boolean).map(t=>'<small>'+t+'</small>').join('')+'</div>':'<div class="pc-eq is-none"><p>Net tepkime yok: iyonlar yalnızca karıştı.</p></div>';
+   const eqHTML=eq?'<div class="pc-eq"><small>Net iyon denklemi</small><p>'+eq.equation+'</p>'+[eq.stepNote,rolesOpen?eq.catalyst:''].filter(Boolean).map(t=>'<small>'+t+'</small>').join('')+'</div>':'<div class="pc-eq is-none"><p>Bu modelde net değişim gösterilmiyor: iyonlar karıştı.</p></div>';
    return rows.join('')+eqHTML+'<button type="button" class="pc-replay" data-action="openParticleInspection" data-arg="reaction">↻ '+(model.events.length?'Tepkimeyi':'Karışımı')+' yeniden izle</button>';
  }
  function paintCard(step){
@@ -393,7 +393,7 @@ export function createBeakerParticles({THREE,camera,main,secondary,secondaryHome
    const solidFirst=model.initial.some(p=>p.source===0&&p.phase==='solid'),solidSecond=isSolidReagent(model.pair[1]),products=unique(model.products.filter(p=>p.kind!=='H2O')),reactants=[...model.reactedKinds].filter(k=>k!=='H2O').map(symbol);
    const spect=unique(model.spectators.filter(p=>spectatorKind(p.kind))).map(p=>symbol(p.kind));
    if(view==='before')return 'Karıştırmadan önce · '+(solidFirst||solidSecond?(solidFirst?'1':'2')+'. beherde katı iyonlar örgüde sabit; öteki beherde tanecikler suda dolaşıyor':'Tanecikler su molekülleri arasında serbestçe dolaşıyor');
-   if(time>=15.95)return model.events.length?'Tepkime sonrası · Kimler değişti, kimler aynı kaldı?':'Karışım · Yeni madde oluşmadı; tanecikler yalnızca karıştı';
+   if(time>=15.95)return model.events.length?'Tepkime sonrası · Kimler değişti, kimler aynı kaldı?':'Karışım · Belirgin yeni madde gösterilmiyor; tanecikler karıştı';
    if(time<Math.min(model.transferEnd,model.firstStart-1))return (solidSecond?'Katı ekleniyor · ':'2. beher aktarılıyor · ')+'Tanecikler 1. behere geçiyor';
    if(!model.events.length)return 'Tanecikler karışıyor · Yeni kimyasal ürün oluşmuyor';
    const tp=transientPhase();if(tp)return tp;

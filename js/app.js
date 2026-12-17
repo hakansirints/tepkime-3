@@ -452,7 +452,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=85b2a94c65d4)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=a94f0f47d668)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -657,7 +657,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=85b2a94c65d4" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=a94f0f47d668" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -921,7 +921,7 @@
   }
 
   // Collection = laboratory log: a calm card grid and a detail panel (desktop) or detail page (phones).
-  var COLLECTION_TYPES = { ppt: ['Çökelme', '#16a34a'], acidbase: ['Asit-baz', '#e11d48'], redox: ['Yükseltgenme–indirgenme', '#7c3aed'], complex: ['Kompleksleşme', '#0891b2'], none: ['Belirgin tepkime yok', '#94a3b8'] };
+  var COLLECTION_TYPES = { ppt: ['Çökelme', '#16a34a'], acidbase: ['Asit-baz', '#e11d48'], redox: ['Yükseltgenme–indirgenme', '#7c3aed'], complex: ['Kompleksleşme', '#0891b2'], none: ['Belirgin değişim gözlenmedi', '#94a3b8'] };
   function collectionReagentIds(c) {
     function id(value) { var r = window.MebiData.REAGENTS.find(function(x) { return x.id === value || x.f === value; }); return r && r.id; }
     var values = typeof c.pair === 'string' ? c.pair.split('|') : [];
@@ -955,6 +955,13 @@
       if (rx.products) rows.push(['Oluşanlar', rx.products]);
       if (rx.netIonic) rows.push(['Net iyon denklemi', rx.netIonic, true]);
       if (rx.spectators) rows.push(['Seyirci iyonlar', rx.spectators]);
+    }
+    // Teacher review: observation and interpretation are recorded on separate lines.
+    if (rx && none) {
+      var oc = window.MebiPrediction.outcomes(rx), dT = Math.round(((rx.tempFinal || 0) - (rx.tempInit || 0)) * 10) / 10;
+      rows.push(['Gözlem', [oc.gas ? 'gaz var' : 'gaz yok', oc.precipitate ? 'yeni katı var' : 'yeni katı yok', oc.color ? 'renk değişti' : 'renk değişimi yok',
+        'ΔT ≈ ' + (dT > 0 ? '+' : dT < 0 ? '−' : '') + Math.abs(dT).toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' °C'].join(' · ')]);
+      rows.push(['Yorum', rx.resultNote || 'Bu koşullarda ve gözlem süresinde belirgin kimyasal değişim göstergesi saptanmadı. Bu sonuç tepkimenin hiç gerçekleşmediğini kanıtlamaz.']);
     }
     // Observed and possible stay on separate lines: an equation alone is not evidence of a visible change.
     var possible = rx && none && rx.possibleEq ? '<p class="collection-detail-kicker">Olası dönüşüm · koşula bağlı, gözlenmedi</p>' + equationHTML(rx.possibleEq, 'p') : '';

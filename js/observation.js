@@ -325,7 +325,7 @@
     var T = window.MebiData.temperature || { uncertainty:0.5, noticeable:1 }, items = [];
     if (r.initial != null && r.final != null) items.push({ icon:'±', label:'Ölçüm: ±' + number(T.uncertainty) + ' °C',
       body:'Kendi okumalarından hesaplandı · termometre ±' + number(T.uncertainty) + ' °C · |ΔT| &lt; ' + number(T.noticeable) + ' °C ise belirgin değişim yok sayılır' });
-    items.push({ icon:'!', cls:'is-key', label:'Sıcaklık tek başına kanıt değil', body:'Sıcaklık değişimi tek başına kimyasal tepkime kanıtı değildir; çözünme de ısı alıp verebilir.' });
+    items.push({ icon:'!', cls:'is-key', label:'Belirti tek başına kanıt değil', body:'Katının çözünmesi, rengin seyrelmesi ve sıcaklık değişimi tek başına kimyasal değişimi kanıtlamaz. Belirti görülmemesi de tepkimenin hiç olmadığını kanıtlamaz.' });
     timeNotes(state).forEach(function(n) { items.push(n); });
     return '<div class="observation-note-chips" role="group" aria-label="Model notları"><span class="observation-note-chips-head">Model notları</span>' + items.map(function(it) {
       return '<details class="observation-note-chip' + (it.cls ? ' ' + it.cls : '') + '"><summary><b aria-hidden="true">' + it.icon + '</b>' + it.label + '</summary><div class="observation-note-chip-body" role="note">' + it.body + '</div></details>';

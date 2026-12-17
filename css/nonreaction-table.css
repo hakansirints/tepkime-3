@@ -1,5 +1,5 @@
 /* Non-reaction 5. Model card, option A: one species table (pool + start + draft with steppers),
-   a slim atom/charge list, segmented choices, a folded "Unutma" note, and per-ion net-change rows.
+   a slim atom/charge list, segmented choices, an always-visible result note, a folded pair note, and per-ion net-change rows.
    Rows only grow downwards, so more species or two-digit counts never overflow sideways. Loaded last. */
 #app #modelCard.nrt-card { --nrt-line:#eef2f6; --nrt-mute:#556275; --nrt-ink:#0f172a; --nrt-soft:#f1f5f9; --nrt-panel:#f8fafc; --nrt-ok:#059669; --nrt-warn:#d97706; --nrt-new:#0279b8; --nrt-purple:#7c3aed; }
 #app #modelCard.nrt-card .nr-body { padding:16px 20px !important; }
@@ -89,6 +89,12 @@
 #app #modelCard.nrt-card .nrt-note > summary:focus-visible { outline:2px solid #0279b8; outline-offset:2px; }
 #app #modelCard.nrt-card .nrt-note[open] > summary { margin-bottom:5px; }
 #app #modelCard.nrt-card .nrt-note p { margin:0; line-height:1.5; max-width:62ch; }
+/* Teacher review: the standard result sentence, always visible above the foot row. */
+#app #modelCard.nrt-card .nr-result-note { display:flex; align-items:flex-start; gap:8px; margin:0; padding:9px 12px; border:1px solid #a5f3fc; background:#ecfeff; color:#155e75; border-radius:10px; font-size:13px; line-height:1.45; }
+#app #modelCard.nrt-card .nr-result-note > svg { flex:none; width:16px; height:16px; margin-top:2px; }
+#app #modelCard.nrt-card .nr-result-note p { margin:0; }
+#app #modelCard.nrt-card .nr-result-note strong { display:block; }
+#app #modelCard.nrt-card .nrt-net > .nr-result-note { margin-top:12px; }
 /* Possible but unobserved conversion (H₂O₂ + HCl): its own labelled line under the note. */
 #app #modelCard.nrt-card .nrt-note .nr-possible { display:grid; gap:4px; margin-top:8px; }
 #app #modelCard.nrt-card .nr-possible-label { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:12px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:#57534e; }
@@ -174,6 +180,7 @@
 [data-theme="dark"] #app #modelCard.nrt-card .nrt-work .nr-radio-group label:has(input:checked)::before { border-color:#0f172a; }
 [data-theme="dark"] #app #modelCard.nrt-card .nr-aux strong,
 [data-theme="dark"] #app #modelCard.nrt-card .nrt-note { color:#cbd5e1 !important; }
+[data-theme="dark"] #app #modelCard.nrt-card .nr-result-note { background:#0f3340; border-color:#1f6b80; color:#a5f3fc; }
 [data-theme="dark"] #app #modelCard.nrt-card .nr-possible-label { color:#cbd5e1; }
 [data-theme="dark"] #app #modelCard.nrt-card .nr-possible-badge { background:#3a2a10; color:#fcd34d; border-color:#92400e; }
 [data-theme="dark"] #app #modelCard.nrt-card .nr-possible-eq { background:#0f172a; border-color:#334155; color:#e2e8f0; }
