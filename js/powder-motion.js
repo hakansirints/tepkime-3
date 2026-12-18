@@ -1,4 +1,4 @@
-import * as THREE from './vendor/three/three.module.min.js?v=8d7e963ed64c';
+import * as THREE from './vendor/three/three.module.min.js?v=01c607c4251f';
 
 // A granular bed clipped by the vessel and gravity, with a small repose offset.
 // It is a visual model, rather than a powder-density or particle-dynamics solver.

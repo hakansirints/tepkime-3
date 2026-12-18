@@ -86,7 +86,7 @@ for(const a of data.REAGENTS)for(const b of data.REAGENTS){
  if(a===b)continue;
  state.selectedSlot1=a.id;state.selectedSlot2=b.id;state.activeReaction=data.getReaction(a.id,b.id);state.currentTemp=state.activeReaction.tempInit;state.labStep='ready';e.reset(state);
  const html=e.cardHTML(state);
- assert(html.includes('<strong class="experiment-formula">'+a.f+'</strong>')&&html.includes('<strong class="experiment-formula">'+b.f+'</strong>'),'Formula case: '+a.id+' / '+b.id);assert(html.includes('Deney Masası Düzeneği'));assert(!html.includes('Kalan Tepken Miktarını Göstermez'));assert(html.includes('data-layout="vertical"'));
+ assert(html.includes('<strong class="experiment-formula">'+a.f+'</strong>')&&html.includes('<strong class="experiment-formula">'+b.f+'</strong>'),'Formula case: '+a.id+' / '+b.id);assert(html.includes('Ölçüm alanı'));assert(!html.includes('Kalan Tepken Miktarını Göstermez'));assert(html.includes('data-layout="vertical"'));
  assert(html.includes('data-experiment-value="'+(a.solid?'initialGrams':'initialMl')+'"'));
  assert(html.includes('<small>Son</small><strong>—</strong>'),'Final temperature must not be revealed before completion');
  if(a.solid&&b.solid)assert(!html.includes('data-experiment-value="volume"'),'Dry solids have no invented solution volume');

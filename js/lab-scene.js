@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 window.THREE = THREE;
 globalThis.THREE = THREE;
-import { OrbitControls } from './vendor/three/OrbitControls.js?v=8d7e963ed64c';
-import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=8d7e963ed64c';
-import { createPowderMotion } from './powder-motion.js?v=8d7e963ed64c';
-import { createLiquidSurface } from './liquid-surface.js?v=8d7e963ed64c';
-import { createPourStream } from './pour-stream.js?v=8d7e963ed64c';
-import { createPowderPour } from './powder-pour.js?v=8d7e963ed64c';
-import { createGasEmitter } from './gas-emitter.js?v=8d7e963ed64c';
-import { createPrecipitate } from './precipitate.js?v=8d7e963ed64c';
-import { createColorField } from './color-field.js?v=8d7e963ed64c';
+import { OrbitControls } from './vendor/three/OrbitControls.js?v=01c607c4251f';
+import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=01c607c4251f';
+import { createPowderMotion } from './powder-motion.js?v=01c607c4251f';
+import { createLiquidSurface } from './liquid-surface.js?v=01c607c4251f';
+import { createPourStream } from './pour-stream.js?v=01c607c4251f';
+import { createPowderPour } from './powder-pour.js?v=01c607c4251f';
+import { createGasEmitter } from './gas-emitter.js?v=01c607c4251f';
+import { createPrecipitate } from './precipitate.js?v=01c607c4251f';
+import { createColorField } from './color-field.js?v=01c607c4251f';
 
 // Real load stages move the loading screen's progress (see the controller in index.html).
 function loaderProgress(value) { if (window.MebiLoader) window.MebiLoader.set(value); }
@@ -362,7 +362,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   let particleLoadError = false;
   function ensureParticleLayer() {
     if (particleLayer || particleLoading || particleLoadError) return;
-    particleLoading = import('./beaker-particles.js?v=8d7e963ed64c').then(module => {
+    particleLoading = import('./beaker-particles.js?v=01c607c4251f').then(module => {
       particleLayer = module.createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature});
       particleLayer.sync(state);resize();if (labHidden()) renderParticlesOnly(); else renderFrame();
     }).catch(error => {
@@ -1261,9 +1261,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     const canvas = renderer.domElement.getBoundingClientRect(), box = host.getBoundingClientRect();
     const x = canvas.left - box.left + (timeScaleAnchor.x + 1) / 2 * canvas.width;
     const y = canvas.top - box.top + (1 - timeScaleAnchor.y) / 2 * canvas.height + 10;
-    // The measurement strip covers the bench's bottom edge: the pill stays above it.
-    const strip = document.body.dataset.benchStrip === 'true' && document.querySelector('#app .experiment-live-data');
-    const floor = strip && strip.getClientRects().length ? strip.getBoundingClientRect().top - box.top - 6 : box.height - 8;
+    const floor = box.height - 8;
     const half = timeScaleLabel.offsetWidth / 2, left = Math.max(half + 8, Math.min(box.width - half - 8, x)), top = Math.max(8, Math.min(floor - timeScaleLabel.offsetHeight, y));
     const value = Math.round(left) + 'px,' + Math.round(top) + 'px';
     if (timeScaleLabel.dataset.at !== value) { timeScaleLabel.dataset.at = value; timeScaleLabel.style.transform = 'translate(' + Math.round(left) + 'px,' + Math.round(top) + 'px) translateX(-50%)'; }

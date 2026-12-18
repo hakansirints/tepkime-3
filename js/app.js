@@ -94,7 +94,8 @@
       root.setProperty('--lab-band-left', col.left + 'px');
       root.setProperty('--lab-band-right', col.right + 'px');
       root.setProperty('--lab-band-width', col.width + 'px');
-      document.body.dataset.benchStrip = String(app.dataset.screen === 'lab' && !!app.querySelector('.lab-experiment-heading, .observation-live-dock > .experiment-live-data'));
+      // Yeni düzen (css/30-asamalar/deney.css): solda Ölçüm alanı, sağda adım kartı, ortada masa.
+      document.body.dataset.deneyDuzen = String(app.dataset.screen === 'lab' && !!app.querySelector('.lab-experiment-heading, .observation-live-dock > .experiment-live-data'));
       var stripBelow = card && card.id === 'observationCard' && card.classList.contains('is-collapsed') ? card.offsetHeight + gap : 0;
       app.style.setProperty('--lab-card-top', Math.ceil(bottom + (card ? stripBelow : gap)) + 'px');
       app.dataset.headerManaged = 'true';
@@ -459,7 +460,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=8d7e963ed64c)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=01c607c4251f)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -668,7 +669,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=8d7e963ed64c" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=01c607c4251f" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -1300,6 +1301,13 @@
 
   /* ----------------- 5. EYLEMLER VE YÖNLENDİRİCİ (ACTIONS & ROUTER) ----------------- */
   var actions = {
+    // Telefonda Ölçüm alanı dar bir raydır; bu düğme onu açar/kapatır (css/30-asamalar/deney.css).
+    toggleOlcumAlani: function() {
+      S.olcumAcik = !S.olcumAcik;
+      document.body.dataset.olcumAcik = String(S.olcumAcik);
+      document.querySelectorAll('.olcum-ac').forEach(function(b) { b.setAttribute('aria-expanded', String(S.olcumAcik)); b.setAttribute('aria-label', S.olcumAcik ? 'Ölçüm alanını daralt' : 'Ölçüm alanını genişlet'); b.textContent = S.olcumAcik ? '‹' : '›'; });
+      if (window.LabScene && window.LabScene.refreshLayout) window.LabScene.refreshLayout();
+    },
     toggleStageHeader: function() {
       if (!mobileHeaderDevice()) { S.headerCollapsed = false; return; }
       S.headerCollapsed = !S.headerCollapsed;
@@ -2440,7 +2448,7 @@
     if (/^(startNewExperiment|viewCollectionFromCompletion)$/.test(action) && window.MebiNonReaction && window.MebiNonReaction.scenario(S)) window.MebiNonReaction.get(S).notice=null;
     if (S.pendingRepeatPair && action !== 'confirmRepeatPair' && action !== 'cancelRepeatPair') return;
     if (/^(goMenu|goHome|goPool|changeReactants|resumeExperiment|goCollection|viewCollectionItem|startNewExperiment|viewCollectionFromCompletion)$/.test(action)) S.stageReview = null;
-    if (!/^(navigateStage|closeStageReview|toggleStageHeader|cancelExperimentSafety|setObservationChoice|saveObservation|saveObservationAndProceed|openPredictionDialog|closePredictionDialog|setCollectionFilter|setObservationTab|saveObservationReflection|showObservationDesk|openObservationCard|toggleSafetyCheck|toggleAllSafetyChecks|acceptExperimentSafety|openParticleInspection|closeParticleInspection|toggleParticleNormal|seekParticleInspection|backToObservation|saveExplanation|saveExplanationAndShowReasons|saveExplanationAndShowFeedback|closeExplanationFeedback|feedbackToReasons|submitTemperatureReading|showReason|toModel|saveModel|checkModel|checkModelDock|backToExplanation|setExplanationStep|reviewExplanationExperiment|closeExplanationExperiment|setModelSubView|addEquationTerm|removeEquationTerm|stepEquationCoeff|setEquationCoeff|clearEquationDraft|quickAddPlaceholder|checkEquation|saveEquation|saveModelAndToEquation|closeModelHelpModal|dismissBalancedModal|dismissCompletionModal|viewCollectionFromCompletion|startNewExperiment)$/.test(action) && action !== 'undoLast' && action !== 'openSafetyNotice' && action !== 'closeSafetyNotice' && action !== 'toggleTheme' && action !== 'toggleAudio' && action !== 'zoomParticle' && action !== 'toggleFullscreen' && action !== 'testOrientation') {
+    if (!/^(navigateStage|closeStageReview|toggleStageHeader|toggleOlcumAlani|cancelExperimentSafety|setObservationChoice|saveObservation|saveObservationAndProceed|openPredictionDialog|closePredictionDialog|setCollectionFilter|setObservationTab|saveObservationReflection|showObservationDesk|openObservationCard|toggleSafetyCheck|toggleAllSafetyChecks|acceptExperimentSafety|openParticleInspection|closeParticleInspection|toggleParticleNormal|seekParticleInspection|backToObservation|saveExplanation|saveExplanationAndShowReasons|saveExplanationAndShowFeedback|closeExplanationFeedback|feedbackToReasons|submitTemperatureReading|showReason|toModel|saveModel|checkModel|checkModelDock|backToExplanation|setExplanationStep|reviewExplanationExperiment|closeExplanationExperiment|setModelSubView|addEquationTerm|removeEquationTerm|stepEquationCoeff|setEquationCoeff|clearEquationDraft|quickAddPlaceholder|checkEquation|saveEquation|saveModelAndToEquation|closeModelHelpModal|dismissBalancedModal|dismissCompletionModal|viewCollectionFromCompletion|startNewExperiment)$/.test(action) && action !== 'undoLast' && action !== 'openSafetyNotice' && action !== 'closeSafetyNotice' && action !== 'toggleTheme' && action !== 'toggleAudio' && action !== 'zoomParticle' && action !== 'toggleFullscreen' && action !== 'testOrientation') {
       HISTORY.push(JSON.stringify(S));
       if (HISTORY.length > 40) HISTORY.shift();
     }
@@ -2584,6 +2592,7 @@
     // Hidden lab: the particle card fills the screen and the 3D scene is not drawn.
     document.body.dataset.particleLab=S.particleInspection?(S.particleInspection.lab?'shown':'hidden'):'';
     document.body.dataset.lab = labShown() ? 'acik' : 'kapali';
+    document.body.dataset.olcumAcik = String(!!S.olcumAcik);
     var focusedCard = document.activeElement;
     var focusedReagent = focusedCard && focusedCard.matches && focusedCard.matches('.reagent-gallery-card')
       ? focusedCard.getAttribute('data-arg') : null;

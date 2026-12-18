@@ -7,7 +7,7 @@
   background:rgba(255,255,255,.97) !important; border:1px solid rgba(15,23,42,.07) !important;
   box-shadow:0 18px 40px -18px rgba(15,23,42,.35),0 2px 6px rgba(15,23,42,.06) !important;
 }
-.lab-3d-active #app[data-screen="lab"] #benchDock.pour-card:not(.observation-live-dock):not(.beaker-particle-panel) { width:min(272px,calc(100vw - 2 * var(--experiment-edge)))!important; }
+.lab-3d-active #app[data-screen="lab"] #benchDock.pour-card:not(.observation-live-dock):not(.beaker-particle-panel) { width:var(--adim-karti-w, min(272px,calc(100vw - 2 * var(--experiment-edge))))!important; }
 [data-theme="dark"] #app #benchDock.pour-card {
   --pc-t1:#f1f5f9; --pc-t2:#c4c8d4; --pc-t3:#8b90a0; --pc-box:#30323d; --pc-chip:#30323d; --pc-line:#4a4d5c;
   --pc-on-bg:#0f3a52; --pc-on-bd:#2f6f92; --pc-on-t:#bae6fd; --pc-on-ic:#38bdf8; --pc-ic:#3a3c48;
@@ -74,7 +74,7 @@
 /* Short landscape (phones): amounts hide (the data card shows them), signs show icon + name,
  * secondary actions become two icon buttons beside the primary one. */
 @media(max-height:650px) and (orientation:landscape) {
-  .lab-3d-active #app[data-screen="lab"] #benchDock.pour-card:not(.observation-live-dock):not(.beaker-particle-panel) { width:214px!important; display:grid; grid-template-columns:minmax(0,1fr) auto auto; column-gap:5px; padding:9px 10px !important; border-radius:14px !important; }
+  .lab-3d-active #app[data-screen="lab"] #benchDock.pour-card:not(.observation-live-dock):not(.beaker-particle-panel) { width:var(--adim-karti-w, 214px)!important; display:grid; grid-template-columns:minmax(0,1fr) auto auto; column-gap:5px; padding:9px 10px !important; border-radius:14px !important; }
   #app #benchDock.pour-card > :not(.pour-card-action):not(.pour-card-links) { grid-column:1 / -1; }
   #app #benchDock.pour-card .pour-card-title { margin:0 0 6px; font-size:13px !important; }
   #app #benchDock.pour-card .pour-mixture { padding:6px 8px; border-radius:9px; }

@@ -1,4 +1,4 @@
-// Regression: the "Deney Masası Düzeneği" card must not grow/shrink while pouring.
+// Regression: the "Ölçüm alanı" card must not grow/shrink while pouring.
 // Live values use fixed decimals and the row label never wraps on desktop.
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os'), http = require('node:http');
 const enterStudentInputs = require('./student-inputs.cjs');

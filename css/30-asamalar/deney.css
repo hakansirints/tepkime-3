@@ -1,0 +1,159 @@
+/* 3. Deney · ekran düzeni (öğretmen incelemesi, Şekil 2).
+   Solda "Ölçüm alanı" (öğrencinin sıcaklık okumaları, okuma girişi, beherler), sağda adım kartı
+   (dök, izle, değişim durdu), ortada masa. Kamera boş alanı kendisi bulur (js/lab-scene.js freeCameraRect).
+   body[data-deney-duzen] js/app.js'te, ölçüm alanının hazır olduğu her deney ekranında açılır.
+   Eski konum kuralları (bench-strip.css, experiment-card.css, lab-world.css) silindi; adım kartının
+   eski kuralı genişliğini ve yerini buradaki --adim-karti-* değişkenlerinden okur. */
+@layer asama {
+  body[data-deney-duzen="true"] {
+    --deney-kenar: 16px;
+    --deney-alt: 16px;
+    --deney-ust: var(--lab-card-top, 76px);
+    --olcum-w: 292px;
+    --gozlem-w: 320px;
+  }
+  /* --lab-card-top #app üzerinde (js/app.js): gözlem şeridi açıkken paneller onun altından başlar. */
+  body[data-deney-duzen="true"] #app { --deney-ust: var(--lab-card-top, 76px); }
+
+  /* ---------- Ölçüm alanı (sol) ---------- */
+  body[data-deney-duzen="true"] #app[data-screen="lab"] .lab-experiment-heading,
+  body[data-deney-duzen="true"] #app[data-screen="lab"] .observation-live-dock > .experiment-live-data {
+    position: fixed;
+    top: var(--deney-ust);
+    left: var(--deney-kenar);
+    right: auto;
+    bottom: auto;
+    width: var(--olcum-w);
+    max-height: calc(100dvh - var(--deney-ust) - var(--deney-alt));
+    margin: 0;
+    transform: none;
+    z-index: 8;
+  }
+  body[data-deney-duzen="true"] #app[data-screen="lab"] .lab-experiment-heading {
+    display: flex;
+    flex-direction: column;
+  }
+  body[data-deney-duzen="true"] #app .lab-experiment-heading > .experiment-live-data {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: calc(100dvh - var(--deney-ust) - var(--deney-alt));
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  body[data-deney-duzen="true"] #app .experiment-rows .experiment-card-heading {
+    padding-bottom: 9px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--mebi-border, #e2e8f0);
+  }
+  body[data-deney-duzen="true"] #app .experiment-rows .experiment-card-heading strong { font-size: 14px; color: var(--mebi-text-main, #0f172a); }
+  body[data-deney-duzen="true"] #app .experiment-rows .olcum-baslik {
+    margin: 14px 0 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--mebi-text-secondary, #64748b);
+  }
+  body[data-deney-duzen="true"] #app .experiment-rows .olcum-not {
+    margin: 10px 0 0;
+    font-size: 12px;
+    color: var(--mebi-text-secondary, #64748b);
+  }
+
+  /* Sıcaklık: İlk / Son / ΔT kutuları, altında o an yapılacak okuma. */
+  body[data-deney-duzen="true"] #app .experiment-rows .experiment-temperature { padding: 0; border-top: 0; }
+  body[data-deney-duzen="true"] #app .experiment-rows .experiment-read-cells {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    margin-top: 6px;
+  }
+  body[data-deney-duzen="true"] #app .experiment-rows .experiment-read-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 7px 9px;
+    border-radius: 10px;
+    background: var(--mebi-bg-subtle, #f1f5f9);
+  }
+  body[data-deney-duzen="true"] #app .experiment-rows .experiment-read-cell small { font-size: 12px; font-weight: 700; color: var(--mebi-text-secondary, #64748b); }
+  body[data-deney-duzen="true"] #app .experiment-rows .experiment-read-cell strong { font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  body[data-deney-duzen="true"] #app .experiment-rows .experiment-temperature .temp-read { margin-top: 10px; }
+
+  /* Açma düğmesi yalnız telefonda (aşağıda). */
+  body[data-deney-duzen="true"] #app .olcum-ac { display: none; }
+
+  /* ---------- Adım kartı (sağ) ---------- */
+  body[data-deney-duzen="true"] #app[data-screen="lab"] #benchDock:not(.beaker-particle-panel):not(.observation-live-dock) {
+    --adim-karti-ust: var(--deney-ust);
+    --adim-karti-sag: var(--deney-kenar);
+    --adim-karti-w: var(--gozlem-w);
+    --adim-karti-yuk: calc(100dvh - var(--deney-ust) - var(--deney-alt));
+  }
+
+  /* ---------- Yakınlaştırma araçları: masanın sol altı, ölçüm alanının yanında ---------- */
+  #labCameraTools {
+    flex-direction: column;
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    right: auto;
+  }
+  body[data-deney-duzen="true"] #labCameraTools {
+    left: calc(var(--deney-kenar) + var(--olcum-w) + 12px);
+    bottom: var(--deney-alt);
+  }
+
+  /* ---------- Telefon (yatay) ve dar ekran ---------- */
+  @media (max-width: 900px), (max-height: 500px) {
+    body[data-deney-duzen="true"] {
+      --deney-kenar: 8px;
+      --deney-alt: 8px;
+      --olcum-w: 128px;
+      --gozlem-w: 236px;
+    }
+    /* Açık ölçüm alanı ya da bekleyen bir okuma: panel genişler, masanın üstüne açılır. */
+    body[data-deney-duzen="true"][data-olcum-acik="true"],
+    body[data-deney-duzen="true"]:has(#app .experiment-temperature.has-open-reading) {
+      --olcum-w: 236px;
+    }
+    body[data-deney-duzen="true"] #app[data-screen="lab"] .lab-experiment-heading,
+    body[data-deney-duzen="true"] #app[data-screen="lab"] .observation-live-dock > .experiment-live-data { z-index: 30; }
+    body[data-deney-duzen="true"] #app .experiment-live-data[data-layout="vertical"] { padding: 8px 9px; }
+    body[data-deney-duzen="true"] #app .experiment-rows .experiment-card-heading { padding-bottom: 6px; margin-bottom: 6px; gap: 4px; flex-wrap: wrap; }
+    body[data-deney-duzen="true"] #app .experiment-rows .experiment-card-heading strong { font-size: 13px; }
+    body[data-deney-duzen="true"] #app .experiment-rows .experiment-status { display: none; }
+    body[data-deney-duzen="true"] #app .olcum-ac {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: auto;
+      min-width: 32px;
+      height: 28px;
+      padding: 0 8px;
+      border: 1px solid var(--mebi-border, #e2e8f0);
+      border-radius: 8px;
+      background: var(--mebi-bg-surface, #fff);
+      color: var(--mebi-primary, #0369a1);
+      font: 700 12px/1 inherit;
+      cursor: pointer;
+    }
+    /* Ray: yalnız sıcaklık kutuları, alt alta. */
+    body[data-deney-duzen="true"]:not([data-olcum-acik="true"]) #app .experiment-rows :is(.experiment-row:not(.experiment-temperature), .experiment-condition, .olcum-baslik, .olcum-not) { display: none; }
+    body[data-deney-duzen="true"]:not([data-olcum-acik="true"]):not(:has(#app .experiment-temperature.has-open-reading)) #app .experiment-rows .experiment-read-cells { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    body[data-deney-duzen="true"] #app .experiment-rows .experiment-temperature .experiment-row-head small { display: none; }
+    body[data-deney-duzen="true"] #app .experiment-rows .experiment-read-cell { padding: 4px 7px; }
+    body[data-deney-duzen="true"]:not([data-olcum-acik="true"]):not(:has(#app .experiment-temperature.has-open-reading)) #app .experiment-rows .experiment-read-cell { flex-direction: row; justify-content: space-between; align-items: baseline; }
+    body[data-deney-duzen="true"] #app .experiment-rows .experiment-read-cell strong { font-size: 13px; }
+    /* Araçlar masanın sağ altına: soldaki ray ve beherlerle çakışmaz. */
+    body[data-deney-duzen="true"] #labCameraTools { left: auto; right: var(--deney-kenar); bottom: var(--deney-alt); flex-direction: row; }
+    body[data-deney-duzen="true"] #labCameraTools [data-lab-camera="center"] { margin-top: 0; border-top: 0; }
+  }
+
+  /* ---------- Küçük telefon (568 px): iki panel daha dar, masaya yer kalsın ---------- */
+  @media (max-width: 640px) {
+    body[data-deney-duzen="true"] { --gozlem-w: 224px; }
+    body[data-deney-duzen="true"][data-olcum-acik="true"],
+    body[data-deney-duzen="true"]:has(#app .experiment-temperature.has-open-reading) { --olcum-w: 218px; }
+  }
+}

@@ -12,13 +12,13 @@
 #app .temp-read.is-done .temp-read-title strong { font-weight:800; }
 #app .temp-read-lead { margin:0 0 8px; font-size:12px; line-height:1.4; color:#475569; }
 #app .temp-read-row { display:flex; gap:8px; align-items:stretch; }
-#app .temp-read-field { flex:1; min-width:0; display:flex; align-items:center; gap:4px; height:42px; padding:0 10px; border:1.5px solid #94a3b8; border-radius:10px; background:#fff; cursor:text; }
+#app .temp-read-field { flex:1; min-width:0; display:flex; align-items:center; gap:4px; height:42px; padding:0 8px; border:1.5px solid #94a3b8; border-radius:10px; background:#fff; cursor:text; }
 #app .temp-read-field:focus-within { border-color:#2563eb; box-shadow:0 0 0 3px #bfdbfe; }
 #app .temp-read.has-error .temp-read-field { border-color:#ea580c; box-shadow:0 0 0 3px #fed7aa; }
 #app .temp-read-field input { flex:1; min-width:0; width:100%; border:0; outline:0; background:transparent; font:inherit; font-size:12px; font-weight:400; color:#0f172a; padding:0; }
-#app .temp-read-field input::placeholder { color:#556275; font-weight:400; }
+#app .temp-read-field input::placeholder { color:#556275; font-weight:400; font-size:13px; }
 #app .temp-read-field > span { font-size:12px; font-weight:600; color:#556275; }
-#app .temp-read-save { flex:none; min-width:74px; height:42px; border:0; border-radius:10px; background:#0f766e; color:#fff; font:inherit; font-size:13px; font-weight:700; padding:0 14px; cursor:pointer; }
+#app .temp-read-save { flex:none; min-width:64px; height:42px; border:0; border-radius:10px; background:#0f766e; color:#fff; font:inherit; font-size:13px; font-weight:700; padding:0 10px; cursor:pointer; }
 #app .temp-read-save:hover { background:#115e59; }
 #app .temp-read-save:focus-visible, #app .temp-read-field input:focus-visible { outline:none; }
 #app .temp-read-save:focus-visible { box-shadow:0 0 0 3px #38bdf8; }
@@ -28,10 +28,10 @@
 
 /* Bench panel: the student's readings */
 #app .experiment-temperature.is-read .experiment-row-name small { font-style:italic; }
-#app .experiment-read-cells { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:4px; }
-#app .experiment-read-cell { display:flex; flex-direction:column; gap:1px; padding:4px 6px; border-radius:8px; background:#f1f5f9; min-width:0; }
+/* Layout of the cells: css/30-asamalar/deney.css (Ölçüm alanı). */
+#app .experiment-read-cell { background:#f1f5f9; min-width:0; }
 #app .experiment-read-cell small { font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#556275; }
-#app .experiment-read-cell strong { font-size:12px; font-weight:700; color:#0f172a; white-space:nowrap; }
+#app .experiment-read-cell strong { font-weight:700; color:#0f172a; }
 #app .experiment-read-cell.is-delta { background:#eff6ff; }
 #app .experiment-read-cell.is-delta strong { color:#1d4ed8; }
 

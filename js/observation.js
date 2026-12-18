@@ -546,12 +546,10 @@
   function pairHTML(state) { return window.MebiPrediction.reagentPairHTML([state.selectedSlot1, state.selectedSlot2], 'Deneyde karıştırılan maddeler'); }
   function deskHTML(state) {
     var attentionClass = state && state.benchAttention ? ' is-attention-pulse' : '';
-    // Job 4: once the change has stopped, the final temperature is read here, at the thermometer,
-    // before the observation card opens.
+    // Job 4: once the change has stopped, the final temperature is read at the thermometer and typed in the
+    // Ölçüm alanı (js/experiment.js readingRowHTML) before the observation card opens.
     var E = window.MebiExperiment, needs = !!(E.needsFinalReading && E.needsFinalReading(state) && E.reading(state).initial);
-    var readStep = E.readingHTML && E.reading(state).initial ? E.readingHTML(state, 'final') : '';
-    return '<aside class="bench-dock' + attentionClass + (needs ? ' needs-reading' : '') + '" id="benchDock"><header class="dock-header"><span class="dock-badge">3. Deney · Gözlem</span><h3 class="dock-title">' + (needs ? 'Değişim durdu' : 'Karışımı İncele') + '</h3><p class="dock-subtext">' + (needs ? 'Gözlem kartını açmadan önce son sıcaklığı termometreden oku.' : 'Deney masasında karışımı yeniden inceleyebilirsin. Gözlem ve karşılaştırma işlemleri ana gözlem kartındadır.') + '</p></header>' +
-      readStep +
+    return '<aside class="bench-dock' + attentionClass + (needs ? ' needs-reading' : '') + '" id="benchDock"><header class="dock-header"><span class="dock-badge">3. Deney · Gözlem</span><h3 class="dock-title">' + (needs ? 'Değişim durdu' : 'Karışımı İncele') + '</h3><p class="dock-subtext">' + (needs ? 'Gözlem kartını açmadan önce son sıcaklığı termometreden oku ve soldaki Ölçüm alanına yaz.' : 'Deney masasında karışımı yeniden inceleyebilirsin. Gözlem ve karşılaştırma işlemleri ana gözlem kartındadır.') + '</p></header>' +
       '<button type="button" class="mebi-btn mebi-btn-primary dock-btn-full" data-action="openObservationCard"' + (needs ? ' disabled' : '') + '>Gözlem kartını aç →</button>' + window.MebiExperiment.actionsHTML() + '</aside>';
   }
   function reviewModalHTML(state) {

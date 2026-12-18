@@ -296,14 +296,17 @@
     // The solid in the mixture is already shown by its own row (initial or transferred grams).
     var mixtureWhere = mixtureValue === 'volume' ? conc : 'kuru katılar';
     var finalLabel = t.estimated ? 'Son (tahmini)' : 'Son';
-    return '<section class="experiment-live-data experiment-rows" data-layout="vertical" aria-labelledby="experimentLiveTitle"><header class="experiment-card-heading"><strong id="experimentLiveTitle">Deney Masası Düzeneği</strong><span class="experiment-status" data-experiment-status>' + statusText(state) + '</span></header>' + conditionHTML(state) +
+    // Yeni düzen: the left 'Ölçüm alanı' panel. Temperature (the student's own readings and the open reading form) first, then the beakers.
+    return '<section class="experiment-live-data experiment-rows" data-layout="vertical" aria-labelledby="experimentLiveTitle"><header class="experiment-card-heading"><strong id="experimentLiveTitle">Ölçüm alanı</strong><span class="experiment-status" data-experiment-status>' + statusText(state) + '</span>' +
+      '<button type="button" class="olcum-ac" data-action="toggleOlcumAlani" aria-expanded="' + !!state.olcumAcik + '" aria-label="' + (state.olcumAcik ? 'Ölçüm alanını daralt' : 'Ölçüm alanını genişlet') + '">' + (state.olcumAcik ? '‹' : '›') + '</button></header>' +
+      readingRowHTML(state) + '<h4 class="olcum-baslik">Beherler</h4>' + conditionHTML(state) +
       rowHTML('is-first', '<strong class="experiment-formula">' + esc(a.f) + '</strong>', '1. beher' + (a.solid ? '' : ' · ' + number(q.molarity1,2) + ' M'),'<span data-experiment-value="' + initialKey + '">' + number(q[initialKey],digits(a.solid)) + ' ' + initialUnit + '</span>',
         barHTML(initialKey,'Birinci Beherdeki Başlangıç Miktarı',q[initialKey],a.solid ? m1 : 100,initialUnit,a.solid ? 'is-solid' : 'is-liquid')) +
       rowHTML('is-source', '<strong class="experiment-formula">' + esc(b.f) + '</strong>', 'aktarılan / kalan' + (b.solid ? '' : ' · ' + number(q.molarity2,2) + ' M'),'<span data-experiment-value="' + movedKey + '">' + number(q[movedKey],digits(b.solid)) + '</span> / <span data-experiment-value="' + sourceKey + '">' + number(q[sourceKey],digits(b.solid)) + ' ' + sourceUnit + '</span>',
         barHTML(sourceKey,'İkinci Beherde Kalan Miktar',q[sourceKey],b.solid ? m2 : 50,sourceUnit,'is-split ' + (b.solid ? 'is-solid' : 'is-liquid'))) +
       rowHTML('experiment-card-mixture', '<strong>Karışım</strong>', mixtureWhere, '<span data-experiment-value="' + mixtureValue + '">' + number(q[mixtureValue],digits(mixtureValue === 'inputGrams')) + ' ' + mixtureUnit + '</span>',
         barHTML(mixtureValue,'Karışım Miktarı',q[mixtureValue],mixtureValue === 'volume' ? 100 : massScale,mixtureUnit,'is-mixture')) +
-      readingRowHTML(state) + '</section>';
+      '<p class="olcum-not">Yaklaşık model verisi · termometre ±0,5 °C</p></section>';
   }
   // Job 4: the bench panel no longer prints the thermometer's value; the student reads it on the
   // thermometer and the panel shows the student's own readings (and ΔT once both are in).
@@ -312,8 +315,10 @@
     var ini = r ? { value:r.initial } : reading(state).initial, fin = r ? { value:r.final } : reading(state).final;
     var cell = function(label, v) { return '<span class="experiment-read-cell"><small>' + label + '</small><strong>' + (v ? number(v.value,1) + ' °C' : '—') + '</strong></span>'; };
     var delta = ini && fin ? Math.round((fin.value - ini.value) * 10) / 10 : null;
-    return '<section class="experiment-row experiment-temperature is-read" aria-label="Sıcaklık: senin okumaların"><div class="experiment-row-head"><span class="experiment-row-name"><strong>Sıcaklık</strong><small>termometreden oku</small></span></div>' +
-      '<div class="experiment-read-cells">' + cell('İlk', ini) + cell('Son', fin) + '<span class="experiment-read-cell is-delta"><small>ΔT</small><strong>' + (delta == null ? '—' : (delta > 0 ? '+' : '') + number(delta,1) + ' °C') + '</strong></span></div></section>';
+    // The reading the student has to make now sits right under the cells (teacher review job 4).
+    var open = r ? '' : ['initial','final'].filter(function(w) { return readingOpen(state, w) && !reading(state)[w]; }).map(function(w) { return readingHTML(state, w); }).join('');
+    return '<section class="experiment-row experiment-temperature is-read' + (open ? ' has-open-reading' : '') + '" aria-label="Sıcaklık: senin okumaların"><div class="experiment-row-head"><span class="experiment-row-name"><strong>Sıcaklık</strong><small>termometreden oku</small></span></div>' +
+      '<div class="experiment-read-cells">' + cell('İlk', ini) + cell('Son', fin) + '<span class="experiment-read-cell is-delta"><small>ΔT</small><strong>' + (delta == null ? '—' : (delta > 0 ? '+' : '') + number(delta,1) + ' °C') + '</strong></span></div>' + open + '</section>';
   }
   function actionsHTML() {
     return '<div class="experiment-live-actions"><button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="restartExperiment">' + window.MebiSVG.icon('reset') + '<span>Deneyi Yeniden Başlat</span></button><button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="changeReactants">' + window.MebiSVG.icon('undo') + '<span>Tepkenleri Değiştir</span></button></div>';
@@ -389,9 +394,8 @@
         '<div class="pour-amounts"><span>' + amountText(a,b) + '</span><span>' + amountText(b,a) + '</span></div>' +
       '</div>' +
       signsHTML(state, 'Dökerken izle', 'Tahminin: dökerken izlenecek belirtiler') +
-      readingHTML(state, 'initial') +
       '<button class="mebi-btn mebi-btn-primary dock-btn-full pour-card-action" data-action="triggerPour"' + (needsInitialReading(state) ? ' disabled' : '') + '>' + window.MebiSVG.icon('flaskIc') + '<span>Beheri Dök</span></button>' +
-      '<p class="experiment-transfer-status pour-card-status" id="experimentTransferStatus" role="status" aria-live="polite">' + (needsInitialReading(state) ? 'Önce ilk sıcaklığı kaydet' : e.safetyAccepted ? '' : shield + 'Önce kısa bir güvenlik kontrolü açılır') + '</p>' +
+      '<p class="experiment-transfer-status pour-card-status" id="experimentTransferStatus" role="status" aria-live="polite">' + (needsInitialReading(state) ? 'Önce soldaki Ölçüm alanında ilk sıcaklığı kaydet' : e.safetyAccepted ? '' : shield + 'Önce kısa bir güvenlik kontrolü açılır') + '</p>' +
       linksHTML() +
     '</div>';
   }
@@ -688,7 +692,7 @@
     if (label) {
       var status = e.mode === 'returning' ? 'Beher masadaki yerine dönüyor.' : e.mode === 'manual' ? (e.transfer >= 1 ? 'Tamamı aktarıldı. Sağa sürükleyerek yerine getir veya bırak.' : 'Sola sürükle: dök · Sağa sürükle: akışı azalt ve geri al.') : e.transfer > 0 ? 'Kısmi aktarım korundu. Yeniden tutarak devam edebilirsin.' : null;
       // Before the first drop the line keeps the safety reminder (or stays empty once accepted).
-      if (status === null) { if (needsInitialReading(state)) { if (label.textContent !== 'Önce ilk sıcaklığı kaydet') label.textContent = 'Önce ilk sıcaklığı kaydet'; } else if (e.safetyAccepted && label.querySelector('svg')) label.textContent = ''; }
+      if (status === null) { if (needsInitialReading(state)) { var first = 'Önce soldaki Ölçüm alanında ilk sıcaklığı kaydet'; if (label.textContent !== first) label.textContent = first; } else if (e.safetyAccepted && label.querySelector('svg')) label.textContent = ''; }
       else if (label.textContent !== status) label.textContent = status;
     }
   }

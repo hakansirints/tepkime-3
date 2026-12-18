@@ -44,7 +44,7 @@ const num = v => v.toFixed(1).replace('.', ',');
       await page.screenshot({ path: path.join(output, name + '-1-ilk.png') });
 
       // 2 · a reading off by more than 0,5 °C is refused without giving the value; text is refused too
-      await page.fill('#tempRead-initial', num(t0 + 0.8)); await page.click('#benchDock .temp-read-save'); await page.waitForTimeout(200);
+      await page.fill('#tempRead-initial', num(t0 + 0.8)); await page.click('.experiment-temperature .temp-read-save'); await page.waitForTimeout(200);
       const msg = await page.textContent('#tempRead-initial-msg');
       assert.match(msg, /yeniden bak/, name + ': wrong reading asks to look again');
       assert(!msg.includes(num(t0)), name + ': the right value is not given away');

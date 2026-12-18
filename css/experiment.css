@@ -1,7 +1,5 @@
 /* Live quantities share the right experiment dock; the laboratory stays visible. */
-.lab-3d-active #app[data-screen="lab"] .lab-experiment-heading { left:50%!important; right:auto!important; transform:translateX(-50%)!important; width:max-content!important; max-width:calc(100% - 32px); }
 .lab-3d-active #app[data-screen="lab"] .lab-unified-experiment-badge { white-space:normal; flex-wrap:wrap; text-align:center; }
-.lab-3d-active #app[data-screen="lab"] .bench-dock { top:calc(var(--lab-top) + 48px)!important; }
 .experiment-live-heading { display:flex; gap:9px; align-items:center; margin-bottom:12px; }
 .experiment-live-heading > span:first-child { display:grid; place-items:center; width:32px; height:32px; flex-shrink:0; border-radius:10px; background:var(--mebi-primary-50,#eff6ff); color:var(--mebi-primary,#2563eb); }
 .experiment-live-heading svg { width:20px; height:20px; }
@@ -570,7 +568,6 @@
  .experiment-live-heading small { font-size:12px; }
 }
 @media(max-height:680px) and (orientation:landscape) {
- .lab-3d-active #app[data-screen="lab"] .bench-dock { top:calc(var(--lab-top) + 38px)!important; max-height:calc(100dvh - var(--lab-top) - 48px)!important; }
  .experiment-live-heading { gap:6px; margin-bottom:6px; }
  .experiment-live-heading h2 { font-size:12px; }
  .experiment-live-heading small { font-size:12px; }

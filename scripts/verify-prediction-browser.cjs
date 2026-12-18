@@ -23,7 +23,7 @@ const output=path.join(os.tmpdir(),'tepkime-prediction-qa');fs.mkdirSync(output,
   const liveData=async()=>{
    const dock=page.locator('#benchDock.observation-live-dock');
    assert(await dock.isVisible());assert.equal(await dock.locator('.experiment-live-data').count(),1);
-   assert.equal(await dock.locator('#experimentLiveTitle').textContent(),'Deney Masası Düzeneği');
+   assert.equal(await dock.locator('#experimentLiveTitle').textContent(),'Ölçüm alanı');
    const quantities=await page.evaluate(()=>({...MebiExperiment.quantities(TepkimeArenasi.state),temperature:TepkimeArenasi.state.currentTemp}));
    const meters=await dock.locator('[data-experiment-meter]').evaluateAll(elements=>elements.map(element=>({key:element.dataset.experimentMeter,value:Number(element.getAttribute('aria-valuenow'))})));
    for(const meter of meters)assert.equal(meter.value,quantities[meter.key]);
