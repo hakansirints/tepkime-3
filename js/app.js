@@ -493,7 +493,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=d27d108d39e2)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=9853d1106f33)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -702,7 +702,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=d27d108d39e2" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=9853d1106f33" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -894,6 +894,7 @@
         '<div class="lab-bench" id="labBenchContainer">' +
           // Tezgah Çalışma Alanı: Solda Beherler, Sağda Gözlem Dock Paneli
           '<div class="bench-stage">' +
+            (window.LabScene && window.LabScene.available ? '' : '<p class="lab-2d-note" role="note"><b>Üç boyutlu (3B) sahne bu cihazda açılamadı.</b> İki boyutlu görünüm aynı gözlem verilerini gösterir.</p>') +
             '<div class="bench-items">' +
               // Sabit Beher
               '<div class="vessel-main-wrap" id="mainVessel">' +
@@ -2279,6 +2280,7 @@
       animateSave(btn,function(){S.screen = 'card';render();});
     },
     openParticleInspection: function(view) {
+      if (window.MebiParticleInspection.eligible(S) && !(window.LabScene && window.LabScene.available) && window.showMebiToast) { window.showMebiToast('info', 'Üç boyutlu (3B) görünüm açılamadı', 'Bu cihaz 3B sahneyi desteklemiyor. Gözlem kaydın ve model kartı aynı verileri gösterir.'); return; }
       if (!window.MebiParticleInspection.eligible(S) || !window.LabScene || !window.LabScene.available || !/^(before|reaction|after)$/.test(view)) return;
       var previous = S.particleInspection;
       // "Sonra" is the reaction replay parked at its end (the card shows the summary there).

@@ -1,4 +1,4 @@
-// Small landscape touch phones: text boxes use 13px like the labels around them, iOS gets
+// Small landscape touch phones: text boxes use 16px (teacher review: at least 16px typed text), iOS gets
 // maximum-scale=1 (no focus zoom) while other platforms keep pinch zoom untouched, buttons ignore
 // double-tap zoom, and the Model card keeps a one-row header with its footer buttons on screen.
 const enterStudentInputs = require('./student-inputs.cjs');
@@ -39,20 +39,20 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       const dispatch = (a, g) => page.evaluate(({ a, g }) => TepkimeArenasi.dispatch(a, g), { a, g });
       const tag = width + 'x' + height;
       await dispatch('goPool');
-      assert.equal(await page.locator('.gallery-search input').evaluate(e => getComputedStyle(e).fontSize), '13px', 'gallery search ' + tag);
+      assert.equal(await page.locator('.gallery-search input').evaluate(e => getComputedStyle(e).fontSize), '16px', 'gallery search ' + tag);
       await dispatch('clickReagent', 'KI'); await dispatch('clickReagent', 'Pb(NO3)2');
       await page.evaluate(() => { TepkimeArenasi.state.safetyNoticeOpen = false; TepkimeArenasi.render(false); });
       await page.waitForFunction(() => !TepkimeArenasi.state.isFilling);
       await dispatch('startExperiment');
       const reasons = await page.locator('.prediction-reason').evaluateAll(els => els.map(e => getComputedStyle(e).fontSize));
-      assert(reasons.length >= 4 && reasons.every(s => s === '13px'), 'prediction reasons ' + tag + ' ' + reasons);
+      assert(reasons.length >= 4 && reasons.every(s => s === '16px'), 'prediction reasons ' + tag + ' ' + reasons);
       assert.equal(await page.locator('.prediction-card .mebi-btn-primary').first().evaluate(e => getComputedStyle(e).touchAction), 'manipulation', 'double-tap zoom off on buttons');
       await page.screenshot({ path: path.join(output, 'tahmin-' + tag + '.png') });
       await enterStudentInputs(page, 'prediction'); await dispatch('savePrediction'); await dispatch('beginExperiment');
       await page.evaluate(() => { const s = TepkimeArenasi.state; s.labStep = 'observed'; s.poured = true; s.experiment.transfer = 1; s.currentTemp = s.activeReaction.tempFinal; MebiObservation.reset(s); TepkimeArenasi.render(false); });
       await enterStudentInputs(page, 'observation'); await dispatch('saveObservation'); await dispatch('setObservationTab', 'compare'); await dispatch('toCard');
       await enterStudentInputs(page, 'explanation'); await dispatch('setExplanationStep', 2);
-      assert.equal(await page.locator('#explanationEditor').evaluate(e => getComputedStyle(e).fontSize), '13px', 'explanation editor ' + tag);
+      assert.equal(await page.locator('#explanationEditor').evaluate(e => getComputedStyle(e).fontSize), '16px', 'explanation editor ' + tag);
       await dispatch('toModel');
       await page.evaluate(() => document.querySelector('.model-info-modal-overlay:not(.is-hidden) [data-action]')?.click());
       await page.waitForTimeout(400);

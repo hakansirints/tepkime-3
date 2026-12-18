@@ -1,0 +1,39 @@
+/* Teacher review "Görsel tasarım ve erişilebilirlik".
+   1. Text the student types is at least 16 px (also stops phones zooming into the field).
+   2. A clear keyboard focus ring on every control.
+   3. On touch screens every small control gets an invisible 44 px touch band; its drawn size stays. */
+html body #app#app#app :is(textarea, input[type=text], input:not([type]), input[type=number], input[type=search], [contenteditable=true]) { font-size:16px !important; }
+#app :is(textarea, [contenteditable=true])::placeholder { font-size:15px; }
+
+:is(#app, .mebi-header, .mebi-header-shell, header, dialog, .mebi-toast-container) :is(button, a[href], summary, select, [role=button], [role=tab], [role=radio], input:is([type=radio],[type=checkbox],[type=range]), [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline:3px solid #1d4ed8 !important; outline-offset:2px !important;
+}
+[data-theme="dark"] :is(#app, .mebi-header, .mebi-header-shell, header, dialog) :is(button, a[href], summary, select, [role=button], [role=tab], [role=radio], input:is([type=radio],[type=checkbox],[type=range]), [tabindex]:not([tabindex="-1"])):focus-visible { outline-color:#93c5fd !important; }
+
+@media (pointer:coarse) {
+  :is(.mebi-header-recall, .mebi-btn-icon, .mebi-btn, .exp-pick, .mra-chip, .mra-zone-target, .explanation-writing-btn, .temp-read-save,
+      .observation-peek-toggle, .model-3d-btn, .gallery-filters button, .lab-zoom button, .lab-cam button, .pc-zoom button, .pc-water button, .pc-labels, .pc-lab, .pc-pause,
+      .pc-chip, .pp-seg button, .pp-return, .pour-card-links button, .lab-camera-tools button, .observation-hint, .observation-where-chip, details > summary):not(:is(.gallery-actions,.prediction-actions,.prediction-save-group,.prediction-footer-left,.nr-footer,.nr-notice-actions,.collection-footer) > *) { position:relative; }
+  :is(.mebi-header-recall, .mebi-btn-icon, .mebi-btn, .exp-pick, .mra-chip, .mra-zone-target, .explanation-writing-btn, .temp-read-save,
+      .observation-peek-toggle, .model-3d-btn, .gallery-filters button, .lab-zoom button, .lab-cam button, .pc-zoom button, .pc-water button, .pc-labels, .pc-lab, .pc-pause,
+      .pc-chip, .pp-seg button, .pp-return, .pour-card-links button, .lab-camera-tools button, .observation-hint, .observation-where-chip, details > summary):not(:is(.gallery-actions,.prediction-actions,.prediction-save-group,.prediction-footer-left,.nr-footer,.nr-notice-actions,.collection-footer) > *)::after {
+    content:''; position:absolute; left:50%; top:50%; width:max(100%, 44px); height:max(100%, 44px); transform:translate(-50%, -50%);
+  }
+  .mebi-btn { overflow:visible !important; }
+  /* particle-panel.css keeps this one static; relative changes nothing else and holds its touch band. */
+  #app .pc-card > .pp-return { position:relative; }
+}
+
+/* 3D scene unavailable: the 2D bench says so. */
+#app .lab-2d-note { position:absolute; left:12px; top:12px; z-index:3; max-width:min(360px, 55%); margin:0; padding:7px 11px; border-radius:10px;
+  background:rgba(255,255,255,.94); border:1px solid #bfdbfe; color:#1e3a8a; font-size:12.5px; line-height:1.4; box-shadow:0 2px 8px rgba(15,23,42,.08); }
+#app .lab-2d-note b { font-weight:700; }
+[data-theme="dark"] #app .lab-2d-note { background:rgba(15,23,42,.92); border-color:#1e3a8a; color:#dbeafe; }
+
+/* Toasts sat under the stage header (z-index 1000); they are messages, so they come first. */
+.mebi-toast-container { z-index:2147483000; }
+
+/* Particle card: pause button and legend drawings that match the particles. */
+#app .pc-pause { display:inline-flex; align-items:center; gap:6px; }
+#app .pc-pause svg { width:12px; height:12px; }
+#app .pc-chip i.is-sprite { width:22px; height:22px; flex:none; border-radius:0; background:var(--spr) center / 125% no-repeat !important; box-shadow:none !important; border:0 !important; }
