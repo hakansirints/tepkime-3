@@ -7,13 +7,17 @@
 (function(root) {
   'use strict';
   // The rubric is printed on every page and reviewed on the teacher page (ogretmen.html).
+  // Teacher review ("Önerilen kısa değerlendirme ölçütleri"): four criteria, 0 Eksik · 1 Gelişiyor · 2 Yeterli,
+  // for the teacher's assessment and the student's self-assessment. The level texts are the teacher's.
+  var LEVELS = ['Eksik', 'Gelişiyor', 'Yeterli'];
   var RUBRIC = [
-    { key:'evidence', name:'Kanıt', q:'Ne gözledim?', levels:['Gözlem yok ya da gözlemle ilgisiz.', 'Gözlem var ama genel ya da eksik (“bir şey oldu”).', 'Kaydındaki belirtileri açık ve doğru yazmış.'] },
-    { key:'particles', name:'Tanecik', q:'Ne değişti, ne kaldı?', levels:['Tanecik adı yok.', 'Değişen tanecikler var; oluşan ya da değişmeden kalan eksik.', 'Değişen, oluşan ve değişmeden kalan tanecikleri ayırmış.'] },
-    { key:'reason', name:'Gerekçe', q:'Gözlem nasıl destekliyor?', levels:['Gözlem ile sonuç arasında bağ yok.', 'Bağ var ama kanıt ya da tanecik tarafı eksik.', 'Gözlemi tanecik değişimine açıkça bağlamış (“… gösteriyor, çünkü …”).'] }
+    { key:'observation', name:'Gözlem', q:'Ne gözledim?', levels:['Kayıt yok', 'Genel ifade', 'Belirti ve ölçüm belirli'] },
+    { key:'evidence', name:'Kanıtla açıklama', q:'Gözlemim açıklamamı nasıl destekliyor?', levels:['Gerekçe yok', 'Kısmi ilişki', 'Gözlem ve tanecik ilişkili'] },
+    { key:'model', name:'Model', q:'Tanecikler ve denklem', levels:['Türler karışık', 'Kısmen doğru', 'Roller ve korunum uygun'] },
+    { key:'revision', name:'Modeli geliştirme', q:'Yeni kanıtla neyi düzelttim?', levels:['Değişiklik yok', 'Gerekçesiz değişiklik', 'Yeni kanıta dayalı düzeltme'] }
   ];
-  // Offered to the teacher as a possible fourth criterion; not printed unless approved.
-  var MODEL_CRITERION = { key:'model', name:'Model', q:'Tanecik modeli ve denklem', levels:['Roller ya da denklem yok.', 'Roller var; artan tepken, seyirci iyon ya da denklem dengesi eksik.', 'Tükenen ve artan tepkeni, ürünleri ve seyirci iyonları ayırmış; denklem atom ve yük olarak dengeli.'] };
+  // The former optional fourth criterion is now part of the rubric.
+  var MODEL_CRITERION = null;
   var NAME_KEY = 'tepkime_arenasi_report_name';
   var SIGNS = [['gas', 'Gaz'], ['precipitate', 'Çökelti'], ['color', 'Renk'], ['temp', 'Sıcaklık']];
   var PRED = { yes:'Var', no:'Yok', unsure:'Emin değilim', up:'Artar', down:'Azalır', flat:'Değişmez' };
@@ -46,10 +50,13 @@
     var science = {};
     safe(function() { root.MebiObservation.scienceKeyRows(s, record).forEach(function(r) { science[r.key] = r; }); });
     var pred = (record.prediction && record.prediction.answers) || {};
+    // Teacher review: the first observation record is kept; a corrected sign shows its first answer too.
+    var first = record.revisions && record.revisions.length ? record.revisions[0].answers || {} : null;
     var signs = SIGNS.map(function(k) {
       var p = pred[k[0]] || {}, sc = science[k[0]] || {}, mine = OBS[record.answers && record.answers[k[0]]] || '—';
+      if (first && first[k[0]] && first[k[0]] !== (record.answers || {})[k[0]]) mine += ' <span class="small mute">(ilk kayıt: ' + (OBS[first[k[0]]] || '—') + ')</span>';
       var sci = k[0] === 'temp' ? (OBS[sc.value] || '—') : (sc.value ? (sc.value === 'yes' ? 'Var' : 'Yok') : '—');
-      return { name:k[1], pred:PRED[p.choice] || '—', reason:p.reason || '', obs:mine, sci:sci, sciText:sc.text || '', same:mine === sci };
+      return { name:k[1], pred:PRED[p.choice] || '—', reason:p.reason || '', obs:mine, sci:sci, sciText:sc.text || '', same:(OBS[record.answers && record.answers[k[0]]] || '—') === sci };
     });
     var t = record.temperature || {}, rd = t.read || {}, t0 = rd.initial != null ? rd.initial : t.initial, t1 = rd.final != null ? rd.final : t.final;
     var draft = read('tepkime_arenasi_explanations_v1', {})[record.id] || null;
@@ -78,6 +85,8 @@
       reflection:typeof entry.reflection === 'string' ? entry.reflection.trim() : '',
       change:draft ? ({ chemical:'Kimyasal değişim', physical:'Fiziksel değişim', unsure:'Henüz karar veremedim' }[draft.changeType] || '—') : '',
       fb:fb, explanationSaves:draft && draft.revisions ? draft.revisions.length : 0,
+      self:c.selfAssessment || null,
+      revised:record.revisions && record.revisions.length ? { count:record.revisions.length, reason:record.reviseReason || '', note:record.revisions[0].note || '' } : null,
       nonreaction:c.model && c.model.type === 'nonreaction-inventory' ? (c.model.record && c.model.record.reason) || c.eq || '' : null,
       cols:cols, equilibrium:equilibrium, hasModel:Object.keys(A).length > 0,
       eq:eq.replace(/\(\(/g, '(').replace(/\)\)/g, ')'), modelSaves:(saved.revisions || []).length
@@ -94,16 +103,24 @@
 
   // ---------- page
   function boxes() { return '<span class="sc" aria-label="0, 1 ya da 2 puan"><b>0</b><b>1</b><b>2</b></span>'; }
-  function rubricHTML() {
-    return '<h3>Değerlendirme ölçütü (0 · 1 · 2)</h3><table class="rub"><tr><th></th><th>0</th><th>1</th><th>2</th></tr>' +
-      RUBRIC.map(function(r) { return '<tr><th>' + r.name + '</th>' + r.levels.map(function(l) { return '<td>' + esc(l) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+  // One table: the criterion, its three levels, the student's own self-assessment and the teacher's boxes.
+  function rubricHTML(x) {
+    var self = (x && x.self) || {};
+    return '<h2>5 · Değerlendirme (0 · 1 · 2)</h2><table class="rub"><tr><th>Ölçüt</th>' + LEVELS.map(function(l, i) { return '<th>' + i + ' · ' + l + '</th>'; }).join('') + '<th style="width:13%">Öğrencinin öz değerlendirmesi</th><th style="width:15%">Öğretmen</th></tr>' +
+      RUBRIC.map(function(r) {
+        var s = self[r.key];
+        return '<tr><th>' + r.name + '</th>' + r.levels.map(function(l) { return '<td>' + esc(l) + '</td>'; }).join('') +
+          '<td>' + (s === 0 || s === 1 || s === 2 ? '<b>' + s + '</b> · ' + LEVELS[s] : '<span class="mute">—</span>') + '</td><td>' + boxes() + '</td></tr>';
+      }).join('') + '<tr class="tot"><td colspan="5">Toplam</td><td>___ / 8</td></tr></table>' +
+      '<p class="note">Serbest metin, uzunluğuna bakılarak doğru kabul edilmez. Sitenin dönütü yalnızca seçimleri karşılaştırır; puanı öğretmen verir.</p>';
   }
   function pageHTML(x, total, student) {
     var head = '<header class="rh"><div><h1>Tepkime Arenası · Deney Raporu</h1><p>Deney ' + x.n + ' / ' + total + ' · ' + esc(x.amounts) + '</p><p class="mute">' + esc(x.type) + '</p></div>' +
       '<div class="who"><p>Öğrenci: <span class="line">' + esc(student) + '</span></p><p>Sınıf / No: <span class="line short"></span></p><p>Tarih: ' + today() + '</p></div></header>';
     var signs = '<h2>1 · Tahmin, gözlem ve karşılaştırma</h2><table><tr><th>Belirti</th><th>Tahminim</th><th>Tahmin gerekçem</th><th>Gözlemim</th><th>Bilimsel gözlem</th><th></th></tr>' +
       x.signs.map(function(g) { return '<tr' + (g.same ? '' : ' class="diff"') + '><td>' + g.name + '</td><td>' + g.pred + '</td><td class="small">' + esc(g.reason) + '</td><td>' + g.obs + '</td><td>' + g.sci + '</td><td class="st">' + (g.same ? 'Aynı' : 'Farklı') + '</td></tr>'; }).join('') +
-      '</table>' + (x.temp ? '<p class="note">' + esc(x.temp) + '</p>' : '');
+      '</table>' + (x.temp ? '<p class="note">' + esc(x.temp) + '</p>' : '') +
+      (x.revised ? '<p class="note"><b>Gözlem düzeltildi</b> (ilk kayıt korundu) · ' + x.revised.count + ' düzeltme · gerekçe: ' + (x.revised.reason ? '“' + esc(x.revised.reason) + '”' : '<i>yazılmadı</i>') + ' · ilk not: “' + esc(x.revised.note) + '”</p>' : '');
     var d = x.signs.filter(function(g) { return !g.same; });
     var diff = '<h2>2 · Bilimsel gözlemden farklı çıkan belirtiler</h2>' + (d.length
       ? '<p>' + d.map(function(g) { return '<b>' + g.name + '</b>: gözlemim “' + g.obs + '”, bilimsel gözlem “' + g.sci + '”. <span class="small">' + esc(g.sciText) + '</span>'; }).join('<br>') + '</p>' +
@@ -112,11 +129,11 @@
     var expl = '<h2>3 · Açıklama ve sitenin dönütü</h2>';
     if (x.fb) {
       expl += '<p class="note">Değişim türü kararı: <b>' + x.change + '</b> · açıklama ' + x.explanationSaves + ' kez kaydedildi.</p>' +
-        '<table class="ex"><tr><th style="width:17%">Ölçüt</th><th>Öğrencinin cevabı</th><th style="width:17%">Sitenin dönütü</th><th style="width:15%">Öğretmen</th></tr>' +
-        x.fb.map(function(r, k) {
-          return '<tr><td><b>' + esc(r.name) + '</b><br><span class="small mute">' + RUBRIC[k].q + '</span></td><td>' + r.mine + '</td>' +
-            '<td class="small"><span class="lv lv-' + esc(r.level || 'teacher') + '">' + (STATUS[r.level] || STATUS.teacher) + '</span></td><td>' + boxes() + '</td></tr>';
-        }).join('') + '<tr class="tot"><td colspan="3">Toplam</td><td>___ / 6</td></tr></table>';
+        '<table class="ex"><tr><th style="width:17%">Bölüm</th><th>Öğrencinin cevabı</th><th style="width:20%">Sitenin dönütü</th></tr>' +
+        x.fb.map(function(r) {
+          return '<tr><td><b>' + esc(r.name) + '</b><br><span class="small mute">' + esc(r.q) + '</span></td><td>' + r.mine + '</td>' +
+            '<td class="small"><span class="lv lv-' + esc(r.level || 'teacher') + '">' + (STATUS[r.level] || STATUS.teacher) + '</span></td></tr>';
+        }).join('') + '</table>';
     } else expl += '<p class="mute">Bu deney için kaydedilmiş bir açıklama yok.</p>';
     var model = '<h2>4 · Tanecik modeli ve denklem</h2>';
     if (x.nonreaction !== null) model += '<p>Bu koşullarda belirgin tepkime gözlenmedi. <span class="mute">Öğrencinin gerekçesi:</span> “' + esc(x.nonreaction) + '”</p>';
@@ -131,7 +148,7 @@
         '<p class="eq"><span class="mute">Denklem:</span> ' + (x.eq ? esc(x.eq) + ' <span class="small mute">· atom ve yük dengeli</span>' : '<i class="mute">kaydedilmedi</i>') +
         ' <span class="small mute">· model ' + x.modelSaves + ' kez kaydedildi</span></p>';
     } else model += '<p class="mute">Bu deney için kaydedilmiş bir tanecik modeli yok.</p>';
-    return '<section class="sheet">' + head + signs + diff + expl + model + rubricHTML() +
+    return '<section class="sheet">' + head + signs + diff + expl + model + rubricHTML(x) +
       '<p class="foot"><span>Öğretmen notu: <span class="line long"></span></span><span>İmza: <span class="line short"></span></span></p></section>';
   }
   var CSS = '@page{size:A4;margin:12mm}*{box-sizing:border-box}body{margin:0;font:10.5pt/1.4 "Plus Jakarta Sans",system-ui,sans-serif;color:#0f172a;background:#e5e7eb}' +

@@ -1,7 +1,7 @@
-// Calm capsule scrollbars (A) + edge fades (C):
-// desktop rails rest at 35% and wake on scroll; text-box rails appear only while focused;
-// long scrollers fade their edges where content continues; touch screens hide the 24px rail
-// until the user scrolls and show a "↓ Devamı" chip before the first scroll.
+// Rail capsule scrollbars (Model 2) + edge shades:
+// the rail sits in a strip reserved beside the content (padding-right ≥ rail width), so it never
+// covers the content; it is always visible (desktop 14px, touch 16px) and wakes wider on scroll;
+// text-box rails appear only while focused; the "↓ Devamı" chip sits in the card's footer bar.
 const enterStudentInputs = require('./student-inputs.cjs');
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os'), assert = require('node:assert/strict');
 let pw; try { pw = require('playwright'); } catch { pw = require(path.join(os.homedir(), '.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')); }
@@ -15,6 +15,7 @@ const probe = () => Array.from(document.querySelectorAll('.mebi-capsule-scroller
   return { id: el.id, tag: el.tagName, field: !!rail && rail.hasAttribute('data-field'), shown: !!rail && !rail.hidden,
     opacity: rail && !rail.hidden ? +getComputedStyle(rail).opacity : null, pe: rail && !rail.hidden ? getComputedStyle(rail).pointerEvents : null,
     railWidth: rail && !rail.hidden ? rail.getBoundingClientRect().width : 0,
+    pad: parseFloat(getComputedStyle(el).paddingRight), active: !!rail && rail.hasAttribute('data-active'), bottom: r.bottom,
     edge: el.getAttribute('data-capsule-edge') || '', h: el.clientHeight, over: el.scrollHeight - el.clientHeight, top: el.scrollTop, visible: r.width > 0 && r.height > 0 };
 });
 
@@ -63,24 +64,24 @@ const probe = () => Array.from(document.querySelectorAll('.mebi-capsule-scroller
       s = await page.evaluate(probe);
       assert(s.filter(e => e.tag === 'TEXTAREA').every(e => !e.shown), 'rail goes away on blur');
 
-      // A card-level scroller: quiet at rest, awake while scrolling, fading where content continues.
+      // A card-level scroller: visible at rest, in its own strip, awake while scrolling, shaded where content continues.
       const card = s.filter(e => e.tag !== 'TEXTAREA' && e.shown && e.over > 12 && e.h >= 120)[0];
       assert(card, 'a long card scroller has a rail ' + JSON.stringify(s));
-      assert(Math.abs(card.opacity - .35) < .02, 'rail rests at 35% ' + card.opacity);
+      assert.equal(card.opacity, 1, 'rail visible at rest'); assert(!card.active, 'rail at rest');
+      assert(card.pad >= 14, 'a 14px strip is reserved for the rail ' + card.pad);
       assert(card.railWidth === 14, 'desktop rail 14px');
       assert.equal(card.edge, 'bottom', 'only bottom fade at the top');
       await page.screenshot({ path: path.join(output, 'masaustu-sakin.png') });
       await page.evaluate(id => { document.getElementById(id).scrollTop = 8; }, card.id);
       await page.waitForTimeout(350);
       let c = (await page.evaluate(probe)).find(e => e.id === card.id);
-      assert.equal(c.opacity, 1, 'rail wakes while scrolling'); assert.equal(c.edge, 'top bottom', 'both edges fade mid-way');
+      assert(c.active, 'rail wakes while scrolling'); assert.equal(c.edge, 'top bottom', 'both edges fade mid-way');
       await page.screenshot({ path: path.join(output, 'masaustu-kaydirirken.png') });
       await page.evaluate(id => { const el = document.getElementById(id); el.scrollTop = el.scrollHeight; }, card.id);
       await page.waitForTimeout(1700);
       c = (await page.evaluate(probe)).find(e => e.id === card.id);
       assert.equal(c.edge, 'top', 'only top fade at the end');
-      assert(Math.abs(c.opacity - .35) < .02, 'rail calms down after 1.2 s ' + c.opacity);
-      assert.equal(await page.locator('.capsule-more:not([hidden])').count(), 0, 'no "Devamı" chip on desktop');
+      assert(!c.active && c.opacity === 1, 'rail calms down after 1.2 s but stays visible');
       assert.deepEqual(errors, []);
       await page.close();
     }
@@ -97,22 +98,23 @@ const probe = () => Array.from(document.querySelectorAll('.mebi-capsule-scroller
       let s = await page.evaluate(probe);
       const idle = s.filter(e => e.shown && !e.field);
       assert(idle.length >= 1, 'rails attached ' + tag);
-      assert(idle.every(e => e.opacity === 0 && e.pe === 'none' && e.railWidth === 24), 'touch rails invisible and untouchable at rest ' + tag + JSON.stringify(idle));
+      assert(idle.every(e => e.opacity === 1 && e.pe === 'auto' && e.railWidth === 16 && e.pad >= 16), 'touch rails visible at rest, in a 16px strip ' + tag + JSON.stringify(idle));
       const chips = await page.evaluate(() => Array.from(document.querySelectorAll('.capsule-more:not([hidden])')).map(b => ({ text: b.textContent, r: b.getBoundingClientRect().toJSON() })));
-      assert(chips.length >= 1 && chips.every(c => c.text === '↓ Devamı' && c.r.bottom <= height && c.r.top >= 0), '"Devamı" chip on a long card ' + tag + JSON.stringify(chips));
+      const scrollerBottom = Math.min(...idle.filter(e => e.h >= 60).map(e => e.bottom));
+      assert(chips.length >= 1 && chips.every(c => c.text === '↓ Devamı' && c.r.bottom <= height && c.r.top >= scrollerBottom), '"Devamı" chip in the footer, below the content ' + tag + JSON.stringify(chips));
       await page.screenshot({ path: path.join(output, 'mobil-' + tag + '-dinlenme.png') });
-      const target = idle.find(e => e.top <= 4 && e.over > 4 && e.h >= 140);
+      const target = idle.find(e => e.top <= 4 && e.over > 24 && e.h >= 60);
       await page.locator('.capsule-more:not([hidden])').first().tap();
       await page.waitForTimeout(250);
       s = await page.evaluate(probe);
       const moved = s.find(e => e.id === target.id);
       assert(moved.top > 4, 'chip scrolls the card ' + tag);
-      assert(moved.opacity === 1 && moved.pe === 'auto', 'rail visible and draggable while scrolling ' + tag);
-      assert(moved.edge.includes('top'), 'top edge fades after scrolling ' + tag);
+      assert(moved.active && moved.pe === 'auto', 'rail awake and draggable while scrolling ' + tag);
+      if (moved.h >= 120) assert(moved.edge.includes('top'), 'top edge fades after scrolling ' + tag);
       await page.screenshot({ path: path.join(output, 'mobil-' + tag + '-kaydirirken.png') });
       await page.waitForTimeout(1700);
       s = await page.evaluate(probe);
-      assert.equal(s.find(e => e.id === target.id).opacity, 0, 'rail hides again ' + tag);
+      assert(!s.find(e => e.id === target.id).active && s.find(e => e.id === target.id).opacity === 1, 'rail calms down but stays visible ' + tag);
       assert.deepEqual(errors, [], tag);
       await ctx.close();
     }

@@ -19,7 +19,7 @@
   // Job 8 · second section: the 0–1–2 rubric printed on the teacher report, and the report's set-up.
   var REPORT = root.MebiTeacherReport;
   var RUBRIC_ROWS = [];
-  REPORT.RUBRIC.concat([REPORT.MODEL_CRITERION]).forEach(function(r) {
+  REPORT.RUBRIC.concat(REPORT.MODEL_CRITERION ? [REPORT.MODEL_CRITERION] : []).forEach(function(r) {
     r.levels.forEach(function(text, i) { RUBRIC_ROWS.push({ id: r.key + '|' + i, crit: r, level: i, text: text, optional: r === REPORT.MODEL_CRITERION }); });
   });
   var R_QUESTIONS = [
@@ -122,10 +122,11 @@
   }
   function drawRubric() {
     var head = headHTML('Ölçüt', 'Puan', 'Ne zaman verilir');
-    $('trRList').innerHTML = '<section class="tr-pair"><div class="tr-pair-head"><h3>Kanıt · Tanecik · Gerekçe</h3><span class="tr-type">raporun her sayfasında basılı</span></div>' + head +
+    var optional = RUBRIC_ROWS.filter(function(r) { return r.optional; });
+    $('trRList').innerHTML = '<section class="tr-pair"><div class="tr-pair-head"><h3>' + REPORT.RUBRIC.map(function(r) { return esc(r.name); }).join(' · ') + '</h3><span class="tr-type">raporun her sayfasında basılı · öğretmen ve öğrenci öz değerlendirmesi</span></div>' + head +
       RUBRIC_ROWS.filter(function(r) { return !r.optional; }).map(rubricRowHTML).join('') + '</section>' +
-      '<section class="tr-pair is-optional"><div class="tr-pair-head"><h3>Model</h3><span class="tr-type">önerilen 4. ölçüt · yalnızca 4. soruya göre</span></div>' + head +
-      RUBRIC_ROWS.filter(function(r) { return r.optional; }).map(rubricRowHTML).join('') + '</section>';
+      (optional.length ? '<section class="tr-pair is-optional"><div class="tr-pair-head"><h3>Model</h3><span class="tr-type">önerilen 4. ölçüt · yalnızca 4. soruya göre</span></div>' + head +
+      optional.map(rubricRowHTML).join('') + '</section>' : '');
     progress();
   }
   function rQuestionsHTML() {

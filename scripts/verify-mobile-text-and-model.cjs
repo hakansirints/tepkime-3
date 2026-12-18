@@ -64,7 +64,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       assert(m.title.height < 40 && m.title.width > 120, 'model title stays on one row ' + tag + ' ' + JSON.stringify(m.title));
       assert(m.btn.top >= 0 && m.btn.bottom <= height + 1, 'model save button on screen ' + tag + ' ' + JSON.stringify(m.btn));
       assert(m.body[0] >= 80, 'model body has room ' + tag + ' ' + m.body);
-      assert(m.threeD === null || m.threeD === '3B tanecikler', 'short 3D label ' + tag + ' ' + m.threeD);
+      assert(m.threeD === null || m.threeD === 'Üç boyutlu (3B)', 'short 3D label ' + tag + ' ' + m.threeD);
       assert(m.threeDRight <= width + 1, '3D button on screen ' + tag);
       await page.screenshot({ path: path.join(output, 'model-' + tag + '.png') });
       assert.deepEqual(errors, [], tag);

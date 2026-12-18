@@ -5,9 +5,11 @@
   var entries = new Map(), portals = new Map(), pending = new Set(), frame = 0, sequence = 0, root;
   var skip = 'html,body,svg,svg *,canvas,script,style,link,option,.mebi-stepper-track,.welcome-tabs-track';
   var resize = new window.ResizeObserver(function() { schedule(); });
-  // Touch screens get a wider grab strip that only exists while the user is scrolling.
+  // The rail sits in a strip reserved beside the content (never over it); touch screens get a
+  // slightly wider strip so the capsule is easier to grab.
   var coarse = window.matchMedia ? window.matchMedia('(pointer:coarse)') : {matches:false};
-  var IDLE_MS = 1200, FADE_MIN = 120, MORE_MIN = 140;
+  var IDLE_MS = 1200, FADE_MIN = 120, MORE_MIN = 60;
+  function gutter() { return coarse.matches ? 16 : 14; }
   function field(el) { return el.matches('textarea,input,select,[contenteditable]:not([contenteditable="false"])'); }
   function setFlag(entry,name,on) {
     entry.axes.forEach(function(control) { if (on) control.rail.setAttribute(name,''); else control.rail.removeAttribute(name); });
@@ -53,6 +55,8 @@
       entry.inlineScroll.push({property:property,value:el.style.getPropertyValue(property),priority:el.style.getPropertyPriority(property)});
       el.style.setProperty(property,property==='scrollbar-width'?'none':'auto','important');
     });
+    // Restored on detach; widened only once the content really scrolls (see reserve()).
+    entry.inlineScroll.push({property:'padding-right',value:el.style.getPropertyValue('padding-right'),priority:el.style.getPropertyPriority('padding-right')});
     ['y','x'].forEach(function(axis) {
       var rail = document.createElement('div'), thumb = document.createElement('button');
       rail.className = 'capsule-rail'; rail.dataset.axis = axis; rail.hidden = true;
@@ -68,7 +72,8 @@
       entry.axes.push(control); wire(entry,control);
     });
     if (!entry.field) {
-      // "↓ Devamı" chip (touch screens): says there is more below before the first scroll.
+      // "↓ Devamı" chip: says there is more below before the first scroll. It is placed in the
+      // card's footer bar, never over the content; with no free footer space it is not shown.
       var more = document.createElement('button');
       more.type = 'button'; more.className = 'capsule-more'; more.hidden = true; more.tabIndex = -1;
       more.setAttribute('aria-hidden','true'); more.textContent = '↓ Devamı';
@@ -118,6 +123,33 @@
     if (entry.generatedId && entry.el.id === entry.id) entry.el.removeAttribute('id');
     entries.delete(entry.el);
   }
+  // Reserve the rail's strip: widen the right padding just enough (kept once added, so the
+  // layout never flips back and forth when wrapping changes the content height).
+  function reserve(entry,css) {
+    var need = gutter()-(parseFloat(css.paddingRight)||0);
+    if (need > 0.5) entry.el.style.setProperty('padding-right',((parseFloat(css.paddingRight)||0)+need)+'px','important');
+    entry.reserved = gutter();
+  }
+  // A free spot at the left of the card's footer bar (the next "…footer" after the scroller).
+  function footerSlot(el,bounds) {
+    var card = (el.parentElement && el.parentElement.closest('dialog,[class*="card"],[class*="panel"],[class*="modal"],#app')) || document.body;
+    for (var node = el; node && node !== card && node !== document.body; node = node.parentElement) {
+      for (var next = node.nextElementSibling; next; next = next.nextElementSibling) {
+        if (!/footer/.test(next.className || '') || !next.getClientRects().length) continue;
+        var r = next.getBoundingClientRect(), pad = parseFloat(window.getComputedStyle(next).paddingLeft) || 0;
+        var x = Math.max(r.left+pad,bounds.left+4), y = r.top+r.height/2;
+        if (r.height < 22 || y > window.innerHeight-6 || x+96 > r.right) return null;
+        for (var dx = 0; dx <= 96; dx += 16) {
+          var hit = document.elementFromPoint(x+dx,y);
+          // Empty space only: the bar itself or a wide layout wrapper, never a box, label or button.
+          if (!hit || !next.contains(hit) || hit.closest('button,a,input,select,textarea,label,[role="button"]')) return null;
+          if (hit !== next && hit.getBoundingClientRect().width < r.width*.6) return null;
+        }
+        return {x:x,y:y};
+      }
+    }
+    return null;
+  }
   function position(entry) {
     var el = entry.el, css = window.getComputedStyle(el);
     if (!/^(auto|scroll)$/.test(css.overflowY) && !/^(auto|scroll)$/.test(css.overflowX)) { detach(entry); return; }
@@ -166,7 +198,8 @@
     }
     var vertical = /^(auto|scroll)$/.test(css.overflowY) && el.scrollHeight-el.clientHeight > 1;
     var horizontal = /^(auto|scroll)$/.test(css.overflowX) && el.scrollWidth-el.clientWidth > 1;
-    var W = coarse.matches ? 24 : 14;
+    var W = gutter();
+    if (vertical && !entry.field && entry.reserved !== W) { reserve(entry,css); return; }
     entry.axes.forEach(function(control) {
       var y = control.axis === 'y';
       if (!(y ? vertical : horizontal)) return;
@@ -178,9 +211,9 @@
       if (length < 24) return;
       var hit = document.elementFromPoint(y ? cross+W/2 : start+length/2,y ? start+length/2 : cross+W/2);
       if (!hit || !(hit === el || el.contains(hit))) return;
-      if (y && entry.more && coarse.matches && el.scrollTop <= 4 && el.clientHeight >= MORE_MIN && !control.rail.hasAttribute('data-active')) {
-        entry.more.style.cssText = 'left:'+((bounds.left+bounds.right)/2-ox)+'px;top:'+(bounds.bottom-8-oy)+'px;';
-        entry.wantMore = true;
+      if (y && entry.more && el.scrollTop <= 4 && el.clientHeight >= MORE_MIN && el.scrollHeight-el.clientHeight > 24 && !control.rail.hasAttribute('data-active')) {
+        var slot = footerSlot(el,bounds);
+        if (slot) { entry.more.style.cssText = 'left:'+(slot.x-ox)+'px;top:'+(slot.y-oy)+'px;'; entry.wantMore = true; }
       }
       var viewport = y ? el.clientHeight : el.clientWidth;
       var total = y ? el.scrollHeight : el.scrollWidth;

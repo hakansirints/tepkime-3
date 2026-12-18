@@ -267,6 +267,45 @@
     S.collection = [];
   }
 
+  // Teacher review: a record's identity is pair + condition + pouring order + experiment id.
+  // A new experiment is a new card (earlier evidence is never replaced); saving the same
+  // experiment again keeps the earlier version in `revisions`.
+  function collectionKey(pair, condition, first) { return pair + '|' + (condition || 'standart') + '|' + (first || ''); }
+  function collectionExperimentId() {
+    var p = S.predictionRecord;
+    return p && p.id ? p.id : (window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2));
+  }
+  function storeCollectionEntry(item) {
+    item.key = collectionKey(item.pair, item.condition, item.first);
+    item.savedAt = item.savedAt || new Date().toISOString();
+    var index = S.collection.findIndex(function(c) { return c && c.experimentId && c.experimentId === item.experimentId && c.key === item.key; });
+    if (index < 0) { S.collection.push(item); return; }
+    var old = S.collection[index], previous = Object.assign({}, old); delete previous.revisions;
+    item.revisions = (old.revisions || []).concat([previous]); if (old.selfAssessment && !item.selfAssessment) item.selfAssessment = old.selfAssessment;
+    S.collection[index] = item;
+  }
+  // Cards of the same pair, condition and order: their run number (1., 2. deney).
+  function collectionRun(c) {
+    var key = c.key || collectionKey(c.pair, c.condition, c.first), n = 0;
+    for (var i = 0; i < S.collection.length; i++) { var o = S.collection[i]; if ((o.key || collectionKey(o.pair, o.condition, o.first)) === key) { n++; if (o === c) break; } }
+    return n;
+  }
+  function collectionConditionLabel(c) {
+    var ids = collectionReagentIds(c), D = window.MebiData, list = ids && D.reactionConditions ? D.reactionConditions(ids[0], ids[1]) : null;
+    if (!list) return '';
+    var spec = list.filter(function(x) { return x.id === (c.condition || list[0].id); })[0];
+    return spec ? spec.short : '';
+  }
+  function collectionMetaText(c) {
+    var parts = [], label = collectionConditionLabel(c), run = collectionRun(c);
+    if (label) parts.push(label);
+    if (run > 1) parts.push(run + '. deney');
+    if (c.revisions && c.revisions.length) parts.push(c.revisions.length + ' önceki sürüm');
+    return parts.join(' · ');
+  }
+  function collectionSiblings(c) {
+    return S.collection.map(function(o, i) { return { o:o, i:i }; }).filter(function(x) { return x.o !== c && x.o.pair === c.pair; });
+  }
   function storeCollectionItem(item, samePair) {
     var index = S.collection.findIndex(samePair);
     if (index < 0) S.collection.push(item);
@@ -304,7 +343,9 @@
 
   /* ----------------- 2. TOPBAR VE STEPPER HTML ----------------- */
   function topbarHTML(showNav, stage) {
-    var totalDiscovered = S.collection.filter(function(item){return item.reaction!==false;}).length;
+    // Separate cards of one pair (other conditions, repeated runs) count as one discovered reaction.
+    var discoveredPairs = {}; S.collection.forEach(function(item){ if (item && item.reaction!==false) discoveredPairs[item.pair || (item.r1 + '|' + item.r2)] = true; });
+    var totalDiscovered = Object.keys(discoveredPairs).length;
     var totalReactions = 36; // Aktif kimyasal tepkime sayısı
     var pct = Math.min(100, Math.round((totalDiscovered / totalReactions) * 100));
 
@@ -452,7 +493,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=8e83fa5d0728)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=d27d108d39e2)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -599,7 +640,7 @@
     return '<dialog id="repeatPairDialog" class="gallery-repeat-dialog" aria-labelledby="repeatPairTitle" aria-describedby="repeatPairDescription">' +
       '<h2 id="repeatPairTitle">Bu madde çiftiyle daha önce deney yaptın</h2>' +
       '<p class="gallery-repeat-formulas">' + esc(anchor.f) + ' + ' + esc(candidate.f) + '</p>' +
-      '<p id="repeatPairDescription">Bu madde çiftiyle yaptığın deney Tepkime Koleksiyonuna kaydedilmiş. Aynı maddelerle yeniden deney yapmak istiyor musun?</p>' +
+      '<p id="repeatPairDescription">Bu madde çiftiyle yaptığın deney Tepkime Koleksiyonuna kaydedilmiş. Yeni deneyin ayrı bir kart olarak kaydedilir; önceki kaydın silinmez. Aynı maddelerle yeniden deney yapmak istiyor musun?</p>' +
       '<div class="gallery-repeat-actions"><button type="button" class="mebi-btn mebi-btn-secondary" data-action="cancelRepeatPair" autofocus>Vazgeç</button>' +
       '<button type="button" class="mebi-btn mebi-btn-primary" data-action="confirmRepeatPair">Evet, yeniden deney yap</button></div></dialog>';
   }
@@ -661,7 +702,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=8e83fa5d0728" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=d27d108d39e2" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -843,7 +884,7 @@
       dockHTML = S.explanationReview ? window.MebiExperiment.reviewCardHTML(S) : window.MebiObservation.deskHTML(S);
     }
 
-    var html = topbarHTML(true, S.explanationReview ? 'card' : S.labStep) +
+    var html = topbarHTML(true, S.explanationReview && S.explanationReview.from !== 'observation' ? 'card' : S.labStep) +
       '<div class="mebi-card lab-workspace">' +
         '<div class="lab-experiment-heading">' +
           window.MebiExperiment.cardHTML(S.explanationReview ? window.MebiExperiment.replayState(S,0) : S) +
@@ -1026,6 +1067,50 @@
       '</section>' +
     '</div>';
   }
+  // Teacher review: the setup this card belongs to (condition, order, date, revisions).
+  function collectionSetupHTML(c) {
+    var ids = collectionReagentIds(c), label = collectionConditionLabel(c), saved = c.savedAt || (c.model && c.model.savedAt), d = saved ? new Date(saved) : null;
+    var rows = [];
+    if (label) rows.push(['Koşul', label]);
+    if (ids) rows.push(['Aktarım sırası', window.MebiData.getReagent(ids[1]).f + ' → ' + window.MebiData.getReagent(ids[0]).f + ' (1. behere)']);
+    if (d && !isNaN(d)) rows.push(['Kayıt', d.toLocaleDateString('tr-TR', { day:'numeric', month:'long' }) + ' ' + d.toLocaleTimeString('tr-TR', { hour:'2-digit', minute:'2-digit' })]);
+    if (c.revisions && c.revisions.length) rows.push(['Sürümler', c.revisions.length + ' önceki kayıt saklandı']);
+    return rows.length ? '<dl class="collection-setup">' + rows.map(function(r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>' : '';
+  }
+  // Teacher review: two experiments of the same pair side by side.
+  function collectionCompareHTML() {
+    var pair = S.collectionCompare, a = pair && S.collection[pair[0]], b = pair && S.collection[pair[1]];
+    if (!a || !b) return '';
+    function col(c, i) {
+      var rx = collectionReaction(c), cats = collectionCategories(c, rx), none = cats[0] === 'none';
+      var equation = c.model && (c.model.equationText || (c.model.equation && window.MebiModel.equationText(null, c.model.equation)));
+      return '<section class="collection-model-col"><h4>DENEY #' + String(i + 1).padStart(3, '0') + (collectionConditionLabel(c) ? ' · ' + esc(collectionConditionLabel(c)) : '') + '</h4>' +
+        '<span class="collection-type-pill">' + collectionDots(cats) + esc(collectionTypeLabel(c, rx)) + '</span>' + collectionSetupHTML(c) + collectionSummaryHTML(rx, none) +
+        (equation ? '<h4>Kurduğum denklem</h4><p class="collection-model-eq">' + esc(equation) + '</p>' : '') + '</section>';
+    }
+    return '<div class="collection-model-backdrop" data-collection-model-backdrop>' +
+      '<section class="collection-model-dialog is-compare" role="dialog" aria-modal="true" aria-labelledby="collectionCompareTitle">' +
+        '<header class="collection-model-head"><div><span class="collection-detail-num">İKİ DENEYİ KARŞILAŞTIR</span>' +
+        '<h3 class="collection-model-formula" id="collectionCompareTitle" tabindex="-1">' + esc(a.r1) + ' + ' + esc(a.r2) + '</h3></div>' +
+        '<button type="button" class="collection-model-close" data-action="closeCollectionCompare" aria-label="Karşılaştırmayı kapat">✕</button></header>' +
+        '<div class="collection-model-body">' + col(a, pair[0]) + col(b, pair[1]) + '</div>' +
+        '<footer class="collection-model-foot"><button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="closeCollectionCompare">Kapat</button></footer>' +
+      '</section></div>';
+  }
+  // Teacher review: the four criteria are also for the student's self-assessment (0 Eksik · 1 Gelişiyor ·
+  // 2 Yeterli). Saved with this card and printed next to the teacher's boxes; no total is shown.
+  function collectionSelfHTML(c, index) {
+    var R = window.MebiTeacherReport; if (!R || !R.RUBRIC) return '';
+    var self = c.selfAssessment || {}, names = ['Eksik', 'Gelişiyor', 'Yeterli'];
+    return '<section class="collection-self" aria-labelledby="collectionSelfTitle"><p class="collection-detail-kicker" id="collectionSelfTitle">Öz değerlendirmem</p>' +
+      R.RUBRIC.map(function(r) {
+        return '<div class="collection-self-row" role="group" aria-label="' + esc(r.name) + '"><span class="collection-self-name">' + esc(r.name) + '</span><span class="collection-self-opts">' +
+          r.levels.map(function(text, v) {
+            var on = self[r.key] === v;
+            return '<button type="button" class="collection-self-opt' + (on ? ' is-on' : '') + '" data-action="setSelfAssessment" data-arg="' + index + ':' + r.key + ':' + v + '" aria-pressed="' + on + '" title="' + v + ' · ' + names[v] + ': ' + esc(text) + '">' + v + ' · ' + names[v] + '</button>';
+          }).join('') + '</span>' + (self[r.key] != null ? '<small class="collection-self-text">' + esc(r.levels[self[r.key]]) + '</small>' : '') + '</div>';
+      }).join('') + '<small class="collection-self-note">Toplam puan gösterilmez. Öz değerlendirmen öğretmen raporunda görünür.</small></section>';
+  }
   function collectionDetailHTML(c, index) {
     var rx = collectionReaction(c), cats = collectionCategories(c, rx), none = cats[0] === 'none';
     var num = String(index + 1).padStart(3, '0'), view = S.collectionView === 'model' ? 'model' : 'summary';
@@ -1036,7 +1121,8 @@
       '<span class="collection-type-pill">' + collectionDots(cats) + esc(collectionTypeLabel(c, rx)) + '</span>' +
     '</div>';
     // The detail panel always shows the summary; "Modelimi gör" opens the wide card (collectionModelHTML).
-    var body = collectionSummaryHTML(rx, none);
+    // The setup box opens the summary (same column, same layout as before on phones).
+    var body = collectionSummaryHTML(rx, none).replace('<div class="collection-detail-body">', '<div class="collection-detail-body">' + collectionSetupHTML(c)).replace(/<\/div>$/, collectionSelfHTML(c, index) + '</div>');
     // Job 8 · G-B: this experiment's page of the teacher report.
     var printable = window.MebiTeacherReport && window.MebiTeacherReport.available(S.collection)[index].ok;
     return head + body +
@@ -1044,6 +1130,7 @@
       '<div class="collection-detail-actions">' +
         '<button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="replayCollectionEntry" data-arg="' + index + '"' + (collectionReagentIds(c) ? '' : ' disabled') + '>↻ Deneyi tekrar aç</button>' +
         '<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="toggleCollectionModel" aria-haspopup="dialog" aria-expanded="' + (view === 'model') + '">Modelimi gör</button>' +
+        (collectionSiblings(c).length ? '<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="openCollectionCompare" data-arg="' + index + '" aria-haspopup="dialog">Yan yana karşılaştır</button>' : '') +
       '</div>';
   }
 
@@ -1065,7 +1152,7 @@
       '<div class="collection-report-list">' + list.map(function(x) {
         var c = x.entry;
         return '<label' + (x.ok ? '' : ' class="is-off"') + '><input type="checkbox" data-report-pick="' + x.index + '"' + (x.ok ? ' checked' : ' disabled') + '>' +
-          '<span>#' + String(x.index + 1).padStart(3, '0') + ' · ' + esc(c.r1) + ' + ' + esc(c.r2) + (x.ok ? '' : ' <small>(gözlem kaydı yok)</small>') + '</span></label>';
+          '<span>#' + String(x.index + 1).padStart(3, '0') + ' · ' + esc(c.r1) + ' + ' + esc(c.r2) + (collectionMetaText(c) ? ' <small>' + esc(collectionMetaText(c)) + '</small>' : '') + (x.ok ? '' : ' <small>(gözlem kaydı yok)</small>') + '</span></label>';
       }).join('') + '</div>' +
       '<label class="collection-report-name"><span>Adın soyadın</span><input type="text" id="reportStudentName" maxlength="80" autocomplete="name" value="' + esc(R.savedName()) + '" placeholder="Raporda görünür; boş bırakırsan elle yazılır"></label>' +
       '<p class="collection-report-msg" role="status" id="reportPickMsg"></p>' +
@@ -1131,6 +1218,7 @@
       return '<button type="button" class="collection-card' + (cats[0] === 'none' ? ' is-none' : '') + (index === selected ? ' is-selected' : '') + '" data-action="selectCollectionEntry" data-arg="' + index + '" aria-pressed="' + (index === selected) + '">' +
         '<span class="collection-card-num">' + collectionDots(cats) + '#' + String(index + 1).padStart(3, '0') + '</span>' +
         '<span class="collection-card-formula">' + esc(c.r1) + ' + ' + esc(c.r2) + '</span>' +
+        (collectionMetaText(c) ? '<span class="collection-card-meta">' + esc(collectionMetaText(c)) + '</span>' : '') +
         '<span class="collection-card-chev" aria-hidden="true">›</span>' +
       '</button>';
     }).join('') + '</div>';
@@ -1168,6 +1256,7 @@
             '<button type="button" class="collection-reset" data-action="clearCollection">' + window.MebiSVG.icon('reset') + '<span>Koleksiyonu sıfırla</span></button></div>' : '') +
         '</div>' +
         (selected !== null && S.collectionView === 'model' ? collectionModelHTML(S.collection[selected], selected) : '') +
+        collectionCompareHTML() +
       '</div>';
   }
 
@@ -1437,7 +1526,7 @@
         '<div><b>1. Tepken Bölmesi:</b> Deney masasında incelemek istediğin iki kimyasal maddeyi seçerek 1. ve 2. tepken bölmesine yerleştir.</div>' +
         '<div><b>2. Tahmin Basamağı:</b> Maddeler karıştırılmadan önce bir kimyasal tepkimenin gerçekleşip gerçekleşmeyeceğini tahmin et. Gaz çıkışı, yeni bir katının/çökeleğin oluşması, renk değişimi veya sıcaklık değişimi gibi gözlenebilir belirtilerin ortaya çıkıp çıkmayacağını öngör.</div>' +
         '<div><b>3. Beher İçeriğini Aktarma:</b> Sağdaki beheri soldaki beherin üzerine sürükleyerek maddeleri karıştır veya "Beheri Dök" butonuna tıkla.</div>' +
-        '<div><b>4. Taneciklerle Açıkla:</b> Gözlem kanıtlarını seç, taneciklerin rollerini ilişkilendir ve açıklamanı yaz. 3B beherleri inceleyip aynı karta dönerek açıklamanı geliştir.</div>' +
+        '<div><b>4. Taneciklerle Açıkla:</b> Gözlem kanıtlarını seç, taneciklerin rollerini ilişkilendir ve açıklamanı yaz. üç boyutlu (3B) beherleri inceleyip aynı karta dönerek açıklamanı geliştir.</div>' +
       '</div>';
       window.MebiUI.openDrawer('Uygulama ve Laboratuvar Rehberi', guideContent);
     },
@@ -2097,8 +2186,9 @@
             savedAt: new Date().toISOString()
           }
         };
-        // Teacher review: different conditions are kept as separate experiments.
-        storeCollectionItem(item, function(c){ return (c.condition || null) === (rx.condition || null) && (c.pair === pair || c.eq === rx.eq); });
+        // Teacher review: identity = pair + condition + order + experiment id (storeCollectionEntry).
+        item.first = S.selectedSlot1; item.experimentId = collectionExperimentId();
+        storeCollectionEntry(item);
         if (!saveCollectionToStorage()) draft.storageError = true;
         S.experimentCompleted = true;
         draft.showBalancedModal = false;
@@ -2123,7 +2213,8 @@
           pair:pair,condition:(S.activeReaction&&S.activeReaction.condition)||null,reaction:false,type:'Bu koşullarda belirgin tepkime gözlenmez',
           eq:'Bu koşullarda belirgin ürün oluşumu gözlenmedi. '+record.reason,
           explanationId:S.observation.record?S.observation.record.id:null,model:{type:'nonreaction-inventory',record:record,equation:null}};
-        storeCollectionItem(item,function(c){return c.pair===pair&&(c.condition||null)===(item.condition||null);});
+        item.first=S.selectedSlot1;item.experimentId=collectionExperimentId();
+        storeCollectionEntry(item);
         if (saveCollectionToStorage()) {
           S.experimentCompleted=true;
           animateSave(btn,function(){window.MebiNonReaction.showSaveNotice(S,true);render(false);});
@@ -2157,8 +2248,22 @@
       replay.elapsed = 0; replay.frameAt = null; replay.paused = false;
       window.MebiExperiment.updateReviewCard(replay, null);
     },
+    // Teacher review: when the observation differs from the model's expected sign, the experiment can be
+    // watched again from the comparison (same replay as in the explanation step; the record is unchanged).
+    replayFromObservation: function() {
+      var o = window.MebiObservation.get(S);
+      if (S.screen !== 'lab' || S.labStep !== 'observed' || !o.record) return;
+      S.explanationReview = {elapsed:0,frameAt:null,observationId:o.record.id,from:'observation',scroll:document.getElementById('observationPanel')?.scrollTop || 0};
+      S.particleInspection = null; render(false);
+    },
     closeExplanationExperiment: function() {
       if (!S.explanationReview) return;
+      if (S.explanationReview.from === 'observation') {
+        var back = S.explanationReview.scroll; S.explanationReview = null;
+        var obs = window.MebiObservation.get(S); obs.tab = 'compare'; obs.labVisible = false; render(false);
+        var panel = document.getElementById('observationPanel'); if (panel) panel.scrollTop = back;
+        return;
+      }
       var scroll = S.explanationReview.scroll;
       S.explanationReview = null; S.screen = 'card'; render(false);
       var content = document.querySelector('.explanation-content'); if(content)content.scrollTop=scroll;
@@ -2250,6 +2355,25 @@
       if (!R.open([index]) && window.MebiUI && window.MebiUI.showToast) window.MebiUI.showToast('info', 'Rapor açılamadı', 'Tarayıcı yeni sekmeyi engelledi. Açılır pencerelere izin verip yeniden dene.', 3500);
     },
     // Start the same pair again from the prediction step (a fresh attempt; the saved card stays as it is).
+    setSelfAssessment: function(value) {
+      var p = String(value).split(':'), c = S.collection[Number(p[0])], v = Number(p[2]);
+      if (!c || !/^(observation|evidence|model|revision)$/.test(p[1]) || [0, 1, 2].indexOf(v) < 0) return;
+      c.selfAssessment = Object.assign({}, c.selfAssessment || {}); c.selfAssessment[p[1]] = v;
+      saveCollectionToStorage();
+      var panel = document.querySelector('.collection-detail-body'), top = panel ? panel.scrollTop : 0;
+      render(false);
+      panel = document.querySelector('.collection-detail-body'); if (panel) panel.scrollTop = top;
+    },
+    openCollectionCompare: function(value) {
+      var i = Number(value), c = S.collection[i]; if (!c) return;
+      var others = collectionSiblings(c); if (!others.length) return;
+      // The other card of the same pair: a different condition first, otherwise the latest run.
+      var pick = others.filter(function(x) { return (x.o.condition || null) !== (c.condition || null); })[0] || others[others.length - 1];
+      S.collectionCompare = [Math.min(i, pick.i), Math.max(i, pick.i)];
+      S.collectionView = 'summary';
+      render(false);
+    },
+    closeCollectionCompare: function() { S.collectionCompare = null; render(false); },
     replayCollectionEntry: function(value) {
       var c = S.collection[Number(value)], ids = c && collectionReagentIds(c);
       if (!ids) return;

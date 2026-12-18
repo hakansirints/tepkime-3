@@ -158,12 +158,12 @@ async function run() {
     assert.equal(await page.locator('.observation-temp-row small').first().innerText(), await page.evaluate(() => MebiPrediction.questions.find(q => q.key === 'temp').detail), 'Gözlemdeki sıcaklık açıklaması tahmin kartıyla aynı olmalı');
     // 2.4b İpucu çipleri nota başlangıç ekler, kartı yeniden çizmeden imleç notta kalır
     await page.locator('#observationNote').fill('');
-    await page.click('[data-observation-hint="Renk: "]');
+    await page.click('[data-observation-hint="Renk (başlangıç → son): "]');
     await page.click('[data-observation-hint="Kabarcık: "]');
-    assert.equal(await page.locator('#observationNote').inputValue(), 'Renk: Kabarcık: ', 'İpucu çipleri nota eklenmeli');
+    assert.equal(await page.locator('#observationNote').inputValue(), 'Renk (başlangıç → son): Kabarcık: ', 'İpucu çipleri nota eklenmeli');
     assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.id), 'observationNote', 'Çipten sonra imleç notta kalmalı');
-    assert.equal(await page.evaluate(() => TepkimeArenasi.state.observation.note), 'Renk: Kabarcık: ');
-    assert.equal(await page.locator('#observationNoteCount').innerText(), '16 / 400');
+    assert.equal(await page.evaluate(() => TepkimeArenasi.state.observation.note), 'Renk (başlangıç → son): Kabarcık: ');
+    assert.equal(await page.locator('#observationNoteCount').innerText(), '34 / 400');
     passedChecks.push('2. Görsel: Gözlemde sıcaklık tek soru, seçimler birbirini kaldırıyor ve gözlem notuna soft kırmızı uygulanıyor');
 
     // 2.5 Since 4a9b924 the observation footer button is "save and proceed": it shows the shared saving ring and then

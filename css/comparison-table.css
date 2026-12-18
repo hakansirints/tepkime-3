@@ -149,3 +149,22 @@
   #app .observation-compare-layout .comparison-science { grid-column:2; grid-row:1 / span 2; }
   #app .observation-compare-layout .comparison-own { grid-column:1; grid-row:2; border-left:0 !important; padding-left:0 !important; }
 }
+/* Teacher review (feedback for learning): a guiding sentence for a sign that differs from the expected one,
+   with the options to watch again and to correct with a reason; the first record stays. */
+#app .observation-compare-layout .cmp-match-note { margin:6px 2px 0; font-size:12px; line-height:1.4; color:#556275; }
+#app .key-panel .key-feedback { margin:10px 0 4px; padding:9px 11px; border-radius:10px; background:#eff6ff; border:1px solid #bfdbfe; }
+#app .key-panel .key-feedback p { margin:0 0 5px; font-size:13px; line-height:1.45; color:#1e3a5f; }
+#app .key-panel .key-feedback .key-feedback-title { font-size:11px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:#1d4ed8; margin-bottom:4px; }
+#app .key-panel .key-feedback-actions { display:flex; flex-wrap:wrap; gap:6px; margin:7px 0 5px; }
+#app .key-panel .key-feedback-actions .mebi-btn { min-height:32px; padding:4px 12px; font-size:12.5px; }
+#app .key-panel .key-feedback-actions svg { width:14px; height:14px; }
+#app .key-panel .key-feedback small { display:block; font-size:11.5px; color:#475569; }
+#app .observation-saved-note .observation-revised { margin:6px 0 0; font-size:12px; color:#1d4ed8; font-weight:600; }
+#app .observation-revise { margin:0 0 10px; padding:8px 10px; border-radius:10px; background:#eff6ff; border:1px solid #bfdbfe; }
+#app .observation-revise.has-error { border-color:#dc2626; background:#fef2f2; }
+#app .observation-revise .observation-textarea { min-height:52px; }
+#app .observation-revise small { display:block; margin-top:4px; font-size:11.5px; color:#475569; }
+[data-theme="dark"] #app .key-panel .key-feedback, [data-theme="dark"] #app .observation-revise { background:#0f2440; border-color:#1e3a8a; }
+[data-theme="dark"] #app .key-panel .key-feedback p { color:#dbeafe; }
+[data-theme="dark"] #app .key-panel .key-feedback .key-feedback-title, [data-theme="dark"] #app .observation-saved-note .observation-revised { color:#93c5fd; }
+[data-theme="dark"] #app .key-panel .key-feedback small, [data-theme="dark"] #app .observation-revise small, [data-theme="dark"] #app .observation-compare-layout .cmp-match-note { color:#94a3b8; }

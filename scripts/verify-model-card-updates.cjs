@@ -97,8 +97,8 @@ async function run() {
     const particle3DBtn = page.locator('#modelCard .learning-card-header [data-model-3d][data-action="openParticleInspection"]');
     assert(await particle3DBtn.isVisible(), '3B inceleme butonu kart başlığında olmalı');
     const particle3DText = await particle3DBtn.evaluate(el => el.textContent);
-    assert(particle3DText.includes('3 Boyutlu Tanecik Modellerini İncele'), `Buton metni "3 Boyutlu Tanecik Modellerini İncele" olmalı, mevcut: "${particle3DText}"`);
-    passedChecks.push('3B inceleme butonu "3 Boyutlu Tanecik Modellerini İncele" olarak kart başlığında yer alıyor');
+    assert(particle3DText.includes('Üç Boyutlu (3B) Tanecik Modellerini İncele'), `Buton metni "Üç Boyutlu (3B) Tanecik Modellerini İncele" olmalı, mevcut: "${particle3DText}"`);
+    passedChecks.push('3B inceleme butonu "Üç Boyutlu (3B) Tanecik Modellerini İncele" olarak kart başlığında yer alıyor');
 
     assert.equal(await page.getByText('Test İçin Doldur', {exact:true}).count(), 0);
     passedChecks.push('Model kartında test doldurma düğmesi bulunmuyor');

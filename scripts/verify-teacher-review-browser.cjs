@@ -150,7 +150,7 @@ function checkDocx(file, expect) {
     await page.evaluate(() => scrollTo(0, 0));
     await page.screenshot({ path: path.join(output, 'inceleme-sayfasi.png') });
 
-    // Job 8 · second section: the report's set-up and the 0–1–2 rubric (3 criteria + the optional Model rows).
+    // Job 8 · second section: the report's set-up and the teacher's 0–1–2 rubric (4 criteria × 3 levels).
     await page.click('#trTabReport');
     assert(await page.isHidden('#trViewReasons') && await page.isVisible('#trViewReport'), 'report tab shows its own section');
     assert(await page.isHidden('[aria-labelledby="trFilterTitle"]'), 'pair filters are hidden on the report tab');
@@ -163,14 +163,14 @@ function checkDocx(file, expect) {
     }
     assert.equal(await page.locator('#trRQuestions fieldset').count(), 5, 'five report decisions');
     assert(!/dengede|tükendi \/ arttı/.test(await page.textContent('#trRQuestions')), 'the equilibrium question is settled, not asked');
-    assert.equal(await page.locator('#trRList .tr-row').count(), 12, 'rubric rows: 3 × 3 and the optional Model rows');
+    assert.equal(await page.locator('#trRList .tr-row').count(), 12, 'rubric rows: 4 criteria × 3 levels');
     const printed = await page.evaluate(() => MebiTeacherReport.RUBRIC.map(r => r.levels.join('|')).join('|'));
     const shown = await page.evaluate(() => [...document.querySelectorAll('#trRList .tr-pair:not(.is-optional) .tr-row .tr-text')].map(e => e.textContent).join('|'));
     assert.equal(shown, printed, 'the teacher reviews exactly the rubric the report prints');
     await page.locator('label:has(> input[name="trRQ_layout"][value="Önce bir özet sayfası olsun"])').click();
     await page.click('#trRList .tr-row[data-rid="evidence|2"] .tr-mark[data-s="fix"]');
     await page.keyboard.type('Kanıtta örnek cümle olsun.');
-    await page.click('#trRList .tr-row[data-rid="reason|0"] .tr-mark[data-s="ok"]');
+    await page.click('#trRList .tr-row[data-rid="revision|0"] .tr-mark[data-s="ok"]');
     await page.fill('#trRNote', 'Rapor güzel.');
     await page.evaluate(() => scrollTo(0, 0));
     await page.screenshot({ path: path.join(output, 'olcut-ust.png') });
@@ -192,7 +192,7 @@ function checkDocx(file, expect) {
     const align = await page.evaluate(() => { const h = document.querySelector('#trList .tr-head .tr-h-acts').children, b = document.querySelector('#trList .tr-row .tr-acts').children;
       return [0, 1, 2].map(i => Math.abs((h[i].getBoundingClientRect().left + h[i].getBoundingClientRect().right) - (b[i].getBoundingClientRect().left + b[i].getBoundingClientRect().right)) / 2); });
     assert(align.every(d => d < 1.5), 'button names sit over their buttons ' + align);
-    assert.equal(await page.locator('#trRList .tr-pair > .tr-head').count(), 2, 'rubric cards have heading rows');
+    assert.equal(await page.locator('#trRList .tr-pair > .tr-head').count(), 1, 'the rubric card has a heading row');
     assert.match(await page.textContent('#trRList .tr-head'), /Ölçüt.*Puan.*Ne zaman verilir/, 'rubric headings');
 
     // Word downloads: each tab has its own document.

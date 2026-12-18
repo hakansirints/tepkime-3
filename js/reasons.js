@@ -85,7 +85,7 @@
     if (cu && has('HCl')) return 'Mavi renk Cu²⁺ iyonlarından gelir. Cl⁻ bu derişimde rengi belirgin biçimde değiştirmez; mavi yalnızca seyrelir.';
     if (cu) return 'Oluşan ' + ppt + ' açık mavidir ve çözeltide Cu²⁺ kalır. Mavinin tonu açılır ama yeni bir renk ortaya çıkmaz.';
     if (oc.precipitate) return 'Oluşan ' + ppt + ' beyazdır, diğer ürünler renksizdir. Bu yüzden belirgin bir renk değişimi olmaz.';
-    if (c.active && c.rx.typeCategory !== 'none') return 'Tepkimeye giren ve oluşan tanecikler renksizdir; bu yüzden renk değişmez.';
+    if (c.active && c.rx.typeCategory !== 'none') return 'Tepken ve ürün tanecikleri renksizdir; bu yüzden renk değişmez.';
     return 'Karışımdaki iyonların hepsi renksizdir ve yeni madde oluşmaz; renk değişmez.';
   }
 

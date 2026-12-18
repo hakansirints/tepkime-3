@@ -419,7 +419,7 @@
       '<div class="live-card-progress"><div class="live-card-bar" aria-hidden="true"><i data-review-bar style="width:' + Math.min(100, (replay.elapsed || 0) / REPLAY_SECONDS * 100).toFixed(1) + '%"></i></div><span class="live-card-label" id="explanationReplayStatus" role="status">' + (done ? 'Tekrar tamamlandı' : 'Maddeler karıştırılıyor…') + '</span></div>' +
       (rows.length ? '<div class="pour-watch"><div class="pour-watch-head"><span>Gözlem kaydım</span><span class="pour-watch-key"><i aria-hidden="true"></i>senin gözlemin</span></div><ul class="pour-signs" aria-label="Kaydettiğim gözlem">' + signs + '</ul></div>' : '') +
       '<p class="review-card-look"><strong>Neye bak?</strong> Kabarcık, bulanıklık ya da renk değişimi görüyor musun? Kaydınla karşılaştır.</p>' +
-      '<button type="button" class="mebi-btn mebi-btn-primary dock-btn-full pour-card-action" data-action="closeExplanationExperiment">' + back + '<span>Yorum Kartına Dön</span></button>' +
+      '<button type="button" class="mebi-btn mebi-btn-primary dock-btn-full pour-card-action" data-action="closeExplanationExperiment">' + back + '<span>' + (replay.from === 'observation' ? 'Karşılaştırmaya Dön' : 'Yorum Kartına Dön') + '</span></button>' +
       '<div class="pour-card-links"><button type="button" data-action="toggleExplanationReplay" data-review-pause aria-pressed="' + (replay.paused ? 'true' : 'false') + '"' + (done ? ' disabled' : '') + '>' + pause + '<span>' + (replay.paused ? 'Devam et' : 'Duraklat') + '</span></button><span class="pour-card-sep" aria-hidden="true"></span><button type="button" data-action="restartExplanationReplay">' + window.MebiSVG.icon('reset') + '<span>Baştan izle</span></button></div>' +
     '</aside>';
   }

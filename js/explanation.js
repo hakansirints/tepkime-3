@@ -208,7 +208,7 @@
         window.MebiSVG.icon('helpCircle') + '<span>Tahmin ve Gerekçelerim</span>' +
       '</button>' +
       '<button type="button" class="explanation-writing-btn explanation-particle-btn" data-action="openParticleInspection" data-arg="before">' +
-        window.MebiSVG.icon('eye') + '<span>3 Boyutlu Tanecik Modelini İncele</span>' +
+        window.MebiSVG.icon('eye') + '<span>Üç Boyutlu (3B) Tanecik Modelini İncele</span>' +
       '</button>' +
     '</div>';
 

@@ -95,9 +95,9 @@
 
   /* 10. Dokunsal Scrollbar */
   --mebi-scrollbar-track: transparent;
-  --mebi-scrollbar-thumb: #cbd5e1;
-  --mebi-scrollbar-thumb-hover: #94a3b8;
-  --mebi-scrollbar-thumb-active: #64748b;
+  --mebi-scrollbar-thumb: rgba(37,99,235,.55);
+  --mebi-scrollbar-thumb-hover: rgba(37,99,235,.8);
+  --mebi-scrollbar-thumb-active: #1d4ed8;
 
   /* 11. Cam Laboratuvar Malzemeleri (Beher & Cam Eşya Konturları) */
   --mebi-glass-stroke: #475569;
@@ -166,9 +166,9 @@
   --mebi-shadow-lg: 0 16px 36px rgba(0, 0, 0, 0.85);
   --mebi-shadow-modal: 0 10px 0 #09090b, 0 35px 70px -10px rgba(0, 0, 0, 0.95);
 
-  --mebi-scrollbar-thumb: #333338;
-  --mebi-scrollbar-thumb-hover: #484850;
-  --mebi-scrollbar-thumb-active: #71717a;
+  --mebi-scrollbar-thumb: rgba(96,165,250,.55);
+  --mebi-scrollbar-thumb-hover: rgba(96,165,250,.8);
+  --mebi-scrollbar-thumb-active: #93c5fd;
 
   /* Cam Laboratuvar Malzemeleri (Koyu Mod) */
   --mebi-glass-stroke: #94a3b8;

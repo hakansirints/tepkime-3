@@ -73,12 +73,12 @@ async function runExperiment(page, a, b) {
     }));
     assert.equal(info.sheets, 3, 'one page per experiment');
     assert(!/undefined|NaN|\bnull\b|\(\(/.test(info.text), 'clean report text');
-    for (const t of ['Deney Raporu', 'Deney 1 / 3', 'Deneme Öğrenci', 'Tahmin, gözlem ve karşılaştırma', 'Bilimsel gözlemden farklı', 'Açıklama ve sitenin dönütü', 'Sitenin dönütü', 'Kanıt', 'Tanecik', 'Gerekçe', '___ / 6', 'Tanecik modeli ve denklem', 'Değerlendirme ölçütü', 'Öğretmen notu'])
+    for (const t of ['Deney Raporu', 'Deney 1 / 3', 'Deneme Öğrenci', 'Tahmin, gözlem ve karşılaştırma', 'Bilimsel gözlemden farklı', 'Açıklama ve sitenin dönütü', 'Sitenin dönütü', 'Kanıt', 'Tanecik', 'Gerekçe', '___ / 8', 'Tanecik modeli ve denklem', 'Değerlendirme (0 · 1 · 2)', 'Gözlem', 'Kanıtla açıklama', 'Modeli geliştirme', 'Öğrencinin öz değerlendirmesi', 'uzunluğuna bakılarak doğru kabul edilmez', 'Öğretmen notu'])
       assert(info.first.includes(t), 'first page has ' + t);
     assert(/Tükenen tepken[\s\S]*H₃O⁺/.test(info.first) && /Artan tepken/.test(info.first) && /CaCO₃/.test(info.first), 'CaCO₃ + HCl: used up and left over reactants');
     assert(/Denklem:.*CaCO₃\(k\)/.test(info.first), 'equation without double parentheses');
-    assert.equal(info.boxes, 3, 'three 0 · 1 · 2 boxes');
-    assert.equal(info.rubricRows, 4, 'rubric: header and three criteria');
+    assert.equal(info.boxes, 4, 'four 0 · 1 · 2 boxes (one per criterion)');
+    assert.equal(info.rubricRows, 6, 'rubric: header, four criteria and the total');
     assert(/dengede; tükendi \/ arttı sorulmaz/.test(info.third), 'equilibrium page explains the missing question');
     await report.setViewportSize({ width: 900, height: 1200 });
     await report.locator('.sheet').first().screenshot({ path: path.join(output, 'rapor-sayfa-1.png') });

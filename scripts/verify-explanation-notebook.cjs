@@ -21,7 +21,7 @@ const root=path.resolve(__dirname,'..'),output=path.join(root,'artifacts','expla
       assert.equal(await page.locator('#explanationCard.nrx-card').count(),1,'KI + HCl opens the notebook explanation card');
       assert.equal(await page.locator('#explanationCard .prediction-pair.is-chips .prediction-material').count(),2,'Reagent chips in the header');
       // Tools keep their full accessible names (other checks and screen readers rely on them).
-      assert.deepEqual(await page.locator('.nrx-tool').evaluateAll(b=>b.map(x=>x.getAttribute('aria-label'))),['Gözlem Kaydım','Deneyi Tekrar Gözle','3 Boyutlu Tanecik Modelini İncele']);
+      assert.deepEqual(await page.locator('.nrx-tool').evaluateAll(b=>b.map(x=>x.getAttribute('aria-label'))),['Gözlem Kaydım','Deneyi Tekrar Gözle','Üç Boyutlu (3B) Tanecik Modelini İncele']);
       assert.equal(await page.locator('.nrx-tool[data-action="openParticleInspection"][data-arg="before"]').count(),1);
       const colours=await page.locator('.nrx-tool').evaluateAll(b=>b.map(x=>getComputedStyle(x).backgroundColor));
       assert.equal(new Set(colours).size,3,'Blue, amber and violet tools: '+colours.join(' | '));

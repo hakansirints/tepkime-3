@@ -319,7 +319,7 @@
     var summary=recordSummaryText(record);
     var tools=[['obs','openPredictionDialog','','note','Gözlem Kaydım','Gözlem Kaydım','Not ve işaretlerin'],
       ['lab','reviewExplanationExperiment','','eye','Deneyi Tekrar Gözle','Deneyi Tekrar Gözle','Beherlere geri dön'],
-      ['mod','openParticleInspection','before','cube','3 Boyutlu Tanecik Modelini İncele','3B Tanecik Modeli','Tanecik düzeyinde incele']];
+      ['mod','openParticleInspection','before','cube','Üç Boyutlu (3B) Tanecik Modelini İncele','Üç boyutlu (3B) model','Tanecik düzeyinde incele']];
     return '<section class="nrx-tools" aria-labelledby="nrxToolsTitle"><h3 id="nrxToolsTitle" class="nrx-label">Kanıtına yeniden bak</h3><div class="nrx-tool-row">'+tools.map(function(t){
       var obs=t[0]==='obs'&&summary, extra=obs?recordSummaryHTML(record):'<small aria-hidden="true">'+t[6]+'</small>';
       return '<button type="button" class="nrx-tool is-'+t[0]+'" data-action="'+t[1]+'"'+(t[2]?' data-arg="'+t[2]+'"':'')+' aria-label="'+t[4]+'"'+(obs?' aria-description="'+esc(summary)+'"':'')+'><span class="nrx-tool-icon" aria-hidden="true">'+toolIcon(t[3])+'</span><strong aria-hidden="true">'+t[5]+'</strong>'+(obs?'<span aria-hidden="true" class="nrx-tool-extra">'+extra+'</span>':extra)+'</button>';

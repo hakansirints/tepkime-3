@@ -288,3 +288,26 @@ html[data-theme="dark"] body #app .collection-report-msg { color:#fbbf24 !import
   html body #app .collection-shell.is-log .collection-footer > span { display:none; }
   html body #app .collection-shell.is-log .collection-footer-actions { width:100%; justify-content:space-between; }
 }
+/* Teacher review: each card names its condition / run; the detail shows the setup; two runs side by side. */
+html body #app .collection-shell.is-log .collection-card-meta { grid-column:1 / -1; font-size:12px; font-weight:600; color:#0c447c; line-height:1.2; }
+html[data-theme="dark"] body #app .collection-shell.is-log .collection-card-meta { color:#93c5fd; }
+html body #app .collection-shell.is-log .collection-setup { display:grid; grid-template-columns:auto 1fr; gap:0 10px; margin:6px 0 2px; padding:5px 9px; border-radius:9px; background:#eff6ff; border:1px solid #bfdbfe; font-size:12px; line-height:1.35; }
+html body #app .collection-shell.is-log .collection-setup dt { font-weight:700; color:#0f2a44; }
+html body #app .collection-shell.is-log .collection-setup dd { margin:0; color:#334155; }
+html[data-theme="dark"] body #app .collection-shell.is-log .collection-setup { background:#0f2236; border-color:#1e3a5f; }
+html[data-theme="dark"] body #app .collection-shell.is-log .collection-setup :is(dt,dd) { color:#e2e8f0; }
+html body #app .collection-shell.is-log .collection-model-dialog.is-compare .collection-model-col { border:1px solid var(--mebi-border,#e2e8f0); border-radius:12px; padding:12px 14px; }
+
+/* Teacher review: the student's self-assessment on the four criteria (no total is shown). */
+html body #app .collection-self { margin-top:10px; padding-top:8px; border-top:1px solid #e2e8f0; }
+html body #app .collection-self-row { margin:6px 0; }
+html body #app .collection-self-name { display:block; margin-bottom:3px; font-size:12.5px; font-weight:700; color:#0f172a; }
+html body #app .collection-self-opts { display:flex; gap:4px; flex-wrap:wrap; }
+html body #app .collection-self-opt { border:1px solid #cbd5e1; background:#fff; color:#334155; border-radius:99px; padding:2px 9px; font-family:inherit; font-size:11.5px; font-weight:600; line-height:1.5; white-space:nowrap; cursor:pointer; }
+html body #app .collection-self-opt.is-on { background:#1d4ed8; border-color:#1d4ed8; color:#fff; }
+html body #app .collection-self-text { display:block; margin-top:2px; font-size:11.5px; color:#475569; }
+html body #app .collection-self-note { display:block; margin-top:4px; font-size:11.5px; color:#64748b; }
+[data-theme="dark"] #app .collection-self { border-color:#334155; }
+[data-theme="dark"] #app .collection-self-name { color:#e2e8f0; }
+[data-theme="dark"] #app .collection-self-opt { background:#0f172a; border-color:#334155; color:#cbd5e1; }
+[data-theme="dark"] #app .collection-self-opt.is-on { background:#2563eb; border-color:#2563eb; color:#fff; }
