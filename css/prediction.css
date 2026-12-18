@@ -210,3 +210,7 @@
 #app .prediction-saved-status svg { color:#556275; flex:none; }
 [data-theme="dark"] #app .prediction-saved-status { color:#cbd5e1 !important; }
 @media (max-height:650px) and (orientation:landscape) { #app .prediction-saved-status { max-width:190px; font-size:12px; } }
+/* Teacher review: the prediction is made for one saved setup. */
+#app .prediction-setup { margin:0 0 8px; padding:6px 10px; border-radius:10px; background:#eff6ff; border:1px solid #bfdbfe; font-size:12.5px; line-height:1.4; color:#0f2a44; }
+[data-theme="dark"] #app .prediction-setup { background:#0f2236; border-color:#1e3a5f; color:#e2e8f0; }
+@media (max-height:560px) and (orientation:landscape) { #app .prediction-setup { margin-bottom:5px; padding:3px 8px; font-size:12px; } }

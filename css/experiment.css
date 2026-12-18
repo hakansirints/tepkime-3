@@ -693,3 +693,8 @@ body.has-safety-dock #app #mebiStageHeader .mebi-stepper { border-bottom-left-ra
 @media (max-width:600px) and (orientation:portrait) {
   #app#app .experiment-safety-backdrop.is-docked .experiment-safety-content { grid-template-columns:1fr; }
 }
+
+/* Teacher review: "Sanal gösterim; gerçek deney yönergesi değildir." stays visible on the safety card. */
+#app .experiment-safety-virtual { display:inline-flex; align-items:center; gap:6px; margin:6px 0 0; padding:4px 10px; border-radius:8px; background:#fff; border:1px solid #f59e0b; color:#92400e; font-size:12.5px; font-weight:700; line-height:1.3; }
+#app .experiment-safety-virtual svg { width:13px; height:13px; flex:none; }
+[data-theme="dark"] #app .experiment-safety-virtual { background:#1f2937; border-color:#d97706; color:#fcd34d; }

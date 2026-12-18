@@ -46,6 +46,22 @@
     if (!list.some(function(c) { return c.id === id; })) return false;
     activeConditions[key] = id; return true;
   }
+  // Teacher review: the setup (reagents, beaker order, condition, amounts) is fixed in the Seç
+  // step and saved with the prediction, so the prediction and the experiment share one condition.
+  function trNumber(value, digits) { return Number(value).toFixed(digits).replace('.', ','); }
+  function experimentSetup(a, b) {
+    a = idOf(a); b = idOf(b);
+    if (!a || !b || !getReagent(a) || !getReagent(b)) return null;
+    var list = reactionConditions(a, b), condition = list ? reactionCondition(a, b) : null;
+    var spec = condition ? conditionSpec(a, b, condition) : null;
+    function part(id, partner, slot) {
+      var r = getReagent(id), q = initialAmount(id, partner);
+      return { slot:slot, id:id, f:r.f, amount:r.solid ? trNumber(q.solidGrams, 2) + ' g katı' : q.solutionMl + ' mL × ' + trNumber(q.molarity, q.molarity >= 1 ? 1 : 2) + ' M' };
+    }
+    var items = [part(a, b, 1), part(b, a, 2)];
+    return { version:1, first:a, poured:b, condition:condition, conditionLabel:spec ? spec.short : '', items:items,
+      text:'1. beher: ' + items[0].f + ' ' + items[0].amount + ' · 2. beher: ' + items[1].f + ' ' + items[1].amount + ' → 1. behere aktarılır' + (spec ? ' · Koşul: ' + spec.short : '') };
+  }
   function conditionSpec(a, b, id) {
     var S = stoich(); if (!S || !S.conditionSpec) return null;
     return S.conditionSpec(pairKey(a, b), id || reactionCondition(a, b));
@@ -369,13 +385,16 @@
       title: 'Hidrojen Peroksit - Baz Etkileşimi',
       canonical: 'B — Asit–baz tepkimesi',
       typeCategories: ["acidbase"],
-      pedagogicalNote: "Çok zayıf bir asit gibi davranan H₂O₂, kuvvetli baz NaOH ile proton alışverişi yaparak hidroperoksit iyonu (HO₂⁻) ve su oluşturur. Tepkime dengeye ulaşır; çözeltide her iki peroksit türü de (H₂O₂ ve HO₂⁻) bulunabilir. Denge nicel olarak hesaplanmaz; model nitel gösterimdir.",
+      pedagogicalNote: "Çok zayıf bir asit gibi davranan H₂O₂, kuvvetli baz NaOH ile proton alışverişi yaparak hidroperoksit iyonu (HO₂⁻) ve su oluşturur. Tepkime dengeye ulaşır; çözeltide her iki peroksit türü de (H₂O₂ ve HO₂⁻) bulunabilir. Denge nicel olarak hesaplanmaz: modeldeki dönüşen tanecik sayısı temsilidir, ölçülmüş bir denge sonucu değildir.",
+      // Teacher review: the student-level explanation, word for word; Na⁺ is a spectator, HO₂⁻ is shown on its own.
+      scienceExplanation: 'Hidrojen peroksit, hidroksit iyonuna proton verebilir. Hidroperoksit iyonu ve su oluşur; çözeltide dönüşmemiş hidrojen peroksit de bulunabilir.',
+      particleNote: 'Denge: çözeltide dönüşmemiş H₂O₂ de bulunabilir.',
       typeCategory: 'acidbase',
-      eq: 'H₂O₂(suda) + NaOH(suda) ⇌ NaHO₂(suda) + H₂O(s)',
+      eq: 'H₂O₂(suda) + Na⁺(suda) + OH⁻(suda) ⇌ Na⁺(suda) + HO₂⁻(suda) + H₂O(s)',
       netIonic: 'H₂O₂(suda) + OH⁻(suda) ⇌ HO₂⁻(suda) + H₂O(s)',
       spectators: 'Na⁺(suda)',
       products: 'HO₂⁻(suda) + H₂O(s) · dengede; çözeltide H₂O₂ de bulunur',
-      mainProductSymbol: 'NaHO₂ + H₂O',
+      mainProductSymbol: 'HO₂⁻ + H₂O (Na⁺ seyirci)',
       obs: [],
       macroReactantsText: 'İki renksiz, berrak sıvı deney masasında ayrı beherlerde bulunur.',
       macroProductsText: 'Görünür bir renk değişimi, gaz çıkışı veya çökelti oluşmaz.',
@@ -1088,16 +1107,17 @@
   // The chlorine pair is for virtual observation only; any lead salt needs the toxicity and waste warning.
   var SAFETY_NOTICES = {
     chlorine: { kind: 'chlorine', title: 'Yalnızca sanal gözlem: klor gazı',
-      text: 'Bu maddeler bir araya geldiğinde koşullara bağlı olarak zehirli klor gazı oluşabilir. Bu karışım gerçek ortamda denenmemelidir; burada yalnızca sanal olarak, seyreltik çözeltilerle incelenir.',
+      text: 'Bu maddeler bir araya geldiğinde koşullara bağlı olarak zehirli klor gazı oluşabilir. Bu karışım öğrenci tarafından gerçek ortamda denenmez; burada yalnızca sanal olarak, seyreltik çözeltilerle gösterilir. Güvenlik ve atık konusunda kurumun kuralları geçerlidir.',
       // Selection card (app.js): short lead and one line per rule, each with an icon.
       eyebrow: 'Yalnızca sanal deney', heading: 'Klor gazı oluşabilir',
-      lead: 'Bu maddeler bir araya geldiğinde koşullara bağlı olarak zehirli klor gazı oluşabilir. Bu karışım gerçek ortamda denenmemelidir.',
-      rules: [['screen', 'Burada seyreltik çözeltilerle incelenir'],['gas', 'Öğrenci deneyi değil; gaz solunmaz'], ['home', 'Evde asla denenmez']] },
+      lead: 'Bu maddeler bir araya geldiğinde koşullara bağlı olarak zehirli klor gazı oluşabilir. Bu karışım öğrenci tarafından gerçek ortamda denenmez; burada yalnızca sanal olarak gösterilir.',
+      rules: [['screen', 'Yalnızca sanal gösterim; öğrenci deneyi değil'], ['gas', 'Gaz solunmaz'], ['bin', 'Atık ve güvenlik: kurumun kuralları'], ['home', 'Evde asla denenmez']] },
     lead: { kind: 'lead', title: 'Kurşun bileşiği: toksik',
-      text: 'Kurşun bileşikleri zehirlidir. Gerçek laboratuvarda yalnızca öğretmen gözetiminde, eldivenle çalışılır; atıklar lavaboya dökülmez, tehlikeli atık kabında toplanır. Evde denenmez.',
+      // Teacher review: no impression that a student does this at home or in a real lab.
+      text: 'Kurşun bileşikleri zehirlidir. Bu deney öğrenci tarafından gerçek ortamda yapılmaz; burada yalnızca sanal olarak gösterilir. Kurşunlu atık lavaboya dökülmez; kurumun tehlikeli atık kurallarına göre toplanır. Evde asla denenmez.',
       eyebrow: 'Yalnızca sanal deney', heading: 'Kurşun bileşiği: toksik',
-      lead: 'Kurşun bileşikleri zehirlidir. Burada sanal olarak güvenle çalışıyorsun; gerçek laboratuvarda:',
-      rules: [['teacher', 'Yalnızca öğretmen gözetiminde çalışılır'], ['glove', 'Eldivenle çalışılır; maddeye dokunulmaz'], ['bin', 'Atık lavaboya değil, tehlikeli atık kabına'], ['home', 'Evde asla denenmez']] }
+      lead: 'Kurşun bileşikleri zehirlidir. Bu deney öğrenci tarafından gerçek ortamda yapılmaz; burada yalnızca sanal olarak gösterilir.',
+      rules: [['screen', 'Yalnızca sanal gösterim; öğrenci deneyi değil'], ['bin', 'Kurşunlu atık tehlikeli atık kabına'], ['teacher', 'Atık ve güvenlik: kurumun kuralları geçerli'], ['home', 'Evde asla denenmez']] }
   };
   function safetyNotice(r1Id, r2Id) {
     if (!r1Id || !r2Id) return null;
@@ -1131,8 +1151,8 @@
     if (rules.length < 3) rules.unshift(['teacher', 'Yalnızca öğretmen gözetiminde çalışılır']);
     rules.push(['home', 'Evde asla denenmez']);
     return (cautionCache[key] = { kind: 'caution', title: heading, heading: heading, eyebrow: 'Yalnızca sanal deney',
-      text: text + ' Gerçek laboratuvarda yalnızca öğretmen gözetiminde çalışılır; atıklar okulun kurallarına göre toplanır. Evde denenmez.',
-      lead: text + ' Burada sanal olarak güvenle çalışıyorsun; gerçek laboratuvarda:',
+      text: text + ' Bu sanal gösterim gerçek deney yönergesi değildir. Gerçek laboratuvarda yalnızca öğretmenin yönettiği koşullarda çalışılır; atıklar kurumun kurallarına göre toplanır. Evde denenmez.',
+      lead: text + ' Bu sanal gösterim gerçek deney yönergesi değildir; gerçek laboratuvarda:',
       rules: rules });
   }
 
@@ -1337,6 +1357,7 @@
     setAmountModel: setAmountModel,
     REACTION_VARIANTS: REACTION_VARIANTS,
     reactionConditions: reactionConditions,
+    experimentSetup: experimentSetup,
     reactionCondition: reactionCondition,
     setReactionCondition: setReactionCondition,
     isNoticeableTemperatureChange: isNoticeable,

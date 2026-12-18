@@ -15,7 +15,7 @@ assert.match(D.safetyNotice('H2O2', 'HCl').text, /yalnızca sanal/);
 // Teacher review: the warning says chlorine "can" form depending on conditions, and the card,
 // key and beaker all follow the same dilute scenario (no visible gas, equation only possible).
 assert.match(D.safetyNotice('H2O2', 'HCl').lead, /koşullara bağlı olarak zehirli klor gazı oluşabilir/);
-assert.match(D.safetyNotice('H2O2', 'HCl').lead, /gerçek ortamda denenmemelidir/);
+assert.match(D.safetyNotice('H2O2', 'HCl').lead, /öğrenci tarafından gerçek ortamda denenmez/);
 const chlorineRx = D.getReaction('H2O2', 'HCl');
 assert.equal(chlorineRx.typeCategory, 'none');
 assert.deepEqual([...chlorineRx.obs], ['none']);
@@ -25,11 +25,14 @@ for (const other of ['KI', 'HCl', 'CaCl2', 'NaOH', 'NH3', 'Na2CO3', 'NaHCO3']) {
   const n = D.safetyNotice('Pb(NO3)2', other);
   assert.equal(n.kind, 'lead', other);
   assert.match(n.text, /tehlikeli atık/);
-  assert.match(n.text, /Evde denenmez/);
+  assert.match(n.text, /Evde asla denenmez/);
+  // Teacher review: no impression that a student does this in a real lab or at home.
+  assert.match(n.text, /öğrenci tarafından gerçek ortamda yapılmaz/);
+  assert.doesNotMatch(n.lead, /güvenle çalışıyorsun|gerçek laboratuvarda:/);
 }
 // Selection card: short rules with a known icon, a heading and a lead line.
 const ICONS = ['teacher', 'glove', 'bin', 'home', 'gas', 'screen'];
-for (const [a, b, count] of [['Pb(NO3)2', 'KI', 4], ['H2O2', 'HCl', 3]]) {
+for (const [a, b, count] of [['Pb(NO3)2', 'KI', 4], ['H2O2', 'HCl', 4]]) {
   const n = D.safetyNotice(a, b);
   assert.ok(n.heading && n.lead && n.eyebrow, a + ' card texts');
   assert.equal(n.rules.length, count, a + ' rule count');
@@ -88,7 +91,7 @@ assert.match(html, /is-specific is-chlorine[^>]*data-arg="4"/);
 assert.match(html, /Klor gazı oluşabilir/);
 assert.match(html, /Evde asla denenmez/);
 assert.doesNotMatch(html, /experiment-safety-note/);
-assert.match(html, /Bu sanal etkinlik gerçek deney yönergesi değildir\. Maddeler evde karıştırılmamalıdır\. Tehlikeli maddeler ve atıklar okulun laboratuvar güvenliği kurallarına göre yönetilir\./);
+assert.match(html, /Sanal gösterim; gerçek deney yönergesi değildir\./); assert.match(html, /Maddeler evde karıştırılmamalıdır\. Tehlikeli maddeler ve atıklar kurumun laboratuvar güvenliği kurallarına göre yönetilir\./);
 X.toggleAllSafetyItems(chlorine);
 assert.equal(X.allSafetyChecked(chlorine), true);
 

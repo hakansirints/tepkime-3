@@ -321,7 +321,6 @@
   .safety-sheet h2 { font-size:17px; }
   .safety-sheet-lead { margin:10px 0 12px; font-size:13px; line-height:1.45; }
   .safety-sheet-rules { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
-  .safety-sheet.is-chlorine .safety-sheet-rules { grid-template-columns:repeat(3,1fr); }
   .safety-sheet-rules li { flex-direction:column; align-items:flex-start; gap:6px; padding:10px; min-height:72px; font-size:12px; line-height:1.3; }
   .safety-sheet-ok { min-height:48px; padding:13px; }
 }
@@ -343,9 +342,33 @@
   .safety-sheet h2 { font-size:16px; }
   .safety-sheet-lead { margin:6px 0 8px; font-size:12.5px; line-height:1.4; }
   .safety-sheet-rules { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:10px; }
-  .safety-sheet.is-chlorine .safety-sheet-rules { grid-template-columns:repeat(3,1fr); }
   .safety-sheet-rules li { flex-direction:column; align-items:flex-start; gap:4px; padding:8px; font-size:12px; line-height:1.3; }
   .safety-sheet-ok { min-height:44px; padding:10px; }
   .safety-sheet-foot { display:none; }
 }
 @media (prefers-reduced-motion:reduce) { .safety-sheet[open] { animation:none; } }
+/* Teacher review: the same sentence on the selection safety sheet. */
+.safety-sheet-virtual { margin:10px 0 0; padding:6px 10px; border-radius:8px; border:1px solid var(--safety-tone, #c2410c); font-size:12.5px; font-weight:700; text-align:center; color:var(--safety-tone, #c2410c); }
+@media (max-height:560px) and (orientation:landscape) {
+  .safety-sheet-rules { margin-bottom:6px; }
+  .safety-sheet-virtual { margin:0 0 6px; padding:3px 8px; font-size:11.5px; }
+}
+
+/* Teacher review: condition and beaker order are fixed in the Seç step. */
+.gallery-setup { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin-top:8px; padding:7px 10px; border:1px solid #bfdbfe; border-radius:12px; background:#eff6ff; font-size:12.5px; color:#0f2a44; }
+.gallery-setup-label { font-weight:800; }
+.gallery-setup-choices { display:inline-flex; gap:4px; }
+.gallery-setup-choices button { min-height:28px; padding:3px 10px; border:1px solid #93c5fd; border-radius:8px; background:#fff; color:#0c447c; font:600 12.5px/1.15 inherit; cursor:pointer; }
+.gallery-setup-choices button[aria-pressed="true"] { border-color:#378add; background:#0c447c; color:#fff; }
+.gallery-setup-choices button:focus-visible { outline:2px solid #378add; outline-offset:1px; }
+.gallery-setup-text { color:#334155; }
+.gallery-setup-notice { flex-basis:100%; font-weight:700; color:#92400e; }
+[data-theme="dark"] .gallery-setup { background:#0f2236; border-color:#1e3a5f; color:#e2e8f0; }
+[data-theme="dark"] .gallery-setup-text { color:#cbd5e1; }
+[data-theme="dark"] .gallery-setup-choices button { background:#1f2937; color:#e2e8f0; border-color:#3b5b85; }
+[data-theme="dark"] .gallery-setup-choices button[aria-pressed="true"] { background:#0c447c; color:#e6f1fb; }
+[data-theme="dark"] .gallery-setup-notice { color:#fcd34d; }
+@media (max-height:560px) and (orientation:landscape) {
+  .gallery-setup { margin-top:5px; padding:4px 8px; gap:4px 8px; font-size:12px; }
+  .gallery-setup-choices button { min-height:24px; padding:2px 8px; font-size:12px; }
+}

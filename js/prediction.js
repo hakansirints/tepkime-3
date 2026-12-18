@@ -151,7 +151,7 @@
     answers.tempRise = derived.tempRise; answers.tempFall = derived.tempFall;
     var now = new Date().toISOString();
     state.predictionRecord = { version:1, id:state.predictionRecord ? state.predictionRecord.id : (window.crypto && window.crypto.randomUUID ? window.crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2)),
-      pair:[state.selectedSlot1,state.selectedSlot2], answers:answers, createdAt:state.predictionRecord ? state.predictionRecord.createdAt : now, updatedAt:now, startedAt:null };
+      pair:[state.selectedSlot1,state.selectedSlot2], setup:window.MebiData.experimentSetup ? window.MebiData.experimentSetup(state.selectedSlot1, state.selectedSlot2) : null, answers:answers, createdAt:state.predictionRecord ? state.predictionRecord.createdAt : now, updatedAt:now, startedAt:null };
     state.prediction = legacyChoices(answers);
     writeRecord(state, state.predictionRecord);
     state.labStep = 'predictionSaved';
@@ -193,6 +193,10 @@
     var kind = reagent.solid ? 'powder' : reagent.id === 'Cu(NO3)2' ? 'blue' : 'clear';
     var full = reagent.name + ' · ' + (reagent.solid ? 'katı toz' : 'sulu çözelti') + ' · ' + amountText(reagent);
     return '<div class="prediction-material" title="' + esc(full) + '" aria-label="' + esc(reagent.f + ', ' + full) + '"><span class="reagent-chip-icon is-' + kind + '" aria-hidden="true">' + window.MebiSVG.icon('flaskIc') + '</span><span class="reagent-chip-text" aria-hidden="true"><strong>' + esc(reagent.f) + '</strong><small>' + esc(amountText(reagent)) + '</small></span></div>';
+  }
+  // Teacher review: the prediction is made for (and saved with) one setup.
+  function setupHTML(setup) {
+    return setup ? '<p class="prediction-setup"><b>Bu tahmin şu koşul için:</b> ' + esc(setup.text) + '</p>' : '';
   }
   function reagentPairHTML(ids, label) {
     return '<div class="prediction-pair is-chips" role="group" aria-label="' + esc(label) + '">' + ids.map(function(id, index) { return (index ? '<span aria-hidden="true">+</span>' : '') + reagentChipHTML(id); }).join('') + '</div>';
@@ -237,6 +241,7 @@
       }).join('') + '</tbody></table><div class="prediction-none"><label><input type="checkbox" data-prediction-control="none" data-action="togglePredictionNone"' + (allNo(state) ? ' checked' : '') + '>Hiçbiri — belirgin bir değişim beklemiyorum</label></div>';
     return '<section class="prediction-card" aria-labelledby="predictionTitle"><header class="learning-card-header"><div class="learning-header-copy"><div class="prediction-heading arena-stage-heading"><span class="prediction-eyebrow">' + window.MebiSVG.icon('helpCircle') + ' 2. Tahmin</span><h1 id="predictionTitle">Tepkime Belirtilerini Tahmin Et</h1></div><p class="prediction-intro">Maddeler karıştırıldığında hangi değişimlerin gözlenebileceğini tahmin et. Her kararını gerekçelendir.</p></div>' +
       reagentPairHTML([state.selectedSlot1, state.selectedSlot2], 'Seçilen maddeler') + '</header>' +
+      setupHTML(window.MebiData.experimentSetup ? window.MebiData.experimentSetup(state.selectedSlot1, state.selectedSlot2) : null) +
       '<div class="prediction-content">' + content + '</div><p id="predictionMessage" class="prediction-message" role="alert">' + esc(state.predictionMessage) + '</p>' +
       '<footer class="prediction-footer"><div class="prediction-actions prediction-actions-full">' +
       '<div class="prediction-save-group">' +
@@ -246,7 +251,7 @@
   function reviewHTML(state) {
     var record = state.predictionRecord;
     return '<section class="prediction-card prediction-review" aria-labelledby="predictionReviewTitle"><header class="learning-card-header"><div class="learning-header-copy"><div class="prediction-heading arena-stage-heading"><span class="prediction-eyebrow">2. Tahmin</span><h1 id="predictionReviewTitle">Kaydettiğim İlk Tahmin</h1></div><p class="prediction-intro">Deneyden önceki tahminin korunur. Yeni değerlendirmeni gözlem kartındaki karşılaştırma alanına yazabilirsin.</p></div>' +
-      reagentPairHTML([state.selectedSlot1, state.selectedSlot2], 'Seçilen maddeler') + '</header><div class="prediction-content">' + (record ? answersHTML(record.answers) : '<p>Henüz tahmin kaydı yok.</p>') + '</div><footer class="prediction-footer"><button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="closeStageReview">Kaldığım Aşamaya Dön</button></footer></section>';
+      reagentPairHTML([state.selectedSlot1, state.selectedSlot2], 'Seçilen maddeler') + '</header>' + setupHTML(record && record.setup) + '<div class="prediction-content">' + (record ? answersHTML(record.answers) : '<p>Henüz tahmin kaydı yok.</p>') + '</div><footer class="prediction-footer"><button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="closeStageReview">Kaldığım Aşamaya Dön</button></footer></section>';
   }
   function updateStatus(state) {
     var count = document.getElementById('predictionCompletion');

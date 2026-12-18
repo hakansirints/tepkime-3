@@ -27,8 +27,10 @@ const PAIRS = [['NH3', 'Cu(NO3)2', 'copper', 'CuNH3'], ['NH3', 'AgNO3', 'silver'
       const dispatch = (action, arg) => page.evaluate(({ action, arg }) => TepkimeArenasi.dispatch(action, arg), { action, arg });
       await dispatch('goPool'); await dispatch('clickReagent', a); await dispatch('clickReagent', b);
       await page.waitForFunction(() => !TepkimeArenasi.state.isFilling);
+      // The condition is chosen in the Seç step, before the prediction (teacher review).
+      if (complex) await dispatch('setSelectionCondition', 'excess');
       await dispatch('startExperiment'); await enterStudentInputs(page, 'prediction'); await dispatch('savePrediction'); await dispatch('beginExperiment');
-      if (complex) { await dispatch('setReactionCondition', 'excess'); const c = await page.evaluate(() => MebiData.reactionCondition(TepkimeArenasi.state.selectedSlot1, TepkimeArenasi.state.selectedSlot2)); if (c !== 'excess') problems.push(tag + ': could not select excess NH₃ (' + c + ')'); }
+      if (complex) { const c = await page.evaluate(() => MebiData.reactionCondition(TepkimeArenasi.state.selectedSlot1, TepkimeArenasi.state.selectedSlot2)); if (c !== 'excess') problems.push(tag + ': could not select excess NH₃ (' + c + ')'); }
       await page.evaluate(() => { const s = TepkimeArenasi.state; s.labStep = 'observed'; s.poured = true; s.experiment.transfer = 1; s.currentTemp = s.activeReaction.tempFinal; MebiObservation.reset(s); TepkimeArenasi.render(false); });
       await enterStudentInputs(page, 'observation'); await dispatch('saveObservation'); await dispatch('setObservationTab', 'compare'); await dispatch('toCard');
       await enterStudentInputs(page, 'explanation'); await page.waitForTimeout(600);

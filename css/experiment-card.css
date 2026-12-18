@@ -108,3 +108,8 @@
  #benchDock:not(.observation-live-dock):not(.beaker-particle-panel) .dock-title { font-size:12px; }
  #benchDock .experiment-live-actions .mebi-btn { font-size:12px; padding:4px 3px; }
 }
+
+/* Teacher review: the condition is shown here, chosen in the Seç step. */
+.experiment-rows .experiment-condition.is-fixed .experiment-condition-value { font-size:12.5px; color:#0c447c; padding:2px 8px; border-radius:8px; background:#e6f1fb; }
+.experiment-rows .experiment-condition.is-fixed button { flex:0 0 auto; margin-left:auto; }
+[data-theme="dark"] .experiment-rows .experiment-condition.is-fixed .experiment-condition-value { background:#0c447c; color:#e6f1fb; }

@@ -37,6 +37,8 @@ html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observatio
 }
 html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-condition button { flex:0 0 auto; }
 html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-condition-note { line-height:1.1; }
+html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-condition.is-fixed { max-width:230px; }
+html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-condition.is-fixed :is(.experiment-condition-value, button) { white-space:nowrap; }
 
 /* Step card: its right edge is the band's right edge; it stops above the strip. */
 html body.lab-3d-active[data-bench-strip="true"] #app[data-screen="lab"] #benchDock:not(.observation-live-dock):not(.beaker-particle-panel) {
@@ -66,6 +68,10 @@ html body[data-bench-strip="true"] #labCameraTools.lab-camera-tools {
   html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-condition-label { display:none; }
   html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-condition button { min-height:22px; padding:1px 6px; font-size:12px; }
   html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-condition-note { font-size:12px; }
+  /* The fixed condition (chosen in Seç): value and "Koşulu değiştir" side by side in the 46px row. */
+  html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-condition.is-fixed { flex-wrap:nowrap; align-items:center; max-width:210px; gap:4px; }
+  html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-condition.is-fixed :is(.experiment-condition-value, button) { white-space:nowrap; margin-left:0; }
+  html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-condition.is-fixed .experiment-condition-note { display:none; }
   html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) :is(.experiment-card-heading,.experiment-row-bar) { display:none!important; }
   html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-row { padding-left:10px!important; }
   html body[data-bench-strip="true"] #app :is(.lab-experiment-heading, .observation-live-dock) .experiment-row.is-first { padding-left:0!important; border-left:0!important; }

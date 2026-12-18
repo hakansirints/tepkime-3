@@ -261,8 +261,9 @@
     if (e.transfer >= 1) return 'Aktarıldı';
     return e.transfer > 0 || e.mode !== 'idle' ? 'Dökülüyor' : 'Hazır';
   }
-  /* Virtual reaction condition (only ratio-dependent pairs). It is chosen in the Deney step
-   * before pouring and locked from the first drop until the experiment is restarted. */
+  /* Virtual reaction condition (only ratio-dependent pairs). It is chosen in the Seç step and
+   * saved with the prediction; before pouring it may only be changed by going back to Seç
+   * (a new prediction is asked for). Locked from the first drop. */
   function conditionEditable(state) {
     var e = get(state);
     return state.screen === 'lab' && state.labStep === 'ready' && !(e.transfer > 0) && (e.mode === 'idle' || !e.mode);
@@ -271,11 +272,11 @@
     var D = window.MebiData, list = D.reactionConditions && D.reactionConditions(state.selectedSlot1, state.selectedSlot2);
     if (!list) return '';
     var current = D.reactionCondition(state.selectedSlot1, state.selectedSlot2), editable = conditionEditable(state);
-    return '<div class="experiment-condition" role="group" aria-label="Tepkime koşulu (sanal)"><span class="experiment-condition-label">Koşul</span>' +
-      list.map(function(c) {
-        return '<button type="button" data-action="setReactionCondition" data-arg="' + esc(c.id) + '" data-experiment-condition aria-pressed="' + (c.id === current) + '" title="' + esc(c.label) + '"' + (editable ? '' : ' disabled') + '>' + esc(c.short) + '</button>';
-      }).join('') +
-      '<small class="experiment-condition-note" data-experiment-condition-note>' + (editable ? 'Dökmeden önce seç' : 'Kilitli') + '</small></div>';
+    // Teacher review: the condition is fixed in the Seç step; here it is shown, not chosen.
+    var chosen = list.filter(function(c) { return c.id === current; })[0] || list[0];
+    return '<div class="experiment-condition is-fixed" role="group" aria-label="Tepkime koşulu (sanal)"><span class="experiment-condition-label">Koşul</span><b class="experiment-condition-value" title="' + esc(chosen.label) + '">' + esc(chosen.short) + '</b>' +
+      (editable ? '<button type="button" data-action="changeCondition" data-experiment-condition>Koşulu değiştir</button>' : '') +
+      '<small class="experiment-condition-note" data-experiment-condition-note>' + (editable ? 'Seçimde belirlendi' : 'Kilitli') + '</small></div>';
   }
   function rowHTML(cls, name, where, valueHTML, meter) {
     return '<div class="experiment-row ' + cls + '"><div class="experiment-row-head"><span class="experiment-row-name">' + name + (where ? '<small>' + where + '</small>' : '') + '</span><span class="experiment-row-value">' + valueHTML + '</span></div>' + meter + '</div>';
@@ -499,7 +500,7 @@
     var allDone = checkedCount === total;
     var rows = [
       ['chemicalWarn', 'Tehlikeyi tanı', 'Gerçek laboratuvarda kimyasal etiketlerini ve tehlike işaretlerini öğretmeninle incele. Maddelere doğrudan dokunma; onları tatma veya koklama.'],
-      ['envWarn', 'Riski değerlendir', 'Yalnızca öğretmenin onayladığı madde ve miktarlarla çalış. Dökülme, sıçrama ve atıklarla ilgili önlemleri başlamadan öğren.'],
+      ['envWarn', 'Riski ve atığı değerlendir', 'Yalnızca öğretmenin onayladığı madde ve miktarlarla çalış. Atıkları lavaboya dökme; kurumunun laboratuvar güvenliği ve atık kurallarına uy.'],
       ['ppeWarn', 'Önlemini al', 'Gerçek deneyde uygun gözlük, önlük ve gereken eldiveni öğretmeninin yönlendirmesiyle kullan. Çalışma alanını düzenli tut.'],
       ['emergencyWarn', 'Beklenmedik duruma hazırlan', 'Dökülme veya beklenmedik bir durumda işlemi durdur, öğretmenine haber ver. Kendi başına müdahale etme.']
     ];
@@ -519,7 +520,10 @@
                 '<span class="mebi-badge-sunken mebi-badge-warning">' + safetyIconSVG('miniWarn') + '<span>LABORATUVAR GÜVENLİK PROTOKOLÜ</span></span>' +
                 '<span id="experimentSafetyProgress" role="status" class="experiment-safety-progress-pill' + (allDone ? ' is-complete' : '') + '">' + checkedCount + ' / ' + total + ' Okundu</span>' +
               '</div>' +
-              '<h2 id="experimentSafetyTitle">Deneyden Önce Güvenlik</h2><p class="experiment-safety-intro" id="experimentSafetyNote">' + (total === 5 ? 'Beş' : 'Dört') + ' hatırlatmayı oku ve işaretle. Bu sanal etkinlik gerçek deney yönergesi değildir. Maddeler evde karıştırılmamalıdır. Tehlikeli maddeler ve atıklar okulun laboratuvar güvenliği kurallarına göre yönetilir.</p>' +
+              '<h2 id="experimentSafetyTitle">Deneyden Önce Güvenlik</h2>' +
+              // Teacher review: this sentence stays visible on the safety card, word for word.
+              '<p class="experiment-safety-virtual">' + safetyIconSVG('miniWarn') + '<span>Sanal gösterim; gerçek deney yönergesi değildir.</span></p>' +
+              '<p class="experiment-safety-intro" id="experimentSafetyNote">' + (total === 5 ? 'Beş' : 'Dört') + ' hatırlatmayı oku ve işaretle. Maddeler evde karıştırılmamalıdır. Tehlikeli maddeler ve atıklar kurumun laboratuvar güvenliği kurallarına göre yönetilir.</p>' +
             '</div>' +
           '</div>' +
           '<button type="button" class="experiment-safety-check-all' + (allDone ? ' is-all-checked' : '') + '" data-action="toggleAllSafetyChecks" data-safety-control="check-all">' +
@@ -655,7 +659,7 @@
     if (statusEl && statusEl.textContent !== statusLabel) statusEl.textContent = statusLabel;
     var editable = conditionEditable(state);
     document.querySelectorAll('[data-experiment-condition]').forEach(function(btn) { if (btn.disabled === editable) btn.disabled = !editable; });
-    var condNote = document.querySelector('[data-experiment-condition-note]'), condText = editable ? 'Dökmeden önce seç' : 'Kilitli';
+    var condNote = document.querySelector('[data-experiment-condition-note]'), condText = editable ? 'Seçimde belirlendi' : 'Kilitli';
     if (condNote && condNote.textContent !== condText) condNote.textContent = condText;
     document.querySelectorAll('[data-experiment-meter]').forEach(function(meter) {
       var value = meter.dataset.experimentMeter === 'temperature' ? t.current : q[meter.dataset.experimentMeter], max = Number(meter.getAttribute('aria-valuemax'));

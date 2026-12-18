@@ -63,7 +63,8 @@
     var products = window.MebiModel.productParticles ? window.MebiModel.productParticles(state) : [];
     var labels = function(arr) { return list(arr.map(function(p) { return p.label; })); };
     var science = (changed.length ? 'Değişen: <b>' + esc(labels(changed)) + '</b>' + (products.length ? ' (' + esc(list(products.map(function(p) { return p.label; }))) + ' oluştu)' : '') + '.' : '') +
-      (kept.length ? ' Değişmeyen: <b>' + esc(labels(kept)) + '</b>' + (kept.some(function(p) { return p.role === 'spectator'; }) ? ' (çözeltide kalır)' : '') + '.' : '');
+      (kept.length ? ' Değişmeyen: <b>' + esc(labels(kept)) + '</b>' + (kept.some(function(p) { return p.role === 'spectator'; }) ? ' (çözeltide kalır)' : '') + '.' : '') +
+      (state.activeReaction && state.activeReaction.particleNote ? ' ' + esc(state.activeReaction.particleNote) : '');
     var level = !wrong.length ? 'same' : wrong.length < parts.length ? 'partial' : 'different';
     var hint = wrong.map(function(w) {
       var p = w.p;
@@ -100,7 +101,9 @@
     var solidColourOnly = where.indexOf('precipitate') > -1 && where.indexOf('solution') < 0;
     var strongSigns = signs.filter(function(s) { return !/^sıcaklık/.test(s) && !(solidColourOnly && s === 'renk değişimi'); });
     var science = strong ? capital(list(strongSigns)) + ' yeni bir madde oluştuğunu gösteriyor: ' + link + '. Bu yüzden değişim kimyasaldır.'
-      : (hasTemp ? 'Sıcaklık değişimi tek başına yeni madde kanıtı değildir. ' : 'Gözle görülür bir belirti yok. ') + 'Tanecik modeline göre ' + link + '; yeni madde oluştuğu için değişim kimyasaldır.';
+      : (hasTemp ? 'Sıcaklık değişimi tek başına yeni madde kanıtı değildir. ' : 'Gözle görülür bir belirti yok. ') +
+        // Teacher review: a pair may carry its own student-level explanation (H₂O₂ + OH⁻ ⇌ HO₂⁻ + H₂O).
+        (state.activeReaction && state.activeReaction.scienceExplanation ? esc(state.activeReaction.scienceExplanation) + ' Yeni bir tür oluştuğu için değişim kimyasaldır.' : 'Tanecik modeline göre ' + link + '; yeni madde oluştuğu için değişim kimyasaldır.');
     signs = strongSigns.length ? strongSigns : signs;
     var first = signs[0];
     return { key:'reason', name:'Gerekçe', q:'Kanıt ↔ dönüşüm bağı', level:'teacher', science:science,

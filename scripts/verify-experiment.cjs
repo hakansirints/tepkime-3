@@ -46,7 +46,7 @@ for (const pair of [['HCl','NaOH'], ['NaOH','HCl']]) {
  assert.deepEqual([...state.activeReaction.obs],['none']);
  assert.equal(e.temperature(state).delta,0.7);
  assert.equal(e.temperature(state).trend,'Belirgin değişim yok');
- assert.match(state.activeReaction.macroProductsText, /belirgin değişim olmaz/);
+ assert.match(state.activeReaction.macroProductsText, /belirgin değişim eşiğinin altında/);
  const html=e.cardHTML(state);
  assert(!html.includes('22,7'),'The model value is not printed; the student reads it');
 }

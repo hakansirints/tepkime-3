@@ -213,8 +213,8 @@
   }
   function enterPredictionScreen() {
     if (!S.selectedSlot1 || !S.selectedSlot2) return false;
-    // Every new experiment starts from the default (real 50 mL × 0,10 M) condition.
-    if (window.MebiData.setReactionCondition) window.MebiData.setReactionCondition(S.selectedSlot1, S.selectedSlot2, null);
+    // Teacher review: the condition was chosen in the Seç step; the prediction is made for it.
+    S.conditionNotice = '';
     S.activeReaction = window.MebiData.getReaction(S.selectedSlot1, S.selectedSlot2);
     S.stageReview = null;
     S.particleInspection = null;
@@ -452,7 +452,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=78bd78c8e325)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=8e83fa5d0728)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -584,6 +584,9 @@
     else if (S.selectedSlot2 === id) S.selectedSlot2 = null;
     else if (!S.selectedSlot1) S.selectedSlot1 = id;
     else S.selectedSlot2 = id;
+    // A newly chosen pair starts from the default (real 50 mL × 0,10 M) condition.
+    if (S.selectedSlot1 && S.selectedSlot2 && window.MebiData.setReactionCondition) window.MebiData.setReactionCondition(S.selectedSlot1, S.selectedSlot2, null);
+    S.conditionNotice = '';
     S.reagentPanelCollapsed = false;
     finishSelection();
   }
@@ -638,6 +641,7 @@
       '<h2 id="safetyNoticeTitle">' + esc(notice.heading || notice.title) + '</h2></div></div>' +
       '<p id="safetyNoticeLead" class="safety-sheet-lead">' + esc(notice.lead || notice.text) + '</p>' +
       (rules ? '<ul class="safety-sheet-rules">' + rules + '</ul>' : '') +
+      '<p class="safety-sheet-virtual">Sanal gösterim; gerçek deney yönergesi değildir.</p>' +
       '<button type="button" class="safety-sheet-ok" data-action="closeSafetyNotice" autofocus>Anladım</button>' +
       '<p class="safety-sheet-foot">Seçim çubuğundaki “Güvenlik notu” ile yeniden açılır</p></dialog>';
   }
@@ -657,7 +661,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=78bd78c8e325" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=8e83fa5d0728" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -686,11 +690,26 @@
           (f[0] !== 'all' ? '<span class="gallery-filter-dot is-' + f[0] + '" aria-hidden="true"></span>' : '') + f[1] + '</button>';
       }).join('') + '</div></div></div>' +
       '<div class="reagent-gallery-grid" aria-label="Madde kartları">' + (cards || '<p class="gallery-empty">Bu aramada madde bulunamadı.</p>') + '</div>' +
+      gallerySetupHTML(count) +
       '<footer class="reagent-gallery-footer"><div class="gallery-selected-slots" aria-label="Seçilen maddeler">' + slots + safetyNoticeChipHTML() + '</div>' +
       '<span class="gallery-selection-status" role="status" aria-live="polite">' + count + ' / 2 madde seçildi</span>' +
       '<div class="gallery-actions"><button type="button" class="gallery-clear" data-action="resetPool"' + (!count ? ' disabled' : '') + '>Temizle</button>' +
       '<button type="button" class="gallery-continue" data-action="startExperiment"' + (count !== 2 || S.isFilling ? ' disabled' : '') +
       '>Tahmin aşamasına geç <span aria-hidden="true">→</span></button></div></footer></section>';
+  }
+
+  // Teacher review: the condition (concentration) and the beaker order are fixed here, before
+  // the prediction, and saved with it.
+  function gallerySetupHTML(count) {
+    if (count !== 2) return '';
+    var D = window.MebiData, list = D.reactionConditions && D.reactionConditions(S.selectedSlot1, S.selectedSlot2);
+    if (!list) return '';
+    var current = D.reactionCondition(S.selectedSlot1, S.selectedSlot2), setup = D.experimentSetup(S.selectedSlot1, S.selectedSlot2);
+    return '<div class="gallery-setup" role="group" aria-label="Deney koşulu"><span class="gallery-setup-label">Deney koşulu</span>' +
+      '<span class="gallery-setup-choices">' + list.map(function(c) {
+        return '<button type="button" data-action="setSelectionCondition" data-arg="' + esc(c.id) + '" aria-pressed="' + (c.id === current) + '" title="' + esc(c.label) + '">' + esc(c.short) + '</button>';
+      }).join('') + '</span><span class="gallery-setup-text">' + esc(setup.items.map(function(i) { return i.slot + '. beher: ' + i.f + ' ' + i.amount; }).join(' · ')) + ' · 2. beher 1. behere aktarılır</span>' +
+      (S.conditionNotice ? '<span class="gallery-setup-notice" role="status">' + esc(S.conditionNotice) + '</span>' : '') + '</div>';
   }
 
   function selectionLabelHTML(id, slot, elementId) {
@@ -1469,14 +1488,22 @@
     },
     // Virtual condition of ratio-dependent pairs (stoichiometry.js conditions). It changes the
     // amounts, the 3D effects, the card texts, the answer key and the temperature together, and
-    // may only be chosen in the Deney step before pouring (locked afterwards).
-    setReactionCondition: function(id) {
-      if (!window.MebiExperiment.conditionEditable(S)) return;
+    // is chosen in the Seç step, before the prediction (teacher review).
+    setSelectionCondition: function(id) {
+      if (S.screen !== 'pool' || !S.selectedSlot1 || !S.selectedSlot2) return;
       if (!window.MebiData.setReactionCondition(S.selectedSlot1, S.selectedSlot2, id)) return;
-      S.activeReaction = window.MebiData.getReaction(S.selectedSlot1, S.selectedSlot2);
-      S.currentTemp = S.activeReaction.tempInit;
       if (window.MebiAudio) window.MebiAudio.playClick();
       render(false);
+    },
+    // Teacher review: a new condition is a new experiment. Back to Seç with the same pair; the
+    // saved prediction stays in the record list and a new prediction is asked for.
+    changeCondition: function() {
+      if (S.screen !== 'lab' || !window.MebiExperiment.conditionEditable(S)) return;
+      S.screen = 'pool'; S.activeReaction = null; S.poured = false; S.labStep = 'predict';
+      window.MebiPrediction.reset(S); window.MebiExperiment.reset(S, false); window.MebiObservation.reset(S);
+      S.conditionNotice = 'Önceki tahminin saklandı. Yeni koşul için yeni bir tahmin yapacaksın.';
+      S.reagentPanelCollapsed = false;
+      render();
     },
     toggleAudio: function() {
       var isAudio = window.MebiAudio.isEnabled();
@@ -2070,7 +2097,8 @@
             savedAt: new Date().toISOString()
           }
         };
-        storeCollectionItem(item, function(c){ return c.pair === pair || c.eq === rx.eq; });
+        // Teacher review: different conditions are kept as separate experiments.
+        storeCollectionItem(item, function(c){ return (c.condition || null) === (rx.condition || null) && (c.pair === pair || c.eq === rx.eq); });
         if (!saveCollectionToStorage()) draft.storageError = true;
         S.experimentCompleted = true;
         draft.showBalancedModal = false;
@@ -2095,7 +2123,7 @@
           pair:pair,condition:(S.activeReaction&&S.activeReaction.condition)||null,reaction:false,type:'Bu koşullarda belirgin tepkime gözlenmez',
           eq:'Bu koşullarda belirgin ürün oluşumu gözlenmedi. '+record.reason,
           explanationId:S.observation.record?S.observation.record.id:null,model:{type:'nonreaction-inventory',record:record,equation:null}};
-        storeCollectionItem(item,function(c){return c.pair===pair;});
+        storeCollectionItem(item,function(c){return c.pair===pair&&(c.condition||null)===(item.condition||null);});
         if (saveCollectionToStorage()) {
           S.experimentCompleted=true;
           animateSave(btn,function(){window.MebiNonReaction.showSaveNotice(S,true);render(false);});
