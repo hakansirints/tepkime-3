@@ -1,7 +1,7 @@
-// Header + card as one unit. Desktop: the full header is always open (no collect button) and is the top band of
-// the main card (same width, no gap). Phones: the strip (the same five steps, smaller) is always the band, and
-// "Menü" opens the full header as a panel over the card with a scrim; nothing below moves. Side panels in the
-// experiment step stay free-standing below the band.
+// Yeni düzen header: fixed to the top of the window and full width. Desktop: the full header is always open (no
+// collect button). Phones: the strip (the same five steps) is the bar, and "Menü" opens the full header as a panel
+// over the page with a scrim; nothing below moves. The main card starts under the bar, centred in the content
+// column (at most 1200 px), never joined to the header. Side panels in the experiment step stay below the bar.
 const enterStudentInputs = require('./student-inputs.cjs');
 const fs = require('node:fs'), path = require('node:path'), os = require('node:os'), assert = require('node:assert/strict');
 let pw; try { pw = require('playwright'); } catch { pw = require(path.join(os.homedir(), '.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')); }
@@ -10,7 +10,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 
 const probe = () => {
   const R = e => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, b: r.bottom, r: r.right }; };
-  const shell = document.getElementById('mebiStageHeader'), strip = document.getElementById('mebiHeaderRecall'), card = document.querySelector('.is-header-attached');
+  const shell = document.getElementById('mebiStageHeader'), strip = document.getElementById('mebiHeaderRecall'), card = document.querySelector('#benchDock.pc-card') || Array.from(document.getElementById('app').children).find(e => !/mebiStageHeader|mebiHeaderRecall|mebiHeaderScrim/.test(e.id) && e.getClientRects().length && e.getBoundingClientRect().height > 100);
   const open = shell && !shell.hidden, overlay = document.body.dataset.headerOverlay === 'true';
   return { attached: document.body.dataset.headerAttached === 'true', open, overlay, stripShown: !!strip && !strip.hidden,
     scrim: !!document.getElementById('mebiHeaderScrim'), collectButton: !!document.querySelector('#mebiStageHeader .mebi-stage-toggle'),
@@ -18,7 +18,7 @@ const probe = () => {
     band: overlay ? R(strip) : open ? R(shell.getBoundingClientRect().height ? shell : shell.querySelector('.mebi-stepper')) : strip && !strip.hidden ? R(strip) : null,
     stripText: strip ? strip.getAttribute('aria-label') : '', stripSteps: strip ? strip.querySelectorAll('.mebi-strip-step').length : 0, card: card ? R(card) : null,
     cardRadius: card ? getComputedStyle(card).borderTopLeftRadius : null,
-    chips: Array.from(document.querySelectorAll('.is-header-attached .learning-card-header .prediction-material')).map(R) };
+    chips: Array.from(document.querySelectorAll('#app .learning-card-header .prediction-material')).map(R), vw: document.documentElement.clientWidth };
 };
 const close = (a, b, msg) => assert(Math.abs(a - b) <= 1.5, msg + ' ' + a + ' vs ' + b);
 
@@ -42,10 +42,12 @@ const close = (a, b, msg) => assert(Math.abs(a - b) <= 1.5, msg + ' ' + a + ' vs
       const dispatch = (a, g) => page.evaluate(({ a, g }) => TepkimeArenasi.dispatch(a, g), { a, g });
       const settle = async () => { await page.waitForTimeout(450); return page.evaluate(probe); };
       const unit = (s, what) => {
-        assert(s.attached && s.band && s.card, what + ': card attached ' + tag + ' ' + JSON.stringify(s));
-        close(s.card.t, s.band.b, what + ': no gap between band and card ' + tag);
-        close(s.card.l, s.band.l, what + ': same left edge ' + tag); close(s.card.w, s.band.w, what + ': same width ' + tag);
-        assert.equal(s.cardRadius, '0px', what + ': square top corners ' + tag);
+        assert(s.band && s.card, what + ': bar and card ' + tag + ' ' + JSON.stringify(s));
+        close(s.band.t, 0, what + ': bar at the top of the window ' + tag);
+        close(s.band.l, 0, what + ': bar starts at the left edge ' + tag); close(s.band.w, s.vw, what + ': bar is full width ' + tag);
+        assert(s.card.t >= s.band.b - .5, what + ': card starts under the bar ' + tag + ' ' + s.card.t + ' < ' + s.band.b);
+        assert(s.card.w <= Math.min(1200, s.vw) + 1, what + ': card inside the content column ' + tag + ' ' + s.card.w);
+        close(s.card.l, s.vw - s.card.r, what + ': card centred ' + tag);
       };
 
       await dispatch('goPool');
@@ -53,7 +55,7 @@ const close = (a, b, msg) => assert(Math.abs(a - b) <= 1.5, msg + ' ' + a + ' vs
       assert.equal(s.open, !mobile, 'header open on desktop, collected on phones ' + tag);
       unit(s, 'pool');
       if (!mobile) assert.equal(s.collectButton, false, 'no collect button on desktop ' + tag);
-      if (mobile) assert(/Adım 1\/5, Seç/.test(s.stripText) && s.stripSteps === 5 && s.band.b - s.band.t <= 38, 'strip shows the five steps ' + s.stripText);
+      if (mobile) assert(/Adım 1\/5, Seç/.test(s.stripText) && s.stripSteps === 5 && s.band.b - s.band.t <= 46, 'strip shows the five steps ' + s.stripText);
       await dispatch('clickReagent', 'KI'); await dispatch('clickReagent', 'Pb(NO3)2');
       await page.evaluate(() => { TepkimeArenasi.state.safetyNoticeOpen = false; TepkimeArenasi.render(false); });
       await page.waitForFunction(() => !TepkimeArenasi.state.isFilling);
@@ -78,7 +80,8 @@ const close = (a, b, msg) => assert(Math.abs(a - b) <= 1.5, msg + ' ' + a + ' vs
 
       await enterStudentInputs(page, 'prediction'); await dispatch('savePrediction'); await dispatch('beginExperiment');
       s = await settle();
-      assert(!s.attached && s.band && s.open === !mobile && s.stripShown === mobile, 'experiment: header (desktop) or strip (phone), no attached card ' + tag);
+      assert(s.band && s.open === !mobile && s.stripShown === mobile, 'experiment: header (desktop) or strip (phone) ' + tag);
+      close(s.band.w, s.vw, 'experiment: bar is full width ' + tag);
       if (mobile) assert(/Adım 3\/5, Deney/.test(s.stripText), 'experiment strip text ' + s.stripText);
       const panels = await page.evaluate(() => Array.from(document.querySelectorAll('#app .bench-dock, #app .lab-experiment-heading, #app .lab-reagent-panel')).filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect().top));
       assert(panels.length && panels.every(t => t >= s.band.b + 4), 'side panels sit below the strip ' + tag + ' ' + panels);
@@ -87,10 +90,10 @@ const close = (a, b, msg) => assert(Math.abs(a - b) <= 1.5, msg + ' ' + a + ' vs
       await page.evaluate(() => { const st = TepkimeArenasi.state; st.labStep = 'observed'; st.poured = true; st.experiment.transfer = 1; st.currentTemp = st.activeReaction.tempFinal; MebiObservation.reset(st); TepkimeArenasi.render(false); });
       await enterStudentInputs(page, 'observation'); await dispatch('saveObservation'); await dispatch('setObservationTab', 'compare'); await dispatch('toCard');
       s = await settle(); unit(s, 'explanation');
-      // Hidden-lab particle card is the full-width card under the band.
+      // Hidden-lab particle card sits under the bar.
       await page.locator('[data-action="openParticleInspection"]').first().click();
       await page.waitForFunction(() => LabScene.getParticleState()?.renderer === '2d');
-      // The card slides in (Web Animations); the band attaches it when the motion ends.
+      // The card slides in (Web Animations).
       await page.waitForTimeout(700); s = await settle();
       if (await page.evaluate(() => document.body.dataset.particleLab === 'hidden')) unit(s, 'particle card');
       await page.screenshot({ path: path.join(output, tag + '-tanecik.png') });

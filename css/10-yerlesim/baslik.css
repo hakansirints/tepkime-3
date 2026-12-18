@@ -1,0 +1,155 @@
+/* Katman: yerlesim. Üst başlık barı (yeni düzen, 1. aşama).
+   Bar pencerenin üst kenarına yapışık ve tam genişliktedir; kartlar artık ona eklenmez, altında
+   bir boşlukla başlar (js/app.js syncStageHeader → --lab-card-top).
+   Masaüstü: #mebiStageHeader her zaman açık; solda marka, ortada aşamalar, sağda keşif ve düğmeler.
+   Telefon/tablet: #mebiHeaderRecall şeridi (aşamalar + "Menü"); Menü, tam başlığı şeridin üstünde
+   panel olarak açar, arkasındaki perde onu kapatır.
+   Aşama düğmelerinin kendi görünümü henüz css/stage-controls.css'te (sonraki aşamada taşınacak). */
+@layer yerlesim {
+  :root {
+    --baslik-h: 60px;
+    --baslik-serit-h: 44px;
+    --baslik-zemin: #ffffff;
+    --baslik-cizgi: #e2e8f0;
+    --baslik-golge: 0 1px 0 rgba(15, 23, 42, .04), 0 8px 22px -14px rgba(15, 23, 42, .28);
+  }
+  [data-theme="dark"] {
+    --baslik-zemin: #1e1e24;
+    --baslik-cizgi: #38383e;
+    --baslik-golge: 0 1px 0 rgba(0, 0, 0, .3), 0 10px 26px -14px rgba(0, 0, 0, .7);
+  }
+
+  /* ---- Masaüstü: açık başlık ---- */
+  #app > #mebiStageHeader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10000;
+    display: block;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: env(safe-area-inset-top) 0 0;
+    border: 0;
+    border-bottom: 1px solid var(--baslik-cizgi);
+    border-radius: 0;
+    background: var(--baslik-zemin);
+    box-shadow: var(--baslik-golge);
+    overflow: visible;
+  }
+  #app > #mebiStageHeader[hidden] { display: none; }
+  #app > #mebiStageHeader > .mebi-stepper {
+    height: var(--baslik-h);
+    min-height: 0;
+    margin: 0;
+    padding: 0 max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left));
+    gap: 12px;
+    flex-wrap: nowrap;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  /* Aşamalar ortada, en fazla 640px. */
+  #app > #mebiStageHeader .mebi-stepper-track {
+    max-width: 640px;
+    margin-inline: auto;
+  }
+
+  /* Marka: yalnız geniş ekranda. */
+  #app .baslik-marka {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 9px;
+    color: #0f172a;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -.01em;
+    white-space: nowrap;
+  }
+  #app .baslik-marka svg {
+    box-sizing: border-box;
+    width: 34px;
+    height: 34px;
+    padding: 7px;
+    border: 1px solid rgba(2, 132, 199, .18);
+    border-radius: 10px;
+    background: rgba(2, 132, 199, .1);
+    color: #0279b8;
+  }
+  [data-theme="dark"] #app .baslik-marka { color: #f4f4f5; }
+  @media (max-width: 1180px) {
+    #app .baslik-marka b { display: none; }
+  }
+  @media (max-width: 900px) {
+    #app .baslik-marka { display: none; }
+  }
+
+  /* ---- Telefon ve tablet: aşama şeridi ---- */
+  #app > #mebiHeaderRecall.mebi-step-strip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+    width: auto;
+    min-width: 0;
+    height: calc(var(--baslik-serit-h) + env(safe-area-inset-top));
+    margin: 0;
+    padding: env(safe-area-inset-top) max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
+    border: 0;
+    border-bottom: 1px solid var(--baslik-cizgi);
+    border-radius: 0;
+    background: var(--baslik-zemin);
+    box-shadow: var(--baslik-golge);
+    color: #1e293b;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    text-align: left;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  #app > #mebiHeaderRecall[hidden] { display: none; }
+  #app .mebi-step-strip:focus-visible { outline: 2px solid var(--mebi-primary); outline-offset: -3px; }
+  #app .mebi-strip-steps { display: flex; flex: 1; gap: 4px; min-width: 0; }
+  #app .mebi-strip-step { flex: 1 1 0; display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; height: 30px; padding: 0 6px; border-radius: 9px; color: #556275; font-size: 12px; white-space: nowrap; }
+  #app .mebi-strip-step i { display: grid; place-items: center; flex: none; width: 18px; height: 18px; border-radius: 50%; background: #e2e8f0; color: #556275; font-style: normal; font-size: 12px; }
+  #app .mebi-strip-step i svg { width: 10px; height: 10px; }
+  #app .mebi-strip-step b { overflow: hidden; text-overflow: ellipsis; font-weight: 700; }
+  #app .mebi-strip-step.is-done { color: #475569; }
+  #app .mebi-strip-step.is-done i { background: #dbeafe; color: #1e40af; }
+  #app .mebi-strip-step.is-active { background: var(--mebi-primary, #0369a1); color: #fff; }
+  #app .mebi-strip-step.is-active i { background: #fff; color: var(--mebi-primary, #0369a1); }
+  #app .mebi-strip-more { display: flex; align-items: center; gap: 3px; flex: none; height: 30px; padding: 0 10px; border: 1px solid var(--mebi-border, #e2e8f0); border-radius: 9px; background: #f8fafc; color: #1e40af; font-weight: 700; }
+  #app .mebi-strip-more svg { width: 14px; height: 14px; }
+  /* Dar telefonlarda yalnız etkin aşamanın adı kalır. */
+  @media (max-width: 640px) {
+    #app .mebi-strip-step:not(.is-active) { flex: 0 0 30px; padding: 0; }
+    #app .mebi-strip-step:not(.is-active) b { display: none; }
+  }
+  [data-theme="dark"] #app .mebi-header-recall.mebi-step-strip { color: #e2e8f0; }
+  [data-theme="dark"] #app .mebi-strip-step { color: #64748b; }
+  [data-theme="dark"] #app .mebi-strip-step i { background: #334155; color: #94a3b8; }
+  [data-theme="dark"] #app .mebi-strip-step.is-done { color: #cbd5e1; }
+  [data-theme="dark"] #app .mebi-strip-step.is-done i { background: #1e3a5f; color: #93c5fd; }
+  [data-theme="dark"] #app .mebi-strip-step.is-active { background: #2563eb; color: #fff; }
+  [data-theme="dark"] #app .mebi-strip-more { background: #2a2a32; border-color: #454550; color: #93c5fd; }
+
+  /* ---- Telefon paneli: tam başlık şeridin üstünde açılır ---- */
+  #app .mebi-header-scrim { position: fixed; inset: 0; z-index: 10001; background: rgba(15, 23, 42, .38); }
+  body[data-header-overlay="true"] #app > #mebiStageHeader { z-index: 10002; box-shadow: 0 18px 40px -12px rgba(15, 23, 42, .5); }
+  body[data-header-overlay="true"] #app > #mebiStageHeader > .mebi-stepper {
+    height: auto;
+    min-height: var(--baslik-serit-h);
+    padding-block: 6px;
+    flex-wrap: wrap;
+  }
+}

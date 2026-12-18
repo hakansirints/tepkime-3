@@ -1,0 +1,4 @@
+/* Katman sırası, sayfanın ilk stil dosyası. Sonraki katman öncekini geçer: temel < yerlesim < bilesen < asama < tema.
+   Henüz taşınmamış eski dosyalar katmansızdır ve geçiş bitene kadar bunların hepsinden güçlüdür;
+   bir bölüm yeni katmana taşınınca eski karşılığı silinir. */
+@layer temel, yerlesim, bilesen, asama, tema;

@@ -1,0 +1,19 @@
+/* Katman: yerlesim. Sayfa kabuğu (yeni düzen, 1. aşama).
+   İçerik sütunu: kartlar en fazla 1200px genişliğindedir ve ortalanır; js/app.js contentColumn()
+   aynı ölçüyü --lab-band-left/right/width olarak kökte yayımlar. Başlık barı bu sütuna bağlı
+   değildir, tam genişliktedir (baslik.css). */
+@layer yerlesim {
+  #app {
+    --activity-card-width: min(1200px, calc(100% - 36px));
+  }
+  /* Akıştaki kartlar yapışık başlığın altından başlar: üst boşluk, başlığın alt kenarıdır
+     (--lab-band-bottom, js/app.js). Kartın kendi üst boşluğu (margin) onun altına eklenir.
+     Henüz taşınmamış eski #app kuralları üst boşluğu var(--kabuk-ust, eski değer) olarak okur. */
+  #app:not([data-screen="menu"]) {
+    --kabuk-ust: var(--lab-band-bottom, 0px);
+  }
+  /* Günlük kartının kendi üst boşluğu yok. */
+  #app[data-screen="collection"] {
+    --kabuk-ust: calc(var(--lab-band-bottom, 0px) + 14px);
+  }
+}

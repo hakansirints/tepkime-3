@@ -1,0 +1,13 @@
+/* Katman: yerlesim. 3B laboratuvar yalnız Deney aşamasında görünür (yeni düzen, 1. aşama).
+   js/app.js labShown() body[data-lab]'ı yazar: "acik" Deney'de, deneyi yeniden izlerken, 3B tanecik
+   görünümünde ve ana sayfada; öteki aşamalarda "kapali" ve sayfanın düz zemini görünür.
+   Sahne gizliyken js/lab-scene.js zaten yalnız istendiğinde çizer (kart onu kapattığında "idle"). */
+@layer yerlesim {
+  /* Sahne gizliyken görünen sayfa zemini (css/lab-world.css body.lab-3d-active bunu okur). */
+  body { --sayfa-zemin: #e7e6dd; }
+  [data-theme="dark"] body { --sayfa-zemin: #161619; }
+  body[data-lab="kapali"] #labWorld,
+  body[data-lab="kapali"] #labCameraTools {
+    visibility: hidden;
+  }
+}

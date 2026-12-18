@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yeni düzen · dosya yapısı ve geçiş planı</title>
+<style>
+  :root { --ink:#0f172a; --mute:#475569; --line:#e2e8f0; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.6 system-ui,"Segoe UI",sans-serif; color:var(--ink); background:#f1f5f9; }
+  main { max-width:1280px; margin:0 auto; padding:26px 22px 80px; }
+  h1 { font-size:26px; margin:0 0 4px; } h2 { font-size:20px; margin:38px 0 10px; padding-top:12px; border-top:2px solid #cbd5e1; } h3 { font-size:16px; margin:20px 0 6px; }
+  .lead { color:var(--mute); margin:0 0 14px; max-width:1000px; }
+  table { border-collapse:collapse; width:100%; background:#fff; font-size:14px; margin:6px 0 12px; }
+  th, td { border:1px solid var(--line); padding:7px 10px; text-align:left; vertical-align:top; } th { background:#f8fafc; }
+  code, pre { font-family:'JetBrains Mono',Consolas,monospace; font-size:13px; }
+  pre { background:#0f172a; color:#e2e8f0; padding:14px 16px; border-radius:12px; overflow:auto; line-height:1.5; }
+  pre b { color:#93c5fd; font-weight:600; } pre i { color:#94a3b8; font-style:normal; }
+  .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:10px 0; }
+  .stat { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; }
+  .stat b { display:block; font-size:24px; } .stat span { color:var(--mute); font-size:13px; }
+  .note { background:#fff; border-left:4px solid #2563eb; padding:10px 14px; border-radius:0 8px 8px 0; margin:10px 0; }
+  .warn { border-left-color:#dc2626; } .good { border-left-color:#16a34a; }
+  .t { display:inline-block; font-size:12px; font-weight:800; padding:1px 8px; border-radius:99px; white-space:nowrap; }
+  .k { background:#dcfce7; color:#166534; } .o { background:#fef3c7; color:#92400e; } .y { background:#fee2e2; color:#991b1b; }
+  .phase { background:#fff; border:1px solid var(--line); border-radius:14px; padding:12px 16px; margin:10px 0; }
+  .phase h3 { margin:0 0 6px; display:flex; gap:8px; align-items:center; }
+  .phase ul { margin:4px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Yeni düzen · dosya yapısı ve geçiş planı</h1>
+  <p class="lead">Dal: <code>yeni-duzen</code>. Yedek: <code>yedek-eski-duzen</code> (GitHub’da, <code>f3cafe5</code>). Bu plan uygulanmadı; yalnızca öneri.</p>
+
+  <h2>1 · Bugünkü durum</h2>
+  <div class="grid">
+    <div class="stat"><b>38</b><span>stil dosyası, sayfa hepsini tek tek yüklüyor (17.100 satır)</span></div>
+    <div class="stat"><b>4.211</b><span><code>!important</code>; kurallar birbirini ezerek çalışıyor</span></div>
+    <div class="stat"><b>255</b><span><code>#app#app</code> gibi zorlayıcı seçici</span></div>
+    <div class="stat"><b>243</b><span>ekran boyutu kuralı (<code>@media</code>), 30’dan fazla dosyaya dağılmış</span></div>
+  </div>
+  <table>
+    <tr><th>En yüklü dosyalar</th><th>Satır</th><th><code>!important</code></th><th>Ne yapıyor</th></tr>
+    <tr><td><code>css/arena.css</code></td><td>4.188</td><td>709</td><td>Eski ana stil: başlık, kartlar, laboratuvar, seçim, hepsi bir arada</td></tr>
+    <tr><td><code>css/explanation.css</code></td><td>2.899</td><td>736</td><td>Açıkla ve Model ekranları</td></tr>
+    <tr><td><code>css/card-shell.css</code></td><td>1.737</td><td>890</td><td>Bütün kartların ortak kabuğu (ortadaki sabit genişlik buradan geliyor)</td></tr>
+    <tr><td><code>css/mobile.css</code>, <code>dark-mode.css</code>, <code>touch-targets.css</code>, <code>accessibility.css</code></td><td>523</td><td>~300</td><td>Sonradan eklenen “düzeltme” katmanları; öncekileri ezmek için en sona yükleniyor</td></tr>
+    <tr><td><code>js/app.js</code></td><td>2.877</td><td>—</td><td>Başlık, Seç ekranı, deney ekranı, günlük, sürükle-bırak, bütün eylemler ve çizim tek dosyada</td></tr>
+  </table>
+  <div class="note warn">Sorunun özü: bir şeyi değiştirmek için önce onu hangi dosyanın, hangi daha güçlü kuralla ezdiğini bulmak gerekiyor. Bugün 16 px yazı kuralı, <code>mobile.css</code>’teki üç kimlikli bir <code>!important</code> kuralına takıldı.</div>
+
+  <h2>2 · Yeni klasör yapısı</h2>
+  <pre><b>css/</b>
+  <b>00-temel/</b>        <i>renkler, yazı tipi, boşluk ölçüleri, sıfırlama</i>
+    katmanlar.css   <i>tek satır: @layer temel, yerlesim, bilesen, asama, tema;</i>
+    degiskenler.css <i>renkler, yarıçaplar, gölgeler, ekran sınırları (mebi-theme.css’ten)</i>
+    yazi-tipleri.css
+    sifirlama.css
+  <b>10-yerlesim/</b>      <i>sayfanın iskeleti</i>
+    kabuk.css       <i>tam genişlik çerçeve, yapışık başlık için boşluk</i>
+    baslik.css      <i>üst bar: logo, aşamalar, keşif, düğmeler</i>
+    laboratuvar.css <i>3B sahne; yalnız Deney aşamasında görünür</i>
+    paneller.css    <i>sol / orta / sağ bölge ve alt eylem şeridi</i>
+    duyarli.css     <i>bütün ekran boyutu kuralları burada: masaüstü, yatay telefon, küçük yatay, dikey</i>
+  <b>20-bilesenler/</b>    <i>her ekranda aynı görünen parçalar</i>
+    dugmeler.css, kartlar.css, girisler.css (16 px), secimler.css (✓ ✕ ? / ↑ ↓ ≈),
+    rozetler.css, diyaloglar.css, bildirimler.css, kaydirma.css, yukleniyor.css, ayarlar.css
+  <b>30-asamalar/</b>      <i>yalnızca o aşamaya ait görünüm</i>
+    secim.css, tahmin.css, deney.css, gozlem.css, acikla.css, model.css,
+    tepkimesiz.css, gunluk.css, giris.css
+  <b>40-tema/</b>
+    koyu.css        <i>yalnızca renk değişkenlerini değiştirir</i>
+
+<b>js/</b>
+  <b>cekirdek/</b>        durum.js, eylemler.js, cizim.js, ekran-sinirlari.js, ses.js
+  <b>arayuz/</b>          baslik.js, bildirim.js, kaydirma.js, kart-hareketi.js, simgeler.js, dokunma.js
+  <b>veri/</b>            maddeler.js (data.js), nedenler.js, stokiyometri.js, kimya-gorsel.js
+  <b>laboratuvar/</b>     sahne.js (lab-scene.js) ve parçaları: beher, sivi, dokme, gaz, cokelti, toz, renk, tanecik
+  <b>asamalar/</b>        secim.js, tahmin.js, deney.js, gozlem.js, acikla.js, model.js, tepkimesiz.js, gunluk.js, rapor.js
+  <b>gelistirme/</b>      test-doldur.js, ogretmen-inceleme.js  <i>(yayından önce klasörüyle silinir)</i></pre>
+
+  <h3>Kurallar</h3>
+  <table>
+    <tr><th>Kural</th><th>Neden</th></tr>
+    <tr><td>Her stil dosyası bir katmanın içinde yazılır (<code>@layer yerlesim { … }</code>). Sıra baştan sabittir: temel → yerleşim → bileşen → aşama → tema.</td><td>Hangi kuralın kazanacağı dosya sırasından ve seçici gücünden değil, katmandan belli olur.</td></tr>
+    <tr><td>Yeni kodda <code>!important</code> ve <code>#app#app</code> yok.</td><td>Yama üstüne yama birikmesini durdurur.</td></tr>
+    <tr><td>Ekran sınırları tek yerde: <code>duyarli.css</code> ve aynı değerler <code>ekran-sinirlari.js</code>’de.</td><td>Masaüstü / yatay / küçük yatay / dikey kararları her dosyada ayrı ayrı verilmez.</td></tr>
+    <tr><td>Renkler yalnız değişkenlerden gelir; koyu tema değişkenleri değiştirir.</td><td>Bugünkü <code>dark-mode.css</code> 208 <code>!important</code> ile bileşenleri tek tek eziyor.</td></tr>
+    <tr><td>Derleme aracı yok. Dosyalar bugünkü gibi doğrudan yüklenir; sürüm etiketleri <code>version-assets.cjs</code> ile basılır (alt klasörleri zaten tarıyor).</td><td>Site her yerde aynı basit biçimde açılmaya devam eder.</td></tr>
+    <tr><td>Dosya ve klasör adları Türkçe, ASCII harflerle (ç → c, ş → s).</td><td>Adından ne olduğu anlaşılır; her sistemde sorunsuz çalışır.</td></tr>
+  </table>
+
+  <h2>3 · Eski dosya → yeni yer</h2>
+  <table>
+    <tr><th>Bugünkü dosya</th><th>Yeni yer</th><th>Not</th></tr>
+    <tr><td>fonts.css, mebi-theme.css</td><td>00-temel/</td><td>Değişkenler aynen taşınır.</td></tr>
+    <tr><td>mebi-components.css, mebi-liquid-glass.css</td><td>20-bilesenler/ (dugmeler, kartlar, rozetler)</td><td>Bölünür.</td></tr>
+    <tr><td>arena.css</td><td>10-yerlesim/ + 20-bilesenler/ + 30-asamalar/</td><td>En büyük iş; her aşama taşındıkça ilgili bölümü silinir. Sonunda dosya kalmaz.</td></tr>
+    <tr><td>card-shell.css, header-shell.css, stage-controls.css</td><td>10-yerlesim/kabuk.css, baslik.css</td><td>Ortadaki sabit genişlik burada kalkar.</td></tr>
+    <tr><td>lab-world.css, lab-loader.css</td><td>10-yerlesim/laboratuvar.css, 20-bilesenler/yukleniyor.css</td><td></td></tr>
+    <tr><td>experiment.css, experiment-card.css, pour-card.css, bench-strip.css, temperature-reading.css</td><td>30-asamalar/deney.css + 10-yerlesim/paneller.css</td><td>Şekil 2 düzeni burada yazılır.</td></tr>
+    <tr><td>observation.css, floating-cards.css, comparison-table.css</td><td>30-asamalar/gozlem.css</td><td></td></tr>
+    <tr><td>reagent-gallery.css, entrance.css</td><td>30-asamalar/secim.css, giris.css</td><td></td></tr>
+    <tr><td>prediction.css, sign-choices.css</td><td>30-asamalar/tahmin.css, 20-bilesenler/secimler.css</td><td></td></tr>
+    <tr><td>explanation.css, explanation-notebook.css, learning-cards.css</td><td>30-asamalar/acikla.css</td><td>Model kısmı model.css’e ayrılır.</td></tr>
+    <tr><td>model-relations.css, model-equation.css, particle-panel.css, beaker-particles.css</td><td>30-asamalar/model.css</td><td></td></tr>
+    <tr><td>nonreaction.css, nonreaction-table.css</td><td>30-asamalar/tepkimesiz.css</td><td></td></tr>
+    <tr><td>collection-log.css, settings-card.css</td><td>30-asamalar/gunluk.css, 20-bilesenler/ayarlar.css</td><td></td></tr>
+    <tr><td>capsule-scrollbars.css</td><td>20-bilesenler/kaydirma.css</td><td></td></tr>
+    <tr><td>mobile.css, touch-targets.css, accessibility.css</td><td>10-yerlesim/duyarli.css, 20-bilesenler/girisler.css</td><td>Düzeltme katmanı olmaktan çıkar; kurallar ait oldukları yere gider.</td></tr>
+    <tr><td>dark-mode.css</td><td>40-tema/koyu.css</td><td>Yalnız değişkenler.</td></tr>
+    <tr><td>teacher-review.css</td><td>gelistirme/</td><td>Yayından önce silinir.</td></tr>
+    <tr><td colspan="3" style="background:#f8fafc"><b>JS</b></td></tr>
+    <tr><td>app.js (2.877 satır)</td><td>cekirdek/ (durum, eylemler, çizim) + arayuz/baslik.js + asamalar/secim.js, deney.js, gunluk.js</td><td>Her aşama taşındıkça ilgili bölüm ayrılır; davranış değişmez.</td></tr>
+    <tr><td>data.js, reasons.js, stoichiometry.js, chemistry-visuals.js</td><td>veri/</td><td>Testlerden 20’si js/ yollarını kullanıyor; yollar onlarla birlikte güncellenir.</td></tr>
+    <tr><td>lab-scene.js ve modül parçaları (beaker-model, liquid-surface, pour-stream, gas-emitter, precipitate, powder-*, color-field, particle-models, beaker-particles)</td><td>laboratuvar/</td><td>Kamera, beherleri yeni orta bölgeye sığdıracak şekilde ayarlanır.</td></tr>
+    <tr><td>prediction.js, experiment.js, observation.js, explanation*.js, model.js, nonreaction.js, teacher-report.js</td><td>asamalar/</td><td></td></tr>
+    <tr><td>ui.js, card-motion.js, capsule-scrollbars.js, floating-cards.js, learning-inputs.js, svg-models.js, audio.js</td><td>arayuz/, cekirdek/ses.js</td><td></td></tr>
+    <tr><td>test-fill.js, teacher-review.js</td><td>gelistirme/</td><td>Yayından önce silinir.</td></tr>
+  </table>
+
+  <h2>4 · Geçiş aşamaları</h2>
+  <p class="lead">Her aşama <code>yeni-duzen</code> dalında ayrı commit olur. Her aşamanın sonunda: bütün testler, dört ekran boyutunda önce/sonra görüntüsü ve senin onayın.</p>
+
+  <div class="phase"><h3>0 · Hazırlık <span class="t k">küçük</span></h3><ul>
+    <li>Bugünkü sitenin bütün aşamalarından, dört ekran boyutunda (1440, 1920, 844 yatay, 390 dikey) referans görüntüleri alınır. Her aşamada “bir şey kayboldu mu” bunlarla karşılaştırılır.</li>
+    <li>Test durumu kaydedilir: 57 geçen, 3 bilinen düşen (<code>verify-selection</code>, <code>verify-beaker-particles-browser</code>, <code>verify-complex-hydration-browser</code>).</li>
+    <li>Klasörler ve <code>katmanlar.css</code> açılır. Eski dosyalar katmansız kaldığı için geçiş boyunca yenilerden güçlü kalır; bir bölüm taşınınca eski karşılığı silinir.</li>
+  </ul></div>
+  <div class="phase"><h3>1 · Temel, başlık, tam genişlik <span class="t o">orta</span></h3><ul>
+    <li>Değişkenler, yazı tipi, sıfırlama 00-temel/’e taşınır.</li>
+    <li>Yapışık, tam genişlik başlık barı (baslik.css + arayuz/baslik.js).</li>
+    <li>Ortadaki sabit genişlik kalkar; kartlar tam genişliği kullanır (en fazla okunabilir genişlikle).</li>
+    <li>Laboratuvar yalnız Deney aşamasında görünür.</li>
+    <li>Silinen: header-shell.css, card-shell.css’in kabuk bölümü, arena.css’in başlık bölümü.</li>
+  </ul></div>
+  <div class="phase"><h3>2 · Deney ekranı (Şekil 2) <span class="t y">büyük</span></h3><ul>
+    <li>Sol Ölçüm alanı (sıcaklık en üstte, beherler altında), orta masa, sağ Gözlem alanı, alt eylem şeridi.</li>
+    <li>Kamera beherleri iki panel arasına sığdırır.</li>
+    <li>Küçük yatay telefonda ölçüm alanı kenar şeridine katlanır.</li>
+    <li>Silinen: experiment.css, experiment-card.css, pour-card.css, bench-strip.css, temperature-reading.css, observation.css, floating-cards.css; app.js’in deney bölümü asamalar/deney.js’e ayrılır.</li>
+  </ul></div>
+  <div class="phase"><h3>3 · Seç ve Tahmin <span class="t o">orta</span></h3><ul>
+    <li>reagent-gallery.css, entrance.css, prediction.css, sign-choices.css taşınır; app.js’in Seç bölümü ayrılır.</li>
+  </ul></div>
+  <div class="phase"><h3>4 · Açıkla, Model, tepkimesiz senaryolar <span class="t y">büyük</span></h3><ul>
+    <li>explanation.css (2.899 satır, 736 <code>!important</code>) bölünür: acikla.css ve model.css.</li>
+    <li>model-*, particle-panel, nonreaction-* taşınır.</li>
+  </ul></div>
+  <div class="phase"><h3>5 · Günlük, ayarlar, diyaloglar, koyu tema <span class="t o">orta</span></h3><ul>
+    <li>collection-log, settings-card, capsule-scrollbars taşınır; app.js’in günlük bölümü ayrılır.</li>
+    <li>Koyu tema yalnız değişkenlerle yeniden yazılır; dark-mode.css silinir.</li>
+  </ul></div>
+  <div class="phase"><h3>6 · Dikey telefon görünümü <span class="t y">büyük</span></h3><ul>
+    <li>Bütün aşamalar yeni yerleşimde olduğu için burada bir kez yazılır: sahne üstte, “Ölçüm / Gözlem” sekmeleri, alt eylem şeridi.</li>
+    <li>“Yatay çevir” ekranı kalkar.</li>
+  </ul></div>
+  <div class="phase"><h3>7 · Temizlik ve birleştirme <span class="t k">küçük</span></h3><ul>
+    <li>arena.css, mobile.css, touch-targets.css, accessibility.css boşalmış olur ve silinir.</li>
+    <li>Sayım: hedef <code>!important</code> sayısı 4.211’den 50’nin altına.</li>
+    <li>Bütün testler, bütün referans görüntüleri; senin onayınla <code>main</code>’e birleştirilir.</li>
+  </ul></div>
+
+  <h2>5 · Riskler</h2>
+  <div class="note warn"><ul>
+    <li><b>Görünmeyen bozulma:</b> Bir kuralın taşınırken unutulması. Önlem: her aşamada referans görüntülerle karşılaştırma ve testler.</li>
+    <li><b>Testler:</b> 61 test betiğinin bir kısmı sınıf adlarına, kart boyutlarına ve 20’si js/ dosya yollarına bağlı. Her aşamada etkilenenler o aşamayla birlikte güncellenir.</li>
+    <li><b>Uzun süren dal:</b> Bu sırada <code>main</code>’e öğretmen düzeltmesi gelirse <code>yeni-duzen</code>’e de alınması gerekir. Önlem: acil düzeltmeleri önce <code>main</code>’e yapıp hemen bu dala da almak.</li>
+    <li><b>Kamera:</b> 3B sahnenin yeni orta bölgeye ve dikey banda göre çerçevelenmesi ayrı bir iş; yalnız CSS ile çözülmez.</li>
+  </ul></div>
+
+  <h2>6 · Senin vermen gereken kararlar</h2>
+  <table>
+    <tr><th>Karar</th><th>Önerim</th></tr>
+    <tr><td>Dosya ve klasör adları Türkçe mi İngilizce mi?</td><td>Türkçe (ASCII): <code>30-asamalar/deney.css</code>. Kodun içindeki eski İngilizce sınıf adları ilk aşamada değişmez.</td></tr>
+    <tr><td>Aşamalar bitince <code>main</code>’e tek tek mi, en sonda bir kerede mi birleşsin?</td><td>En sonda bir kerede. Ara aşamalarda site iki düzen arasında kalabilir.</td></tr>
+    <tr><td>Sayfa iskeleti</td><td>A + B karışımı (18 Aralık kararı): solda görev alanı, sağda bağlam paneli, ikisi birlikte tam genişlik; görev alanındaki yazı sütunu okunur genişlikte; kart içinde kart yok, sayfa kaydırılır; altta ilerleme gösteren eylem çubuğu. 3–5. aşamalarda uygulanır; o zamana kadar kartlar en fazla 1200 px.</td></tr>
+    <tr><td>Geçiş sırasında öğretmen düzeltmesi gelirse</td><td>Önce <code>main</code>’e, sonra hemen <code>yeni-duzen</code>’e.</td></tr>
+  </table>
+</main>
+</body>
+</html>

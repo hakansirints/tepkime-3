@@ -563,19 +563,21 @@
       '</section>' +
     '</div>';
   }
-  // The card hangs from the stage bar (or the phone's step strip) at its width, like the other cards.
+  // The card sits in the content column (the same edges as the other cards), a gap below the
+  // full-width header bar (or the phone's step strip).
   function dockSafety() {
     var backdrop = document.querySelector('#app .experiment-safety-backdrop:not(.is-leaving)');
     document.body.classList.toggle('has-safety-dock', !!backdrop);
     if (!backdrop) return;
     var stepper = document.querySelector('#mebiStageHeader .mebi-stepper'), strip = document.querySelector('#mebiHeaderRecall:not([hidden])');
     var bar = stepper && stepper.getBoundingClientRect().width ? stepper : strip;
-    var r = bar && bar.getBoundingClientRect();
-    backdrop.classList.toggle('is-docked', !!(r && r.width));
-    if (!r || !r.width) return;
-    backdrop.style.setProperty('--safety-x', r.left + 'px');
-    backdrop.style.setProperty('--safety-w', r.width + 'px');
-    backdrop.style.setProperty('--safety-y', (r.bottom - 1) + 'px');
+    var r = bar && bar.getBoundingClientRect(), root = window.getComputedStyle(document.documentElement);
+    var x = parseFloat(root.getPropertyValue('--lab-band-left')), w = parseFloat(root.getPropertyValue('--lab-band-width'));
+    backdrop.classList.toggle('is-docked', !!(r && r.width && w));
+    if (!r || !r.width || !w) return;
+    backdrop.style.setProperty('--safety-x', x + 'px');
+    backdrop.style.setProperty('--safety-w', w + 'px');
+    backdrop.style.setProperty('--safety-y', (r.bottom + (window.innerHeight < 650 ? 8 : 12)) + 'px');
   }
   if (window.addEventListener) window.addEventListener('resize', dockSafety);
   function syncSafetyDOM(state) {

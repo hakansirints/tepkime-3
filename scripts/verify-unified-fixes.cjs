@@ -105,7 +105,8 @@ async function run() {
       };
     });
 
-    assert.equal(collectionMetrics.cardWidth, collectionMetrics.topWidth, 'Collection shell width matches top shell width');
+    // Yeni düzen: başlık tam genişlik; günlük kartı ortadaki içerik sütununda (en fazla 1200 px) kalır.
+    assert(collectionMetrics.cardWidth <= Math.min(1200, collectionMetrics.topWidth), 'Collection shell stays inside the content column');
     assert.equal(collectionMetrics.bg, 'rgb(255, 255, 255)', 'Collection shell background is white');
     assert(collectionMetrics.gridOverflowY === 'auto' || collectionMetrics.gridOverflowY === 'scroll', 'Collection list has vertical scroll');
 
@@ -184,7 +185,7 @@ async function run() {
       checks: [
         'Stepper labels clean without duplicate numbers',
         'Ayarlar panel z-index >= 1000 and top-shell overflow visible without clipping',
-        'Collection shell matches top shell width and has white surface',
+        'Collection shell stays inside the content column and has white surface',
         'Collection grid has vertical scroll and reduced height',
         'Collection opens reliably from all screens including stage review',
         'Reaction card in collection is not clickable and has close button',

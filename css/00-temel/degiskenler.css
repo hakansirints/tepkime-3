@@ -1,3 +1,6 @@
+/* Katman: temel. Renk, yarıçap, gölge ve boşluk değişkenleri; html/body ve öğe sıfırlamaları.
+   (Eski adı mebi-theme.css.) */
+@layer temel {
 /* ==========================================================================
    MEBİ TASARIM SİSTEMİ - TEMA VE KÖK DEĞİŞKENLER (mebi-theme.css)
    ========================================================================== */
@@ -347,4 +350,5 @@ svg {
     opacity: 1;
     transform: translateY(0);
   }
+}
 }

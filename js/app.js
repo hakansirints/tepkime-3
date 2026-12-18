@@ -87,90 +87,55 @@
       // The observation strip hangs at the band's bottom and the side panels start below it.
       var gap = window.innerHeight < 650 ? 8 : 12;
       app.style.setProperty('--lab-band-bottom', Math.ceil(bottom) + 'px');
-      // The band's own edges: the experiment step's measurement strip and step card line up with them.
-      var edge = bar ? (bar === shell ? shell.querySelector('.mebi-stepper') : bar).getBoundingClientRect() : null;
-      if (edge && edge.width) {
-        // On the root: the zoom tools live outside #app.
-        var root = document.documentElement.style;
-        root.setProperty('--lab-band-left', Math.round(edge.left) + 'px');
-        root.setProperty('--lab-band-right', Math.round(document.documentElement.clientWidth - edge.right) + 'px');
-        root.setProperty('--lab-band-width', Math.round(edge.width) + 'px');
-      }
+      // The content column's edges (the header itself is full width): the experiment step's
+      // measurement strip, the safety card and the step card line up with them.
+      // On the root: the zoom tools live outside #app.
+      var col = contentColumn(), root = document.documentElement.style;
+      root.setProperty('--lab-band-left', col.left + 'px');
+      root.setProperty('--lab-band-right', col.right + 'px');
+      root.setProperty('--lab-band-width', col.width + 'px');
       document.body.dataset.benchStrip = String(app.dataset.screen === 'lab' && !!app.querySelector('.lab-experiment-heading, .observation-live-dock > .experiment-live-data'));
       var stripBelow = card && card.id === 'observationCard' && card.classList.contains('is-collapsed') ? card.offsetHeight + gap : 0;
       app.style.setProperty('--lab-card-top', Math.ceil(bottom + (card ? stripBelow : gap)) + 'px');
       app.dataset.headerManaged = 'true';
     }
   }
-  // The header (or its collected step strip) becomes the top band of the main card below it:
-  // same width, no gap, square inner corners. Side panels and narrow docks stay free-standing.
-  function attachHeaderBand(app, shell, recall) {
-    // While the phone panel is open the strip stays the band: the panel floats over the card.
-    var bar = headerOverlay() && recall ? recall : shell && !shell.hidden ? shell : recall && !recall.hidden ? recall : null;
-    [shell, recall].forEach(function(el) { if (el) ['width', 'max-width', 'margin-left'].forEach(function(p) { el.style.removeProperty(p); }); });
-    var stepper = shell && shell.querySelector('.mebi-stepper');
-    if (stepper) ['left', 'right', 'width'].forEach(function(p) { stepper.style.removeProperty(p); });
+  // Yeni düzen: the content column. Cards are at most 1200px wide and centred; the header above
+  // them is a full-width bar (css/10-yerlesim/baslik.css), so nothing is measured off the header.
+  function contentColumn() {
+    var cw = document.documentElement.clientWidth, inset = mobileHeaderDevice() ? 8 : 18;
+    var w = Math.max(0, Math.min(1200, cw - 2 * inset)), left = Math.round((cw - w) / 2);
+    return { left: left, width: Math.round(w), right: Math.round(cw - left - w) };
+  }
+  // Cards no longer join the header: they start a gap below it with their own corners. Only the
+  // collapsed observation strip still hangs under the bar, at the content column's width.
+  function attachHeaderBand(app) {
     Array.prototype.forEach.call(app.querySelectorAll('.is-header-attached'), function(el) { el.classList.remove('is-header-attached'); });
     var card = null;
-    // The observation strip (collapsed card) hangs under the band at the band's own width.
     // The leaving card's copy (card swap) may carry this id again; its place is fixed by the swap.
     var obs = app.querySelector(':scope > #observationCard:not([data-floating-ghost])');
     if (obs) ['left', 'right', 'width', 'transform'].forEach(function(p) { obs.style.removeProperty(p); });
-    if (bar) {
-      // The open header's visible box is its stepper (on phones the shell itself is 0px tall).
-      var br = (bar === shell && shell.querySelector('.mebi-stepper') || bar).getBoundingClientRect();
-      if (obs && obs.classList.contains('is-collapsed') && obs.classList.contains('floating-card-enabled') && window.getComputedStyle(obs).display !== 'none') {
-        obs.style.setProperty('left', br.left + 'px', 'important');
-        obs.style.setProperty('right', 'auto', 'important');
-        obs.style.setProperty('width', br.width + 'px', 'important');
-        obs.style.setProperty('transform', 'none', 'important');
-        card = obs;
-      }
-      // A card still coming down from under the band (card swap) is measured off its final place.
-      var swapping = app.querySelector('[data-card-swap]');
-      if (!card && swapping) card = swapping;
-      var list = app.querySelectorAll(':scope > .reagent-gallery, :scope > section.prediction-card:not(.is-collapsed), :scope > .collection-shell, .pc-card');
-      for (var i = 0; i < list.length && !card; i++) {
-        // The leaving card's copy (card swap) is never the band's card.
-        if (list[i].hasAttribute('data-floating-ghost')) continue;
-        // A card still sliding in (Web Animations) is measured mid-way, above the band: measure again
-        // once its motion has finished, or it stays free-standing with a gap under the band.
-        settleAfterMotion(list[i]);
-        var r = list[i].getBoundingClientRect(), css = window.getComputedStyle(list[i]);
-        if (!r.width || !r.height || css.display === 'none' || css.visibility === 'hidden') continue;
-        if (r.width < br.width * .7 || Math.abs(r.left + r.width / 2 - (br.left + br.width / 2)) > 80) continue;
-        if (r.top < br.bottom - 4 || r.top - br.bottom > 48) continue;
-        card = list[i];
-        var own = bar.getBoundingClientRect();
-        if (stepper && bar === shell && window.getComputedStyle(stepper).position === 'fixed') {
-          // Phone landscape: the stepper is pinned to the screen, so it needs the card's edges itself
-          // (the card is inset by the notch's safe area).
-          stepper.style.setProperty('right', 'auto', 'important');
-          stepper.style.setProperty('width', r.width + 'px', 'important');
-          stepper.style.setProperty('left', (parseFloat(window.getComputedStyle(stepper).left) || 0) + r.left - stepper.getBoundingClientRect().left + 'px', 'important');
-        } else if (own.height && (Math.abs(r.left - own.left) > .5 || Math.abs(r.width - own.width) > .5)) {
-          // Width first, then shift by what is left over (the parent may centre the band on its own).
-          bar.style.setProperty('width', r.width + 'px', 'important');
-          bar.style.setProperty('max-width', 'none', 'important');
-          var shift = r.left - bar.getBoundingClientRect().left;
-          if (Math.abs(shift) > .5) bar.style.setProperty('margin-left', (parseFloat(window.getComputedStyle(bar).marginLeft) || 0) + shift + 'px', 'important');
-        }
-      }
+    if (obs && obs.classList.contains('is-collapsed') && obs.classList.contains('floating-card-enabled') && window.getComputedStyle(obs).display !== 'none') {
+      var col = contentColumn();
+      obs.style.setProperty('left', col.left + 'px', 'important');
+      obs.style.setProperty('right', 'auto', 'important');
+      obs.style.setProperty('width', col.width + 'px', 'important');
+      obs.style.setProperty('transform', 'none', 'important');
+      card = obs;
+      card.classList.add('is-header-attached');
     }
-    if (card) card.classList.add('is-header-attached');
     document.body.dataset.headerAttached = String(!!card);
-    // The safety card hangs from the band wherever the band ends up.
     if (window.MebiExperiment && window.MebiExperiment.dockSafety) window.MebiExperiment.dockSafety();
     return card;
   }
-  var watchedMotion = window.WeakSet ? new WeakSet() : null;
-  function settleAfterMotion(el) {
-    if (!watchedMotion || !el.getAnimations) return;
-    el.getAnimations().forEach(function(a) {
-      if (a.playState !== 'running' || watchedMotion.has(a)) return;
-      watchedMotion.add(a);
-      a.finished.then(scheduleStageLayout, scheduleStageLayout);
-    });
+  // Yeni düzen: the 3D laboratory is shown in the Deney stage only, and where the student looks at
+  // the experiment again (the 3D particle view, watching the experiment again from Açıkla). The home
+  // page keeps it as its picture. Elsewhere the page background shows (css/10-yerlesim/laboratuvar.css).
+  function labShown() {
+    if (S.stageReview) return false;
+    if (S.particleInspection || S.explanationReview) return true;
+    if (S.screen === 'menu') return true;
+    return S.screen === 'lab' && !/^(predict|predictionSaved)$/.test(S.labStep);
   }
   function scheduleStageLayout() {
     if (headerLayoutFrame) return;
@@ -442,6 +407,7 @@
     var pctLine = (idx / (steps.length - 1)) * 100;
 
     var html = '<div class="mebi-stepper">' +
+      '<span class="baslik-marka">' + window.MebiSVG.icon('flaskOutline') + '<b>Tepkime Arenası</b></span>' +
       '<div class="mebi-stepper-track" id="stageMainHeader">' +
         '<div class="mebi-step-line">' +
           '<div class="mebi-step-line-fill" style="width:' + pctLine + '%;"></div>' +
@@ -493,7 +459,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=9853d1106f33)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=8d7e963ed64c)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -702,7 +668,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=9853d1106f33" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=8d7e963ed64c" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -2617,6 +2583,7 @@
     document.body.dataset.particleInspection=String(!!S.particleInspection);
     // Hidden lab: the particle card fills the screen and the 3D scene is not drawn.
     document.body.dataset.particleLab=S.particleInspection?(S.particleInspection.lab?'shown':'hidden'):'';
+    document.body.dataset.lab = labShown() ? 'acik' : 'kapali';
     var focusedCard = document.activeElement;
     var focusedReagent = focusedCard && focusedCard.matches && focusedCard.matches('.reagent-gallery-card')
       ? focusedCard.getAttribute('data-arg') : null;

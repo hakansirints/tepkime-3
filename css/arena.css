@@ -11,11 +11,8 @@ html, body {
   max-width: 1060px;
   margin: 0 auto;
   padding: 10px 16px 40px;
+  padding-top: var(--kabuk-ust, 10px);
 }
-.mebi-top-shell { position:relative; z-index:20; margin-bottom:14px; border:1px solid var(--mebi-border); border-radius:16px; background:var(--mebi-bg-surface); box-shadow:0 5px 24px rgba(36,53,44,.08); overflow:visible; }
-.mebi-top-shell > .mebi-topbar { margin:0; border:0; border-radius:16px 16px 0 0; box-shadow:none; background-color:transparent; }
-.mebi-top-shell > .mebi-stepper { min-height:54px; margin:0; padding:7px 16px; border-top:1px solid var(--mebi-border); border-radius:0 0 16px 16px; background:transparent; }
-.mebi-top-shell:not(.has-stage) > .mebi-topbar { border-radius:16px; }
 
 /* Shared stage heading: the former 11px prediction label enlarged by 20%. */
 #app .arena-stage-heading { display:flex; align-items:center; justify-content:flex-start; flex-wrap:wrap; gap:8px; color:var(--mebi-primary); font-size:13.2px; font-weight:800; line-height:1.3; letter-spacing:.06em; text-align:left; }
@@ -1486,14 +1483,14 @@ html, body {
 /* ----------------- 3. DENEY TEZGAHI VE SİMÜLASYON (GERÇEK LABORATUVAR MASASI) ----------------- */
 .lab-bench {
   background-color: #0b0f19;
-  background-image: url('../image/deney-masa.jpg?v=9853d1106f33');
+  background-image: url('../image/deney-masa.jpg?v=8d7e963ed64c');
   background-image: -webkit-image-set(
-    url('../image/deney-masa.webp?v=9853d1106f33') 1x,
-    url('../image/deney-masa.jpg?v=9853d1106f33') 1x
+    url('../image/deney-masa.webp?v=8d7e963ed64c') 1x,
+    url('../image/deney-masa.jpg?v=8d7e963ed64c') 1x
   );
   background-image: image-set(
-    url('../image/deney-masa.webp?v=9853d1106f33') type('image/webp'),
-    url('../image/deney-masa.jpg?v=9853d1106f33') type('image/jpeg')
+    url('../image/deney-masa.webp?v=8d7e963ed64c') type('image/webp'),
+    url('../image/deney-masa.jpg?v=8d7e963ed64c') type('image/jpeg')
   );
   background-size: cover;
   background-position: center bottom;
@@ -3816,10 +3813,6 @@ html, body {
 
 /* Telefon ve küçük tabletlerin yatay görünümü: sayfa yerine içerik kartları sığar. */
 body.mebi-mobile-landscape { overflow:hidden; }
-body.mebi-mobile-landscape #app .mebi-top-shell { margin-bottom:5px; border-radius:11px; }
-body.mebi-mobile-landscape #app .mebi-top-shell.has-stage { margin-bottom:0 !important; border:0 !important; background:transparent !important; box-shadow:none !important; height:0 !important; min-height:0 !important; }
-body.mebi-mobile-landscape #app .mebi-top-shell > .mebi-topbar { min-height:39px; height:39px; padding:0 8px; border-radius:11px 11px 0 0; }
-body.mebi-mobile-landscape #app .mebi-top-shell > .mebi-stepper { min-height:36px; height:36px; padding:2px 8px; border-radius:0 0 11px 11px; }
 body.mebi-mobile-landscape #app .mebi-step-node { width:20px; height:20px; font-size:12px; }
 body.mebi-mobile-landscape #app .mebi-step-label { margin-top:1px; font-size:12px; }
 body.mebi-mobile-landscape #app .mebi-step-line { top:12px; }

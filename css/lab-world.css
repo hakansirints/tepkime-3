@@ -1,11 +1,11 @@
 #labWorld { position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
 #labWorld canvas { display:block; width:100%; height:100%; touch-action:none; }
-body.lab-3d-active { background:#e7e6dd; --mebi-bg-surface:rgba(255,253,248,.97); --mebi-bg-subtle:#f2f0e8; --mebi-bg-sunken:#eeeee4; --mebi-border:#d5d9cb; --mebi-base-card:#c9d0c3; }
+body.lab-3d-active { background:var(--sayfa-zemin, #e7e6dd); --mebi-bg-surface:rgba(255,253,248,.97); --mebi-bg-subtle:#f2f0e8; --mebi-bg-sunken:#eeeee4; --mebi-border:#d5d9cb; --mebi-base-card:#c9d0c3; }
 [data-theme="dark"] body.lab-3d-active { --mebi-bg-surface:rgba(34,41,35,.97); --mebi-bg-subtle:#303a31; --mebi-bg-sunken:#283128; --mebi-border:#526052; --mebi-base-card:#1c271e; }
 .lab-3d-active #app { position:relative; z-index:1; pointer-events:none; }
 .lab-3d-active #app > * { pointer-events:auto; }
 .lab-3d-active #app[data-screen="menu"] .arena-menu-card { max-width: min(940px, 94vw); margin-top: 4vh; }
-.lab-3d-active #app[data-screen="pool"], .lab-3d-active #app[data-screen="lab"] { --left-panel:264px; --right-panel:400px; --lab-top:160px; max-width:none; width:100%; min-height:100dvh; padding:14px 18px; }
+.lab-3d-active #app[data-screen="pool"], .lab-3d-active #app[data-screen="lab"] { --left-panel:264px; --right-panel:400px; --lab-top:160px; max-width:none; width:100%; min-height:100dvh; padding:14px 18px; padding-top:var(--kabuk-ust, 14px); }
 .lab-3d-active #app .mebi-topbar { background:var(--mebi-bg-surface); border-radius:12px; box-shadow:0 4px 20px #24352c14; position:relative; z-index:12; margin:0; }
 .lab-3d-active #app .lab-workspace { display:contents; pointer-events:none; }
 .lab-3d-active #app .lab-workspace > .mebi-stepper { position:absolute; top:83px; left:18px; right:18px; height:59px; margin:0; padding:6px 16px; border-radius:12px; background:var(--mebi-bg-surface); border:1px solid var(--mebi-border); z-index:10; pointer-events:auto; }
@@ -126,7 +126,7 @@ body:not(.lab-3d-active) .lab-camera-tools, body:not(.lab-3d-active) .lab-table-
  .lab-card-copy strong { font-size:15px; }
 }
 @media(max-height:650px) and (orientation:landscape) {
- .lab-3d-active #app[data-screen="pool"],.lab-3d-active #app[data-screen="lab"] { --left-panel:185px; --right-panel:220px; --lab-top:116px; padding:8px 12px; }
+ .lab-3d-active #app[data-screen="pool"],.lab-3d-active #app[data-screen="lab"] { --left-panel:185px; --right-panel:220px; --lab-top:116px; padding:8px 12px; padding-top:var(--kabuk-ust, 8px); }
  .lab-3d-active #app .lab-workspace > .mebi-stepper { top:62px; height:43px; left:12px; right:12px; padding:3px 8px; }
  .lab-3d-active #app .mebi-step-node { width:22px; height:22px; font-size:12px; }
  .lab-3d-active #app .mebi-step-label { font-size:12px; margin-top:2px; }
@@ -225,7 +225,7 @@ body[data-prediction-stage="true"] #app :is(.lab-reagent-panel,.bench-dock) { --
  body[data-prediction-stage="true"] #app .lab-camera-tools { bottom:10px; }
 }
 
-body.mebi-mobile-landscape.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"]) { --lab-top: 50px; --left-panel:157px; --right-panel: 220px; padding:5px 8px; }
+body.mebi-mobile-landscape.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"]) { --lab-top: 50px; --left-panel:157px; --right-panel: 220px; padding:5px 8px; padding-top:var(--kabuk-ust, 5px); }
 body.mebi-mobile-landscape.lab-3d-active #app .lab-reagent-panel { top:var(--lab-top); left:8px; bottom:7px; }
 body.mebi-mobile-landscape.lab-3d-active #app .bench-dock { top:var(--lab-top); right:8px; max-height:calc(100dvh - var(--lab-top) - 7px); padding:7px; gap:5px; }
 body.mebi-mobile-landscape.lab-3d-active #app .lab-action-bar { right:8px; bottom:7px; padding:5px; }
@@ -375,18 +375,12 @@ body #app .lab-reagent-panel.has-selection-summary .lab-slot-badge { top:4px; ri
 }
 
 /* Üst çubuk ve deney aşamaları bütün ekranlarda tek karttır. */
-.lab-3d-active #app:is([data-screen="menu"],[data-screen="card"],[data-screen="model"],[data-screen="collection"]) { width:100%; max-width:none; padding:14px 18px 40px; }
+.lab-3d-active #app:is([data-screen="menu"],[data-screen="card"],[data-screen="model"],[data-screen="collection"]) { width:100%; max-width:none; padding:14px 18px 40px; padding-top:var(--kabuk-ust, 14px); }
 .lab-3d-active #app[data-screen="collection"] > .mebi-card { width:min(1060px,calc(100% - 28px)); margin:14px auto 24px; }
-.lab-3d-active #app .mebi-top-shell { position:relative; z-index:12; margin:0; background:var(--mebi-bg-surface); }
-.lab-3d-active #app .mebi-top-shell > .mebi-topbar { margin:0; border:0; border-radius:12px 12px 0 0; box-shadow:none; }
-.lab-3d-active #app .mebi-top-shell > .mebi-stepper { position:relative; inset:auto; width:auto; height:59px; margin:0; padding:6px 16px; border:0; border-top:1px solid var(--mebi-border); border-radius:0 0 12px 12px; background:transparent; box-shadow:none; pointer-events:auto; }
 
 /* Madde ve deney kontrol kartlarının cam saydamlığı aşama değişiminden etkilenmez. */
 body.lab-3d-active #app :is(.lab-reagent-panel,.bench-dock) { --mebi-bg-surface:rgba(255,253,248,.84); --mebi-bg-subtle:rgba(242,240,232,.76); background:rgba(255,253,248,.84); }
 [data-theme="dark"] body.lab-3d-active #app :is(.lab-reagent-panel,.bench-dock) { --mebi-bg-surface:rgba(34,41,35,.84); --mebi-bg-subtle:rgba(48,58,49,.76); background:rgba(34,41,35,.84); }
-@media(max-height:650px) and (orientation:landscape) {
- .lab-3d-active #app .mebi-top-shell > .mebi-stepper { height:43px; padding:3px 8px; }
-}
 
 /* Fix reagent card overlapping on mobile landscape */
 .lab-reagent-card {
@@ -589,49 +583,6 @@ body.lab-3d-active #app :is(.lab-reagent-panel,.bench-dock) { --mebi-bg-surface:
 
 /* 🌟 Item 4: Mobilde deney aşamalarında TEPKİME ARENASI başlığını gizleme ve butonları stepper'a ekleme */
 @media (max-height: 650px) and (orientation: landscape) {
-  body.mebi-mobile-landscape #app .mebi-top-shell.has-stage {
-    border: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    height: 0 !important;
-    min-height: 0 !important;
-    overflow: visible !important;
-  }
-  body.mebi-mobile-landscape #app .mebi-top-shell.has-stage .mebi-topbar {
-    display: none !important;
-  }
-  body.mebi-mobile-landscape #app .mebi-top-shell.has-stage .mebi-stepper {
-    height: 38px !important;
-    padding: 2px 10px !important;
-    position: fixed !important;
-    top: 5px !important;
-    left: max(8px, env(safe-area-inset-left));
-    right: max(8px, env(safe-area-inset-right));
-    z-index: 50 !important;
-    background: var(--mebi-bg-surface) !important;
-    border-radius: 12px !important;
-    box-shadow: var(--mebi-shadow-sm) !important;
-  }
-  body.mebi-mobile-landscape #app .mebi-top-shell.has-stage .mebi-stepper-inline-tools {
-    display: flex !important;
-    align-items: center !important;
-    gap: 6px !important;
-    margin-left: 10px !important;
-    flex-shrink: 0 !important;
-  }
-  body.mebi-mobile-landscape #app .mebi-top-shell.has-stage .mebi-stepper-inline-tools .mebi-btn {
-    height: 28px !important;
-    min-height: 28px !important;
-    width: 28px !important;
-    min-width: 28px !important;
-    padding: 0 !important;
-  }
-  body.mebi-mobile-landscape #app .mebi-top-shell.has-stage .mebi-stepper-inline-tools .lab-settings-panel {
-    top: 36px !important;
-    right: 0 !important;
-  }
   .lab-settings-panel {
     padding: 8px 10px !important;
     width: min(250px, calc(100vw - 16px)) !important;

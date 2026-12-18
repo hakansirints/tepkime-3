@@ -171,7 +171,7 @@
     var pages = list.map(function(c, k) { return experiment(c, k + 1); });
     return '<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Deney raporu' + (student ? ' · ' + esc(student) : '') + '</title>' +
       // The report tab is written from about:blank, so the site's own font file gets an absolute address.
-      '<link href="' + esc(new URL('css/fonts.css', root.document.baseURI).href) + '" rel="stylesheet">' +
+      '<link href="' + esc(new URL('css/00-temel/yazi-tipleri.css', root.document.baseURI).href) + '" rel="stylesheet">' +
       '<style>' + CSS + '</style></head><body>' +
       '<div class="tool">Yazdır penceresinde “PDF olarak kaydet” seçersen dosya olur. <button type="button" onclick="window.print()">Yazdır / PDF</button></div>' +
       pages.map(function(x) { return pageHTML(x, pages.length, student || ''); }).join('') + '</body></html>';

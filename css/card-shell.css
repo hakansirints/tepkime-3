@@ -17,40 +17,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   padding-right: var(--activity-page-inset);
 }
 
-/* Top shell matches card width, centered, and allows dropdowns to overflow */
-#app .mebi-top-shell {
-  width: var(--activity-card-width) !important;
-  max-width: 100% !important;
-  margin: 0 auto 14px auto !important;
-  box-sizing: border-box !important;
-  background: #ffffff !important;
-  border: 1px solid #e2e8f0 !important;
-  border-radius: 18px !important;
-  box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.04) !important;
-  overflow: visible !important;
-  position: relative !important;
-  z-index: 100 !important;
-}
-#app .mebi-top-shell > .mebi-topbar {
-  background: #f8fafc !important;
-  border-bottom: 1px solid #f1f5f9 !important;
-  color: #0f172a !important;
-  border-radius: 17px 17px 0 0 !important;
-}
-#app .mebi-top-shell > .mebi-stepper {
-  background: #ffffff !important;
-  border-top: 1px solid #f1f5f9 !important;
-  border-radius: 0 0 17px 17px !important;
-}
-#app .mebi-top-shell.is-header-compact > .mebi-stepper {
-  border-top: 0 !important;
-  border-radius: 17px !important;
-  background: transparent !important;
-}
-#app .mebi-top-shell:not(.has-stage) > .mebi-topbar {
-  border-radius: 17px !important;
-  border-bottom: 0 !important;
-}
 
 /* Ayarlar paneli - açıldığında diğer kartların üstünde kalır ve Laboratuvar Rehberi stiliyle uyumludur */
 #app .lab-settings-wrap {

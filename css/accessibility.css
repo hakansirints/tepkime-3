@@ -1,7 +1,8 @@
 /* Teacher review "Görsel tasarım ve erişilebilirlik".
    1. Text the student types is at least 16 px (also stops phones zooming into the field).
    2. A clear keyboard focus ring on every control.
-   3. On touch screens every small control gets an invisible 44 px touch band; its drawn size stays. */
+   3. On touch screens every small control gets an invisible 44 px touch band; its drawn size stays.
+      (The phone step strip is 44 px tall itself and fixed to the top: it needs no band.) */
 html body #app#app#app :is(textarea, input[type=text], input:not([type]), input[type=number], input[type=search], [contenteditable=true]) { font-size:16px !important; }
 #app :is(textarea, [contenteditable=true])::placeholder { font-size:15px; }
 
@@ -11,10 +12,10 @@ html body #app#app#app :is(textarea, input[type=text], input:not([type]), input[
 [data-theme="dark"] :is(#app, .mebi-header, .mebi-header-shell, header, dialog) :is(button, a[href], summary, select, [role=button], [role=tab], [role=radio], input:is([type=radio],[type=checkbox],[type=range]), [tabindex]:not([tabindex="-1"])):focus-visible { outline-color:#93c5fd !important; }
 
 @media (pointer:coarse) {
-  :is(.mebi-header-recall, .mebi-btn-icon, .mebi-btn, .exp-pick, .mra-chip, .mra-zone-target, .explanation-writing-btn, .temp-read-save,
+  :is(.mebi-btn-icon, .mebi-btn, .exp-pick, .mra-chip, .mra-zone-target, .explanation-writing-btn, .temp-read-save,
       .observation-peek-toggle, .model-3d-btn, .gallery-filters button, .lab-zoom button, .lab-cam button, .pc-zoom button, .pc-water button, .pc-labels, .pc-lab, .pc-pause,
       .pc-chip, .pp-seg button, .pp-return, .pour-card-links button, .lab-camera-tools button, .observation-hint, .observation-where-chip, details > summary):not(:is(.gallery-actions,.prediction-actions,.prediction-save-group,.prediction-footer-left,.nr-footer,.nr-notice-actions,.collection-footer) > *) { position:relative; }
-  :is(.mebi-header-recall, .mebi-btn-icon, .mebi-btn, .exp-pick, .mra-chip, .mra-zone-target, .explanation-writing-btn, .temp-read-save,
+  :is(.mebi-btn-icon, .mebi-btn, .exp-pick, .mra-chip, .mra-zone-target, .explanation-writing-btn, .temp-read-save,
       .observation-peek-toggle, .model-3d-btn, .gallery-filters button, .lab-zoom button, .lab-cam button, .pc-zoom button, .pc-water button, .pc-labels, .pc-lab, .pc-pause,
       .pc-chip, .pp-seg button, .pp-return, .pour-card-links button, .lab-camera-tools button, .observation-hint, .observation-where-chip, details > summary):not(:is(.gallery-actions,.prediction-actions,.prediction-save-group,.prediction-footer-left,.nr-footer,.nr-notice-actions,.collection-footer) > *)::after {
     content:''; position:absolute; left:50%; top:50%; width:max(100%, 44px); height:max(100%, 44px); transform:translate(-50%, -50%);
