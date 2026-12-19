@@ -66,18 +66,16 @@
   }
   function readingHTML(state, which) {
     var r = reading(state), done = r[which], err = r.error[which];
-    var title = which === 'initial' ? '1. İlk sıcaklığı oku' : '2. Son sıcaklığı oku';
-    var lead = which === 'initial' ? 'Dökmeden önce termometredeki değeri oku ve yaz.' : 'Termometredeki değer artık sabit. Oku ve yaz.';
-    var thermo = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg>';
-    if (done) return '<div class="temp-read is-done" data-temp-read="' + which + '"><p class="temp-read-title">✓ ' + (which === 'initial' ? 'İlk' : 'Son') + ' sıcaklık: <strong>' + number(done.value,1) + ' °C</strong></p></div>';
+    var label = which === 'initial' ? 'İlk sıcaklık' : 'Son sıcaklık';
+    if (done) return '';
     var id = 'tempRead-' + which;
-    return '<form class="temp-read' + (err ? ' has-error' : '') + '" data-temp-read="' + which + '" novalidate>' +
-      '<p class="temp-read-title" id="' + id + '-title">' + thermo + title + '</p>' +
-      '<p class="temp-read-lead">' + lead + '</p>' +
-      '<div class="temp-read-row"><span class="temp-read-lcd" aria-hidden="true"><canvas width="512" height="282"></canvas><small>Canlı</small></span><label class="temp-read-field">' +
-        '<input id="' + id + '" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="Değeri yaz" value="' + esc(r.draft[which]) + '" data-temp-input="' + which + '" aria-label="' + title + ' (°C)" aria-describedby="' + id + '-msg"' + (err ? ' aria-invalid="true"' : '') + '><span aria-hidden="true">°C</span></label>' +
-        '<button type="submit" class="temp-read-save">Kaydet</button></div>' +
-      '<p class="temp-read-msg" id="' + id + '-msg" role="' + (err ? 'alert' : 'status') + '">' + esc(err) + '</p></form>';
+    return '<form class="temp-read nt-form' + (err ? ' has-error' : '') + '" data-temp-read="' + which + '" novalidate>' +
+      '<div class="nt-main"><span class="temp-read-lcd" aria-hidden="true"><canvas width="512" height="282"></canvas><small>Canlı</small></span>' +
+      '<div class="nt-in"><label class="nt-lb" for="' + id + '"><small>' + (which === 'initial' ? '1/2' : '2/2') + '</small><span>' + label + '</span></label><span class="nt-sep" aria-hidden="true"></span>' +
+        '<input id="' + id + '" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="00,0" value="' + esc(r.draft[which]) + '" data-temp-input="' + which + '" aria-label="' + label + ' (°C)" aria-describedby="' + id + '-msg"' + (err ? ' aria-invalid="true"' : '') + '><i aria-hidden="true">°C</i>' +
+        '<button type="submit" class="temp-read-save nt-save" title="Kaydet" aria-label="Sıcaklığı kaydet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4.2 4.2 8.8-9.2"/></svg></button></div></div>' +
+      '<p class="temp-read-msg nt-err" id="' + id + '-msg" role="' + (err ? 'alert' : 'status') + '">' + esc(err) + '</p>' +
+      '<p class="nt-help">Termometredeki değeri oku, yaz ve ✓ ile kaydet.</p></form>';
   }
   function wireReadings(state) {
     document.querySelectorAll('form[data-temp-read]').forEach(function(form) {
@@ -313,12 +311,19 @@
   function readingRowHTML(state) {
     var r = state.explanationReview && state.observation && state.observation.record && state.observation.record.temperature.read ? state.observation.record.temperature.read : null;
     var ini = r ? { value:r.initial } : reading(state).initial, fin = r ? { value:r.final } : reading(state).final;
-    var cell = function(label, v) { return '<span class="experiment-read-cell"><small>' + label + '</small><strong>' + (v ? number(v.value,1) + ' °C' : '—') + '</strong></span>'; };
     var delta = ini && fin ? Math.round((fin.value - ini.value) * 10) / 10 : null;
-    // The reading the student has to make now sits right under the cells (teacher review job 4).
-    var open = r ? '' : ['initial','final'].filter(function(w) { return readingOpen(state, w) && !reading(state)[w]; }).map(function(w) { return readingHTML(state, w); }).join('');
+    var openWhich = r ? [] : ['initial','final'].filter(function(w) { return readingOpen(state, w) && !reading(state)[w]; });
+    var open = openWhich.map(function(w) { return readingHTML(state, w); }).join('');
+    // tuy: saved readings become chips under the one-line entry; the reading not due yet is a grey chip.
+    var chip = function(name, v, which) {
+      if (v) return '<span class="nt-chip ok">' + name + ' <b>' + number(v.value,1) + ' °C</b></span>';
+      if (openWhich.indexOf(which) >= 0) return '';
+      return which === 'final' ? '<span class="nt-chip">Son · tepkimeden sonra</span>' : '';
+    };
+    var chips = chip('İlk', ini, 'initial') + chip('Son', fin, 'final') +
+      (delta == null ? '' : '<span class="nt-chip is-delta">ΔT <b>' + (delta > 0 ? '+' : delta < 0 ? '−' : '') + number(Math.abs(delta),1) + ' °C</b></span>');
     return '<section class="experiment-row experiment-temperature is-read' + (open ? ' has-open-reading' : '') + '" aria-label="Sıcaklık: senin okumaların"><div class="experiment-row-head"><span class="experiment-row-name"><strong>Sıcaklık</strong><small>termometreden oku</small></span></div>' +
-      '<div class="experiment-read-cells">' + cell('İlk', ini) + cell('Son', fin) + '<span class="experiment-read-cell is-delta"><small>ΔT</small><strong>' + (delta == null ? '—' : (delta > 0 ? '+' : delta < 0 ? '−' : '') + number(Math.abs(delta),1) + ' °C') + '</strong></span></div>' + open + '</section>';
+      open + (chips ? '<div class="experiment-read-cells nt-chips" role="group" aria-label="Sıcaklık kaydı">' + chips + '</div>' : '') + '</section>';
   }
   function actionsHTML() {
     return '<div class="experiment-live-actions"><button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="restartExperiment">' + window.MebiSVG.icon('reset') + '<span>Deneyi Yeniden Başlat</span></button><button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="changeReactants">' + window.MebiSVG.icon('undo') + '<span>Tepkenleri Değiştir</span></button></div>';

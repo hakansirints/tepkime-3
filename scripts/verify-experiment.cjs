@@ -88,11 +88,11 @@ for(const a of data.REAGENTS)for(const b of data.REAGENTS){
  const html=e.cardHTML(state);
  assert(html.includes('<strong class="experiment-formula">'+a.f+'</strong>')&&html.includes('<strong class="experiment-formula">'+b.f+'</strong>'),'Formula case: '+a.id+' / '+b.id);assert(html.includes('Ölçüm alanı'));assert(!html.includes('Kalan Tepken Miktarını Göstermez'));assert(html.includes('data-layout="vertical"'));
  assert(html.includes('data-experiment-value="'+(a.solid?'initialGrams':'initialMl')+'"'));
- assert(html.includes('<small>Son</small><strong>—</strong>'),'Final temperature must not be revealed before completion');
+ /* tuy entry row: before completion the final reading is a grey placeholder chip, never a value. */assert(html.includes('<span class=\"nt-chip\">Son · tepkimeden sonra</span>')&&!/Son <b>/.test(html),'Final temperature must not be revealed before completion');
  if(a.solid&&b.solid)assert(!html.includes('data-experiment-value="volume"'),'Dry solids have no invented solution volume');
  state.labStep='observed';state.currentTemp=state.activeReaction.tempFinal;
- assert(e.cardHTML(state).includes('<small>Son</small><strong>—</strong>'),'Still blank until the student reads it');
+ assert(!/Son <b>/.test(e.cardHTML(state)),'Still blank until the student reads it');
  e.reading(state).initial={value:22};e.reading(state).final={value:23.4};
- const read=e.cardHTML(state);assert(read.includes('<small>Son</small><strong>23,4 °C</strong>')&&read.includes('+1,4 °C'),'The student readings and their ΔT');
+ const read=e.cardHTML(state);assert(read.includes('Son <b>23,4 °C</b>')&&read.includes('+1,4 °C'),'The student readings and their ΔT');
 }
 console.log(JSON.stringify({passed:true,cases,checks:['first-action safety gate','original automatic keyframes','manual rewind preserves transfer','partial pause/resume','full manual pour','return before completion','single completion event','restart and run identity','50 mL solutions and 1 g solid samples; conservation at every transfer step','formal input concentrations','automatic completion after partial pour','live temperature increase decrease and no change','always visible concentrations; removed education-model footer','vertical initial/source/mixture card for all 132 pairs','chemical formula case and final temperature timing']}));

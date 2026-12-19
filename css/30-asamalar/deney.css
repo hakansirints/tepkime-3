@@ -380,3 +380,48 @@
   .temp-read-lcd canvas { width: 76px; height: 42px; border-radius: 6px; display: block; box-shadow: inset 0 0 0 2px #15181b; }
   .temp-read-lcd small { font-size: 10px; font-weight: 650; line-height: 1.1; color: #c8d0d8; }
 }
+
+/* MODEL: tuy one-line temperature entry and chips (unlayered so it wins over the old card rules) */
+#app .masa-sol .temp-read.nt-form { margin: 10px 0 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+#app .masa-sol .nt-main { display: flex; align-items: stretch; gap: 8px; }
+#app .masa-sol .nt-in { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 0 6px 0 14px; border-radius: 999px; background: #fff; border: 1.5px solid #0f766e; box-shadow: 0 0 0 4px rgba(15,118,110,.12); }
+#app .masa-sol .nt-in:focus-within { box-shadow: 0 0 0 4px rgba(15,118,110,.26); }
+#app .masa-sol .nt-lb { flex: none; display: flex; flex-direction: column; line-height: 1.1; cursor: text; }
+#app .masa-sol .nt-lb small { font-size: 11px; font-weight: 750; color: #0f766e; letter-spacing: .02em; }
+#app .masa-sol .nt-lb span { font-size: 13px; font-weight: 650; color: #1f2937; white-space: nowrap; }
+#app .masa-sol .nt-sep { flex: none; width: 1px; height: 26px; background: #e2e8f0; }
+#app .masa-sol .nt-in i { font-style: normal; font-size: 13px; font-weight: 600; color: #64748b; }
+#app .masa-sol .nt-in input { flex: 1; width: 0; min-width: 0; height: 34px; padding: 0; border: 0; outline: none; background: none; box-shadow: none; color: #0f172a; font: 700 20px/1.2 inherit; font-variant-numeric: tabular-nums; }
+#app .masa-sol .nt-in input::placeholder { color: #94a3b8; font-weight: 600; }
+#app .masa-sol .nt-main .nt-save { flex: 0 0 36px; width: 36px; min-width: 36px; max-width: 36px; height: 36px; min-height: 0; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 50%; background: #0f766e; color: #fff; display: grid; place-items: center; cursor: pointer; }
+#app .masa-sol .nt-save:hover { background: #0b5f59; }
+#app .masa-sol .nt-save svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+#app .masa-sol .temp-read.has-error .nt-in { border-color: #d23b35; box-shadow: 0 0 0 4px rgba(210,59,53,.16); }
+#app .masa-sol .temp-read.has-error .nt-lb small { color: #d23b35; }
+#app .masa-sol .nt-err { margin: 6px 6px 0; font-size: 12.5px; line-height: 1.35; font-weight: 600; color: #a3201a; }
+#app .masa-sol .nt-err:empty { display: none; }
+/* messages wrap to the entry row's width instead of widening the panel */
+#app .masa-sol .nt-err, #app .masa-sol .nt-help { contain: inline-size; }
+#app .masa-sol .nt-help { margin: 7px 4px 0; font-size: 12.5px; line-height: 1.35; color: #64748b; }
+#app .masa-sol .temp-read.has-error .nt-help { display: none; }
+#app .masa-sol .experiment-read-cells.nt-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; grid-template-columns: none; }
+#app .masa-sol .nt-chip { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; padding: 0 11px; border-radius: 999px; background: #f1f5f9; font-size: 12.5px; font-weight: 600; color: #64748b; white-space: nowrap; }
+#app .masa-sol .nt-chip b { color: #0f172a; font-weight: 750; font-variant-numeric: tabular-nums; }
+#app .masa-sol .nt-chip.ok { background: #e7f6ee; color: #15803d; }
+#app .masa-sol .nt-chip.ok::before { content: "✓"; font-weight: 800; }
+#app .masa-sol .nt-chip.is-delta { background: #eff6ff; color: #1d4ed8; }
+#app .masa-sol .nt-chip.is-delta b { color: #1d4ed8; }
+:root:is([data-ekran="yatay"], [data-ekran="dikey"]) #app .masa-sol .nt-in { min-height: 0; border-radius: 14px; padding: 5px 6px 5px 12px; flex-wrap: wrap; column-gap: 6px; row-gap: 0; align-content: center; }
+:root:is([data-ekran="yatay"], [data-ekran="dikey"]) #app .masa-sol .nt-lb { flex: 1 0 100%; flex-direction: row; gap: 4px; }
+:root:is([data-ekran="yatay"], [data-ekran="dikey"]) #app .masa-sol .nt-lb small, :root:is([data-ekran="yatay"], [data-ekran="dikey"]) #app .masa-sol .nt-lb span { font-size: 11.5px; font-weight: 700; color: #0f766e; }
+:root:is([data-ekran="yatay"], [data-ekran="dikey"]) #app .masa-sol .nt-lb small::after { content: " ·"; }
+:root:is([data-ekran="yatay"], [data-ekran="dikey"]) #app .masa-sol .nt-sep { display: none; }
+:root:is([data-ekran="yatay"], [data-ekran="dikey"]) #app .masa-sol .nt-main .nt-save { flex-basis: 34px; width: 34px; min-width: 34px; max-width: 34px; height: 34px; }
+[data-theme="dark"] #app .masa-sol .nt-in { background: #0f172a; border-color: #35b5a6; }
+[data-theme="dark"] #app .masa-sol .nt-lb small { color: #5fd3c4; }
+[data-theme="dark"] #app .masa-sol .nt-lb span, [data-theme="dark"] #app .masa-sol .nt-in input { color: #e2e8f0; }
+[data-theme="dark"] #app .masa-sol .nt-chip { background: #1e293b; color: #94a3b8; }
+[data-theme="dark"] #app .masa-sol .nt-chip b { color: #e2e8f0; }
+[data-theme="dark"] #app .masa-sol .nt-chip.ok { background: #12372a; color: #6ee7b7; }
+[data-theme="dark"] #app .masa-sol .nt-chip.is-delta { background: #172554; color: #93c5fd; }
+[data-theme="dark"] #app .masa-sol .nt-chip.is-delta b { color: #93c5fd; }
