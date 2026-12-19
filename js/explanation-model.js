@@ -1,4 +1,4 @@
-import {buildModel, template, COLORS, CHARGES, LABELS, symbol, unique, isLattice, latticeSection, complexInfo, ionicEquation} from './particle-models.js?v=01c607c4251f';
+import {buildModel, template, COLORS, CHARGES, LABELS, symbol, unique, isLattice, latticeSection, complexInfo, ionicEquation} from './particle-models.js?v=4d5fd374584f';
 
 // Share the laboratory's chemical model; never infer spectators from leftover quantity.
 function build(state) {

@@ -1,0 +1,117 @@
+/* Katman: yerlesim. Telefonda yan panel (yeni düzen, B sistemi).
+   Yatay: sağdan açılan çekmece. Dikey: alttan açılan sayfa. Açık olduğunu js/arayuz/masa.js
+   <html data-cekmece="acik"> ile yazar; perde ya da Esc kapatır.
+   Yan panel kalıcıysa (Deney'de Gözlem alanı) çekmeceye girmez: yatayda sütun olarak, dikeyde
+   sekmeli alanda yerinde durur (css/30-asamalar/deney.css). */
+@layer yerlesim {
+  .masa-perde { display: none; }
+
+  :root[data-ekran="yatay"] .masa-yan-ac,
+  :root[data-ekran="dikey"] .masa-yan-ac {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--mebi-border, #e3e8ef);
+    border-radius: 99px;
+    background: var(--mebi-bg-elevated, #fff);
+    color: var(--mebi-accent-hover, #0369a1);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  :root[data-ekran="yatay"] .masa:has(> .masa-yan[data-kalici="true"]) .masa-yan-ac,
+  :root[data-ekran="dikey"] .masa:has(> .masa-yan[data-kalici="true"]) .masa-yan-ac { display: none; }
+  :root[data-ekran="yatay"] .masa:has(> .masa-yan[data-kalici="true"]) .masa-gorev-bas--yalin,
+  :root[data-ekran="dikey"] .masa:has(> .masa-yan[data-kalici="true"]) .masa-gorev-bas--yalin { display: none; }
+
+  :root[data-ekran="yatay"] .masa-yan-bas,
+  :root[data-ekran="dikey"] .masa-yan-bas {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px 8px;
+    background: inherit;
+    font-size: 14px;
+  }
+  .masa-yan-kapat {
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--mebi-border, #e3e8ef);
+    border-radius: 10px;
+    background: var(--mebi-bg-elevated, #fff);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  /* ---- Yatay: sağ çekmece ---- */
+  :root[data-ekran="yatay"] .masa-yan:not([data-kalici="true"]) {
+    position: fixed;
+    top: var(--masa-ust);
+    right: 0;
+    bottom: 0;
+    width: var(--masa-cekmece-w);
+    z-index: 30;
+    border-left: 1px solid var(--mebi-border, #e3e8ef);
+    box-shadow: -14px 0 32px rgba(15, 23, 42, .22);
+    transform: translateX(105%);
+    visibility: hidden;
+    transition: transform .22s ease, visibility 0s linear .22s;
+  }
+  :root[data-ekran="yatay"] .masa-yan[data-kalici="true"] .masa-yan-bas { display: none; }
+
+  /* ---- Dikey: alttan sayfa ---- */
+  :root[data-ekran="dikey"] .masa-yan:not([data-kalici="true"]) {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    max-height: var(--masa-sayfa-yuk);
+    z-index: 30;
+    border: 0;
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -14px 32px rgba(15, 23, 42, .22);
+    transform: translateY(105%);
+    visibility: hidden;
+    transition: transform .22s ease, visibility 0s linear .22s;
+  }
+  :root[data-ekran="dikey"] .masa-yan:not([data-kalici="true"]) .masa-yan-bas { padding-top: 18px; }
+  :root[data-ekran="dikey"] .masa-yan:not([data-kalici="true"]) .masa-yan-bas::before {
+    content: '';
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    width: 40px;
+    height: 4px;
+    margin-left: -20px;
+    border-radius: 99px;
+    background: var(--mebi-border-hover, #cfc7ba);
+  }
+  :root[data-ekran="dikey"] .masa-yan[data-kalici="true"] .masa-yan-bas { display: none; }
+
+  /* ---- Açık ---- */
+  :root[data-cekmece="acik"] .masa-yan:not([data-kalici="true"]) {
+    transform: none;
+    visibility: visible;
+    transition: transform .22s ease;
+  }
+  :root[data-cekmece="acik"] .masa-perde {
+    display: block;
+    position: fixed;
+    inset: var(--masa-ust) 0 0 0;
+    z-index: 29;
+    background: rgba(15, 23, 42, .38);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .masa-yan { transition: none; }
+  }
+}

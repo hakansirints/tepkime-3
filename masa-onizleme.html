@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Çalışma masası iskeleti · önizleme (geliştirme)</title>
+<!-- Yalnız geliştirme: yeni iskeleti sitenin geri kalanından bağımsız denemek için. Yayından önce silinir.
+     ?ornek=gorev (varsayılan) · deney · sahne   ?cekmece=acik   ?sol=acik -->
+<link rel="stylesheet" href="css/00-temel/katmanlar.css?v=0">
+<link rel="stylesheet" href="css/00-temel/yazi-tipleri.css?v=0">
+<link rel="stylesheet" href="css/00-temel/degiskenler.css?v=0">
+<link rel="stylesheet" href="css/10-yerlesim/ekranlar.css?v=0">
+<link rel="stylesheet" href="css/10-yerlesim/masa.css?v=0">
+<link rel="stylesheet" href="css/10-yerlesim/eylem-cubugu.css?v=0">
+<link rel="stylesheet" href="css/10-yerlesim/cekmece.css?v=0">
+<style>
+  /* Önizlemeye özel yer tutucular; sitede bunların yerini başlık barı ve aşama içerikleri alır. */
+  body { margin: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+  .onizleme-bar { position: fixed; inset: 0 0 auto 0; height: var(--onizleme-bar, 60px); display: flex; align-items: center; gap: 12px; padding: 0 16px; background: #fff; border-bottom: 1px solid #e3e8ef; z-index: 40; font-weight: 800; }
+  :root[data-ekran="yatay"] { --onizleme-bar: 44px; }
+  :root[data-ekran="dikey"] { --onizleme-bar: 50px; }
+  :root { --lab-band-bottom: var(--onizleme-bar, 60px); }
+  .onizleme-bar small { font-weight: 600; color: #64748b; }
+  .yer { border: 1.5px dashed #cbd5e1; border-radius: 12px; padding: 14px; color: #64748b; background: #fff; margin-bottom: 10px; }
+  .yer.uzun { min-height: 900px; }
+  .sahne-yer { position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(#5b6a66, #3f474c); color: #fff; font-weight: 800; }
+  .d { display: inline-flex; align-items: center; justify-content: center; padding: 0 16px; border: 1px solid #e3e8ef; border-radius: 11px; background: #fff; font: inherit; font-weight: 800; font-size: 14px; }
+  .d.ana { background: #0369a1; border-color: #0369a1; color: #fff; }
+</style>
+</head>
+<body>
+<div class="onizleme-bar">Tepkime Arenası <small id="ekranAdi"></small></div>
+<main id="app"></main>
+<script src="js/arayuz/masa.js?v=0"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), ornek = q.get('ornek') || 'gorev';
+  var yan = { ad: 'Koşul ve ipuçları', html: '<div class="yer">Yan panel · bölüm 1</div><div class="yer">Yan panel · bölüm 2</div><div class="yer">Yan panel · bölüm 3</div>' };
+  var parca = {
+    asama: 'tahmin',
+    baslik: { ust: '2. aşama · Tahmin', baslik: 'Karıştırınca ne olacağını düşünüyorsun?', aciklama: 'Her belirti için karar ver ve bir cümleyle gerekçelendir.' },
+    icerik: '<div class="yer">Görev içeriği · 1</div><div class="yer">Görev içeriği · 2</div><div class="yer uzun">Uzun içerik: görev alanı kendi içinde kayar</div>',
+    yan: yan,
+    eylem: { ilerleme: { metin: '2 / 4 yanıtlandı', oran: .5 }, dugmeler: '<button class="d ana" type="button">Kaydet ve ilerle →</button>' }
+  };
+  if (ornek === 'deney') {
+    parca = {
+      asama: 'deney', sahne: true,
+      icerik: '<div class="sahne-yer">Laboratuvar</div>',
+      sol: '<div class="yer" style="margin:12px">Sol panel · Ölçüm alanı</div>',
+      yan: { ad: 'Gözlem alanı', kalici: true, html: '<div class="yer">Gözlem soruları</div><div class="yer">Gözlem notu</div>' },
+      eylem: { ilerleme: { metin: '4 / 5 yanıtlandı', oran: .8 }, dugmeler: '<button class="d" type="button">↺ İzle</button><button class="d ana" type="button">Gözlemimi kaydet →</button>' }
+    };
+  }
+  if (ornek === 'sahne') {
+    parca = {
+      asama: 'acikla', sahne: true,
+      icerik: '<div class="sahne-yer">Laboratuvara dönüş</div>',
+      yan: { ad: 'Kanıt ve araçlar', html: '<div class="yer">Kanıtlar</div><div class="yer">Araçlar</div>' },
+      eylem: { ilerleme: { metin: 'Açıklaman kaydedilmedi; dönünce kaldığın yerden sürer.' }, dugmeler: '<button class="d ana" type="button">← Açıklamaya dön</button>' }
+    };
+  }
+  document.getElementById('app').innerHTML = MebiMasa.iskelet(parca);
+  MebiMasa.bagla();
+  if (q.get('sol') === 'acik') document.documentElement.setAttribute('data-sol-acik', '');
+  function adYaz() { document.getElementById('ekranAdi').textContent = '· ' + MebiMasa.ekran(); }
+  adYaz(); MebiMasa.ekranDegisince(adYaz);
+  if (q.get('cekmece') === 'acik') MebiMasa.cekmeceAc();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+/* Katman: yerlesim. Ekran türlerine göre ölçüler (yeni düzen, B sistemi).
+   Ekran türünü js/arayuz/masa.js belirler ve <html data-ekran="masa|yatay|dikey"> olarak yazar;
+   ekran sınırları yalnız orada tanımlıdır. Yeni CSS kendi @media sınırını yazmaz, bu dosyadaki
+   değişkenleri ya da [data-ekran] özniteliğini okur. */
+@layer yerlesim {
+  :root {
+    --masa-ust: var(--lab-band-bottom, 60px);  /* başlık barının alt kenarı (js/app.js yayımlar) */
+    --masa-kenar: 28px;                        /* görev alanının yan boşluğu */
+    --masa-yan-w: 380px;                       /* yan panel */
+    --masa-sol-w: 300px;                       /* sol panel (Deney: Ölçüm alanı) */
+    --masa-sol-ray-w: 128px;                   /* katlanmış sol panel (yatay telefon) */
+    --masa-yan-kalici-w: 270px;                /* yatayda yerinde kalan yan panel (Deney: Gözlem) */
+    --masa-cekmece-w: min(340px, 84vw);        /* yatay çekmece */
+    --masa-sayfa-yuk: 78vh;                    /* dikey alttan sayfa */
+    --masa-sahne-dikey: 38vh;                  /* dikeyde üstteki laboratuvar bandı */
+    --masa-baslik-boy: 25px;
+    --masa-yazi: 15px;
+    --masa-dugme-yuk: 44px;
+  }
+  :root[data-ekran="yatay"] {
+    --masa-kenar: 14px;
+    --masa-yan-kalici-w: clamp(224px, 32vw, 270px);
+    --masa-baslik-boy: 18px;
+    --masa-yazi: 14px;
+    --masa-dugme-yuk: 40px;
+  }
+  :root[data-ekran="dikey"] {
+    --masa-kenar: 14px;
+    --masa-baslik-boy: 20px;
+    --masa-yazi: 14.5px;
+  }
+}

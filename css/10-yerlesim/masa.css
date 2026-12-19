@@ -1,0 +1,114 @@
+/* Katman: yerlesim. Çalışma masası iskeleti (yeni düzen, B sistemi). HTML'i js/arayuz/masa.js çizer.
+     .masa            başlığın altından pencerenin altına kadar
+       .masa-sol      yalnız Deney: Ölçüm alanı (solda)
+       .masa-gorev    görev alanı: .masa-gorev-bas · .masa-gorev-ic (ya da .masa-sahne) · .masa-eylem
+       .masa-yan      yan panel (sağda); telefonda çekmece (css/10-yerlesim/cekmece.css)
+   Masa: üç sütun. Yatay: görev + (Deney'de) kalıcı yan panel; sol panel dar ray. Dikey: tek sütun. */
+@layer yerlesim {
+  .masa {
+    position: fixed;
+    inset: var(--masa-ust) 0 0 0;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 0 minmax(0, 1fr) 0;
+    grid-template-rows: minmax(0, 1fr);
+    background: var(--masa-zemin, var(--mebi-bg-body));
+    color: var(--mebi-text-main, #1c1917);
+    font-size: var(--masa-yazi);
+  }
+  .masa[data-yan="true"] { grid-template-columns: 0 minmax(0, 1fr) var(--masa-yan-w); }
+  .masa[data-sol="true"] { grid-template-columns: var(--masa-sol-w) minmax(0, 1fr) 0; }
+  .masa[data-sol="true"][data-yan="true"] { grid-template-columns: var(--masa-sol-w) minmax(0, 1fr) var(--masa-yan-w); }
+  .masa > .masa-sol { grid-column: 1; }
+  .masa > .masa-gorev { grid-column: 2; }
+  .masa > .masa-yan { grid-column: 3; }
+
+  /* Sol ve yan panel: düz beyaz yüzey, ince kenar çizgisi; kendi içinde kayar. */
+  .masa-sol,
+  .masa-yan {
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: var(--mebi-bg-elevated, #fff);
+  }
+  .masa-sol { border-right: 1px solid var(--mebi-border, #e3e8ef); }
+  .masa-yan { border-left: 1px solid var(--mebi-border, #e3e8ef); }
+  .masa-yan-bas { display: none; }
+  .masa-yan-ic { padding: 20px 22px 24px; display: flex; flex-direction: column; gap: 18px; }
+
+  /* Görev alanı: başlık, kayan içerik, altta eylem çubuğu. */
+  .masa-gorev {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    container: masa-gorev / inline-size;
+  }
+  :root:not([data-ekran="yatay"]):not([data-ekran="dikey"]) .masa-gorev-bas--yalin { display: none; }
+  .masa-gorev-bas {
+    flex: none;
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    padding: 22px var(--masa-kenar) 12px;
+  }
+  .masa-gorev-baslik { flex: 1 1 320px; min-width: 0; }
+  .masa-gorev-ek { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .masa-ust {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--mebi-accent-hover, #0369a1);
+  }
+  .masa-baslik {
+    margin: 4px 0 3px;
+    font-size: var(--masa-baslik-boy);
+    line-height: 1.2;
+    letter-spacing: -.015em;
+  }
+  .masa-baslik:focus { outline: none; }
+  .masa-aciklama { margin: 0; max-width: 66ch; font-size: .97em; color: var(--mebi-text-secondary, #475569); }
+  .masa-gorev-ic {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 4px var(--masa-kenar) 24px;
+  }
+  .masa-sahne { flex: 1; min-height: 0; position: relative; }
+  /* Yan panel açma düğmesi yalnız telefonda görünür (cekmece.css). */
+  .masa-yan-ac { display: none; }
+
+  /* ---- Yatay telefon ---- */
+  :root[data-ekran="yatay"] .masa-gorev-bas { padding: 8px var(--masa-kenar) 6px; gap: 6px 10px; }
+  :root[data-ekran="yatay"] .masa-aciklama { display: none; }
+  :root[data-ekran="yatay"] .masa-ust { font-size: 11px; }
+  :root[data-ekran="yatay"] .masa-gorev-ic { padding: 0 var(--masa-kenar) 10px; }
+  :root[data-ekran="yatay"] .masa-yan-ic { padding: 12px 14px 16px; gap: 12px; }
+  :root[data-ekran="yatay"] .masa,
+  :root[data-ekran="yatay"] .masa[data-yan="true"] { grid-template-columns: 0 minmax(0, 1fr) 0; }
+  :root[data-ekran="yatay"] .masa[data-sol="true"] { grid-template-columns: var(--masa-sol-ray-w) minmax(0, 1fr) 0; }
+  :root[data-ekran="yatay"] .masa:has(> .masa-yan[data-kalici="true"]) { grid-template-columns: 0 minmax(0, 1fr) var(--masa-yan-kalici-w); }
+  :root[data-ekran="yatay"] .masa[data-sol="true"]:has(> .masa-yan[data-kalici="true"]) { grid-template-columns: var(--masa-sol-ray-w) minmax(0, 1fr) var(--masa-yan-kalici-w); }
+  :root[data-ekran="yatay"][data-sol-acik] .masa[data-sol="true"] { --masa-sol-ray-w: 236px; }
+
+  /* ---- Dikey telefon: tek sütun, alt alta ---- */
+  :root[data-ekran="dikey"] .masa { display: flex; flex-direction: column; }
+  :root[data-ekran="dikey"] .masa > .masa-gorev { flex: 1; }
+  /* Sahneli ekranda görev kutusu açılır: sahne üstte bant olur, eylem çubuğu pencerenin en altına iner. */
+  :root[data-ekran="dikey"] .masa[data-sahne="true"] > .masa-gorev { display: contents; }
+  :root[data-ekran="dikey"] .masa[data-sahne="true"] .masa-gorev-bas { order: 1; }
+  :root[data-ekran="dikey"] .masa[data-sahne="true"] .masa-sahne { flex: none; height: var(--masa-sahne-dikey); order: 1; }
+  /* Sahne üstte; altında Ölçüm ve Gözlem (sekmeleri css/30-asamalar/deney.css kurar). */
+  :root[data-ekran="dikey"] .masa[data-sahne="true"] > .masa-sol { order: 2; }
+  :root[data-ekran="dikey"] .masa[data-sahne="true"] > .masa-yan[data-kalici="true"] { order: 3; }
+  :root[data-ekran="dikey"] .masa[data-sol="true"] > .masa-sol,
+  :root[data-ekran="dikey"] .masa[data-sahne="true"] > .masa-yan[data-kalici="true"] { flex: 1; border: 0; }
+  :root[data-ekran="dikey"] .masa-gorev-bas { padding: 12px var(--masa-kenar) 8px; gap: 8px; }
+  :root[data-ekran="dikey"] .masa-gorev-ic { padding: 0 var(--masa-kenar) 14px; }
+}

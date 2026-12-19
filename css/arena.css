@@ -1483,14 +1483,14 @@ html, body {
 /* ----------------- 3. DENEY TEZGAHI VE SİMÜLASYON (GERÇEK LABORATUVAR MASASI) ----------------- */
 .lab-bench {
   background-color: #0b0f19;
-  background-image: url('../image/deney-masa.jpg?v=01c607c4251f');
+  background-image: url('../image/deney-masa.jpg?v=4d5fd374584f');
   background-image: -webkit-image-set(
-    url('../image/deney-masa.webp?v=01c607c4251f') 1x,
-    url('../image/deney-masa.jpg?v=01c607c4251f') 1x
+    url('../image/deney-masa.webp?v=4d5fd374584f') 1x,
+    url('../image/deney-masa.jpg?v=4d5fd374584f') 1x
   );
   background-image: image-set(
-    url('../image/deney-masa.webp?v=01c607c4251f') type('image/webp'),
-    url('../image/deney-masa.jpg?v=01c607c4251f') type('image/jpeg')
+    url('../image/deney-masa.webp?v=4d5fd374584f') type('image/webp'),
+    url('../image/deney-masa.jpg?v=4d5fd374584f') type('image/jpeg')
   );
   background-size: cover;
   background-position: center bottom;

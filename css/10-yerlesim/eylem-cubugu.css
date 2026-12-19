@@ -1,0 +1,67 @@
+/* Katman: yerlesim. Eylem çubuğu (yeni düzen, B sistemi): her aşamada görev alanının altında,
+   yeri hiç değişmez. Solda ilerleme ("2 / 4 yanıtlandı"), sağda düğmeler; ana düğme en sağda.
+   Dikey telefonda pencerenin altına yapışık durur, düğmeler eşit genişlikte yayılır. */
+@layer yerlesim {
+  .masa-eylem {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 10px 14px;
+    padding: 12px var(--masa-kenar);
+    border-top: 1px solid var(--mebi-border, #e3e8ef);
+    background: var(--mebi-bg-elevated, #fff);
+  }
+  .masa-ilerleme {
+    margin: 0 auto 0 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--mebi-text-secondary, #475569);
+  }
+  .masa-ilerleme-metin { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .masa-ilerleme-cubuk {
+    position: relative;
+    flex: none;
+    width: 110px;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--mebi-bg-sunken, #e2e8f0);
+    overflow: hidden;
+  }
+  .masa-ilerleme-cubuk::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: calc(var(--oran, 0) * 100%);
+    border-radius: inherit;
+    background: var(--mebi-accent-hover, #0369a1);
+    transition: width .25s ease;
+  }
+  .masa-eylem-dugmeler { display: flex; align-items: center; gap: 8px; flex: none; }
+  .masa-eylem-dugmeler > * { min-height: var(--masa-dugme-yuk); }
+
+  :root[data-ekran="yatay"] .masa-eylem { padding: 6px var(--masa-kenar); }
+  :root[data-ekran="yatay"] .masa-ilerleme-cubuk { width: 60px; }
+
+  :root[data-ekran="dikey"] .masa-eylem {
+    flex-wrap: wrap;
+    padding: 8px var(--masa-kenar) calc(8px + env(safe-area-inset-bottom, 0px));
+    order: 9;
+  }
+  :root[data-ekran="dikey"] .masa-ilerleme { width: 100%; margin: 0; }
+  :root[data-ekran="dikey"] .masa-ilerleme-cubuk { flex: 1; width: auto; }
+  :root[data-ekran="dikey"] .masa-eylem-dugmeler { flex: 1; }
+  :root[data-ekran="dikey"] .masa-eylem-dugmeler > * { flex: 1; }
+
+  /* Dar görev alanı (küçük yatay telefonda Deney): yalnız ilerleme çubuğu kalır, düğmeler yayılır. */
+  @container masa-gorev (max-width: 340px) {
+    .masa-ilerleme-metin { display: none; }
+    .masa-ilerleme-cubuk { width: 36px; }
+    .masa-eylem { gap: 6px; padding-left: 8px; padding-right: 8px; }
+    .masa-eylem-dugmeler { flex: 1; min-width: 0; gap: 6px; }
+    .masa-eylem-dugmeler > * { flex: 1; min-width: 0; padding-left: 8px; padding-right: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
+}
