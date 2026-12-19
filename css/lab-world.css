@@ -3,7 +3,7 @@
 body.lab-3d-active { background:var(--sayfa-zemin, #e7e6dd); --mebi-bg-surface:rgba(255,253,248,.97); --mebi-bg-subtle:#f2f0e8; --mebi-bg-sunken:#eeeee4; --mebi-border:#d5d9cb; --mebi-base-card:#c9d0c3; }
 [data-theme="dark"] body.lab-3d-active { --mebi-bg-surface:rgba(34,41,35,.97); --mebi-bg-subtle:#303a31; --mebi-bg-sunken:#283128; --mebi-border:#526052; --mebi-base-card:#1c271e; }
 .lab-3d-active #app { position:relative; z-index:1; pointer-events:none; }
-.lab-3d-active #app > * { pointer-events:auto; }
+.lab-3d-active #app > *:not(.masa) { pointer-events:auto; }
 .lab-3d-active #app[data-screen="menu"] .arena-menu-card { max-width: min(940px, 94vw); margin-top: 4vh; }
 .lab-3d-active #app[data-screen="pool"], .lab-3d-active #app[data-screen="lab"] { --left-panel:264px; --right-panel:400px; --lab-top:160px; max-width:none; width:100%; min-height:100dvh; padding:14px 18px; padding-top:var(--kabuk-ust, 14px); }
 .lab-3d-active #app .mebi-topbar { background:var(--mebi-bg-surface); border-radius:12px; box-shadow:0 4px 20px #24352c14; position:relative; z-index:12; margin:0; }

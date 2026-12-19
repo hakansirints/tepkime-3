@@ -157,3 +157,180 @@
     body[data-deney-duzen="true"]:has(#app .experiment-temperature.has-open-reading) { --olcum-w: 218px; }
   }
 }
+
+/* =====================================================================
+   B sistemi: Deney çalışma masasında (js/asamalar/deney.js, js/arayuz/masa.js).
+   body[data-deney-duzen="masa"]: yukarıdaki "true" kuralları bu ekranda çalışmaz; gözlem durumu
+   B2'de taşınınca yukarıdaki bölüm silinecek.
+   ===================================================================== */
+@layer asama {
+  .masa[data-asama="deney"] {
+    --deney-eylem-h: 69px;
+    background: transparent;
+    pointer-events: none;   /* sahne boşluğu 3B masaya geçer (döndürme, sürükleyerek dökme) */
+  }
+  :root[data-ekran="yatay"] .masa[data-asama="deney"] { --deney-eylem-h: 53px; }
+  .masa[data-asama="deney"] > :is(.masa-sol, .masa-yan, .deney-sekme-bandi),
+  .masa[data-asama="deney"] .masa-eylem,
+  .masa[data-asama="deney"] .lab-beaker-target,
+  .masa[data-asama="deney"] .lab-2d-note { pointer-events: auto; }
+  .masa[data-asama="deney"] .masa-sahne { background: transparent; }
+  body:not(.lab-3d-active) .masa[data-asama="deney"] { background: var(--mebi-bg-body); pointer-events: auto; }
+
+  /* ---------- Sol: Ölçüm alanı ---------- */
+  .masa-sol > .lab-experiment-heading { display: block; margin: 0; }
+  .masa-sol .experiment-live-data {
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 18px 18px 20px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .masa-sol .experiment-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 9px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--mebi-border, #e2e8f0);
+  }
+  .masa-sol .experiment-card-heading strong { font-size: 15px; color: var(--mebi-text-main, #0f172a); }
+  .masa-sol .experiment-status { margin-left: auto; font-size: 12px; color: var(--mebi-text-secondary, #64748b); }
+  .masa-sol .olcum-baslik {
+    margin: 16px 0 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--mebi-text-secondary, #64748b);
+  }
+  .masa-sol .olcum-not { margin: 10px 0 0; font-size: 12px; color: var(--mebi-text-secondary, #64748b); }
+  .masa-sol .experiment-temperature { padding: 0; border-top: 0; }
+  .masa-sol .experiment-read-cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+  .masa-sol .experiment-read-cell { display: flex; flex-direction: column; gap: 2px; padding: 7px 9px; border-radius: 10px; background: var(--mebi-bg-subtle, #f1f5f9); }
+  .masa-sol .experiment-read-cell small { font-size: 12px; font-weight: 700; color: var(--mebi-text-secondary, #64748b); }
+  .masa-sol .experiment-read-cell strong { font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .masa-sol .experiment-read-cell.is-delta { background: var(--mebi-primary-light, #eff6ff); }
+  .masa-sol .experiment-temperature .temp-read { margin-top: 10px; }
+  .masa-sol .olcum-ac { display: none; }
+
+  /* Yatay telefon: dar ray, yalnız sıcaklık; "›" ya da bekleyen okuma açar. */
+  :root[data-ekran="yatay"] .masa[data-asama="deney"]:has(.experiment-temperature.has-open-reading) { --masa-sol-ray-w: 236px; }
+  :root[data-ekran="yatay"] .masa-sol .experiment-live-data { padding: 8px 9px; }
+  :root[data-ekran="yatay"] .masa-sol .experiment-card-heading { padding-bottom: 6px; margin-bottom: 6px; flex-wrap: wrap; }
+  :root[data-ekran="yatay"] .masa-sol .experiment-card-heading strong { font-size: 13px; }
+  :root[data-ekran="yatay"] .masa-sol .experiment-status,
+  :root[data-ekran="yatay"] .masa-sol .experiment-temperature .experiment-row-head small { display: none; }
+  :root[data-ekran="yatay"] .masa-sol .olcum-ac {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: auto;
+    min-width: 32px;
+    height: 28px;
+    padding: 0 8px;
+    border: 1px solid var(--mebi-border, #e2e8f0);
+    border-radius: 8px;
+    background: var(--mebi-bg-elevated, #fff);
+    color: var(--mebi-accent-hover, #0369a1);
+    font: 700 12px/1 inherit;
+    cursor: pointer;
+  }
+  :root[data-ekran="yatay"]:not([data-sol-acik]) .masa[data-asama="deney"]:not(:has(.has-open-reading)) .masa-sol :is(.experiment-row:not(.experiment-temperature), .experiment-condition, .olcum-baslik, .olcum-not) { display: none; }
+  :root[data-ekran="yatay"]:not([data-sol-acik]) .masa[data-asama="deney"]:not(:has(.has-open-reading)) .masa-sol .experiment-read-cells { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  :root[data-ekran="yatay"]:not([data-sol-acik]) .masa[data-asama="deney"]:not(:has(.has-open-reading)) .masa-sol .experiment-read-cell { flex-direction: row; justify-content: space-between; align-items: baseline; padding: 4px 7px; }
+  :root[data-ekran="yatay"] .masa-sol .experiment-read-cell strong { font-size: 13px; }
+
+  /* ---------- Sağ: adım paneli ---------- */
+  .masa[data-asama="deney"] .masa-yan-ic { gap: 16px; }
+  .deney-panel-bas { display: flex; align-items: center; gap: 8px; }
+  .deney-panel-baslik { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; }
+  .deney-panel-baslik svg { width: 18px; height: 18px; color: var(--mebi-accent-hover, #0369a1); }
+  .deney-panel-not { margin-left: auto; font-size: 12px; font-weight: 700; color: var(--mebi-text-secondary, #64748b); font-variant-numeric: tabular-nums; }
+  .deney-canli { width: 9px; height: 9px; border-radius: 50%; background: #dc2626; box-shadow: 0 0 0 4px rgba(220, 38, 38, .18); animation: deney-nabiz 1.2s ease-in-out infinite; }
+  @keyframes deney-nabiz { 50% { opacity: .35; } }
+  .deney-karisim { padding: 12px 14px; border: 1px solid var(--mebi-border, #e3e8ef); border-radius: 12px; background: var(--mebi-bg-subtle, #fafbfc); }
+  .deney-denklem { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; font-size: 16px; }
+  .deney-terim strong { font-weight: 800; }
+  .deney-terim sub { font-size: 11px; color: var(--mebi-text-secondary, #64748b); margin-left: 1px; }
+  .deney-bilinmez { font-weight: 800; color: var(--mebi-text-secondary, #64748b); }
+  .deney-aktarim { margin: 6px 0 0; font-size: 13px; color: var(--mebi-text-secondary, #475569); }
+  .deney-bolum-baslik { margin: 0 0 8px; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--mebi-text-secondary, #64748b); }
+  .deney-belirtiler { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .deney-belirti { display: grid; grid-template-columns: auto 1fr; gap: 1px 9px; align-items: center; padding: 9px 11px; border: 1.5px solid var(--mebi-border, #e3e8ef); border-radius: 12px; background: var(--mebi-bg-elevated, #fff); }
+  .deney-belirti.is-bekleniyor { border-color: var(--mebi-primary-border, #bfdbfe); background: var(--mebi-primary-light, #eff6ff); }
+  .deney-belirti-ikon { grid-row: span 2; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--mebi-bg-subtle, #f1f5f9); }
+  .deney-belirti-ikon svg { width: 17px; height: 17px; }
+  .deney-belirti-ad { font-weight: 800; font-size: 13.5px; }
+  .deney-belirti-tahmin { font-size: 12px; color: var(--mebi-text-secondary, #64748b); }
+  .deney-kutu { margin: 0; padding: 10px 12px; border: 1px solid var(--mebi-border, #e3e8ef); border-radius: 12px; background: var(--mebi-bg-subtle, #fafbfc); font-size: 13.5px; line-height: 1.5; }
+  .deney-kutu--uyari { background: #fff7ed; border-color: #fed7aa; color: #7c2d12; }
+  [data-theme="dark"] .deney-kutu--uyari { background: #3a2a1c; border-color: #7c4a1e; color: #fed7aa; }
+  .deney-durum { margin: 8px 0 0; font-size: 13px; font-weight: 700; color: #9a3412; }
+  .deney-durum:empty { display: none; }
+
+  :root[data-ekran="yatay"] .deney-panel-baslik { font-size: 14px; }
+  :root[data-ekran="yatay"] .deney-belirtiler { grid-template-columns: 1fr; gap: 5px; }
+  :root[data-ekran="yatay"] .deney-belirti { padding: 5px 8px; }
+  :root[data-ekran="yatay"] .deney-belirti-ikon { width: 22px; height: 22px; }
+  :root[data-ekran="yatay"] .deney-karisim { padding: 8px 10px; }
+  :root[data-ekran="yatay"] .deney-denklem { font-size: 14px; }
+
+  /* ---------- Dikey: sekmeler ---------- */
+  .deney-sekme-bandi { display: none; }
+  :root[data-ekran="dikey"] .masa[data-asama="deney"] .deney-sekme-bandi { order: 2; flex: none; display: block; padding: 8px 10px 0; background: var(--mebi-bg-elevated, #fff); border-top: 1px solid var(--mebi-border, #e2e8f0); }
+  :root[data-ekran="dikey"] .masa[data-asama="deney"] .deney-sekmeler {
+    display: flex;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 12px;
+    background: var(--mebi-bg-sunken, #e2e8f0);
+  }
+  .deney-sekme {
+    flex: 1;
+    min-height: 40px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--mebi-text-secondary, #475569);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .deney-sekme[aria-selected="true"] { background: var(--mebi-bg-elevated, #fff); color: var(--mebi-text-main, #0f172a); box-shadow: 0 1px 4px rgba(15, 23, 42, .14); }
+  .deney-sekme-nokta { display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: #f97316; vertical-align: middle; }
+  :root[data-ekran="dikey"] .masa[data-asama="deney"] > .masa-sol,
+  :root[data-ekran="dikey"] .masa[data-asama="deney"] > .masa-yan { order: 3; }
+  :root[data-ekran="dikey"] .masa[data-asama="deney"][data-sekme="panel"] > .masa-sol,
+  :root[data-ekran="dikey"] .masa[data-asama="deney"][data-sekme="olcum"] > .masa-yan { display: none; }
+  :root[data-ekran="dikey"] .masa[data-asama="deney"] .masa-yan-ic { padding: 14px; }
+
+  /* ---------- Yakınlaştırma araçları: sahnenin sağ altı ---------- */
+  body[data-deney-duzen="masa"] #labCameraTools {
+    left: auto;
+    right: calc(var(--masa-yan-w) + 12px);
+    bottom: calc(var(--deney-eylem-h, 69px) + 12px);
+    flex-direction: row;
+  }
+  :root[data-ekran="yatay"] body[data-deney-duzen="masa"] #labCameraTools { right: calc(var(--masa-yan-kalici-w) + 8px); bottom: 61px; }
+  :root[data-ekran="dikey"] body[data-deney-duzen="masa"] #labCameraTools { right: 8px; bottom: auto; top: calc(var(--masa-ust) + var(--masa-sahne-dikey) - 50px); }
+  body[data-deney-duzen="masa"] #labCameraTools [data-lab-camera="center"] { margin-top: 0; border-top: 0; }
+}
+@layer asama {
+  /* Yatay telefon: panel başlığı tek satır kalsın. */
+  :root[data-ekran="yatay"] .masa[data-asama="deney"] .deney-panel-not:not([data-live-elapsed]) { display: none; }
+}
+@layer asama {
+  /* Dökme ipucu sahne kutusunun içinde tek satır kalır (genişliği sahnenin sağ kenarına göre daralmasın). */
+  .masa[data-asama="deney"] .lab-hand-guide { width: max-content; white-space: nowrap; }
+  /* Dikey: eylem düğmeleri tek satır. */
+  /* (eski .mebi-btn kuralları katmansız: düğmenin kendisine değil, içindeki yazıya yazılır) */
+  :root[data-ekran="dikey"] .masa[data-asama="deney"] .masa-eylem-dugmeler > * > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+}
+@layer asama {
+  [data-theme="dark"] .deney-durum { color: #fdba74; }
+}

@@ -236,12 +236,15 @@
 
     document.body.classList.toggle('mebi-mobile-landscape', !isPortrait && isMobileOrTablet);
 
-    if (isPortrait && isMobileOrTablet && isTouchDevice && !isOrientationDismissed) {
+    // Yeni düzene (B sistemi, js/arayuz/masa.js) taşınmış ekranların dikey telefon karşılığı var:
+    // onlarda "yatay çevir" kalkanı açılmaz. Eski ekranlar taşınana kadar kalkan sürer.
+    var hasPortraitLayout = !!document.querySelector('#app .masa');
+    if (isPortrait && isMobileOrTablet && isTouchDevice && !isOrientationDismissed && !hasPortraitLayout) {
       document.body.classList.add('mebi-landscape-required');
       overlay.classList.add('is-forced');
       overlay.setAttribute('aria-hidden', 'false');
       document.body.style.overflow = 'hidden';
-    } else if (!isPortrait || !isMobileOrTablet || isOrientationDismissed) {
+    } else if (!isPortrait || !isMobileOrTablet || isOrientationDismissed || hasPortraitLayout) {
       overlay.classList.remove('is-forced');
       overlay.classList.remove('is-active');
       overlay.setAttribute('aria-hidden', 'true');

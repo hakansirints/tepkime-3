@@ -83,8 +83,9 @@ const close = (a, b, msg) => assert(Math.abs(a - b) <= 1.5, msg + ' ' + a + ' vs
       assert(s.band && s.open === !mobile && s.stripShown === mobile, 'experiment: header (desktop) or strip (phone) ' + tag);
       close(s.band.w, s.vw, 'experiment: bar is full width ' + tag);
       if (mobile) assert(/Adım 3\/5, Deney/.test(s.stripText), 'experiment strip text ' + s.stripText);
-      const panels = await page.evaluate(() => Array.from(document.querySelectorAll('#app .bench-dock, #app .lab-experiment-heading, #app .lab-reagent-panel')).filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect().top));
-      assert(panels.length && panels.every(t => t >= s.band.b + 4), 'side panels sit below the strip ' + tag + ' ' + panels);
+      // Work desk (js/arayuz/masa.js): the side panels start right at the band's bottom edge, never under it.
+      const panels = await page.evaluate(() => Array.from(document.querySelectorAll('#app .masa-sol, #app .masa-yan')).filter(e => e.getClientRects().length && e.getBoundingClientRect().width).map(e => e.getBoundingClientRect().top));
+      assert(panels.length && panels.every(t => t >= s.band.b - 1), 'side panels sit below the strip ' + tag + ' ' + panels);
       await page.screenshot({ path: path.join(output, tag + '-deney.png') });
 
       await page.evaluate(() => { const st = TepkimeArenasi.state; st.labStep = 'observed'; st.poured = true; st.experiment.transfer = 1; st.currentTemp = st.activeReaction.tempFinal; MebiObservation.reset(st); TepkimeArenasi.render(false); });

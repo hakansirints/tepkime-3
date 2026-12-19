@@ -53,6 +53,8 @@
        sol       : HTML (yalnız Deney: Ölçüm alanı)
        yan       : { ad, html, kalici }              yan panel; ad, telefonda açma düğmesinin yazısı
        eylem     : { ilerleme: { metin, oran }, dugmeler: HTML }
+       ara       : HTML, görev alanı ile yan panel arasına (Deney: dikey telefondaki sekmeler)
+       nitelik   : { ad: değer } .masa'ya data-* olarak yazılır (Deney: sekme)
      Dönen HTML #app içine konur. */
   function iskelet(p) {
     p = p || {};
@@ -80,12 +82,13 @@
     var yanHTML = yan ? '<aside class="masa-yan" id="masaYan" aria-label="' + kac(yanAd) + '"' + (yan.kalici ? ' data-kalici="true"' : '') + '>' +
       '<div class="masa-yan-bas"><strong>' + kac(yanAd) + '</strong><button type="button" class="masa-yan-kapat" data-masa="cekmece-kapat" aria-label="' + kac(yanAd) + ' panelini kapat">✕</button></div>' +
       '<div class="masa-yan-ic">' + (yan.html || '') + '</div></aside>' : '';
-    return '<div class="masa" data-asama="' + kac(p.asama || '') + '"' + (p.sol ? ' data-sol="true"' : '') + (yan ? ' data-yan="true"' : '') + (p.sahne ? ' data-sahne="true"' : '') + '>' +
+    var nit = Object.keys(p.nitelik || {}).map(function (k) { return ' data-' + kac(k) + '="' + kac(p.nitelik[k]) + '"'; }).join('');
+    return '<div class="masa" data-asama="' + kac(p.asama || '') + '"' + nit + (p.sol ? ' data-sol="true"' : '') + (yan ? ' data-yan="true"' : '') + (p.sahne ? ' data-sahne="true"' : '') + '>' +
       (p.sol ? '<aside class="masa-sol" aria-label="Ölçüm alanı">' + p.sol + '</aside>' : '') +
       '<section class="masa-gorev">' + bas +
         (p.sahne ? '<div class="masa-sahne">' + (p.icerik || '') + '</div>' : '<div class="masa-gorev-ic">' + (p.icerik || '') + '</div>') +
         eylem +
-      '</section>' + yanHTML +
+      '</section>' + (p.ara || '') + yanHTML +
       (yan ? '<div class="masa-perde" data-masa="cekmece-kapat" aria-hidden="true"></div>' : '') +
     '</div>';
   }

@@ -57,11 +57,14 @@
   :root[data-ekran="dikey"] .masa-eylem-dugmeler > * { flex: 1; }
 
   /* Dar görev alanı (küçük yatay telefonda Deney): yalnız ilerleme çubuğu kalır, düğmeler yayılır. */
-  @container masa-gorev (max-width: 340px) {
+  @container masa-gorev (max-width: 480px) {
     .masa-ilerleme-metin { display: none; }
     .masa-ilerleme-cubuk { width: 36px; }
     .masa-eylem { gap: 6px; padding-left: 8px; padding-right: 8px; }
     .masa-eylem-dugmeler { flex: 1; min-width: 0; gap: 6px; }
     .masa-eylem-dugmeler > * { flex: 1; min-width: 0; padding-left: 8px; padding-right: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* İkincil düğmeler yalnız simge: yazısı ekran okuyucuya kalır, ana düğmeye yer açılır. */
+    .masa-eylem-dugmeler:has(.mebi-btn-primary) > .mebi-btn-secondary:has(svg) { flex: none; width: 44px; padding: 0; }
+    .masa-eylem-dugmeler:has(.mebi-btn-primary) > .mebi-btn-secondary:has(svg) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
 }

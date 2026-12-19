@@ -37,7 +37,7 @@ const num = v => v.toFixed(1).replace('.', ',');
       // 1 · before pouring: the bench panel shows no value, the pour is closed, even when called directly
       const bench = await page.textContent('.experiment-temperature');
       assert(!bench.includes(num(t0) + ' °C'), name + ': the bench panel does not print the thermometer value');
-      assert(await page.locator('#benchDock [data-action="triggerPour"]').isDisabled(), name + ': pour closed before the reading');
+      assert(await page.locator('.masa-eylem [data-action="triggerPour"]').isDisabled(), name + ': pour closed before the reading');
       await d('triggerPour'); await page.waitForTimeout(200);
       assert.equal(await page.evaluate(() => TepkimeArenasi.state.labStep), 'ready', name + ': triggerPour does nothing before the reading');
       assert.equal(await page.evaluate(() => MebiExperiment.startManual(TepkimeArenasi.state)), false, name + ': dragging cannot start either');
@@ -57,14 +57,14 @@ const num = v => v.toFixed(1).replace('.', ',');
 
       // 3 · 0,2 °C off is refused (reading tolerance 0,1 °C); within 0,1 °C it is kept as typed and the pour opens
       await page.fill('#tempRead-initial', num(t0 + 0.2)); await page.keyboard.press('Enter'); await page.waitForTimeout(150);
-      assert(await page.locator('#benchDock [data-action="triggerPour"]').isDisabled(), name + ': 0,2 °C off is not a reading');
+      assert(await page.locator('.masa-eylem [data-action="triggerPour"]').isDisabled(), name + ': 0,2 °C off is not a reading');
       await page.fill('#tempRead-initial', num(t0 - 0.1)); await page.keyboard.press('Enter'); await page.waitForTimeout(250);
-      assert(!(await page.locator('#benchDock [data-action="triggerPour"]').isDisabled()), name + ': pour opens');
+      assert(!(await page.locator('.masa-eylem [data-action="triggerPour"]').isDisabled()), name + ': pour opens');
       assert.match(await page.textContent('.experiment-temperature'), new RegExp(num(t0 - 0.1)), name + ': bench panel shows the student reading');
       await page.screenshot({ path: path.join(output, name + '-3-kaydedildi.png') });
 
       // 4 · pour (with the safety check), change stops: the bench stays, the card waits for the final reading
-      await page.click('#benchDock [data-action="triggerPour"]');
+      await page.click('.masa-eylem [data-action="triggerPour"]');
       const all = page.locator('[data-action="toggleAllSafetyChecks"]');
       await all.waitFor({ timeout: 5000 }); await all.click(); await page.click('#experimentSafetyAccept');
       await page.waitForFunction(() => TepkimeArenasi.state.labStep === 'observed', null, { timeout: 30000 }); await page.waitForTimeout(800);
@@ -96,7 +96,7 @@ const num = v => v.toFixed(1).replace('.', ',');
 
       // 6 · restart clears the readings
       await d('restartExperiment'); await page.waitForTimeout(400);
-      assert(await page.locator('#benchDock [data-action="triggerPour"]').isDisabled(), name + ': restart asks for a new reading');
+      assert(await page.locator('.masa-eylem [data-action="triggerPour"]').isDisabled(), name + ': restart asks for a new reading');
       assert.deepEqual(errors, [], name + ': no page errors');
       await page.close();
     }

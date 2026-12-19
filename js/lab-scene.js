@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 window.THREE = THREE;
 globalThis.THREE = THREE;
-import { OrbitControls } from './vendor/three/OrbitControls.js?v=4d5fd374584f';
-import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=4d5fd374584f';
-import { createPowderMotion } from './powder-motion.js?v=4d5fd374584f';
-import { createLiquidSurface } from './liquid-surface.js?v=4d5fd374584f';
-import { createPourStream } from './pour-stream.js?v=4d5fd374584f';
-import { createPowderPour } from './powder-pour.js?v=4d5fd374584f';
-import { createGasEmitter } from './gas-emitter.js?v=4d5fd374584f';
-import { createPrecipitate } from './precipitate.js?v=4d5fd374584f';
-import { createColorField } from './color-field.js?v=4d5fd374584f';
+import { OrbitControls } from './vendor/three/OrbitControls.js?v=c30d794880b4';
+import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=c30d794880b4';
+import { createPowderMotion } from './powder-motion.js?v=c30d794880b4';
+import { createLiquidSurface } from './liquid-surface.js?v=c30d794880b4';
+import { createPourStream } from './pour-stream.js?v=c30d794880b4';
+import { createPowderPour } from './powder-pour.js?v=c30d794880b4';
+import { createGasEmitter } from './gas-emitter.js?v=c30d794880b4';
+import { createPrecipitate } from './precipitate.js?v=c30d794880b4';
+import { createColorField } from './color-field.js?v=c30d794880b4';
 
 // Real load stages move the loading screen's progress (see the controller in index.html).
 function loaderProgress(value) { if (window.MebiLoader) window.MebiLoader.set(value); }
@@ -362,7 +362,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   let particleLoadError = false;
   function ensureParticleLayer() {
     if (particleLayer || particleLoading || particleLoadError) return;
-    particleLoading = import('./beaker-particles.js?v=4d5fd374584f').then(module => {
+    particleLoading = import('./beaker-particles.js?v=c30d794880b4').then(module => {
       particleLayer = module.createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature});
       particleLayer.sync(state);resize();if (labHidden()) renderParticlesOnly(); else renderFrame();
     }).catch(error => {
@@ -454,7 +454,9 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     const top = Math.max(...['.mebi-top-shell','.mebi-stepper'].map(s => visibleRect(document.querySelector(s))?.bottom || 0)) + gap;
     // The zoom tools are a small column at the bench's bottom-left (not a full-width bar): they are
     // one obstacle among the others, so they no longer cut the whole bottom of the free area.
-    const base = {left:gap,right:innerWidth-gap,top,bottom:innerHeight-gap};
+    // Work-desk layout (js/arayuz/masa.js): the beakers go into the scene box between the panels.
+    const sahne = visibleRect(document.querySelector('.masa[data-sahne="true"] .masa-sahne'));
+    const base = sahne ? {left:sahne.left+gap,right:sahne.right-gap,top:sahne.top+gap,bottom:sahne.bottom-gap} : {left:gap,right:innerWidth-gap,top,bottom:innerHeight-gap};
     const selectors = '#labCameraTools,.lab-experiment-heading,.observation-live-dock>.experiment-live-data,#benchDock:not(.observation-live-dock),.observation-live-dock>.beaker-particle-entry,.prediction-card.is-minimized:not(.observation-card),.observation-card.is-collapsed,.observation-card.is-side';
     const obstacles = [...document.querySelectorAll(selectors)].filter(n => !n.closest('[data-floating-ghost]') && !n.hidden).map(visibleRect).filter(r => r && r.right>base.left && r.left<base.right && r.bottom>base.top && r.top<base.bottom);
     const xs = [base.left,base.right], ys = [base.top,base.bottom];
@@ -870,11 +872,14 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     return { x: (projection.x + 1) * window.innerWidth / 2, y: (1 - projection.y) * window.innerHeight / 2 };
   }
 
+  // Labels and drag targets live in .bench-stage; in the work-desk layout that box starts beside the panels,
+  // not at the window's corner, so screen points are shifted into its own coordinates.
+  function overlayOrigin() { const o = overlay && overlay.getBoundingClientRect(); return o ? { x:o.left, y:o.top } : { x:0, y:0 }; }
   function place(element, point, dy = 0) {
     if (!element) return;
-    const p = screenPoint(point);
-    element.style.left = p.x.toFixed(1) + 'px';
-    element.style.top = (p.y + dy).toFixed(1) + 'px';
+    const p = screenPoint(point), o = overlayOrigin();
+    element.style.left = (p.x - o.x).toFixed(1) + 'px';
+    element.style.top = (p.y - o.y + dy).toFixed(1) + 'px';
   }
 
   function updateOverlays() {
@@ -892,9 +897,12 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
       const base = screenPoint(secondary.group.position);
       const edge = screenPoint(secondary.group.position.clone().add(new THREE.Vector3(secondary.radius * beakerScale, 0, 0)));
       const width = Math.max(54, Math.abs(edge.x - base.x) * 2.3);
-      Object.assign(dragButton.style, { left: (base.x - width / 2) + 'px', top: (top.y - 8) + 'px',
+      const o = overlayOrigin();
+      Object.assign(dragButton.style, { left: (base.x - width / 2 - o.x) + 'px', top: (top.y - 8 - o.y) + 'px',
         width: width + 'px', height: Math.max(50, base.y - top.y + 18) + 'px' });
       place(handGuide, secondary.group.position.clone().add(new THREE.Vector3(0, secondary.height * beakerScale, 0)), -18);
+      // Keep the hint inside the scene box: in the work desk it would slide under the side panel.
+      if (handGuide && overlay) { const half = handGuide.offsetWidth / 2, room = overlay.clientWidth; if (room > half * 2 + 8) handGuide.style.left = Math.min(Math.max(parseFloat(handGuide.style.left), half + 4), room - half - 4).toFixed(1) + 'px'; }
       const moving = window.MebiExperiment.get(state).mode !== 'idle';
       dragButton.style.visibility = moving && !drag ? 'hidden' : 'visible';
       if (handGuide) handGuide.style.visibility = moving || state.experiment.transfer >= 1 ? 'hidden' : 'visible';
@@ -1262,7 +1270,10 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     const x = canvas.left - box.left + (timeScaleAnchor.x + 1) / 2 * canvas.width;
     const y = canvas.top - box.top + (1 - timeScaleAnchor.y) / 2 * canvas.height + 10;
     const floor = box.height - 8;
-    const half = timeScaleLabel.offsetWidth / 2, left = Math.max(half + 8, Math.min(box.width - half - 8, x)), top = Math.max(8, Math.min(floor - timeScaleLabel.offsetHeight, y));
+    // Work desk: keep it inside the scene box, between the side panels.
+    const sahne = document.querySelector('.masa[data-sahne="true"] .masa-sahne'), s = sahne && sahne.getBoundingClientRect();
+    const lo = s && s.width ? s.left - box.left : 0, hi = s && s.width ? s.right - box.left : box.width;
+    const half = timeScaleLabel.offsetWidth / 2, left = Math.max(lo + half + 8, Math.min(hi - half - 8, x)), top = Math.max(8, Math.min(floor - timeScaleLabel.offsetHeight, y));
     const value = Math.round(left) + 'px,' + Math.round(top) + 'px';
     if (timeScaleLabel.dataset.at !== value) { timeScaleLabel.dataset.at = value; timeScaleLabel.style.transform = 'translate(' + Math.round(left) + 'px,' + Math.round(top) + 'px) translateX(-50%)'; }
   }

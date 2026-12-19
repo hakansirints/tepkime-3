@@ -87,6 +87,8 @@
       // The observation strip hangs at the band's bottom and the side panels start below it.
       var gap = window.innerHeight < 650 ? 8 : 12;
       app.style.setProperty('--lab-band-bottom', Math.ceil(bottom) + 'px');
+      // The work desk (css/10-yerlesim/ekranlar.css) reads it on the root: its panels start under the band.
+      document.documentElement.style.setProperty('--lab-band-bottom', Math.ceil(bottom) + 'px');
       // The content column's edges (the header itself is full width): the experiment step's
       // measurement strip, the safety card and the step card line up with them.
       // On the root: the zoom tools live outside #app.
@@ -95,7 +97,8 @@
       root.setProperty('--lab-band-right', col.right + 'px');
       root.setProperty('--lab-band-width', col.width + 'px');
       // Yeni düzen (css/30-asamalar/deney.css): solda Ölçüm alanı, sağda adım kartı, ortada masa.
-      document.body.dataset.deneyDuzen = String(app.dataset.screen === 'lab' && !!app.querySelector('.lab-experiment-heading, .observation-live-dock > .experiment-live-data'));
+      // B sistemi (js/asamalar/deney.js): "masa"; eski Deney düzeni (gözlem, B2'ye kadar): "true".
+      document.body.dataset.deneyDuzen = app.querySelector('.masa[data-asama="deney"]') ? 'masa' : String(app.dataset.screen === 'lab' && !!app.querySelector('.lab-experiment-heading, .observation-live-dock > .experiment-live-data'));
       var stripBelow = card && card.id === 'observationCard' && card.classList.contains('is-collapsed') ? card.offsetHeight + gap : 0;
       app.style.setProperty('--lab-card-top', Math.ceil(bottom + (card ? stripBelow : gap)) + 'px');
       app.dataset.headerManaged = 'true';
@@ -460,7 +463,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=4d5fd374584f)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=c30d794880b4)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -669,7 +672,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=4d5fd374584f" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=c30d794880b4" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -851,15 +854,8 @@
       dockHTML = S.explanationReview ? window.MebiExperiment.reviewCardHTML(S) : window.MebiObservation.deskHTML(S);
     }
 
-    var html = topbarHTML(true, S.explanationReview && S.explanationReview.from !== 'observation' ? 'card' : S.labStep) +
-      '<div class="mebi-card lab-workspace">' +
-        '<div class="lab-experiment-heading">' +
-          window.MebiExperiment.cardHTML(S.explanationReview ? window.MebiExperiment.replayState(S,0) : S) +
-        '</div>' +
-
-        // Deney Tezgahı
-        '<div class="lab-bench" id="labBenchContainer">' +
-          // Tezgah Çalışma Alanı: Solda Beherler, Sağda Gözlem Dock Paneli
+    // Deney Tezgahı: iki boyutlu yedek tezgâh (3B sahne açılamazsa görünür).
+    var benchStageHTML =
           '<div class="bench-stage">' +
             (window.LabScene && window.LabScene.available ? '' : '<p class="lab-2d-note" role="note"><b>Üç boyutlu (3B) sahne bu cihazda açılamadı.</b> İki boyutlu görünüm aynı gözlem verilerini gösterir.</p>') +
             '<div class="bench-items">' +
@@ -918,8 +914,22 @@
                 '</div>' +
               '</div>' +
             '</div>' +
-          '</div>' +
+          '</div>';
 
+    // Yeni düzen (B sistemi): dökmeden önce ve tepkime sürerken Deney, çalışma masası iskeletinde
+    // çizilir (js/asamalar/deney.js). Gözlem durumu B2'ye kadar aşağıdaki eski kartta kalır.
+    if (window.MebiDeney && window.MebiDeney.kapsar(S)) {
+      return topbarHTML(true, S.labStep) +
+        window.MebiDeney.ekranHTML(S, '<div class="mebi-card lab-workspace lab-workspace--masa"><div class="lab-bench" id="labBenchContainer">' + benchStageHTML + labSettingsHTML() + '</div></div>') +
+        window.MebiExperiment.safetyHTML(S);
+    }
+
+    var html = topbarHTML(true, S.explanationReview && S.explanationReview.from !== 'observation' ? 'card' : S.labStep) +
+      '<div class="mebi-card lab-workspace">' +
+        '<div class="lab-experiment-heading">' +
+          window.MebiExperiment.cardHTML(S.explanationReview ? window.MebiExperiment.replayState(S,0) : S) +
+        '</div>' +
+        '<div class="lab-bench" id="labBenchContainer">' + benchStageHTML +
           dockHTML + labSettingsHTML() +
         '</div>';
 
@@ -1305,8 +1315,16 @@
     toggleOlcumAlani: function() {
       S.olcumAcik = !S.olcumAcik;
       document.body.dataset.olcumAcik = String(S.olcumAcik);
+      document.documentElement.toggleAttribute('data-sol-acik', !!S.olcumAcik);
       document.querySelectorAll('.olcum-ac').forEach(function(b) { b.setAttribute('aria-expanded', String(S.olcumAcik)); b.setAttribute('aria-label', S.olcumAcik ? 'Ölçüm alanını daralt' : 'Ölçüm alanını genişlet'); b.textContent = S.olcumAcik ? '‹' : '›'; });
       if (window.LabScene && window.LabScene.refreshLayout) window.LabScene.refreshLayout();
+    },
+    // Dikey telefonda Deney: sahnenin altındaki Ölçüm / adım paneli sekmesi (js/asamalar/deney.js).
+    setDeneySekme: function(arg) {
+      S.deneySekme = arg === 'olcum' ? 'olcum' : 'panel';
+      var masa = document.querySelector('.masa[data-asama="deney"]');
+      if (masa) masa.setAttribute('data-sekme', S.deneySekme);
+      document.querySelectorAll('[data-action="setDeneySekme"]').forEach(function(b) { b.setAttribute('aria-selected', String(b.getAttribute('data-arg') === S.deneySekme)); });
     },
     toggleStageHeader: function() {
       if (!mobileHeaderDevice()) { S.headerCollapsed = false; return; }
@@ -1858,7 +1876,7 @@
       var parts = String(arg || '').split(':'), which = parts.shift(), E = window.MebiExperiment;
       var ok = E.submitReading(S, which, parts.join(':'));
       render(false);
-      var next = ok ? (which === 'initial' ? document.querySelector('#benchDock [data-action="triggerPour"]') : document.querySelector('#benchDock [data-action="openObservationCard"]')) : document.getElementById('tempRead-' + which);
+      var next = ok ? (which === 'initial' ? document.querySelector('[data-action="triggerPour"]') : document.querySelector('#benchDock [data-action="openObservationCard"]')) : document.getElementById('tempRead-' + which);
       if (next) next.focus({ preventScroll:true });
     },
     openObservationCard: function() {
@@ -2448,7 +2466,7 @@
     if (/^(startNewExperiment|viewCollectionFromCompletion)$/.test(action) && window.MebiNonReaction && window.MebiNonReaction.scenario(S)) window.MebiNonReaction.get(S).notice=null;
     if (S.pendingRepeatPair && action !== 'confirmRepeatPair' && action !== 'cancelRepeatPair') return;
     if (/^(goMenu|goHome|goPool|changeReactants|resumeExperiment|goCollection|viewCollectionItem|startNewExperiment|viewCollectionFromCompletion)$/.test(action)) S.stageReview = null;
-    if (!/^(navigateStage|closeStageReview|toggleStageHeader|toggleOlcumAlani|cancelExperimentSafety|setObservationChoice|saveObservation|saveObservationAndProceed|openPredictionDialog|closePredictionDialog|setCollectionFilter|setObservationTab|saveObservationReflection|showObservationDesk|openObservationCard|toggleSafetyCheck|toggleAllSafetyChecks|acceptExperimentSafety|openParticleInspection|closeParticleInspection|toggleParticleNormal|seekParticleInspection|backToObservation|saveExplanation|saveExplanationAndShowReasons|saveExplanationAndShowFeedback|closeExplanationFeedback|feedbackToReasons|submitTemperatureReading|showReason|toModel|saveModel|checkModel|checkModelDock|backToExplanation|setExplanationStep|reviewExplanationExperiment|closeExplanationExperiment|setModelSubView|addEquationTerm|removeEquationTerm|stepEquationCoeff|setEquationCoeff|clearEquationDraft|quickAddPlaceholder|checkEquation|saveEquation|saveModelAndToEquation|closeModelHelpModal|dismissBalancedModal|dismissCompletionModal|viewCollectionFromCompletion|startNewExperiment)$/.test(action) && action !== 'undoLast' && action !== 'openSafetyNotice' && action !== 'closeSafetyNotice' && action !== 'toggleTheme' && action !== 'toggleAudio' && action !== 'zoomParticle' && action !== 'toggleFullscreen' && action !== 'testOrientation') {
+    if (!/^(navigateStage|closeStageReview|toggleStageHeader|toggleOlcumAlani|setDeneySekme|cancelExperimentSafety|setObservationChoice|saveObservation|saveObservationAndProceed|openPredictionDialog|closePredictionDialog|setCollectionFilter|setObservationTab|saveObservationReflection|showObservationDesk|openObservationCard|toggleSafetyCheck|toggleAllSafetyChecks|acceptExperimentSafety|openParticleInspection|closeParticleInspection|toggleParticleNormal|seekParticleInspection|backToObservation|saveExplanation|saveExplanationAndShowReasons|saveExplanationAndShowFeedback|closeExplanationFeedback|feedbackToReasons|submitTemperatureReading|showReason|toModel|saveModel|checkModel|checkModelDock|backToExplanation|setExplanationStep|reviewExplanationExperiment|closeExplanationExperiment|setModelSubView|addEquationTerm|removeEquationTerm|stepEquationCoeff|setEquationCoeff|clearEquationDraft|quickAddPlaceholder|checkEquation|saveEquation|saveModelAndToEquation|closeModelHelpModal|dismissBalancedModal|dismissCompletionModal|viewCollectionFromCompletion|startNewExperiment)$/.test(action) && action !== 'undoLast' && action !== 'openSafetyNotice' && action !== 'closeSafetyNotice' && action !== 'toggleTheme' && action !== 'toggleAudio' && action !== 'zoomParticle' && action !== 'toggleFullscreen' && action !== 'testOrientation') {
       HISTORY.push(JSON.stringify(S));
       if (HISTORY.length > 40) HISTORY.shift();
     }
@@ -2593,6 +2611,7 @@
     document.body.dataset.particleLab=S.particleInspection?(S.particleInspection.lab?'shown':'hidden'):'';
     document.body.dataset.lab = labShown() ? 'acik' : 'kapali';
     document.body.dataset.olcumAcik = String(!!S.olcumAcik);
+    document.documentElement.toggleAttribute('data-sol-acik', !!S.olcumAcik && S.screen === 'lab');
     var focusedCard = document.activeElement;
     var focusedReagent = focusedCard && focusedCard.matches && focusedCard.matches('.reagent-gallery-card')
       ? focusedCard.getAttribute('data-arg') : null;
@@ -2623,6 +2642,9 @@
     if (newObservationPanel) newObservationPanel.scrollTop = observationScroll;
     app.dataset.screen = S.stageReview === 'pool' ? 'pool' : S.stageReview ? 'lab' : S.screen;
     if (window.MebiMasa) window.MebiMasa.bagla();
+    // Portrait only: a screen moved to the work desk lifts the "rotate" shield (js/ui.js). In landscape the
+    // check would also schedule the welcome guide, so it is not re-run on every render there.
+    if (window.innerHeight > window.innerWidth && window.MebiUI && window.MebiUI.checkOrientation) window.MebiUI.checkOrientation();
     syncStageHeader();
     playCardSwap(app, swapGhost);
     if (window.MebiExperiment && window.MebiExperiment.dockSafety) window.MebiExperiment.dockSafety();

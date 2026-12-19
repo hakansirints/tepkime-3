@@ -380,6 +380,7 @@
       var p = liveProgress(state), bar = document.querySelector('[data-live-bar]'), label = document.querySelector('[data-live-label]');
       if (bar) bar.style.width = p.percent.toFixed(1) + '%';
       if (label && label.textContent !== p.label) label.textContent = p.label;
+      var oran = document.querySelector('.masa[data-asama="deney"] .masa-ilerleme'); if (oran) oran.style.setProperty('--oran', (p.percent / 100).toFixed(3));
     }, 200);
   }
   function pourCardHTML(state) {
@@ -686,7 +687,7 @@
     [['[data-experiment-value="temperature"]',number(t.current,1) + ' °C'],['[data-experiment-temperature-trend]',t.trend],['[data-experiment-temperature-delta]',t.changeLabel],['[data-experiment-temperature-end]',(state.labStep === 'observed' ? number(t.current,1) + ' °C' : '—')]].forEach(function(row) {
       var el = document.querySelector(row[0]); if (el && el.textContent !== row[1]) el.textContent = row[1];
     });
-    var button = document.querySelector('#benchDock [data-action="triggerPour"]');
+    var button = document.querySelector('[data-action="triggerPour"]');
     if (button) button.disabled = e.mode !== 'idle' || e.transfer >= 1 || e.safetyOpen || needsInitialReading(state);
     var label = document.getElementById('experimentTransferStatus');
     if (label) {
@@ -726,5 +727,5 @@
   window.MebiExperiment = { reading:reading, readingHTML:readingHTML, wireReadings:wireReadings, setReadingDraft:setReadingDraft, submitReading:submitReading, needsInitialReading:needsInitialReading, needsFinalReading:needsFinalReading, parseReading:parseReading, defaults:DEFAULTS, initialAmount:initialAmount, reset:reset, get:get, sample:sample, request:request, accept:accept,
     allSafetyChecked:allSafetyChecked, toggleSafetyItem:toggleSafetyItem, toggleAllSafetyItems:toggleAllSafetyItems, syncSafetyDOM:syncSafetyDOM, dockSafety:dockSafety,
     startManual:startManual, scrub:scrub, release:release, startAuto:startAuto, park:park, advance:advance,
-    quantities:quantities, conditionEditable:conditionEditable, replayState:replayState, temperature:temperature, cardHTML:cardHTML, actionsHTML:actionsHTML, pourCardHTML:pourCardHTML, liveCardHTML:liveCardHTML, tickLive:tickLive, reviewCardHTML:reviewCardHTML, updateReviewCard:updateReviewCard, REPLAY_SECONDS:REPLAY_SECONDS, safetyHTML:safetyHTML, paint:paint, wire:wire };
+    quantities:quantities, conditionEditable:conditionEditable, replayState:replayState, temperature:temperature, cardHTML:cardHTML, actionsHTML:actionsHTML, pourCardHTML:pourCardHTML, liveCardHTML:liveCardHTML, liveProgress:liveProgress, tickLive:tickLive, reviewCardHTML:reviewCardHTML, updateReviewCard:updateReviewCard, REPLAY_SECONDS:REPLAY_SECONDS, safetyHTML:safetyHTML, paint:paint, wire:wire };
 })(window);

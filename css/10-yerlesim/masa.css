@@ -112,3 +112,16 @@
   :root[data-ekran="dikey"] .masa-gorev-bas { padding: 12px var(--masa-kenar) 8px; gap: 8px; }
   :root[data-ekran="dikey"] .masa-gorev-ic { padding: 0 var(--masa-kenar) 14px; }
 }
+
+@layer yerlesim {
+  /* css/card-shell.css #app'te yüzey renklerini açık temaya sabitliyor (eski kartlar için). Çalışma masası
+     temanın kendi değerlerini kullanır: koyu temada yeniden yazılır. E adımında card-shell.css silinince gider. */
+  [data-theme="dark"] .masa {
+    --mebi-bg-surface: #222226;
+    --mebi-bg-surface-solid: #222226;
+    --mebi-bg-subtle: #2b2b30;
+    --mebi-bg-sunken: #18181b;
+    --mebi-border: #38383e;
+    --mebi-border-hover: #4e4e56;
+  }
+}
