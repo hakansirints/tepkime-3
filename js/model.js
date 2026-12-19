@@ -962,7 +962,7 @@
     return '<button type="button" class="model-3d-btn' + (fresh ? ' is-fresh' : '') + '" data-action="openParticleInspection" data-arg="before" data-model-3d' +
       ' title="Beherlerdeki tanecikleri üç boyutlu (3B) incele; istediğinde bu karta geri dön">' +
       '<span class="model-3d-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7zM12 22V12M21 7l-9 5-9-5"/></svg></span>' +
-      '<span class="model-3d-text"><strong><span class="model-3d-long">Üç Boyutlu (3B) Tanecik Modellerini İncele</span><span class="model-3d-short">Üç boyutlu (3B)</span></strong><small>Beherlere bak, sonra karta dön</small></span>' +
+      '<span class="model-3d-text"><strong><span class="model-3d-long">Üç Boyutlu (3B) Tanecik Modellerini İncele</span><span class="model-3d-short">Üç boyutlu (3B)</span></strong><small>Tanecikleri incele, sonra modeline dön</small></span>' +
       (fresh ? '<span class="model-3d-ping" aria-hidden="true"></span>' : '') +
     '</button>';
   }

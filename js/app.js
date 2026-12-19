@@ -465,7 +465,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=d9e1442815f7)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=62ee0d8ed923)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -674,7 +674,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=d9e1442815f7" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=62ee0d8ed923" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -744,7 +744,7 @@
 
   function screenLab() {
     if (S.particleInspection && window.MebiParticleInspection.eligible(S)) {
-      return topbarHTML(true, S.particleInspection.returnScreen === 'model' ? 'model' : S.particleInspection.returnScreen === 'card' ? 'card' : 'observed') + window.MebiParticleInspection.panelHTML(S);
+      return topbarHTML(true, S.particleInspection.returnScreen === 'model' ? 'model' : S.particleInspection.returnScreen === 'card' ? 'card' : 'observed') + (window.MebiAcikla && window.MebiAcikla.tanecikHTML ? window.MebiAcikla.tanecikHTML(S) : window.MebiParticleInspection.panelHTML(S));
     }
     if (S.labStep === 'predict' || S.labStep === 'predictionSaved') {
       return topbarHTML(true, S.labStep) + window.MebiTahmin.ekranHTML(S);
@@ -1852,6 +1852,14 @@
       actions.setObservationTab('compare', btn || document.getElementById('saveAndProceedButton'));
     },
     openPredictionDialog: function() {
+      // Açıkla masada: pencere değil, görev alanında sayfa (js/asamalar/acikla.js tahminHTML).
+      if (S.screen === 'card' && window.MebiAcikla) {
+        S.tahminSayfa = true;
+        render(false);
+        var tt = document.getElementById('predictionReviewTitle');
+        if (tt) tt.focus({ preventScroll:true });
+        return;
+      }
       var dlg = document.getElementById('explanationPredictionDialog');
       if (dlg && typeof dlg.showModal === 'function') {
         if (dlg.open) return;
@@ -1866,6 +1874,14 @@
       }
     },
     closePredictionDialog: function() {
+      if (S.tahminSayfa) {
+        S.tahminSayfa = false;
+        S.reasonsReview = false;
+        render(false);
+        var back = document.querySelector('.explanation-prediction-trigger') || document.getElementById('toModelButton');
+        if (back) back.focus({ preventScroll:true });
+        return;
+      }
       var dlg = document.getElementById('explanationPredictionDialog');
       if (dlg && typeof dlg.close === 'function' && dlg.open && !dlg.dataset.leaving) {
         dlg.dataset.leaving = '1';
@@ -2614,6 +2630,7 @@
     if (headerScreenKey !== nextHeaderScreen) { headerScreenKey = nextHeaderScreen; S.headerCollapsed = mobileHeaderDevice(); }
     if(S.explanationReview && (S.screen!=='lab'||S.stageReview||!S.observation?.record||S.explanationReview.observationId!==S.observation.record.id))S.explanationReview=null;
     if(S.particleInspection && (S.screen!=='lab'||S.stageReview||!window.MebiParticleInspection.eligible(S)))S.particleInspection=null;
+    if(S.tahminSayfa && (S.screen!=='card'||S.stageReview))S.tahminSayfa=false;
     document.body.dataset.particleInspection=String(!!S.particleInspection);
     // Hidden lab: the particle card fills the screen and the 3D scene is not drawn.
     document.body.dataset.particleLab=S.particleInspection?(S.particleInspection.lab?'shown':'hidden'):'';

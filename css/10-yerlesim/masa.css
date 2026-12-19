@@ -12,7 +12,7 @@
     display: grid;
     grid-template-columns: 0 minmax(0, 1fr) 0;
     grid-template-rows: minmax(0, 1fr);
-    background: var(--masa-zemin, var(--mebi-bg-body));
+    background: var(--mebi-bg-body);
     color: var(--mebi-text-main, #1c1917);
     font-size: var(--masa-yazi);
   }
@@ -59,21 +59,17 @@
   }
   .masa-gorev-baslik { flex: 1 1 320px; min-width: 0; }
   .masa-gorev-ek { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-  .masa-ust {
-    margin: 0;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: .04em;
-    text-transform: uppercase;
-    color: var(--mebi-accent-hover, #0369a1);
-  }
+  /* Görev başlığı içerikle birlikte kayar (js/arayuz/masa.js); kenar boşluğunu kayan alan verir. */
+  .masa-gorev-ic > .masa-gorev-bas { padding: 18px 0 14px; }
+  /* Telefonda yalnız yan panel düğmesi sabit kalır: ince satır, sağa yaslı. */
+  .masa-gorev-bas--yalin { justify-content: flex-end; padding: 6px var(--masa-kenar) 0; }
   .masa-baslik {
     margin: 4px 0 3px;
     font-size: var(--masa-baslik-boy);
     line-height: 1.2;
     letter-spacing: -.015em;
   }
-  .masa-baslik:focus { outline: none; }
+  .masa-baslik:focus, .masa-baslik [tabindex="-1"]:focus { outline: none; }
   .masa-aciklama { margin: 0; max-width: 66ch; font-size: .97em; color: var(--mebi-text-secondary, #475569); }
   .masa-gorev-ic {
     flex: 1;
@@ -89,7 +85,7 @@
   /* ---- Yatay telefon ---- */
   :root[data-ekran="yatay"] .masa-gorev-bas { padding: 8px var(--masa-kenar) 6px; gap: 6px 10px; }
   :root[data-ekran="yatay"] .masa-aciklama { display: none; }
-  :root[data-ekran="yatay"] .masa-ust { font-size: 11px; }
+  :root[data-ekran="yatay"] .masa-gorev-ic > .masa-gorev-bas { padding: 8px 0 6px; }
   :root[data-ekran="yatay"] .masa-gorev-ic { padding: 0 var(--masa-kenar) 10px; }
   :root[data-ekran="yatay"] .masa-yan-ic { padding: 12px 14px 16px; gap: 12px; }
   :root[data-ekran="yatay"] .masa,
@@ -113,6 +109,7 @@
   :root[data-ekran="dikey"] .masa[data-sahne="true"] > .masa-yan[data-kalici="true"] { flex: 1; border: 0; }
   :root[data-ekran="dikey"] .masa-gorev-bas { padding: 12px var(--masa-kenar) 8px; gap: 8px; }
   :root[data-ekran="dikey"] .masa-gorev-ic { padding: 0 var(--masa-kenar) 14px; }
+  :root[data-ekran="dikey"] .masa-gorev-ic > .masa-gorev-bas { padding: 10px 0 8px; }
 }
 
 @layer yerlesim {

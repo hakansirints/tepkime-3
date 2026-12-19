@@ -84,7 +84,7 @@ async function run() {
     // Segmented Önce / Tepkime toggle and the return link: casing and text-transform
     const beforeBtn = page.locator('.beaker-particle-panel .pp-seg button[data-arg="before"]');
     const reactionBtn = page.locator('.beaker-particle-panel .pp-seg button[data-arg="reaction"]');
-    const dockReturnBtn = page.locator('.beaker-particle-panel > [data-action="closeParticleInspection"]');
+    const dockReturnBtn = page.locator('.masa-eylem [data-action="closeParticleInspection"]');
 
     const beforeText = await beforeBtn.innerText();
     const reactionText = await reactionBtn.innerText();
@@ -97,11 +97,11 @@ async function run() {
     assert.equal(reactionText.trim(), 'Tepkime', 'Seçicide "Tepkime" yazmalı');
     assert.equal(await reactionBtn.getAttribute('title'), 'Tepkimeyi izle', '"Tepkime" düğmesinin tam adı "Tepkimeyi izle" olmalı');
     assert.equal(await page.locator('.beaker-particle-panel .pp-seg button[data-arg="after"]').innerText(), 'Sonra', 'Seçicide "Sonra" yazmalı');
-    assert(dockReturnText.includes('Model kartına dön'), 'Model kartına dön ilk harfi büyük olmalı');
+    assert(dockReturnText.includes('Modele dön'), 'Modele dön ilk harfi büyük olmalı');
 
     const btnStyles = await page.evaluate(() => {
       const b1 = document.querySelector('.beaker-particle-panel .pp-seg button[data-arg="before"]');
-      const b2 = document.querySelector('.beaker-particle-panel > [data-action="closeParticleInspection"]');
+      const b2 = document.querySelector('.masa-eylem [data-action="closeParticleInspection"]');
       const s1 = window.getComputedStyle(b1);
       const s2 = window.getComputedStyle(b2);
       return {

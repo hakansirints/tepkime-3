@@ -62,20 +62,19 @@
     var yanAd = yan && yan.ad ? yan.ad : 'Bağlam';
     var acDugme = yan ? '<button type="button" class="masa-yan-ac" data-masa="cekmece-ac" aria-controls="masaYan" aria-expanded="false">' +
       '<span aria-hidden="true">☰</span> ' + kac(yanAd) + '</button>' : '';
-    var bas = '';
-    if (b) {
-      bas = '<header class="masa-gorev-bas">' +
+    /* Sabit duran yalnız sayfanın en üstündeki başlık barıdır: görev başlığı içerikle birlikte kayar.
+       Aşama adı (b.ust) gösterilmez; başlık barındaki aşama şeridi onu zaten söyler.
+       Telefonda yan panel düğmesi kaymasın diye ince bir satırda sabit kalır. */
+    var baslikHTML = b ? '<header class="masa-gorev-bas">' +
         '<div class="masa-gorev-baslik">' +
-          (b.ust ? '<p class="masa-ust">' + b.ust + '</p>' : '') +
           (b.baslik ? '<h1 class="masa-baslik" tabindex="-1">' + b.baslik + '</h1>' : '') +
           (b.aciklama ? '<p class="masa-aciklama">' + b.aciklama + '</p>' : '') +
         '</div>' +
         (b.ek ? '<div class="masa-gorev-ek">' + b.ek + '</div>' : '') +
-        acDugme +
-      '</header>';
-    } else if (acDugme) {
-      bas = '<header class="masa-gorev-bas masa-gorev-bas--yalin">' + acDugme + '</header>';
-    }
+      '</header>' : '';
+    var bas = acDugme ? '<div class="masa-gorev-bas masa-gorev-bas--yalin">' + acDugme + '</div>' : '';
+    /* Sahneli ekranda (Deney) içerik kaymaz: başlık sahnenin üstünde kalır. */
+    if (p.sahne) { bas = baslikHTML + bas; baslikHTML = ''; }
     var ilerleme = e.ilerleme ? '<p class="masa-ilerleme"' + (e.ilerleme.oran != null ? ' style="--oran:' + Math.max(0, Math.min(1, e.ilerleme.oran)) + '"' : '') + '>' +
       (e.ilerleme.oran != null ? '<span class="masa-ilerleme-cubuk" aria-hidden="true"></span>' : '') + '<span class="masa-ilerleme-metin">' + e.ilerleme.metin + '</span></p>' : '';
     var eylem = (ilerleme || e.dugmeler) ? '<footer class="masa-eylem">' + ilerleme + '<div class="masa-eylem-dugmeler">' + (e.dugmeler || '') + '</div></footer>' : '';
@@ -86,7 +85,7 @@
     return '<div class="masa" data-asama="' + kac(p.asama || '') + '"' + nit + (p.sol ? ' data-sol="true"' : '') + (yan ? ' data-yan="true"' : '') + (p.sahne ? ' data-sahne="true"' : '') + '>' +
       (p.sol ? '<aside class="masa-sol" aria-label="Ölçüm alanı">' + p.sol + '</aside>' : '') +
       '<section class="masa-gorev">' + bas +
-        (p.sahne ? '<div class="masa-sahne">' + (p.icerik || '') + '</div>' : '<div class="masa-gorev-ic">' + (p.icerik || '') + '</div>') +
+        (p.sahne ? '<div class="masa-sahne">' + (p.icerik || '') + '</div>' : '<div class="masa-gorev-ic">' + baslikHTML + (p.icerik || '') + '</div>') +
         eylem +
       '</section>' + (p.ara || '') + yanHTML +
       (yan ? '<div class="masa-perde" data-masa="cekmece-kapat" aria-hidden="true"></div>' : '') +

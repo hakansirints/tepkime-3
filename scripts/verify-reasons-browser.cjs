@@ -51,7 +51,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       assert.match(await page.textContent('#toModelButton'), /Kaydet ve Gerekçeleri Gör/, name + ': button label');
       // Empty explanation: nothing unlocks.
       await page.click('#toModelButton'); await page.waitForTimeout(500);
-      assert(!(await page.evaluate(() => document.getElementById('explanationPredictionDialog').open)), name + ': an empty explanation opens nothing');
+      assert(!(await page.evaluate(() => !!document.querySelector('.masa[data-gorunum="tahmin"]'))), name + ': an empty explanation opens nothing');
       assert(!(await page.evaluate(() => MebiObservation.reasonsOpen(TepkimeArenasi.state))), name + ': still locked');
       await page.evaluate(() => { const r = document.querySelector('[data-explanation-change][value="chemical"]') || document.querySelector('[data-explanation-change]'); r.click(); });
       const editor = page.locator('#explanationEditor');
@@ -66,14 +66,14 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
         await page.waitForSelector('.exp-fb', { timeout: 8000 });
         assert.equal(await page.locator('.exp-fb [data-fb-level]').count(), 3, name + ': three criteria');
         assert(await page.evaluate(() => MebiObservation.reasonsOpen(TepkimeArenasi.state)), name + ': the save unlocks the reasons');
-        await page.click('.exp-fb [data-action="feedbackToReasons"]');
+        await page.click('.masa-eylem [data-action="feedbackToReasons"]');
       }
-      await page.waitForFunction(() => document.getElementById('explanationPredictionDialog')?.open, null, { timeout: 8000 });
+      await page.waitForSelector('.masa[data-gorunum="tahmin"]', { timeout: 8000 });
       await page.waitForTimeout(700);
 
       // 3 · reasons dialog: rows that differ or were unsure open, others behind "Neden?"
       assert.match(await page.textContent('#predictionReviewTitle'), /Gözlemlerin nedenleri/, name + ': dialog title');
-      const rel = await page.$$eval('dialog[open] .key-panel li[data-key]', lis => lis.map(li => ({ key: li.dataset.key, rel: li.dataset.relation, open: !!li.querySelector('.key-why'), btn: !!li.querySelector('.key-why-btn'), text: (li.querySelector('.key-why') || {}).textContent || '' })));
+      const rel = await page.$$eval('.masa[data-gorunum="tahmin"] .key-panel li[data-key]', lis => lis.map(li => ({ key: li.dataset.key, rel: li.dataset.relation, open: !!li.querySelector('.key-why'), btn: !!li.querySelector('.key-why-btn'), text: (li.querySelector('.key-why') || {}).textContent || '' })));
       // One reason open at a time: the first row that differs (or was unsure) opens as the example.
       const firstDiff = rel.find(r => r.rel !== 'same');
       assert.equal(rel.filter(r => r.open).length, firstDiff ? 1 : 0, name + ': at most one reason open');
@@ -84,39 +84,39 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       }
       if (pair[0] === 'AgNO3') assert(rel.some(r => r.key === 'gas' && r.rel === 'different' && r.open), name + ': the differing gas row is open');
       assert.equal(await page.evaluate(() => document.activeElement.id), 'scienceKeyTitle', name + ': focus moves to the reasons');
-      const fit = await page.evaluate(() => { const r = document.getElementById('explanationPredictionDialog').getBoundingClientRect(); return r.top >= -1 && r.bottom <= innerHeight + 1 && r.left >= -1 && r.right <= innerWidth + 1; });
+      const fit = await page.evaluate(() => { const r = document.querySelector('.masa[data-gorunum="tahmin"]').getBoundingClientRect(); return r.top >= -1 && r.bottom <= innerHeight + 1 && r.left >= -1 && r.right <= innerWidth + 1; });
       assert(fit, name + ': dialog fits the viewport');
       await page.screenshot({ path: path.join(output, name + '-2-gerekceler.png') });
 
       // 4 · a matching row opens on request and takes focus
       const same = rel.find(r => r.rel === 'same');
       if (same) {
-        await page.click(`dialog[open] .key-why-btn[data-arg="${same.key}"]`); await page.waitForTimeout(300);
+        await page.click(`.masa[data-gorunum="tahmin"] .key-why-btn[data-arg="${same.key}"]`); await page.waitForTimeout(300);
         assert.equal(await page.evaluate(() => document.activeElement.id), 'keyWhy-' + same.key, name + ': opened reason gets focus');
-        assert.equal(await page.locator('dialog[open] .key-why').count(), 1, name + ': opening one closes the other');
-        assert.equal(await page.getAttribute(`dialog[open] .key-why-btn[data-arg="${same.key}"]`, 'aria-expanded'), 'true', name + ': button says open');
-        if (firstDiff) assert.equal(await page.locator(`dialog[open] .key-why-btn.is-read[data-arg="${firstDiff.key}"]`).count(), 1, name + ': read row keeps its mark');
+        assert.equal(await page.locator('.masa[data-gorunum="tahmin"] .key-why').count(), 1, name + ': opening one closes the other');
+        assert.equal(await page.getAttribute(`.masa[data-gorunum="tahmin"] .key-why-btn[data-arg="${same.key}"]`, 'aria-expanded'), 'true', name + ': button says open');
+        if (firstDiff) assert.equal(await page.locator(`.masa[data-gorunum="tahmin"] .key-why-btn.is-read[data-arg="${firstDiff.key}"]`).count(), 1, name + ': read row keeps its mark');
         await page.screenshot({ path: path.join(output, name + '-3-istege-bagli.png') });
         // pressing it again closes it; the button keeps focus
-        await page.click(`dialog[open] .key-why-btn[data-arg="${same.key}"]`); await page.waitForTimeout(300);
-        assert.equal(await page.locator('dialog[open] .key-why').count(), 0, name + ': second press closes');
+        await page.click(`.masa[data-gorunum="tahmin"] .key-why-btn[data-arg="${same.key}"]`); await page.waitForTimeout(300);
+        assert.equal(await page.locator('.masa[data-gorunum="tahmin"] .key-why').count(), 0, name + ': second press closes');
         assert.equal(await page.evaluate(() => document.activeElement.dataset.arg), same.key, name + ': focus stays on the button');
       }
 
       // 5 · "Açıklamamı Düzenle" goes back; the button now goes straight to the model, the dialog is the normal review
-      await page.click('dialog[open] .prediction-footer [data-action="closePredictionDialog"]'); await page.waitForTimeout(800);
+      await page.click('.masa-eylem [data-action="closePredictionDialog"]'); await page.waitForTimeout(800);
       assert.equal(await page.getAttribute('#toModelButton', 'data-action'), reacting ? 'saveExplanationAndShowFeedback' : 'toModel', name + ': after unlocking');
-      assert.match(await page.textContent('#predictionReviewTitle'), /Tahminim ve Gözlemim/, name + ': review dialog back to normal');
       await d('openPredictionDialog'); await page.waitForTimeout(500);
-      assert.equal(await page.locator('dialog[open] .key-why-lock').count(), 0, name + ': reasons stay unlocked');
-      assert(await page.locator('dialog[open] .key-why').count() <= 1, name + ': still at most one reason open');
-      assert.equal(await page.locator('dialog[open] .key-why-btn').count(), rel.length, name + ': reasons stay unlocked with buttons');
+      assert.match(await page.textContent('#predictionReviewTitle'), /Tahminim ve Gözlemim/, name + ': review page back to normal');
+      assert.equal(await page.locator('.masa[data-gorunum="tahmin"] .key-why-lock').count(), 0, name + ': reasons stay unlocked');
+      assert(await page.locator('.masa[data-gorunum="tahmin"] .key-why').count() <= 1, name + ': still at most one reason open');
+      assert.equal(await page.locator('.masa[data-gorunum="tahmin"] .key-why-btn').count(), rel.length, name + ': reasons stay unlocked with buttons');
       await d('closePredictionDialog'); await page.waitForTimeout(700);
 
       // 6 · from the reasons dialog, "Model Aşamasına Geç" reaches the model stage
       await page.evaluate(() => { TepkimeArenasi.state.reasonsReview = true; TepkimeArenasi.render(false); });
       await d('openPredictionDialog'); await page.waitForTimeout(500);
-      await page.click('dialog[open] [data-action="toModel"]');
+      await page.click('.masa[data-gorunum="tahmin"] [data-action="toModel"]');
       await page.waitForFunction(() => TepkimeArenasi.state.screen === 'model', null, { timeout: 8000 });
       assert(!(await page.evaluate(() => !!document.querySelector('dialog[open]'))), name + ': no dialog left open on the model stage');
 

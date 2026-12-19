@@ -49,17 +49,17 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       assert(!/\d+\s*\/\s*\d+|puanın|Tam\b|Kısmi\b|Yetersiz/.test(info.text), name + ': no score, total or level word');
       assert(/Öğretmenin değerlendirir/.test(info.text), name + ': the written part is left to the teacher');
       if (mistake) assert(/I⁻ iyonuna yeniden bak/.test(info.text), name + ': the differing particle is named');
-      assert(info.box.bottom <= vp.height + 1 && info.box.right <= vp.width + 1, name + ': the card fits');
+      assert(info.box.right <= vp.width + 1 && info.box.left >= -1, name + ': the feedback page fits the width (it scrolls with the task area)');
       await page.screenshot({ path: path.join(output, name + '.png') });
       if (name === 'agi-masaustu') {
-        await page.keyboard.press('Escape'); await page.waitForTimeout(200);
-        assert.equal(await page.locator('.exp-fb').count(), 0, 'Escape closes the card');
+        await page.click('.masa-eylem [data-action="closeExplanationFeedback"]'); await page.waitForTimeout(200);
+        assert.equal(await page.locator('.exp-fb').count(), 0, 'Açıklamamı Düzenle closes the feedback page');
         assert.equal(await page.evaluate(() => document.activeElement.id), 'toModelButton', 'focus returns to the save button');
         await page.click('#toModelButton'); await page.waitForSelector('.exp-fb');
-        await page.click('.exp-fb [data-action="feedbackToReasons"]'); await page.waitForFunction(() => document.getElementById('explanationPredictionDialog').open);
+        await page.click('.masa-eylem [data-action="feedbackToReasons"]'); await page.waitForSelector('.masa[data-gorunum="tahmin"]');
         await d('closePredictionDialog'); await page.waitForTimeout(700);
         await page.click('#toModelButton'); await page.waitForSelector('.exp-fb');
-        await page.click('.exp-fb [data-action="toModel"]'); await page.waitForFunction(() => TepkimeArenasi.state.screen === 'model', null, { timeout: 8000 });
+        await page.click('.masa-eylem [data-action="toModel"]'); await page.waitForFunction(() => TepkimeArenasi.state.screen === 'model', null, { timeout: 8000 });
       }
       assert.deepEqual(errors, [], name + ': page errors');
       await page.close();

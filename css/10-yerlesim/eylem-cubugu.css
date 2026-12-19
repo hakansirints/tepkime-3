@@ -40,7 +40,7 @@
     background: var(--mebi-accent-hover, #0369a1);
     transition: width .25s ease;
   }
-  .masa-eylem-dugmeler { display: flex; align-items: center; gap: 8px; flex: none; }
+  .masa-eylem-dugmeler { display: flex; align-items: center; gap: 8px; flex: none; margin-left: auto; }
   .masa-eylem-dugmeler > * { min-height: var(--masa-dugme-yuk); }
 
   :root[data-ekran="yatay"] .masa-eylem { padding: 6px var(--masa-kenar); }

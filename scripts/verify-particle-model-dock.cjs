@@ -96,8 +96,8 @@ async function run() {
     await page.screenshot({ path: screenshot1Path, fullPage: true });
 
     // Click "Model Kartına Dön"
-    const returnBtn = page.locator('.beaker-particle-panel [data-action="closeParticleInspection"]');
-    assert((await returnBtn.innerText()).toUpperCase().includes('MODEL KARTINA DÖN'), 'Panelde "Model kartına dön" düğmesi olmalı');
+    const returnBtn = page.locator('.masa-eylem [data-action="closeParticleInspection"]');
+    assert((await returnBtn.innerText()).toUpperCase().includes('MODELE DÖN'), 'Eylem çubuğunda "Modele dön" düğmesi olmalı');
     await returnBtn.click();
     await page.waitForSelector('#modelCard');
     assert.equal(await page.locator('.masa[data-asama="model"] [data-model-3d]:not(.is-fresh)').count(), 1, 'Bir kez açılan 3B butonu artık nabız atmamalı');

@@ -11,7 +11,7 @@
   .masa-kart-yan .explanation-observation-record h2 svg { width: 14px; height: 14px; }
   .masa-kart-yan .explanation-record-note {
     margin: 8px 0 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--mebi-border, #e3e8ef);
-    background: var(--mebi-bg-body, #f8fafc); font-size: 14px; line-height: 1.45; font-style: normal;
+    background: var(--mebi-bg-subtle, #f1f5f9); font-size: 14px; line-height: 1.45; font-style: normal;
   }
 }
 
@@ -47,3 +47,37 @@
 @layer asama {
   :root[data-ekran="masa"] .masa:is([data-asama="acikla"], [data-asama="model"]) { --activity-card-width: min(1000px, calc(100vw - var(--masa-yan-w, 380px) - 80px)); }
 }
+
+/* Dönüt masada: pencere ya da kart değil, görev alanında düz bir sayfa (js/asamalar/acikla.js donutHTML).
+   Tablo kuralları css/explanation.css'te; burada yalnız kart kabuğu kalkar. */
+#app .masa .exp-fb.exp-fb--masa { max-width: none; max-height: none; overflow: visible; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+#app .masa .exp-fb--masa .exp-fb-body { overflow: visible; padding: 0; }
+#app .masa .exp-fb--masa .exp-fb-foot-note { margin-top: 10px; }
+[data-theme="dark"] #app .masa .exp-fb.exp-fb--masa { background: transparent; }
+/* Dikey telefonda dört sütun sığmaz: her ölçüt alt alta bir blok olur. */
+:root[data-ekran="dikey"] #app .masa .exp-fb--masa .exp-fb-grid { grid-template-columns: 1fr; }
+:root[data-ekran="dikey"] #app .masa .exp-fb--masa .exp-fb-h { display: none; }
+:root[data-ekran="dikey"] #app .masa .exp-fb--masa .exp-fb-crit { background: var(--mebi-bg-subtle, #f1f5f9); }
+:root[data-ekran="dikey"] #app .masa .exp-fb--masa .exp-fb-sci::before { content: "Bilimsel açıklama"; display: block; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--mebi-text-secondary, #475569); margin-bottom: 4px; }
+:root[data-ekran="dikey"] #app .masa .exp-fb--masa .exp-fb-mine::before { content: "Benim açıklamam"; display: block; width: 100%; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--mebi-text-secondary, #475569); }
+
+/* Üç boyutlu (3B) tanecik görünümü masada (js/asamalar/acikla.js tanecikHTML): kayan kart değil.
+   Laboratuvar gizliyken görev alanını doldurur; gösterilince sağdaki panelin içinde durur. */
+#app .masa .beaker-particle-panel.masa-tanecik { position: static; inset: auto; width: auto; max-width: none; height: 100%; min-height: 0; max-height: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden; border: 0; border-radius: 0; box-shadow: none; background: transparent; }
+#app .masa[data-gorunum="tanecik"] .masa-gorev-ic { display: flex; flex-direction: column; padding-top: 16px; }
+#app .masa[data-gorunum="tanecik"] .masa-gorev-ic > .masa-tanecik { flex: 1; }
+#app .masa[data-gorunum="tanecik"] .masa-yan-ic { height: 100%; }
+#app .masa[data-gorunum="tanecik"] .masa-yan-ic > .masa-tanecik { flex: 1; }
+
+/* Tahmin ve gerekçelerim / Gözlemlerin nedenleri masada (js/asamalar/acikla.js tahminHTML): pencere ya da
+   kart değil, görev alanında düz sayfa. İç düzen eski karşılaştırma kurallarından gelir; burada kabuk kalkar. */
+#app .masa .tahmin-sayfa.observation-card { position: static; width: auto; max-width: none; height: auto; max-height: none; margin: 0; padding: 0; overflow: visible; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+#app .masa .tahmin-sayfa > .prediction-content { overflow: visible; max-height: none; padding: 0; }
+/* Laboratuvar görünürken tanecikler sağdaki panelde: panel biraz daha geniş, araç satırı sarar. */
+.masa[data-gorunum="tanecik"] { --masa-yan-w: clamp(380px, 32vw, 460px); }
+#app .masa .masa-tanecik .pc-tools { flex-wrap: wrap; justify-content: flex-start; }
+#app .masa .masa-yan .masa-tanecik { width: 100%; min-width: 0; }
+/* Telefonda laboratuvarın yanındaki tanecik paneli dar: pencereler sıkışmasın, panel kendi içinde kaysın. */
+:root:is([data-ekran="yatay"], [data-ekran="dikey"]) #app .masa .masa-yan .masa-tanecik { height: auto; overflow: visible; }
+:root:is([data-ekran="yatay"], [data-ekran="dikey"]) #app .masa .masa-yan .masa-tanecik :is(.pc-stage, .pc-pane) { flex: none; height: auto; min-height: 0; }
+:root:is([data-ekran="yatay"], [data-ekran="dikey"]) #app .masa .masa-yan .masa-tanecik .pc-win { flex: none; height: 150px; min-height: 150px; }

@@ -166,7 +166,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 
 /* Dock panels and side inspection cards matching Laboratuvar Rehberi */
-#app :is(#benchDock,.beaker-particle-panel) {
+#app :is(#benchDock,.beaker-particle-panel):not(.masa-tanecik) {
   background:#ffffff !important;
   border:1px solid #e2e8f0 !important;
   box-shadow:0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.04) !important;
@@ -1403,7 +1403,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 
 /* Masa Yan Dock Paneli */
-[data-theme="dark"] #app :is(#benchDock,.beaker-particle-panel) {
+[data-theme="dark"] #app :is(#benchDock,.beaker-particle-panel):not(.masa-tanecik) {
   background: #1e1e24 !important;
   border-color: #38383e !important;
   color: #f4f4f5 !important;
@@ -1475,7 +1475,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 
 /* 3. Aşama 3 (Karşılaştırma Modu - Tahminim ve Gözlemim - Soft Berrak Turkuaz) */
-:root:not([data-theme="dark"]) #app :is(.observation-card, #observationCard).is-comparing:not(.is-collapsed) {
+:root:not([data-theme="dark"]) #app :is(.observation-card, #observationCard).is-comparing:not(.is-collapsed):not(.tahmin-sayfa) {
   background: #f0faf8 !important;
   border-color: #ccede5 !important;
 }

@@ -178,35 +178,14 @@ async function run() {
     });
     await page.waitForTimeout(800);
 
-    // Check idle opacity (~0.44)
-    // Opacity eases in; read it only once two polls agree (it is caught mid-transition under load).
-    await page.waitForFunction(() => { const b = document.getElementById('beakerParticlePairBadge'); if (!b) return false; const v = getComputedStyle(b).opacity, same = window.__badgeOpacity === v; window.__badgeOpacity = v; return same; }, null, { polling: 150, timeout: 5000 });
-    const idleOpacity = await page.evaluate(() => {
-      const badge = document.getElementById('beakerParticlePairBadge');
-      return window.getComputedStyle(badge).opacity;
-    });
-    console.log('Badge Idle Opacity:', idleOpacity);
-    assert.equal(Number(idleOpacity).toFixed(2), '0.44', 'Badge has 0.44 opacity in idle state (matches image 2)');
-    passed.push('Badge idle transparency: opacity 0.44 matches image 2 (#labCameraTools style)');
-
-    await page.screenshot({ path: path.join(brainDir, 'particle-badge-idle-transparent.png') });
-
-    // Hover over badge
-    const badgeLocator = page.locator('#beakerParticlePairBadge');
-    await badgeLocator.hover();
-    await page.waitForTimeout(300);
-    // Opacity eases in; read it only once two polls agree (it is caught mid-transition under load).
-    await page.waitForFunction(() => { const b = document.getElementById('beakerParticlePairBadge'); if (!b) return false; const v = getComputedStyle(b).opacity, same = window.__badgeOpacity === v; window.__badgeOpacity = v; return same; }, null, { polling: 150, timeout: 5000 });
-
-    const hoveredOpacity = await page.evaluate(() => {
-      const badge = document.getElementById('beakerParticlePairBadge');
-      return window.getComputedStyle(badge).opacity;
-    });
-    console.log('Badge Hovered Opacity:', hoveredOpacity);
-    assert.equal(Number(hoveredOpacity).toFixed(2), '1.00', 'Badge has opacity 1 on hover (saydamlığı azaldı)');
-    passed.push('Badge hover behavior: opacity 1.00 on hover (saydamlık azaldı, belirginleşti)');
-
-    await page.screenshot({ path: path.join(brainDir, 'particle-badge-hovered-solid.png') });
+    // 3B view on the work desk: a page in the task area, not a floating card with a hovering reagent badge.
+    await page.waitForSelector('.masa[data-gorunum="tanecik"] .masa-tanecik');
+    assert.equal(await page.locator('#beakerParticlePairBadge').count(), 0, 'No floating reagent badge on the desk');
+    const panelShell = await page.$eval('.masa-tanecik', el => { const s = getComputedStyle(el); return { pos: s.position, shadow: s.boxShadow, radius: s.borderTopLeftRadius }; });
+    assert.equal(panelShell.pos, 'static', '3B view sits in the task area');
+    assert.equal(panelShell.shadow, 'none', '3B view has no card shadow');
+    passed.push('3B view: page on the desk, no card shell');
+    await page.screenshot({ path: path.join(brainDir, 'particle-desk-page.png') });
 
     console.log('\n=== ALL TESTS AND VISUAL CHECKS PASSED ===');
     passed.forEach(p => console.log('✓ ' + p));

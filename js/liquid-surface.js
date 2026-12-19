@@ -1,4 +1,4 @@
-import * as THREE from './vendor/three/three.module.min.js?v=d9e1442815f7';
+import * as THREE from './vendor/three/three.module.min.js?v=62ee0d8ed923';
 
 // Clip the free surface to the tilted cylinder; keep it level in world space.
 export function createLiquidSurface(vessel) {

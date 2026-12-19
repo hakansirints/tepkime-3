@@ -63,7 +63,7 @@
       Array.prototype.forEach.call(c.querySelectorAll('.model-3d-btn, [data-action="openParticleInspection"]'), function (b) { tasinan.push(b.outerHTML); b.remove(); });
       return c.matches('.model-3d-btn, [data-action="openParticleInspection"]') ? (tasinan.push(c.outerHTML), '') : c.innerHTML.trim() ? bolum('Karışım', c.outerHTML) : '';
     }).join('');
-    var yan = (p.yanBas || '') + araclarHTML + yanParca.join('') + (tasinan.length ? bolum('Laboratuvara dön', tasinan.join('')) : '') + (p.yanSon || '');
+    var yan = (p.yanBas || '') + araclarHTML + yanParca.join('') + (tasinan.length ? bolum('Tanecik görünümü', tasinan.join('')) : '') + (p.yanSon || '');
 
     return window.MebiMasa.iskelet({
       asama: p.asama,

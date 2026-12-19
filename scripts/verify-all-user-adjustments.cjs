@@ -86,7 +86,7 @@ async function run() {
     passedChecks.push('Açıkla aşamasından gelindiğinde 1. beherdeki termometre gizlendi');
 
     // Return to card
-    await page.locator('.beaker-particle-panel [data-action="closeParticleInspection"]').click();
+    await page.locator('.masa-eylem [data-action="closeParticleInspection"]').click();
     await page.waitForSelector('#explanationCard');
 
     // Now go to Model stage

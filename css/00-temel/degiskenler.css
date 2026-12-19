@@ -50,12 +50,12 @@
   --mebi-info-border: #ddd6fe;
   --mebi-info-taban: #6d28d9;
 
-  /* 4. Yüzey, Arka Plan ve Kenarlıklar (Konsept 1: Sıcak Fildişi & Lab Günlüğü) */
-  --mebi-bg-body: #ede8df;
-  --mebi-bg-surface: #fbf9f4;
-  --mebi-bg-surface-solid: #fbf9f4;
-  --mebi-bg-subtle: #f3eee4;
-  --mebi-bg-sunken: #e9e3d7;
+  /* 4. Yüzey, Arka Plan ve Kenarlıklar: serin, nötr gri (eski sıcak fildişi / açık sarı tonlar kaldırıldı) */
+  --mebi-bg-body: #f4f6f8;
+  --mebi-bg-surface: #ffffff;
+  --mebi-bg-surface-solid: #ffffff;
+  --mebi-bg-subtle: #f1f5f9;
+  --mebi-bg-sunken: #e8edf2;
   --mebi-bg-elevated: #ffffff;
   --mebi-bg-subcard: rgba(255, 255, 255, 0.75);
 
