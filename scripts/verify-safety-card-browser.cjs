@@ -49,7 +49,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       await page.keyboard.press('Escape');
       await dialog.waitFor({ state: 'detached' });
       assert.equal(await page.evaluate(() => document.activeElement.classList.contains('gallery-safety-chip')), true, name + ': focus returns to the chip');
-      await page.click('.gallery-safety-chip');
+      await page.click('.gallery-safety-chip:visible');
       await dialog.waitFor({ state: 'visible' });
       await page.click('.safety-sheet-ok');
       await dialog.waitFor({ state: 'detached' });

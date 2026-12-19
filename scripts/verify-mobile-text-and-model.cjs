@@ -46,7 +46,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       await dispatch('startExperiment');
       const reasons = await page.locator('.prediction-reason').evaluateAll(els => els.map(e => getComputedStyle(e).fontSize));
       assert(reasons.length >= 4 && reasons.every(s => s === '16px'), 'prediction reasons ' + tag + ' ' + reasons);
-      assert.equal(await page.locator('.prediction-card .mebi-btn-primary').first().evaluate(e => getComputedStyle(e).touchAction), 'manipulation', 'double-tap zoom off on buttons');
+      assert.equal(await page.locator(':is(.prediction-card, .masa[data-asama="tahmin"]) .mebi-btn-primary').first().evaluate(e => getComputedStyle(e).touchAction), 'manipulation', 'double-tap zoom off on buttons');
       await page.screenshot({ path: path.join(output, 'tahmin-' + tag + '.png') });
       await enterStudentInputs(page, 'prediction'); await dispatch('savePrediction'); await dispatch('beginExperiment');
       await page.evaluate(() => { const s = TepkimeArenasi.state; s.labStep = 'observed'; s.poured = true; s.experiment.transfer = 1; s.currentTemp = s.activeReaction.tempFinal; MebiObservation.reset(s); TepkimeArenasi.render(false); });

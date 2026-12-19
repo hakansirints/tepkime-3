@@ -16,6 +16,8 @@
     color: var(--mebi-text-main, #1c1917);
     font-size: var(--masa-yazi);
   }
+  /* #app lets clicks through to the 3D scene (lab-world.css). A desk without the scene takes them itself. */
+  .masa:not([data-sahne="true"]) { pointer-events: auto; }
   .masa[data-yan="true"] { grid-template-columns: 0 minmax(0, 1fr) var(--masa-yan-w); }
   .masa[data-sol="true"] { grid-template-columns: var(--masa-sol-w) minmax(0, 1fr) 0; }
   .masa[data-sol="true"][data-yan="true"] { grid-template-columns: var(--masa-sol-w) minmax(0, 1fr) var(--masa-yan-w); }

@@ -10,14 +10,14 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 
 const probe = () => {
   const R = e => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, w: r.width, b: r.bottom, r: r.right }; };
-  const shell = document.getElementById('mebiStageHeader'), strip = document.getElementById('mebiHeaderRecall'), card = document.querySelector('#benchDock.pc-card') || Array.from(document.getElementById('app').children).find(e => !/mebiStageHeader|mebiHeaderRecall|mebiHeaderScrim/.test(e.id) && e.getClientRects().length && e.getBoundingClientRect().height > 100);
+  const shell = document.getElementById('mebiStageHeader'), strip = document.getElementById('mebiHeaderRecall'), card = document.querySelector('#app > .masa') || document.querySelector('#benchDock.pc-card') || Array.from(document.getElementById('app').children).find(e => !/mebiStageHeader|mebiHeaderRecall|mebiHeaderScrim/.test(e.id) && e.getClientRects().length && e.getBoundingClientRect().height > 100);
   const open = shell && !shell.hidden, overlay = document.body.dataset.headerOverlay === 'true';
   return { attached: document.body.dataset.headerAttached === 'true', open, overlay, stripShown: !!strip && !strip.hidden,
     scrim: !!document.getElementById('mebiHeaderScrim'), collectButton: !!document.querySelector('#mebiStageHeader .mebi-stage-toggle'),
     // The open header's outline is the shell, except on phones where the shell is 0px and the stepper is the box.
     band: overlay ? R(strip) : open ? R(shell.getBoundingClientRect().height ? shell : shell.querySelector('.mebi-stepper')) : strip && !strip.hidden ? R(strip) : null,
     stripText: strip ? strip.getAttribute('aria-label') : '', stripSteps: strip ? strip.querySelectorAll('.mebi-strip-step').length : 0, card: card ? R(card) : null,
-    cardRadius: card ? getComputedStyle(card).borderTopLeftRadius : null,
+    cardRadius: card ? getComputedStyle(card).borderTopLeftRadius : null, desk: !!(card && card.classList.contains('masa')),
     chips: Array.from(document.querySelectorAll('#app .learning-card-header .prediction-material')).map(R), vw: document.documentElement.clientWidth };
 };
 const close = (a, b, msg) => assert(Math.abs(a - b) <= 1.5, msg + ' ' + a + ' vs ' + b);
@@ -46,8 +46,9 @@ const close = (a, b, msg) => assert(Math.abs(a - b) <= 1.5, msg + ' ' + a + ' vs
         close(s.band.t, 0, what + ': bar at the top of the window ' + tag);
         close(s.band.l, 0, what + ': bar starts at the left edge ' + tag); close(s.band.w, s.vw, what + ': bar is full width ' + tag);
         assert(s.card.t >= s.band.b - .5, what + ': card starts under the bar ' + tag + ' ' + s.card.t + ' < ' + s.band.b);
-        assert(s.card.w <= Math.min(1200, s.vw) + 1, what + ': card inside the content column ' + tag + ' ' + s.card.w);
-        close(s.card.l, s.vw - s.card.r, what + ': card centred ' + tag);
+        // Work desk (B system): the desk spans the window under the bar; older cards sit in the content column.
+        if (s.desk) { close(s.card.l, 0, what + ': desk starts at the left edge ' + tag); close(s.card.w, s.vw, what + ': desk is full width ' + tag); }
+        else { assert(s.card.w <= Math.min(1200, s.vw) + 1, what + ': card inside the content column ' + tag + ' ' + s.card.w); close(s.card.l, s.vw - s.card.r, what + ': card centred ' + tag); }
       };
 
       await dispatch('goPool');

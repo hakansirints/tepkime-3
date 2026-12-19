@@ -189,11 +189,11 @@
 }
 
 /* Previously saved pairs remain selectable, with an explicit repeat decision. */
-#app .reagent-gallery .reagent-gallery-card.is-previously-tested:not(.is-selected) {
+#app :is(.reagent-gallery,.masa[data-asama="sec"]) .reagent-gallery-card.is-previously-tested:not(.is-selected) {
   background:#fff7e6 !important;
   border-color:#e5b45b !important;
 }
-#app .reagent-gallery .reagent-gallery-card.is-previously-tested:hover {
+#app :is(.reagent-gallery,.masa[data-asama="sec"]) .reagent-gallery-card.is-previously-tested:hover {
   border-color:#b7791f !important;
   box-shadow:0 0 0 1px #b7791f !important;
 }
@@ -231,7 +231,7 @@
 .gallery-repeat-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; }
 .gallery-repeat-actions .mebi-btn { min-height:38px; font-size:12px; }
 .gallery-repeat-actions .mebi-btn:focus-visible { outline:3px solid #0279b8; outline-offset:3px; }
-[data-theme="dark"] #app .reagent-gallery .reagent-gallery-card.is-previously-tested:not(.is-selected) { background:#3b3020 !important; border-color:#a77b37 !important; }
+[data-theme="dark"] #app :is(.reagent-gallery,.masa[data-asama="sec"]) .reagent-gallery-card.is-previously-tested:not(.is-selected) { background:#3b3020 !important; border-color:#a77b37 !important; }
 [data-theme="dark"] #app .reagent-card-caption .reagent-card-history { background:#594321; color:#ffda92 !important; }
 [data-theme="dark"] .gallery-repeat-dialog { background:#26262c; border-color:#52525b; color:#f4f4f5; }
 [data-theme="dark"] .gallery-repeat-dialog .gallery-repeat-formulas { color:#7dd3fc; }
@@ -245,7 +245,7 @@
 .reagent-card-tags:has(.is-hazard) { flex-wrap:wrap; row-gap:3px; }
 .reagent-chip.is-hazard { gap:3px; background:#fef3c7; color:#92400e; box-shadow:inset 0 0 0 1.5px #f59e0b; }
 .reagent-chip.is-hazard svg { width:11px; height:11px; flex:none; }
-[data-theme="dark"] #app .reagent-gallery .reagent-chip.is-hazard { background:#3b2f14; color:#fcd34d; box-shadow:inset 0 0 0 1.5px #b45309; }
+[data-theme="dark"] #app :is(.reagent-gallery,.masa[data-asama="sec"]) .reagent-chip.is-hazard { background:#3b2f14; color:#fcd34d; box-shadow:inset 0 0 0 1.5px #b45309; }
 
 /* Selection-bar chip that reopens the pair's safety card. */
 .gallery-safety-chip {

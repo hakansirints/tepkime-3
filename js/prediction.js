@@ -222,6 +222,25 @@
     var answers = state.predictionRecord.answers;
     return shownAnswers(answers).map(function(row) { return '<div class="dock-obs-chip is-locked"><span class="dock-chip-left"><span class="dock-chip-icon">' + window.MebiSVG.icon(row.item.icon) + '</span><span class="dock-chip-label">' + row.item.label + '</span></span><span class="dock-chip-status status-neutral">' + row.choice + '</span></div>'; }).join('');
   }
+  /* Tahmin on the work desk (js/asamalar/tahmin.js): the same table, message and save button, without the
+     old card shell. */
+  function parts(state) {
+    var html = render(state), saved = state.labStep === 'predictionSaved';
+    var pick = function(re) { var m = html.match(re); return m ? m[0] : ''; };
+    return {
+      saved: saved,
+      done: complete(state),
+      total: questions.length,
+      matrix: pick(/<table class="learning-matrix prediction-matrix">[\s\S]*?<\/table><div class="prediction-none">[\s\S]*?<\/div>/),
+      message: '<p id="predictionMessage" class="prediction-message" role="alert">' + esc(state.predictionMessage) + '</p>',
+      status: '<span id="predictionSavedStatus" class="prediction-saved-status" role="status" aria-live="polite">' + (saved ? window.MebiSVG.icon('helpCircle') + ' ' + SAVED_TEXT : '') + '</span>',
+      button: pick(/<button type="button" id="beginExperimentButton"[\s\S]*?<\/button>/).replace('mebi-btn-sm', '').replace(' Kaydet ve Deney Aşamasına Geç', '<span>Kaydet ve Deney aşamasına geç</span>'),
+      setup: window.MebiData.experimentSetup ? window.MebiData.experimentSetup(state.selectedSlot1, state.selectedSlot2) : null,
+      pair: reagentPairHTML([state.selectedSlot1, state.selectedSlot2], 'Seçilen maddeler'),
+      answers: state.predictionRecord ? answersHTML(state.predictionRecord.answers) : '',
+      record: state.predictionRecord
+    };
+  }
   function render(state) {
     var saved = state.labStep === 'predictionSaved';
     ensure(state);
@@ -261,7 +280,9 @@
     var savedStatus = document.getElementById('predictionSavedStatus');
     var saved = state.labStep === 'predictionSaved';
     var total = questions.length, isComplete = complete(state) === total;
-    if (count) count.textContent = complete(state) + ' / ' + total + ' karar ve gerekçe tamamlandı';
+    if (count) count.textContent = complete(state) + ' / ' + total + ' yanıtlandı';
+    var bar = count && count.closest('.masa-ilerleme');
+    if (bar) bar.style.setProperty('--oran', complete(state) / total);
     if (button) { button.disabled = !isComplete || saved; button.title = saved ? 'Tahmininiz kaydedildi. Bir yanıtı değiştirirsen yeniden kaydedebilirsin.' : 'Kararlarını ve gerekçeni tamamlayıp kaydet'; }
     if (beginButton) { beginButton.disabled = !isComplete && !saved; beginButton.title = (isComplete || saved) ? 'Deney aşamasına geç' : 'Önce ' + total + ' belirti kararını tamamla'; }
     if (savedStatus) savedStatus.innerHTML = saved ? window.MebiSVG.icon('helpCircle') + ' ' + SAVED_TEXT : '';
@@ -274,5 +295,5 @@
     if (editable(state)) updateStatus(state);
   }
   window.MebiPrediction = { items:items, questions:questions, tempOptions:tempOptions, choiceButtonHTML:choiceButtonHTML, tempChoicesHTML:tempChoicesHTML, reagentPairHTML:reagentPairHTML, reset:reset, setChoice:setChoice, setReason:setReason, toggleNone:toggleNone, complete:complete, save:save, edit:edit, begin:begin,
-    started:started, outcomes:outcomes, matches:matches, render:render, reviewHTML:reviewHTML, wireInputs:wireInputs, decisionListHTML:decisionListHTML };
+    started:started, outcomes:outcomes, matches:matches, render:render, parts:parts, reviewHTML:reviewHTML, wireInputs:wireInputs, decisionListHTML:decisionListHTML };
 })(window);

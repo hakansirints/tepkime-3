@@ -101,14 +101,17 @@ const probe = () => Array.from(document.querySelectorAll('.mebi-capsule-scroller
       assert(idle.every(e => e.opacity === 1 && e.pe === 'auto' && e.railWidth === 16 && e.pad >= 16), 'touch rails visible at rest, in a 16px strip ' + tag + JSON.stringify(idle));
       const chips = await page.evaluate(() => Array.from(document.querySelectorAll('.capsule-more:not([hidden])')).map(b => ({ text: b.textContent, r: b.getBoundingClientRect().toJSON() })));
       const scrollerBottom = Math.min(...idle.filter(e => e.h >= 60).map(e => e.bottom));
-      assert(chips.length >= 1 && chips.every(c => c.text === '↓ Devamı' && c.r.bottom <= height && c.r.top >= scrollerBottom), '"Devamı" chip in the footer, below the content ' + tag + JSON.stringify(chips));
+      // Work desk (B system): the action bar carries the progress, so the chip only shows where it has free room.
+      const desk = await page.evaluate(() => !!document.querySelector('#app > .masa'));
+      assert((desk || chips.length >= 1) && chips.every(c => c.text === '↓ Devamı' && c.r.bottom <= height && c.r.top >= scrollerBottom), '"Devamı" chip in the footer, below the content ' + tag + JSON.stringify(chips));
       await page.screenshot({ path: path.join(output, 'mobil-' + tag + '-dinlenme.png') });
       const target = idle.find(e => e.top <= 4 && e.over > 24 && e.h >= 60);
-      await page.locator('.capsule-more:not([hidden])').first().tap();
+      if (chips.length) await page.locator('.capsule-more:not([hidden])').first().tap();
+      else await page.evaluate(() => { const el = document.querySelector('#app > .masa .masa-gorev-ic'); el.scrollBy(0, 120); });
       await page.waitForTimeout(250);
       s = await page.evaluate(probe);
       const moved = s.find(e => e.id === target.id);
-      assert(moved.top > 4, 'chip scrolls the card ' + tag);
+      assert(moved.top > 4, 'the card scrolls ' + tag);
       assert(moved.active && moved.pe === 'auto', 'rail awake and draggable while scrolling ' + tag);
       if (moved.h >= 120) assert(moved.edge.includes('top'), 'top edge fades after scrolling ' + tag);
       await page.screenshot({ path: path.join(output, 'mobil-' + tag + '-kaydirirken.png') });

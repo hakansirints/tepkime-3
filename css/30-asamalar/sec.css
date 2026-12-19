@@ -1,0 +1,67 @@
+/* 1. Seç · çalışma masasında (js/asamalar/sec.js).
+   Görev alanı: başlık + arama/süzgeç + madde kartları (sayfa gibi kayar). Yan panel: seçimin,
+   deney koşulu, güvenlik. Kart görünümü eski reagent-gallery.css'ten gelir; burada yalnız yerleşim.
+   Eski kart kabuğunun (sabit yükseklik, kendi kaydırması, alt şerit) kuralları .masa içinde etkisizdir. */
+@layer asama {
+  .masa[data-asama="sec"] .sec-araclar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .masa[data-asama="sec"] .gallery-search input { width: min(280px, 100%); }
+  .masa[data-asama="sec"] .sec-galeri { padding: 2px 0 20px; }
+
+  /* Yan panel */
+  .masa[data-asama="sec"] .sec-yan-bolum { display: flex; flex-direction: column; gap: 8px; }
+  .masa[data-asama="sec"] .sec-yan-baslik {
+    margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--mebi-text-secondary, #475569);
+  }
+  .masa[data-asama="sec"] .sec-secim { display: grid; gap: 8px; }
+  .masa[data-asama="sec"] .sec-beher {
+    display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px;
+    border: 1px dashed var(--mebi-border, #e3e8ef); background: var(--mebi-bg-body, #f8fafc);
+  }
+  .masa[data-asama="sec"] .sec-beher.is-filled { border-style: solid; border-color: #bfdbfe; background: #eff6ff; }
+  .masa[data-asama="sec"] .sec-beher-no {
+    flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+    font-weight: 800; font-size: 13px; color: #fff; background: #94a3b8;
+  }
+  .masa[data-asama="sec"] .sec-beher.is-filled .sec-beher-no { background: var(--mebi-accent, #0284c7); }
+  .masa[data-asama="sec"] .sec-beher-yazi { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+  .masa[data-asama="sec"] .sec-beher-yazi small { font-size: 12px; color: var(--mebi-text-secondary, #475569); }
+  .masa[data-asama="sec"] .sec-beher-yazi b { font-size: 16px; }
+  .masa[data-asama="sec"] .sec-beher:not(.is-filled) .sec-beher-yazi b { font-weight: 600; color: var(--mebi-text-muted, #94a3b8); }
+  .masa[data-asama="sec"] .sec-beher-ad { font-size: 12.5px; color: var(--mebi-text-secondary, #475569); }
+  .masa[data-asama="sec"] .sec-kutu {
+    padding: 12px 14px; border-radius: 12px; border: 1px solid var(--mebi-border, #e3e8ef);
+    background: var(--mebi-bg-body, #f8fafc); font-size: 14px; line-height: 1.45;
+  }
+  .masa[data-asama="sec"] .sec-kutu p { margin: 4px 0 0; color: var(--mebi-text-secondary, #475569); }
+  .masa[data-asama="sec"] .sec-uyari { border-color: #fdba74; background: #fff7ed; }
+  .masa[data-asama="sec"] .sec-uyari b { color: #b45309; }
+  .masa[data-asama="sec"] .sec-uyari .gallery-safety-chip { margin-top: 10px; }
+  .masa[data-asama="sec"] .sec-ipucu { margin: 0; font-size: 14px; color: var(--mebi-text-secondary, #475569); }
+
+  /* Deney koşulu seçenekleri (koşullu çiftler): yan panelin genişliğinde alt alta. */
+  .masa[data-asama="sec"] .gallery-setup { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+  .masa[data-asama="sec"] .gallery-setup-label { display: none; }
+  .masa[data-asama="sec"] .gallery-setup-choices { display: flex; flex-wrap: wrap; gap: 6px; }
+  .masa[data-asama="sec"] .gallery-setup-text { font-size: 13px; color: var(--mebi-text-secondary, #475569); }
+
+  [data-theme="dark"] .masa[data-asama="sec"] .sec-beher.is-filled { background: #172554; border-color: #1e40af; }
+  [data-theme="dark"] .masa[data-asama="sec"] .sec-uyari { background: #3b2410; border-color: #9a5b1a; }
+  [data-theme="dark"] .masa[data-asama="sec"] .sec-uyari b { color: #fdba74; }
+
+  /* Telefon: kartlar dar sütunlarda; yan panel çekmecede. */
+  :root[data-ekran="dikey"] .masa[data-asama="sec"] .gallery-search input,
+  :root[data-ekran="yatay"] .masa[data-asama="sec"] .gallery-search input { width: 100%; }
+  :root[data-ekran="dikey"] .masa[data-asama="sec"] .sec-araclar { width: 100%; }
+}
+
+/* Madde ızgarası (katmansız: eski katmansız kart kurallarıyla aynı düzeyde; E adımında katmana alınır). */
+#app .masa[data-asama="sec"] .sec-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); grid-auto-rows: 120px; gap: 10px; padding: 2px; }
+:root[data-ekran="yatay"] #app .masa[data-asama="sec"] .sec-izgara { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); grid-auto-rows: 96px; gap: 8px; }
+:root[data-ekran="dikey"] #app .masa[data-asama="sec"] .sec-izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; gap: 8px; }
+:root[data-ekran="dikey"] #app .masa[data-asama="sec"] .sec-izgara .reagent-gallery-card { flex-direction: column; align-items: stretch; min-height: 0; }
+/* Güvenlik rozeti eylem çubuğunda yalnızca telefonda (yan panel orada çekmecede kapalı). */
+@layer asama {
+  .masa[data-asama="sec"] .sec-eylem-guvenlik { display: none; }
+  :root:is([data-ekran="yatay"], [data-ekran="dikey"]) .masa[data-asama="sec"] .sec-eylem-guvenlik { display: inline-flex; margin-left: 8px; }
+}

@@ -455,17 +455,17 @@
   }
   function stageReviewHTML() {
     if (S.stageReview === 'pool') {
-      var html = reagentGalleryHTML().replace(/data-action="clickReagent"/g,'disabled data-action="clickReagent"').replace(/id="poolSearchInput"/,'disabled id="poolSearchInput"').replace(/data-action="setFilter"/g,'disabled data-action="setFilter"');
-      return topbarHTML(true,'pool') + html.replace(/<div class="gallery-actions">[\s\S]*?<\/div><\/footer>/,'<div class="gallery-actions"><button class="gallery-clear" data-action="changeReactants">Yeni Maddeler Seç</button><button class="gallery-continue" data-action="closeStageReview">Kaldığım Aşamaya Dön</button></div></footer>');
+      // Looking back at Seç from a later stage: the same desk, read-only, with a way back.
+      return topbarHTML(true,'pool') + window.MebiSec.ekranHTML(S, galleryParts(true));
     }
-    return topbarHTML(true,'predict') + window.MebiPrediction.reviewHTML(S);
+    return topbarHTML(true,'predict') + window.MebiTahmin.incelemeHTML(S);
   }
 
   /* ----------------- 3. EKRANLAR (SCREENS) ----------------- */
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=291fdf97e3c4)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=e05570db4624)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -656,7 +656,7 @@
       (rules ? '<ul class="safety-sheet-rules">' + rules + '</ul>' : '') +
       '<p class="safety-sheet-virtual">Sanal gösterim; gerçek deney yönergesi değildir.</p>' +
       '<button type="button" class="safety-sheet-ok" data-action="closeSafetyNotice" autofocus>Anladım</button>' +
-      '<p class="safety-sheet-foot">Seçim çubuğundaki “Güvenlik notu” ile yeniden açılır</p></dialog>';
+      '<p class="safety-sheet-foot">Seçimin panelindeki “Güvenlik notu” ile yeniden açılır</p></dialog>';
   }
 
   function reagentGalleryHTML() {
@@ -674,7 +674,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=291fdf97e3c4" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=e05570db4624" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -685,30 +685,36 @@
         '<span class="reagent-chip is-state">' + (r.solid ? 'katı toz' : 'suda') + '</span>' +
         (r.hazard ? '<span class="reagent-chip is-hazard">' + WARN_ICON + esc(r.hazard) + '</span>' : '') + '</span></span></button>';
     }).join('');
+    return cards;
+  }
+
+  /* Seç on the work desk (js/asamalar/sec.js): the pieces the gallery is made of. review: looking back
+     from a later stage, so nothing can be changed. */
+  function galleryParts(review) {
+    var off = review ? ' disabled' : '';
+    var cards = reagentGalleryHTML();
+    if (review) cards = cards.replace(/data-action="clickReagent"/g, 'disabled data-action="clickReagent"');
     var count = (S.selectedSlot1 ? 1 : 0) + (S.selectedSlot2 ? 1 : 0);
-    var slots = [S.selectedSlot1, S.selectedSlot2].map(function(id, index) {
-      var r = window.MebiData.getReagent(id);
-      return '<span class="gallery-selected-slot' + (r ? ' is-filled' : '') + '"><b>' + (index + 1) + '. beher</b><span>' +
-        (r ? esc(r.f) : 'Madde seçilmedi') + '</span></span>';
-    }).join('');
-    return '<section class="reagent-gallery" aria-labelledby="reagentGalleryTitle">' +
-      '<div class="reagent-gallery-toolbar"><header class="reagent-gallery-heading arena-stage-heading"><span class="gallery-heading-icon" aria-hidden="true">' + window.MebiSVG.icon('beakerIc') +
-      '<span class="gallery-heading-check">' + window.MebiSVG.icon('check') + '</span></span>' +
-      '<span id="reagentGalleryTitle" class="reagent-gallery-eyebrow">1. Seç · Maddelerini Seç</span></header>' +
-      '<div class="reagent-gallery-tools"><label class="gallery-search"><span class="sr-only">Madde ara</span>' +
-      '<input id="poolSearchInput" type="search" placeholder="Ad veya formül ara" value="' + esc(S.searchQuery).replace(/"/g, '&quot;') + '"></label>' +
-      '<div class="gallery-filters" role="group" aria-label="Madde kategorisi">' +
-      [['all','Tümü'],['acid','Asit'],['base','Baz'],['salt','Tuz']].map(function(f) {
-        return '<button type="button" data-action="setFilter" data-arg="' + f[0] + '" aria-pressed="' + (S.categoryFilter === f[0]) + '">' +
-          (f[0] !== 'all' ? '<span class="gallery-filter-dot is-' + f[0] + '" aria-hidden="true"></span>' : '') + f[1] + '</button>';
-      }).join('') + '</div></div></div>' +
-      '<div class="reagent-gallery-grid" aria-label="Madde kartları">' + (cards || '<p class="gallery-empty">Bu aramada madde bulunamadı.</p>') + '</div>' +
-      gallerySetupHTML(count) +
-      '<footer class="reagent-gallery-footer"><div class="gallery-selected-slots" aria-label="Seçilen maddeler">' + slots + safetyNoticeChipHTML() + '</div>' +
-      '<span class="gallery-selection-status" role="status" aria-live="polite">' + count + ' / 2 madde seçildi</span>' +
-      '<div class="gallery-actions"><button type="button" class="gallery-clear" data-action="resetPool"' + (!count ? ' disabled' : '') + '>Temizle</button>' +
-      '<button type="button" class="gallery-continue" data-action="startExperiment"' + (count !== 2 || S.isFilling ? ' disabled' : '') +
-      '>Tahmin aşamasına geç <span aria-hidden="true">→</span></button></div></footer></section>';
+    return {
+      review: !!review,
+      count: count,
+      tools: '<label class="gallery-search"><span class="sr-only">Madde ara</span>' +
+        '<input id="poolSearchInput" type="search" placeholder="Ad veya formül ara"' + off + ' value="' + esc(S.searchQuery).replace(/"/g, '&quot;') + '"></label>' +
+        '<div class="gallery-filters" role="group" aria-label="Madde kategorisi">' +
+        [['all','Tümü'],['acid','Asit'],['base','Baz'],['salt','Tuz']].map(function(f) {
+          return '<button type="button"' + off + ' data-action="setFilter" data-arg="' + f[0] + '" aria-pressed="' + (S.categoryFilter === f[0]) + '">' +
+            (f[0] !== 'all' ? '<span class="gallery-filter-dot is-' + f[0] + '" aria-hidden="true"></span>' : '') + f[1] + '</button>';
+        }).join('') + '</div>',
+      grid: '<div class="sec-izgara" aria-label="Madde kartları">' + (cards || '<p class="gallery-empty">Bu aramada madde bulunamadı.</p>') + '</div>',
+      setup: count === 2 && !review ? gallerySetupHTML(count) : '',
+      safetyChip: safetyNoticeChipHTML(),
+      actions: review
+        ? '<button type="button" class="mebi-btn mebi-btn-secondary" data-action="changeReactants">Yeni maddeler seç</button>' +
+          '<button type="button" class="mebi-btn mebi-btn-primary gallery-continue" data-action="closeStageReview">Kaldığım aşamaya dön <span aria-hidden="true">→</span></button>'
+        : '<button type="button" class="mebi-btn mebi-btn-secondary sec-temizle" data-action="resetPool"' + (!count ? ' disabled' : '') + '>Temizle</button>' +
+          '<button type="button" class="mebi-btn mebi-btn-primary gallery-continue" data-action="startExperiment"' + (count !== 2 || S.isFilling ? ' disabled' : '') +
+          '>Tahmin aşamasına geç <span aria-hidden="true">→</span></button>'
+    };
   }
 
   // Teacher review: the condition (concentration) and the beaker order are fixed here, before
@@ -733,7 +739,7 @@
   }
 
   function screenPool() {
-    return topbarHTML(true, 'pool') + reagentGalleryHTML();
+    return topbarHTML(true, 'pool') + window.MebiSec.ekranHTML(S, galleryParts(false));
   }
 
   function screenLab() {
@@ -741,7 +747,7 @@
       return topbarHTML(true, S.particleInspection.returnScreen === 'model' ? 'model' : S.particleInspection.returnScreen === 'card' ? 'card' : 'observed') + window.MebiParticleInspection.panelHTML(S);
     }
     if (S.labStep === 'predict' || S.labStep === 'predictionSaved') {
-      return topbarHTML(true, S.labStep) + window.MebiPrediction.render(S);
+      return topbarHTML(true, S.labStep) + window.MebiTahmin.ekranHTML(S);
     }
     if (S.labStep === 'observed' && !S.explanationReview && !window.MebiObservation.get(S).labVisible && !(window.MebiDeney && window.MebiDeney.kapsar(S))) {
       return topbarHTML(true, 'observed') + window.MebiObservation.render(S);
@@ -1636,7 +1642,7 @@
       if (!S.safetyNoticeSeen) S.safetyNoticeSeen = {};
       if (S.selectedSlot1 && S.selectedSlot2) S.safetyNoticeSeen[safetyPairKey()] = true;
       render(false);
-      var chip = document.querySelector('.gallery-safety-chip');
+      var chip = Array.prototype.find.call(document.querySelectorAll('.gallery-safety-chip'), function(c) { return c.getClientRects().length > 0; });
       if (chip) chip.focus({ preventScroll: true });
     },
     clearSlot: function(num) {

@@ -1,0 +1,42 @@
+/* 2. Tahmin · çalışma masasında (js/asamalar/tahmin.js).
+   Görev alanı: karar ve gerekçe tablosu (görünümü prediction.css, sign-choices.css ve learning-cards.css'ten,
+   :is(.prediction-card,.masa-form) ile gelir). Yan panel: koşul, iyi gerekçe, hatırlatma. */
+@layer asama {
+  .masa[data-asama="tahmin"] .tahmin-form { max-width: 1120px; }
+  .masa[data-asama="tahmin"] .prediction-message:empty { display: none; }
+  .masa[data-asama="tahmin"] .masa-ilerleme-metin { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .masa[data-asama="tahmin"] .prediction-saved-status:empty { display: none; }
+
+  .masa[data-asama="tahmin"] .tahmin-yan-bolum { display: flex; flex-direction: column; gap: 8px; }
+  .masa[data-asama="tahmin"] .tahmin-yan-baslik {
+    margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--mebi-text-secondary, #475569);
+  }
+  .masa[data-asama="tahmin"] .tahmin-kutu {
+    margin: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--mebi-border, #e3e8ef);
+    background: var(--mebi-bg-body, #f8fafc); font-size: 14px; line-height: 1.45;
+  }
+  .masa[data-asama="tahmin"] .tahmin-bilgi { border-color: #bfdbfe; background: #eff6ff; color: #1e3a8a; }
+  .masa[data-asama="tahmin"] .tahmin-liste { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.5; color: var(--mebi-text-secondary, #475569); }
+  .masa[data-asama="tahmin"] .prediction-pair { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+  [data-theme="dark"] .masa[data-asama="tahmin"] .tahmin-bilgi { background: #172554; border-color: #1e40af; color: #bfdbfe; }
+
+  /* İnceleme: kaydedilmiş tahmin, satır satır. */
+  .masa[data-asama="tahmin"] .tahmin-ozet { display: grid; gap: 10px; max-width: 900px; }
+}
+
+/* Dikey telefon: tablo sığmaz. Her satır iki katlı olur: üstte belirti ve seçenekler, altta gerekçe.
+   (Katmansız: eski katmansız tablo kurallarını aşmak için. E adımında katmana alınır.) */
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"] :is(.prediction-matrix, .prediction-matrix > thead, .prediction-matrix > tbody) { display: block; width: 100%; min-width: 0; }
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"] .prediction-matrix colgroup { display: none; }
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"] .prediction-matrix tr { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 58px); align-items: center; column-gap: 4px; }
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"] .prediction-matrix thead th:last-child { display: none; }
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"] .prediction-matrix tbody tr { padding: 10px 0 12px; row-gap: 8px; }
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"] .prediction-matrix tbody tr > td:last-child { grid-column: 1 / -1; padding: 0; }
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"] .prediction-matrix :is(th, td) { width: auto; padding-left: 0; padding-right: 0; border: 0; }
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"] .prediction-matrix tbody tr + tr { border-top: 1px solid var(--mebi-border, #e3e8ef); }
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"] .prediction-matrix tr.prediction-temp-row { grid-template-columns: minmax(0, 1fr); }
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"] .prediction-matrix tr.prediction-temp-row > * { grid-column: 1 / -1; }
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"] .prediction-reason { width: 100%; }
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"] .prediction-matrix thead th { font-size: 10.5px; letter-spacing: 0; text-align: center; }
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"] .prediction-matrix thead th:first-child { text-align: left; }

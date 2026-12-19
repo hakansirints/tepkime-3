@@ -52,7 +52,7 @@ async function run() {
     assert.equal(savePredBtnCount, 0, 'Tahminini kaydet butonu kaldırılmış olmalı');
 
     // 1.2 "4 / 5 karar ve gerekçe tamamlandı" ve "Deneye geçmek için tahminini kaydet..." metinleri kaldırılmış olmalı
-    const footerText = await page.locator('.prediction-footer').innerText();
+    const footerText = await page.locator(':is(.prediction-footer, .masa[data-asama="tahmin"] .masa-eylem)').first().innerText();
     assert.equal(footerText.includes('karar ve gerekçe tamamlandı'), false, 'Tamamlandı sayısı metni kaldırılmış olmalı');
     assert.equal(footerText.includes('Deneye geçmek için tahminini kaydet'), false, 'Yeniden kaydet yönlendirme metni kaldırılmış olmalı');
 
@@ -81,7 +81,7 @@ async function run() {
     await page.waitForTimeout(100);
 
     // Since 4a9b924 every save-and-continue button shows the shared saving ring (js/app.js animateSave) instead of a status text.
-    assert.equal(await page.locator('.prediction-save-group .mebi-saving-indicator').count(), 1, 'Deney aşamasına geç tıklandığında kaydetme göstergesi görünmeli');
+    assert.equal(await page.locator(':is(.prediction-save-group, .masa[data-asama="tahmin"] .masa-eylem-dugmeler) .mebi-saving-indicator').count(), 1, 'Deney aşamasına geç tıklandığında kaydetme göstergesi görünmeli');
     assert.equal(await page.evaluate(() => TepkimeArenasi.state.labStep), 'predictionSaved', 'Tahmin tıklama anında kaydedilmeli');
     assert.equal(await beginBtn.isDisabled(), true, 'Geçiş süresince buton pasif olmalı');
 
