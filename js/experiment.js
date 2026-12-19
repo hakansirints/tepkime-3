@@ -74,7 +74,7 @@
     return '<form class="temp-read' + (err ? ' has-error' : '') + '" data-temp-read="' + which + '" novalidate>' +
       '<p class="temp-read-title" id="' + id + '-title">' + thermo + title + '</p>' +
       '<p class="temp-read-lead">' + lead + '</p>' +
-      '<div class="temp-read-row"><label class="temp-read-field">' +
+      '<div class="temp-read-row"><span class="temp-read-lcd" aria-hidden="true"><canvas width="512" height="282"></canvas><small>Canlı</small></span><label class="temp-read-field">' +
         '<input id="' + id + '" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="Değeri yaz" value="' + esc(r.draft[which]) + '" data-temp-input="' + which + '" aria-label="' + title + ' (°C)" aria-describedby="' + id + '-msg"' + (err ? ' aria-invalid="true"' : '') + '><span aria-hidden="true">°C</span></label>' +
         '<button type="submit" class="temp-read-save">Kaydet</button></div>' +
       '<p class="temp-read-msg" id="' + id + '-msg" role="' + (err ? 'alert' : 'status') + '">' + esc(err) + '</p></form>';

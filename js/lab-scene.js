@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 window.THREE = THREE;
 globalThis.THREE = THREE;
-import { OrbitControls } from './vendor/three/OrbitControls.js?v=9352711279bb';
-import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=9352711279bb';
-import { createPowderMotion } from './powder-motion.js?v=9352711279bb';
-import { createLiquidSurface } from './liquid-surface.js?v=9352711279bb';
-import { createPourStream } from './pour-stream.js?v=9352711279bb';
-import { createPowderPour } from './powder-pour.js?v=9352711279bb';
-import { createGasEmitter } from './gas-emitter.js?v=9352711279bb';
-import { createPrecipitate } from './precipitate.js?v=9352711279bb';
-import { createColorField } from './color-field.js?v=9352711279bb';
+import { OrbitControls } from './vendor/three/OrbitControls.js?v=eaba447d8b6d';
+import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=eaba447d8b6d';
+import { createPowderMotion } from './powder-motion.js?v=eaba447d8b6d';
+import { createLiquidSurface } from './liquid-surface.js?v=eaba447d8b6d';
+import { createPourStream } from './pour-stream.js?v=eaba447d8b6d';
+import { createPowderPour } from './powder-pour.js?v=eaba447d8b6d';
+import { createGasEmitter } from './gas-emitter.js?v=eaba447d8b6d';
+import { createPrecipitate } from './precipitate.js?v=eaba447d8b6d';
+import { createColorField } from './color-field.js?v=eaba447d8b6d';
 
 // Real load stages move the loading screen's progress (see the controller in index.html).
 function loaderProgress(value) { if (window.MebiLoader) window.MebiLoader.set(value); }
@@ -295,36 +295,94 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   const secondaryNameplate = createBenchNameplate(secondaryHome.x, 2);
 
 
-  // Modern Dijital Daldırma Termometresi (Beherin kenarına monte, 2. görsel ile birebir uyumlu)
-  const probeX = main.group.position.x - 0.082;
-  const probeZ = main.group.position.z - 0.035;
+  /* Digital thermometer adapted from tuy (js/lab/glassware.js): a hand-held meter leaning back on
+     the bench left of beaker 1, a stainless probe clipped to the beaker's left wall and a cable between
+     them. tuy's sizes are in metres for a 125 mm beaker; K scales them to this beaker. */
+  main.group.updateWorldMatrix(true, false);
+  const beakerTopY = main.group.localToWorld(new THREE.Vector3(0, main.height, 0)).y;
+  const beakerWallX = main.group.localToWorld(new THREE.Vector3(-main.radius, 0, 0)).x;
+  const beakerR = main.group.position.x - beakerWallX;
+  const K = (beakerTopY - tableY) / 0.125;
   const thermometer = new THREE.Group();
   thermometer.name = 'experiment-thermometer';
   scene.add(thermometer);
-  // 1. Metalik Daldırma Probu (Paslanmaz çelik çubuk - beherin içine uzanır)
-  cylinder(0.0055, 0.46, materials.metal, thermometer, probeX, tableY + 0.24, probeZ);
-  mesh(new THREE.SphereGeometry(0.0055, 10, 8), materials.metal, thermometer, probeX, tableY + 0.012, probeZ);
-  // 2. Yaka Boğaz Halkası (Collar Ring - Beherin üst ağız hizasında)
-  const collarRing = mesh(new THREE.TorusGeometry(0.016, 0.005, 8, 24), materials.dark, thermometer, probeX, tableY + 0.455, probeZ);
-  collarRing.rotation.x = Math.PI / 2;
-  // 3. Dijital Termometre Gövdesi (Beher kenarında ileriye bakan koyu gövde - %40 küçültülmüş)
+  const tPlastic = standard('#1a1d21', 0.55), tClip = standard('#2b2f36', 0.5);
+  function tCyl(rTop, rBottom, h, material, parent, x, y, z) { return mesh(new THREE.CylinderGeometry(rTop, rBottom, h, 20), material, parent, x, y, z); }
+  // probe clipped to the rim, tip in the liquid near the left wall
+  const probeTip = new THREE.Vector3(beakerWallX + 0.0085 * K, tableY + 0.012 * K, main.group.position.z + 0.004 * K);
+  const clipY = beakerTopY - 0.006 * K;
+  box(0.0016 * K, 0.014 * K, 0.011 * K, tClip, thermometer, beakerWallX - 0.0022 * K, clipY, probeTip.z);
+  box(0.0016 * K, 0.014 * K, 0.011 * K, tClip, thermometer, beakerWallX + 0.0026 * K, clipY, probeTip.z);
+  box(0.0064 * K, 0.0018 * K, 0.011 * K, tClip, thermometer, beakerWallX + 0.0002 * K, beakerTopY + 0.0012 * K, probeTip.z);
+  box(Math.abs(probeTip.x - beakerWallX), 0.004 * K, 0.006 * K, tClip, thermometer, (probeTip.x + beakerWallX) / 2 + 0.0015 * K, clipY, probeTip.z);
+  tCyl(0.0042 * K, 0.0042 * K, 0.012 * K, tClip, thermometer, probeTip.x, clipY, probeTip.z);
+  const rodTop = beakerTopY + 0.012 * K, rodLen = rodTop - probeTip.y;
+  tCyl(0.0018 * K, 0.0018 * K, rodLen, materials.metal, thermometer, probeTip.x, probeTip.y + rodLen / 2, probeTip.z);
+  tCyl(0.0046 * K, 0.0034 * K, 0.006 * K, tPlastic, thermometer, probeTip.x, rodTop + 0.003 * K, probeTip.z);
+  tCyl(0.0046 * K, 0.0046 * K, 0.022 * K, tPlastic, thermometer, probeTip.x, rodTop + 0.017 * K, probeTip.z);
+  tCyl(0.0024 * K, 0.0046 * K, 0.007 * K, tPlastic, thermometer, probeTip.x, rodTop + 0.0315 * K, probeTip.z);
+  const handleTop = new THREE.Vector3(probeTip.x, rodTop + 0.035 * K, probeTip.z);
+  // hand-held meter
+  const mw = 0.052, mh = 0.088, md = 0.02, meterTilt = 0.27;
+  const meter = new THREE.Group();
+  meter.position.set(main.group.position.x - beakerR - 0.06 * K, tableY, main.group.position.z + 0.016 * K);
+  meter.rotation.y = 0.24;
+  meter.scale.setScalar(0.9 * K);
+  thermometer.add(meter);
   const thermoHead = new THREE.Group();
-  thermoHead.scale.setScalar(0.60);
-  thermoHead.position.set(probeX, tableY + 0.51, probeZ);
-  thermometer.add(thermoHead);
-  box(0.24, 0.15, 0.035, materials.dark, thermoHead, 0, 0, 0);
-  // Yüksek Çözünürlüklü Dijital LCD Ekran
+  thermoHead.rotation.x = -meterTilt;
+  meter.add(thermoHead);
+  box(mw, mh, md - 0.004, standard('#dfe3e7', 0.5), thermoHead, 0, mh / 2, md / 2);
+  const faceCanvas = document.createElement('canvas');
+  faceCanvas.width = 368; faceCanvas.height = 640;
+  (function drawFace(x, W, H) {
+    x.fillStyle = '#30363d'; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#0d1013'; x.beginPath(); x.roundRect(12, 34, W - 24, 204, 14); x.fill();
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = 'rgba(235,240,245,0.85)'; x.font = '700 21px Arial, sans-serif';
+    x.fillText('DİJİTAL TERMOMETRE', W / 2, 272);
+    x.fillStyle = 'rgba(235,240,245,0.55)'; x.font = '600 15px Arial, sans-serif';
+    x.fillText('−50 … +200 °C   ·   0,1 °C', W / 2, 300);
+    [80, 184, 288].forEach((bx, i) => {
+      x.fillStyle = '#1b1f24'; x.beginPath(); x.arc(bx, 384, 42, 0, Math.PI * 2); x.fill();
+      x.fillStyle = 'rgba(235,240,245,0.8)'; x.font = '700 19px Arial, sans-serif';
+      x.fillText(['ON/OFF', '°C/°F', 'HOLD'][i], bx, 452);
+    });
+    x.fillStyle = 'rgba(235,240,245,0.4)'; x.font = '600 14px Arial, sans-serif';
+    x.fillText('PROBE ▲', W / 2, 590);
+  })(faceCanvas.getContext('2d'), 368, 640);
+  const faceTexture = new THREE.CanvasTexture(faceCanvas);
+  faceTexture.colorSpace = THREE.SRGBColorSpace;
+  const faceW = mw - 0.006, faceH = mh - 0.008, faceZ = md - 0.0015;
+  mesh(new THREE.PlaneGeometry(faceW, faceH), new THREE.MeshStandardMaterial({ map: faceTexture, roughness: 0.6 }), thermoHead, 0, mh / 2, faceZ);
   const displayCanvas = document.createElement('canvas');
-  displayCanvas.width = 512; displayCanvas.height = 320;
+  displayCanvas.width = 512; displayCanvas.height = 282;
   const displayTexture = new THREE.CanvasTexture(displayCanvas);
   displayTexture.colorSpace = THREE.SRGBColorSpace;
   displayTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-  mesh(new THREE.PlaneGeometry(0.21, 0.125), new THREE.MeshBasicMaterial({ map: displayTexture }), thermoHead, 0, 0.004, 0.0185);
-  // Alt çerçevedeki iki cyan montaj noktası/v Второй (2. görsel)
-  const screw1 = cylinder(0.008, 0.005, standard('#38bdf8'), thermoHead, -0.075, -0.055, 0.0185);
-  screw1.rotation.x = Math.PI / 2;
-  const screw2 = cylinder(0.008, 0.005, standard('#38bdf8'), thermoHead, 0.075, -0.055, 0.0185);
-  screw2.rotation.x = Math.PI / 2;
+  const lcdY = mh / 2 + faceH / 2 - 0.0035 - 0.0128;
+  mesh(new THREE.PlaneGeometry(0.0385, 0.0212), new THREE.MeshBasicMaterial({ map: displayTexture }), thermoHead, 0, lcdY, faceZ + 0.0003);
+  [[-0.013, '#b23a32'], [0, '#6d757d'], [0.013, '#6d757d']].forEach(([bx, color]) => {
+    const button = tCyl(0.0037, 0.0041, 0.0022, standard(color, 0.45), thermoHead, bx, mh / 2 + faceH / 2 - 0.048, faceZ + 0.0011);
+    button.rotation.x = Math.PI / 2;
+  });
+  tCyl(0.0042, 0.0042, 0.006, tPlastic, thermoHead, 0, mh + 0.003, md / 2);
+  tCyl(0.0024, 0.0034, 0.008, tPlastic, thermoHead, 0, mh + 0.009, md / 2);
+  // fold-out stand behind the meter, down to the bench
+  const hingeY = mh * 0.62, standBack = new THREE.Vector3(0, hingeY * Math.cos(meterTilt), -hingeY * Math.sin(meterTilt));
+  const standFoot = new THREE.Vector3(0, 0.0016, standBack.z - 0.03);
+  const stand = box(mw * 0.62, standBack.distanceTo(standFoot), 0.0028, tPlastic, meter, 0, 0, 0);
+  stand.position.copy(standBack).add(standFoot).multiplyScalar(0.5);
+  stand.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), standBack.clone().sub(standFoot).normalize());
+  // cable from the probe handle to the meter's socket
+  meter.updateMatrixWorld(true);
+  const socket = thermoHead.localToWorld(new THREE.Vector3(0, mh + 0.013, md / 2));
+  const socketUp = thermoHead.localToWorld(new THREE.Vector3(0, mh + 0.036, md / 2));
+  socketUp.y = socket.y + 0.008 * K;
+  const cableMid = handleTop.clone().lerp(socket, 0.5);
+  cableMid.y = (handleTop.y + socket.y) / 2 + 0.004 * K; cableMid.z += 0.014 * K;
+  const cableCurve = new THREE.CatmullRomCurve3([handleTop.clone(), handleTop.clone().add(new THREE.Vector3(-0.006 * K, 0.009 * K, 0.004 * K)), cableMid, socketUp, socket], false, 'centripetal');
+  mesh(new THREE.TubeGeometry(cableCurve, 64, 0.0015 * K, 10, false), standard('#15171a', 0.45), thermometer);
 
   // Pour visuals and motion adapted from tepkimenin-uc-yuzu's LabGlassware.
   const pourVisualScale = main.height * beakerScale / 0.57;
@@ -362,7 +420,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   let particleLoadError = false;
   function ensureParticleLayer() {
     if (particleLayer || particleLoading || particleLoadError) return;
-    particleLoading = import('./beaker-particles.js?v=9352711279bb').then(module => {
+    particleLoading = import('./beaker-particles.js?v=eaba447d8b6d').then(module => {
       particleLayer = module.createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature});
       particleLayer.sync(state);resize();if (labHidden()) renderParticlesOnly(); else renderFrame();
     }).catch(error => {
@@ -495,9 +553,13 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     // With the wide desktop observation card open, the emptied second beaker may sit behind
     // the card: only the beaker holding the mixture has to stay in view.
     const sideCardOnly = !state?.particleInspection && innerWidth >= SIDE_CARD_WIDE && !!document.querySelector('#app .observation-card.is-side');
-    const points = sideCardOnly ? vesselCorners(main) : [...vesselCorners(main),...vesselCorners(secondary)];
+    // Work desk (js/asamalar/deney.js): the frame follows what the student is doing (deskFocus).
+    const odak = deskFocus();
+    let points = sideCardOnly || odak === 'karisim' ? vesselCorners(main) : [...vesselCorners(main),...vesselCorners(secondary)];
+    if (odak === 'termometre') points = thermometerReadPoints();
     const hideTherm = !!(state?.particleInspection && ['model', 'card'].includes(state.particleInspection.returnScreen));
-    if (thermometer.visible && !hideTherm) {
+    const meterIdle = odak === 'karisim' || (odak === 'beherler' && state.labStep === 'ready');
+    if (thermometer.visible && !hideTherm && odak !== 'termometre' && !meterIdle) {
       const box = new THREE.Box3().setFromObject(thermometer);
       for (const x of [box.min.x,box.max.x]) for (const y of [box.min.y,box.max.y]) for (const z of [box.min.z,box.max.z]) points.push(new THREE.Vector3(x,y,z));
     }
@@ -528,6 +590,39 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     moveCamera(fit.position,fit.target,reducedMotion.matches ? 1 : 650,viewFov.desk);
   }
 
+  /* Work-desk camera focus, by the student's task (same on desktop, landscape and portrait phones; the
+     frame is always fitted into the scene box between the panels):
+       termometre: a reading is due (before the pour, and once the change has stopped) — the display and
+                   the beaker's rim, close enough to read the digits;
+       karisim   : the change has stopped and the reading is in — only the beaker holding the mixture
+                   (the emptied beaker may sit behind the Gözlem alanı);
+       beherler  : otherwise — both beakers and the thermometer.
+     Old layouts (no work desk) keep their own framing: null. */
+  function deskFocus() {
+    if (!state || state.screen !== 'lab' || state.particleInspection || state.explanationReview) return null;
+    if (!document.querySelector('.masa[data-asama="deney"][data-sahne="true"]')) return null;
+    const E = window.MebiExperiment, r = E && E.reading ? E.reading(state) : {};
+    if (state.labStep === 'ready') return r.initial ? 'beherler' : 'termometre';
+    if (state.labStep === 'observed') return r.final ? 'karisim' : 'termometre';
+    return 'beherler';
+  }
+  function thermometerReadPoints() {
+    const points = [];
+    const box = new THREE.Box3().setFromObject(thermoHead);
+    for (const x of [box.min.x,box.max.x]) for (const y of [box.min.y,box.max.y]) for (const z of [box.min.z,box.max.z]) points.push(new THREE.Vector3(x,y,z));
+    main.group.updateWorldMatrix(true,false);
+    points.push(new THREE.Vector3(beakerWallX, beakerTopY + 0.02 * K, main.group.position.z), new THREE.Vector3(beakerWallX, tableY + 0.03 * K, main.group.position.z));
+    return points;
+  }
+  let lastDeskFocus = null;
+  function followDeskFocus() {
+    copyLcd();
+    const odak = deskFocus();
+    if (odak === lastDeskFocus) return;
+    lastDeskFocus = odak;
+    if (odak && !drag && !pourCamera) frameWhenSettled();
+  }
+
   // Frame the beakers once the step card has finished sliding in: the framing keeps clear of it.
   let settleFrame = 0;
   function frameWhenSettled() {
@@ -536,47 +631,55 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
       const moving = document.getAnimations ? document.getAnimations().filter(a => a.playState === 'running' && a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('#app') && isFinite(a.effect.getComputedTiming().endTime)) : [];
       const timeout = new Promise(resolve => setTimeout(resolve, 1500));
       Promise.race([Promise.all(moving.map(a => a.finished.catch(() => {}))), timeout]).then(() => {
-        if (run !== settleFrame || !state || state.screen !== 'lab' || state.labStep !== 'ready' || drag) return;
+        if (run !== settleFrame || !state || state.screen !== 'lab' || !/^(ready|reacting|observed)$/.test(state.labStep) || drag || pourCamera) return;
         refreshLayout();
         centerBeakers();
       });
     }));
   }
 
+  // Phones: the reading form shows a live copy of the LCD, so the value stays readable while the
+  // keyboard covers the scene (tuy's notebook LCD).
+  function copyLcd() {
+    document.querySelectorAll('.temp-read-lcd canvas').forEach(c => { const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.drawImage(displayCanvas, 0, 0, c.width, c.height); });
+  }
   function setTemperature(value) {
     temperature = value;
-    const ctx = displayCanvas.getContext('2d');
-    const rxT = state && state.activeReaction;
-    const isHeating = !!rxT && window.MebiData.showsHeating(rxT) && window.MebiData.isNoticeableTemperatureChange(value - rxT.tempInit);
-    const accentColor = isHeating ? '#f59e0b' : '#38bdf8';
-    const numColor = isHeating ? '#fbbf24' : '#22d3ee';
-    // Koyu LCD arka planı
-    ctx.fillStyle = isHeating ? '#1a0f02' : '#0a1017';
-    ctx.fillRect(0, 0, 512, 320);
-    // İnce iç çerçeve
-    ctx.strokeStyle = isHeating ? '#78350f' : '#1e293b';
-    ctx.lineWidth = 6;
-    ctx.strokeRect(6, 6, 500, 308);
-    // Üst şerit: DIGITAL TEMP ve REC ●
-    ctx.fillStyle = accentColor;
-    ctx.font = 'bold 24px monospace';
-    ctx.textAlign = 'left';
-    ctx.fillText('DIGITAL TEMP', 24, 46);
-    ctx.textAlign = 'right';
-    ctx.fillText('REC ●', 488, 46);
-    // Orta alan: Büyük ve parlak dijital sıcaklık değeri
-    ctx.fillStyle = numColor;
-    ctx.font = 'bold 98px monospace';
-    ctx.textAlign = 'center';
-    ctx.shadowColor = numColor;
-    ctx.shadowBlur = 14;
-    ctx.fillText(value.toFixed(1).replace('.', ',') + ' °C', 256, 178);
-    ctx.shadowBlur = 0;
-    // Alt şerit: MEBİ KİMYALAB - PROBE-T1
-    ctx.fillStyle = isHeating ? '#d97706' : '#0284c7';
-    ctx.font = 'bold 22px monospace';
-    ctx.fillText('MEBİ KİMYALAB - PROBE-T1', 256, 275);
+    const x = displayCanvas.getContext('2d'), W = 512, H = 282;
+    const ON = '#1c221d', OFF = 'rgba(30,45,32,0.075)';
+    const SEG = { '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg', '-': 'g', '': '' };
+    const digit = (ch, x0, y0, w, h, t) => {
+      const g = t * 0.18;
+      const hs = (cx, cy, len) => { const l = len / 2, k = t / 2; x.moveTo(cx - l, cy); x.lineTo(cx - l + k, cy - k); x.lineTo(cx + l - k, cy - k); x.lineTo(cx + l, cy); x.lineTo(cx + l - k, cy + k); x.lineTo(cx - l + k, cy + k); x.closePath(); };
+      const vs = (cx, cy, len) => { const l = len / 2, k = t / 2; x.moveTo(cx, cy - l); x.lineTo(cx + k, cy - l + k); x.lineTo(cx + k, cy + l - k); x.lineTo(cx, cy + l); x.lineTo(cx - k, cy + l - k); x.lineTo(cx - k, cy - l + k); x.closePath(); };
+      const segs = { a: () => hs(x0 + w / 2, y0, w - 2 * g), g: () => hs(x0 + w / 2, y0 + h / 2, w - 2 * g), d: () => hs(x0 + w / 2, y0 + h, w - 2 * g),
+        f: () => vs(x0, y0 + h / 4, h / 2 - 2 * g), b: () => vs(x0 + w, y0 + h / 4, h / 2 - 2 * g), e: () => vs(x0, y0 + 3 * h / 4, h / 2 - 2 * g), c: () => vs(x0 + w, y0 + 3 * h / 4, h / 2 - 2 * g) };
+      const lit = SEG[ch] || '';
+      for (const k of 'abcdefg') { x.beginPath(); segs[k](); x.fillStyle = lit.includes(k) ? ON : OFF; x.fill(); }
+    };
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#c3cdb9'); bg.addColorStop(1, '#a9b5a0');
+    x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    const shade = x.createLinearGradient(0, 0, 0, 26); shade.addColorStop(0, 'rgba(0,0,0,0.22)'); shade.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = shade; x.fillRect(0, 0, W, 26);
+    x.font = '700 24px Arial, sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'left';
+    x.fillStyle = 'rgba(30,45,32,0.12)'; x.fillText('HOLD', 30, 36); x.fillText('MAX', 112, 36); x.fillText('MIN', 178, 36);
+    x.strokeStyle = ON; x.lineWidth = 3; x.strokeRect(W - 74, 26, 38, 20); x.fillStyle = ON; x.fillRect(W - 36, 31, 4, 10); x.fillRect(W - 70, 30, 26, 12);
+    const text = value.toFixed(1), negative = text[0] === '-';
+    const digits = text.replace('-', '').replace('.', '').split('');
+    if (negative) digits.unshift('-');
+    while (digits.length < 4) digits.unshift('');
+    const dw = 66, dh = 150, th = 17, pitch = 94, y0 = 78, x0 = 34;
+    x.setTransform(1, 0, -0.09, 1, 0.09 * (y0 + dh / 2), 0);
+    digits.slice(-4).forEach((ch, i) => digit(ch, x0 + i * pitch, y0, dw, dh, th));
+    // decimal comma, not a point (Turkish number style, teacher review)
+    const cx = x0 + 2 * pitch + dw + 14, cy = y0 + dh - 4;
+    x.fillStyle = ON; x.beginPath(); x.arc(cx, cy, 11, 0, Math.PI * 2); x.fill();
+    x.beginPath(); x.moveTo(cx + 4, cy + 6); x.quadraticCurveTo(cx + 6, cy + 24, cx - 8, cy + 34); x.lineTo(cx - 10, cy + 30); x.quadraticCurveTo(cx - 1, cy + 20, cx - 3, cy + 8); x.closePath(); x.fill();
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    x.fillStyle = ON; x.font = '700 46px Arial, sans-serif'; x.textAlign = 'left'; x.fillText('°C', 418, 112);
     displayTexture.needsUpdate = true;
+    copyLcd();
     displayTexture.userData.drawn = true;
   }
 
@@ -816,6 +919,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
       if (state.labStep === 'ready' && state.screen === 'lab' && !state.particleInspection && !state.explanationReview) frameWhenSettled();
       lastStep = state.labStep;
     }
+    followDeskFocus();
     setTemperature(state.currentTemp);
     renderer.shadowMap.needsUpdate = true;
     resize();
