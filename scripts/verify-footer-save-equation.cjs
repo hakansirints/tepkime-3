@@ -56,7 +56,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       await page.click(`.equation-source-chips[data-source-group="${group}"] button[data-kind="${kind}"]`);
       await page.waitForTimeout(150);
     }
-    const footer = '.prediction-actions [data-action="saveEquation"]';
+    const footer = ':is(.prediction-actions, .masa-eylem-dugmeler) [data-action="saveEquation"]';
     await page.waitForSelector(footer, { timeout: 3000 });
     const hit = await page.evaluate(sel => {
       const b = document.querySelector(sel), r = b.getBoundingClientRect();

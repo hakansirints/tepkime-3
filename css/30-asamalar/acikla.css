@@ -1,0 +1,49 @@
+/* 4. Açıkla ve 5. Model · çalışma masasında (js/asamalar/acikla.js, js/arayuz/kart-masa.js).
+   Eski kartın içeriği görev alanına, başlık araçları ve kanıt araçları yan panele taşınır. */
+@layer asama {
+  .masa-kart-yan { display: flex; flex-direction: column; gap: 8px; }
+  .masa-kart-yan-baslik,
+  .masa-kart-yan .explanation-observation-record h2 {
+    display: flex; align-items: center; gap: 6px; margin: 0;
+    font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--mebi-text-secondary, #475569);
+  }
+  .masa-kart-yan .explanation-observation-record h2 svg { width: 14px; height: 14px; }
+  .masa-kart-yan .explanation-record-note {
+    margin: 8px 0 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--mebi-border, #e3e8ef);
+    background: var(--mebi-bg-body, #f8fafc); font-size: 14px; line-height: 1.45; font-style: normal;
+  }
+}
+
+/* Katmansız: eski kart kuralları (#explanationCard, #modelCard, .explanation-content …) katmansızdır.
+   Masada kart kabuğu yoktur: zemin, kenar, gölge ve iç boşluk kalkar; içerik görev alanını doldurur.
+   E adımında eski kurallar silinince katmana alınır. */
+#app .masa :is(#explanationCard, #modelCard).masa-kart {
+  background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0;
+  width: auto; max-width: none; height: auto; max-height: none; min-height: 0; margin: 0;
+  position: static; overflow: visible; display: block;
+}
+#app .masa .masa-kart > :is(.explanation-content, .model-content) { overflow: visible; height: auto; max-height: none; padding: 0; }
+#app .masa .masa-kart > :is(.explanation-content, .model-content) > section { max-width: none; }
+
+/* Yan paneldeki araç düğmeleri: alt alta, tam genişlik. */
+#app .masa .masa-kart-yan .explanation-decision-actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin: 0; }
+#app .masa .masa-kart-yan :is(.explanation-writing-btn, .model-3d-btn) {
+  display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; min-height: 44px;
+  padding: 10px 14px; border-radius: 12px; border: 1px solid var(--mebi-border, #e3e8ef);
+  background: var(--mebi-bg-surface, #fff); color: var(--mebi-text-main, #0f172a); font-size: 14px; font-weight: 700; text-align: left;
+}
+#app .masa .masa-kart-yan :is(.explanation-writing-btn, .model-3d-btn) svg { width: 18px; height: 18px; flex: none; }
+#app .masa .masa-kart-yan .model-3d-btn .model-3d-icon { display: inline-flex; width: 18px; height: 18px; }
+#app .masa .masa-kart-yan .model-3d-btn .model-3d-text { display: flex; flex-direction: column; gap: 2px; }
+#app .masa .masa-kart-yan .model-3d-btn .model-3d-short { display: none; }
+#app .masa .masa-kart-yan .model-3d-btn small { font-weight: 500; color: var(--mebi-text-secondary, #475569); }
+#app .masa .masa-kart-yan .explanation-replay-link.is-emphasized { border-color: #0b6fa4; color: #0b6fa4; }
+#app .masa .masa-kart > :is(.explanation-content, .model-content), #app .masa .masa-kart .explanation-work { background: transparent; border: 0; box-shadow: none; }
+#app .masa .masa-kart-yan :is(.explanation-writing-btn, .model-3d-btn):hover { border-color: var(--mebi-primary, #0b6fa4); color: var(--mebi-primary, #0b6fa4); }
+[data-theme="dark"] #app .masa .masa-kart-yan .explanation-replay-link.is-emphasized,
+[data-theme="dark"] #app .masa .masa-kart-yan :is(.explanation-writing-btn, .model-3d-btn):hover { border-color: #38bdf8; color: #7dd3fc; }
+/* Karşılaştırma penceresi (Tahmin ve gerekçelerim) masada görev alanından geniş açılmaz. */
+@layer asama {
+  :root[data-ekran="masa"] .masa:is([data-asama="acikla"], [data-asama="model"]) { --activity-card-width: min(1000px, calc(100vw - var(--masa-yan-w, 380px) - 80px)); }
+}

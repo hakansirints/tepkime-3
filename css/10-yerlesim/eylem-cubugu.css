@@ -68,4 +68,9 @@
     .masa-eylem-dugmeler:has(.mebi-btn-primary) > .mebi-btn-secondary:has(svg) { flex: none; width: 44px; padding: 0; }
     .masa-eylem-dugmeler:has(.mebi-btn-primary) > .mebi-btn-secondary:has(svg) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
-}
+
+  /* Düğme simgeleri daralan düğmede ezilmez. */
+  .masa-eylem-dugmeler .mebi-btn > svg { flex: none; width: 18px; height: 18px; }
+  /* Dikey telefonda üç düğme varsa ikinciller yalnız simge olur; yazısı ekran okuyucuya kalır. */
+  :root[data-ekran="dikey"] .masa-eylem-dugmeler:has(> :nth-child(3)):has(.mebi-btn-primary) > .mebi-btn-secondary:has(svg) { flex: none; width: 48px; padding: 0; }
+  :root[data-ekran="dikey"] .masa-eylem-dugmeler:has(> :nth-child(3)):has(.mebi-btn-primary) > .mebi-btn-secondary:has(svg) > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }}

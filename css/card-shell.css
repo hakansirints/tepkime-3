@@ -1498,7 +1498,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 
 /* 4. Aşama 4: AÇIKLA KARTI (Sentez & Neden-Sonuç Modu - Soft Adaçayı / Nane Yeşili) */
-:root:not([data-theme="dark"]) #app :is(.explanation-unified, #explanationCard):not(.model-card):not(.is-collapsed) {
+:root:not([data-theme="dark"]) #app :is(.explanation-unified, #explanationCard):not(.model-card):not(.is-collapsed):not(.masa-kart) {
   background: #f2faf5 !important;
   border-color: #d8ecdf !important;
 }
@@ -1521,7 +1521,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 
 /* 5. Aşama 5: MODEL KARTI (Soyutlama & Mikroskobik Tanecik Modelleme Modu - Soft Lavanta / Lila) */
-:root:not([data-theme="dark"]) #app :is(.model-card, #modelCard):not(.is-collapsed) {
+:root:not([data-theme="dark"]) #app :is(.model-card, #modelCard):not(.is-collapsed):not(.masa-kart) {
   background: #f8f6fe !important;
   border-color: #e7e0f7 !important;
 }

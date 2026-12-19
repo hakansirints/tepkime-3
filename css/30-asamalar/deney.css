@@ -425,3 +425,12 @@
 [data-theme="dark"] #app .masa-sol .nt-chip.ok { background: #12372a; color: #6ee7b7; }
 [data-theme="dark"] #app .masa-sol .nt-chip.is-delta { background: #172554; color: #93c5fd; }
 [data-theme="dark"] #app .masa-sol .nt-chip.is-delta b { color: #93c5fd; }
+
+/* D · Laboratuvara dönüş: tekrar izleme paneli (js/asamalar/deney.js tekrarYanHTML). */
+@layer asama {
+  .masa[data-asama="deney"] .deney-tekrar { display: flex; flex-direction: column; gap: 12px; }
+  .masa[data-asama="deney"] .deney-tekrar-cubuk { height: 6px; border-radius: 999px; background: var(--mebi-border, #e3e8ef); overflow: hidden; }
+  .masa[data-asama="deney"] .deney-tekrar-cubuk i { display: block; height: 100%; background: #e0a100; border-radius: inherit; transition: width .2s linear; }
+  .masa[data-asama="deney"] .deney-tekrar.is-done .deney-tekrar-cubuk i { background: #15803d; }
+  .masa[data-asama="deney"] .deney-tekrar .review-glyph { font-weight: 800; }
+}

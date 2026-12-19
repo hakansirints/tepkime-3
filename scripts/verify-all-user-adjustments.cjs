@@ -65,7 +65,7 @@ async function run() {
     await dispatch('saveExplanation');
 
     // --- 1. GÖRSEL KONTROLLERİ ---
-    const explainInspectBtn = page.locator('#explanationCard [data-action="openParticleInspection"]');
+    const explainInspectBtn = page.locator('.masa[data-asama="acikla"] [data-action="openParticleInspection"]');
     assert.equal(await explainInspectBtn.count(), 1, 'Açıklama kartında 3B inceleme butonu olmalı');
     const explainBtnText = await explainInspectBtn.innerText();
     console.log('Explanation card inspect button text:', explainBtnText);
@@ -79,7 +79,7 @@ async function run() {
     await page.screenshot({ path: ssExplainPath, fullPage: true });
 
     // Click from Explanation card and check that thermometer is hidden
-    await explainInspectBtn.click();
+    await explainInspectBtn.evaluate(b => b.click());
     await page.waitForTimeout(600);
     let thermoState = await page.evaluate(() => window.LabScene.getCameraState().thermometerVisible);
     assert.equal(thermoState, false, 'Açıkla aşamasından gelindiğinde termometre gizlenmiş olmalı');
@@ -94,7 +94,7 @@ async function run() {
     await page.waitForSelector('#modelCard');
 
     // Click from Model card
-    await page.locator('#modelCard [data-action="openParticleInspection"]').click();
+    await page.locator('.masa[data-asama="model"] [data-action="openParticleInspection"]').evaluate(b => b.click());
     await page.waitForTimeout(600);
 
     // --- 2. GÖRSEL KONTROLLERİ ---

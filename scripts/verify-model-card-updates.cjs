@@ -90,12 +90,12 @@ async function run() {
     assert.equal(captionBtnCount, 0, 'Rollerimi gözden geçir butonu başlıktan kaldırılmış olmalı');
 
     // 4. Footer kontrolleri
-    const footerActions = page.locator('#modelCard .explanation-footer .prediction-actions');
+    const footerActions = page.locator('.masa[data-asama="model"] .masa-eylem-dugmeler');
     assert(await footerActions.isVisible(), 'Footer prediction-actions görünür olmalı');
 
     // 4.1 3B inceleme butonu kart başlığında; beherlere götürür
-    const particle3DBtn = page.locator('#modelCard .learning-card-header [data-model-3d][data-action="openParticleInspection"]');
-    assert(await particle3DBtn.isVisible(), '3B inceleme butonu kart başlığında olmalı');
+    const particle3DBtn = page.locator('.masa[data-asama="model"] .masa-yan [data-model-3d][data-action="openParticleInspection"]');
+    assert(await particle3DBtn.isVisible(), '3B inceleme butonu yan panelde olmalı');
     const particle3DText = await particle3DBtn.evaluate(el => el.textContent);
     assert(particle3DText.includes('Üç Boyutlu (3B) Tanecik Modellerini İncele'), `Buton metni "Üç Boyutlu (3B) Tanecik Modellerini İncele" olmalı, mevcut: "${particle3DText}"`);
     passedChecks.push('3B inceleme butonu "Üç Boyutlu (3B) Tanecik Modellerini İncele" olarak kart başlığında yer alıyor');

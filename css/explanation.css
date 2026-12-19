@@ -207,7 +207,7 @@
   align-items: center !important;
   margin-bottom: 12px !important;
 }
-.explanation-prediction-trigger {
+#explanationCard .explanation-prediction-trigger {
   display: inline-flex !important;
   align-items: center !important;
   gap: 7px !important;
@@ -221,7 +221,7 @@
   cursor: pointer !important;
   transition: all 0.15s ease !important;
 }
-.explanation-prediction-trigger:hover {
+#explanationCard .explanation-prediction-trigger:hover {
   background: #e2e8f0 !important;
   color: #0279b8 !important;
 }
@@ -713,7 +713,7 @@
   justify-content: space-between !important;
   margin-bottom: 8px !important;
 }
-.explanation-replay-link {
+#explanationCard .explanation-replay-link {
   display: inline-flex !important;
   align-items: center !important;
   gap: 6px !important;
@@ -727,7 +727,7 @@
   cursor: pointer !important;
   transition: all 0.15s ease !important;
 }
-.explanation-replay-link:hover {
+#explanationCard .explanation-replay-link:hover {
   background: #f1f5f9 !important;
   border-color: #cbd5e1 !important;
 }

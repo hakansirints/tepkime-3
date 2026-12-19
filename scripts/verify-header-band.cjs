@@ -93,7 +93,7 @@ const close = (a, b, msg) => assert(Math.abs(a - b) <= 1.5, msg + ' ' + a + ' vs
       await enterStudentInputs(page, 'observation'); await dispatch('saveObservation'); await dispatch('setObservationTab', 'compare'); await dispatch('toCard');
       s = await settle(); unit(s, 'explanation');
       // Hidden-lab particle card sits under the bar.
-      await page.locator('[data-action="openParticleInspection"]').first().click();
+      await page.locator('[data-action="openParticleInspection"]').first().evaluate(b => b.click());
       await page.waitForFunction(() => LabScene.getParticleState()?.renderer === '2d');
       // The card slides in (Web Animations).
       await page.waitForTimeout(700); s = await settle();

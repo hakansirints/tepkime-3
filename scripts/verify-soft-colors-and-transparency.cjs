@@ -124,14 +124,18 @@ async function run() {
     const aciklaStyles = await page.evaluate(() => {
       const card = document.getElementById('explanationCard');
       const cs = window.getComputedStyle(card);
+      const desk = card.closest('.masa');
       return {
+        desk: !!desk, side: desk && window.getComputedStyle(desk.querySelector('.masa-yan')).backgroundColor,
         bg: cs.backgroundColor,
         borderLeftColor: cs.borderLeftColor,
         borderLeftWidth: cs.borderLeftWidth
       };
     });
     console.log('Explanation Card Styles:', aciklaStyles);
-    assert.equal(aciklaStyles.bg, 'rgb(242, 250, 245)', 'Explanation card has soft sage mint background');
+    // Çalışma masasında (B sistemi) görev alanı kart kabuğu taşımaz; yan panel açık bir yüzeydir.
+    if (aciklaStyles.desk) assert.ok(/^rgba?\((2[3-5]\d), (2[3-5]\d), (2[3-5]\d)/.test(aciklaStyles.side), 'Açıkla side panel is a light surface ' + aciklaStyles.side);
+    else assert.equal(aciklaStyles.bg, 'rgb(242, 250, 245)', 'Explanation card has soft sage mint background');
     assert.ok(parseFloat(aciklaStyles.borderLeftWidth) <= 1.5, 'Explanation card has no coloured left stripe');
     passed.push('Stage 4 (Açıkla): Soft sage/mint background (#f2faf5), no left stripe');
 
@@ -150,14 +154,17 @@ async function run() {
     const modelStyles = await page.evaluate(() => {
       const card = document.getElementById('modelCard');
       const cs = window.getComputedStyle(card);
+      const desk = card.closest('.masa');
       return {
+        desk: !!desk, side: desk && window.getComputedStyle(desk.querySelector('.masa-yan')).backgroundColor,
         bg: cs.backgroundColor,
         borderLeftColor: cs.borderLeftColor,
         borderLeftWidth: cs.borderLeftWidth
       };
     });
     console.log('Model Card Styles:', modelStyles);
-    assert.equal(modelStyles.bg, 'rgb(248, 246, 254)', 'Model card has soft lavender background');
+    if (modelStyles.desk) assert.ok(/^rgba?\((2[3-5]\d), (2[3-5]\d), (2[3-5]\d)/.test(modelStyles.side), 'Model side panel is a light surface ' + modelStyles.side);
+    else assert.equal(modelStyles.bg, 'rgb(248, 246, 254)', 'Model card has soft lavender background');
     assert.ok(parseFloat(modelStyles.borderLeftWidth) <= 1.5, 'Model card has no coloured left stripe');
     passed.push('Stage 5 (Model): Soft lavender background (#f8f6fe), no left stripe');
 

@@ -114,7 +114,7 @@ const OUT_DIR = path.resolve('C:/Users/hakan/.gemini/antigravity/brain/5a4a6705-
 
     // Check title and subtitle
     const titleText = await page.$eval('#modelTitle', el => el.textContent.trim());
-    const eyebrowText = await page.$eval('.prediction-eyebrow', el => el.textContent.trim());
+    const eyebrowText = await page.$eval(':is(.prediction-eyebrow, .masa-ust)', el => el.textContent.trim());
     console.log('Title:', titleText, '| Eyebrow:', eyebrowText);
 
     // Capture initial empty equation view in light mode

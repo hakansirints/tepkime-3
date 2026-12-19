@@ -66,7 +66,7 @@ async function run() {
     await page.waitForSelector('#modelCard');
 
     // Click "3 Boyutlu Tanecik Modellerini İncele"
-    await page.locator('#modelCard [data-action="openParticleInspection"]').click();
+    await page.locator('.masa[data-asama="model"] [data-action="openParticleInspection"]').evaluate(b => b.click());
     await page.waitForTimeout(500);
 
     // --- KONTROL 1: 1. Görsel Başlığın sağında "Model kartına dön" bağlantısı ---

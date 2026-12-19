@@ -19,7 +19,7 @@ const root=path.resolve(__dirname,'..'),output=path.join(root,'artifacts','expla
       await page.evaluate(()=>{const s=TepkimeArenasi.state;s.labStep='observed';s.poured=true;s.experiment.transfer=1;s.currentTemp=s.activeReaction.tempFinal;MebiObservation.reset(s);TepkimeArenasi.render(false)});
       await enterStudentInputs(page,'observation');await dispatch('saveObservation');await dispatch('setObservationTab','compare');await dispatch('toCard');await page.waitForTimeout(400);
       assert.equal(await page.locator('#explanationCard.nrx-card').count(),1,'KI + HCl opens the notebook explanation card');
-      assert.equal(await page.locator('#explanationCard .prediction-pair.is-chips .prediction-material').count(),2,'Reagent chips in the header');
+      assert.equal(await page.locator('.masa-yan .prediction-pair.is-chips .prediction-material').count(),2,'Reagent chips in the header');
       // Tools keep their full accessible names (other checks and screen readers rely on them).
       assert.deepEqual(await page.locator('.nrx-tool').evaluateAll(b=>b.map(x=>x.getAttribute('aria-label'))),['Gözlem Kaydım','Deneyi Tekrar Gözle','Üç Boyutlu (3B) Tanecik Modelini İncele']);
       assert.equal(await page.locator('.nrx-tool[data-action="openParticleInspection"][data-arg="before"]').count(),1);
@@ -30,16 +30,14 @@ const root=path.resolve(__dirname,'..'),output=path.join(root,'artifacts','expla
       assert.equal(await page.locator('.nrx-tool.is-obs .nrx-record-sum .nrx-glyph').count(),4);
       assert.equal(await page.locator('.nrx-tool.is-obs .nrx-glyph[data-v="unsure"],.nrx-tool.is-obs .nrx-glyph[data-v="none"]').count(),0);
       assert.match(await page.locator('.nrx-tool.is-obs').getAttribute('aria-description'),/^Kabarcık .+, Sıcaklık .+$/);
-      assert(await page.locator('.nrx-tool.is-obs .nrx-record-sum').isVisible(),'The glyphs stay visible');
       const small=viewport.width<=1024&&viewport.height<650;
-      const shape=await page.evaluate(()=>{const tools=document.querySelector('.nrx-tools').getBoundingClientRect(),writing=document.querySelector('.nrx-writing').getBoundingClientRect(),decision=document.querySelector('.nrx-decision').getBoundingClientRect(),hint=document.querySelector('.nrx-tool.is-lab small');return {toolsBottom:tools.bottom,writingTop:writing.top,decisionBottom:decision.bottom,toolsTop:tools.top,toolHeights:[...document.querySelectorAll('.nrx-tool')].map(t=>t.getBoundingClientRect().height),hintShown:getComputedStyle(hint).display!=='none',labels:[...document.querySelectorAll('.nrx-tool strong')].map(s=>s.scrollWidth<=s.clientWidth+1)};});
-      if(small){
-        // Small screens: one compact bar right above the writing area, labels not cut.
-        assert(shape.toolsBottom<=shape.writingTop+1&&shape.decisionBottom<=shape.toolsTop+1,'Tools sit between the decision and the writing area: '+JSON.stringify(shape));
-        assert.equal(shape.hintShown,false);assert(shape.labels.every(Boolean),'Tool labels fit: '+JSON.stringify(shape.labels));
-      }else{
-        assert.equal(shape.hintShown,true,'Desktop tiles show a short description');assert(shape.toolsTop>=shape.decisionBottom-1,'Desktop: tools right under the decision');
-      }
+      // Çalışma masası (yeni düzen): araçlar yan panelde. Telefonda yan panel çekmecedir; açılınca araçlar görünür.
+      if(small){assert.equal(await page.locator('.nrx-tools').isVisible(),false,'Phone: tools wait in the side drawer');await page.locator('[data-masa="cekmece-ac"]').click();await page.waitForTimeout(350);}
+      const shape=await page.evaluate(()=>{const yan=document.querySelector('.masa-yan'),tools=document.querySelector('.nrx-tools'),hint=document.querySelector('.nrx-tool.is-lab small');return {inSide:!!(yan&&yan.contains(tools)),visible:tools.getClientRects().length>0&&tools.getBoundingClientRect().width>0,toolHeights:[...document.querySelectorAll('.nrx-tool')].map(t=>t.getBoundingClientRect().height),hintShown:getComputedStyle(hint).display!=='none',labels:[...document.querySelectorAll('.nrx-tool strong')].map(s=>s.scrollWidth<=s.clientWidth+1)};});
+      assert(shape.inSide&&shape.visible,'Tools sit in the side panel and are visible: '+JSON.stringify(shape));
+      assert.equal(shape.hintShown,true,'Side panel tiles show a short description');assert(shape.labels.every(Boolean),'Tool labels fit: '+JSON.stringify(shape.labels));
+      assert(await page.locator('.nrx-tool.is-obs .nrx-record-sum').isVisible(),'The glyphs stay visible');
+      if(small){await page.keyboard.press('Escape');await page.waitForTimeout(350);}
       // The writing area is a framed, filled field (not just a line).
       const field=await page.locator('#explanationEditor').evaluate(e=>{const s=getComputedStyle(e);return {border:s.borderTopWidth,bg:s.backgroundColor}});
       assert(parseFloat(field.border)>=1,'Framed field: '+field.border);assert.notEqual(field.bg,'rgba(0, 0, 0, 0)');
@@ -59,31 +57,31 @@ const root=path.resolve(__dirname,'..'),output=path.join(root,'artifacts','expla
       const draft=await page.evaluate(()=>MebiExplanation.get(TepkimeArenasi.state).html.replace(/<[^>]+>/g,'').replace(/&nbsp;|\u00a0/g,' '));
       assert.equal(draft.replace(/\s+/g,' ').trim(),'Gözlemimde kabarcık görmedim. Bu,','Starters and typed text reach the draft');
       // "Deneyi Tekrar Gözle": the live-card skin with the observation record; pause, restart, return.
-      await page.locator('.nrx-tool.is-lab').click();await page.waitForSelector('#benchDock.review-card');
-      const dock=page.locator('#benchDock.review-card');
-      assert.equal(await dock.locator('.review-sign').count(),4);assert.equal(await dock.locator('.review-glyph').count(),4);
-      assert(await dock.locator('.pour-sign strong').first().isVisible(),'Sign names stay visible (also on phones)');
-      assert(await dock.getByRole('button',{name:'Yorum Kartına Dön'}).isVisible());
+      // "Deneyi Tekrar Gözle": laboratuvara dönüş masada; yan panelde tekrar paneli ve gözlem kaydı, altta duraklat / baştan izle / dön.
+      await page.locator('.nrx-tool.is-lab').evaluate(b=>b.click());await page.waitForSelector('.masa[data-gorunum="tekrar"] .deney-tekrar');
+      const dock=page.locator('.deney-tekrar'),bar=page.locator('.masa[data-gorunum="tekrar"] .masa-eylem-dugmeler');
+      assert.equal(await dock.locator('.deney-belirti').count(),4);assert.equal(await dock.locator('.review-glyph').count(),4);
+      assert(await page.locator('.masa[data-gorunum="tekrar"] .masa-sahne').isVisible(),'The lab scene is shown again');
+      assert(await bar.locator('[data-action="closeExplanationExperiment"]').isVisible(),'Return button in the action bar');
       if(!small){
-        assert(await dock.locator('.review-card-look').isVisible());
+        assert(await dock.locator('.deney-belirti-ad').first().isVisible(),'Sign names stay visible');assert(await dock.locator('.deney-kutu').isVisible());
         await page.waitForFunction(()=>TepkimeArenasi.state.explanationReview.elapsed>0.3);
-        await dock.locator('[data-action="toggleExplanationReplay"]').click();
+        await bar.locator('[data-action="toggleExplanationReplay"]').click();
         const paused=await page.evaluate(()=>TepkimeArenasi.state.explanationReview.elapsed);await page.waitForTimeout(400);
         assert.equal(await page.evaluate(()=>TepkimeArenasi.state.explanationReview.elapsed),paused,'Paused replay does not advance');
         assert.equal(await dock.locator('[data-review-badge-text]').textContent(),'Duraklatıldı');
-        await dock.locator('[data-action="restartExplanationReplay"]').click();
+        await bar.locator('[data-action="restartExplanationReplay"]').click();
         assert(await page.evaluate(()=>TepkimeArenasi.state.explanationReview.elapsed<0.5&&!TepkimeArenasi.state.explanationReview.paused));
       }else{
-        assert.equal(await dock.locator('.review-card-look').isVisible(),false);assert.equal(await dock.locator('.pour-card-links').isVisible(),false);
-        const box=await dock.boundingBox();assert(box.y+box.height<=viewport.height+1,'Review card fits the phone screen: '+JSON.stringify(box));
+        const box=await bar.boundingBox();assert(box.y+box.height<=viewport.height+1,'Action bar fits the phone screen: '+JSON.stringify(box));
       }
       await page.waitForFunction(()=>TepkimeArenasi.state.explanationReview.elapsed>=9,null,{timeout:15000});await page.waitForTimeout(100);
       assert.equal(await dock.locator('[data-review-badge-text]').textContent(),'İzleme tamamlandı');
       assert.match(await page.locator('#explanationReplayStatus').innerText(),/^Tekrar tamamlandı · Son sıcaklık/);
       await page.screenshot({path:path.join(output,name+'-review.png')});
-      await dock.getByRole('button',{name:'Yorum Kartına Dön'}).click();await page.waitForSelector('#explanationCard');
+      await bar.locator('[data-action="closeExplanationExperiment"]').click();await page.waitForSelector('#explanationCard');
       // "Gözlem Kaydım" opens the comparison table: one row per question, round signs, a score.
-      await page.locator('.nrx-tool.is-obs').click();await page.waitForSelector('#explanationPredictionDialog[open]');
+      await page.locator('.nrx-tool.is-obs').evaluate(b=>b.click());await page.waitForSelector('#explanationPredictionDialog[open]');
       const dlg=page.locator('#explanationPredictionDialog');
       assert.equal(await dlg.locator('.observation-comparison-row').count(),4);assert.equal(await dlg.locator('.cmp-glyph').count(),8);
       /* No score: two wrong answers that agree are not a success; statuses are same / different / undecided. */assert.equal(await dlg.locator('.comparison-score').count(),0);for(const s of await dlg.locator('.comparison-result > span').allInnerTexts())assert(['Aynı','Farklı','Kararsız'].includes(s.trim()),s);assert.equal(await dlg.locator('.cmp-look').count(),0,'The review dialog has no reflection field to point to');

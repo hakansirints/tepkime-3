@@ -199,7 +199,7 @@ async function run() {
       return { width: r.width, height: r.height, ratio: r.width / r.height };
     });
     // Since 4a9b924 the comparison dialog shares the activity card shell width (css/explanation.css:2636).
-    const cardWidth = await page.locator('#explanationCard').evaluate(el => el.getBoundingClientRect().width);
+    const cardWidth = await page.locator('.masa[data-asama="acikla"] .masa-gorev').evaluate(el => el.getBoundingClientRect().width);
     assert(dialogMetrics.width <= cardWidth + 1 && dialogMetrics.width >= 700, 'Dialog Açıkla kartı genişliğini aşmamalı: ' + JSON.stringify({ dialogMetrics, cardWidth }));
     assert(dialogMetrics.ratio > 1.2, 'Dialog yatay en-boy oranına sahip olmalı');
     passedChecks.push('İstem 4: Tahmin ve gözlem penceresi karşılaştırma görünümüyle, kart genişliğinde ve yatay oranda açılıyor');

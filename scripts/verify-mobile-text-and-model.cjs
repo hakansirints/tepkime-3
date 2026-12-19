@@ -57,15 +57,16 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       await page.evaluate(() => document.querySelector('.model-info-modal-overlay:not(.is-hidden) [data-action]')?.click());
       await page.waitForTimeout(400);
       const m = await page.evaluate(() => {
-        const card = document.getElementById('modelCard'), title = document.getElementById('modelTitle'), body = card.querySelector('.model-content'), btn = card.querySelector('.prediction-footer .mebi-btn-primary'), threeD = card.querySelector('.model-3d-btn');
+        /* Çalışma masası: kaydet düğmesi eylem çubuğunda, 3B düğmesi yan panelde; görev alanı kendi içinde kayar. */
+        const card = document.querySelector('.masa[data-asama="model"]'), title = document.getElementById('modelTitle'), body = card.querySelector('.masa-gorev-ic'), btn = card.querySelector('.masa-eylem .mebi-btn-primary'), threeD = card.querySelector('.model-3d-btn');
         const r = e => e.getBoundingClientRect();
-        return { title: r(title).toJSON(), titleText: title.textContent, body: [body.clientHeight, body.scrollHeight], btn: r(btn).toJSON(), card: r(card).toJSON(), threeD: threeD ? threeD.innerText.trim() : null, threeDRight: threeD ? r(threeD).right : 0 };
+        return { title: r(title).toJSON(), titleText: title.textContent, body: [body.clientHeight, body.scrollHeight], btn: r(btn).toJSON(), card: r(card).toJSON(), threeD: threeD ? threeD.innerText.trim() : null, threeDRight: threeD ? r(threeD).right : 0, threeDInDrawer: !!(threeD && threeD.closest('.masa-yan') && document.documentElement.dataset.ekran !== 'masa') };
       });
       assert(m.title.height < 40 && m.title.width > 120, 'model title stays on one row ' + tag + ' ' + JSON.stringify(m.title));
       assert(m.btn.top >= 0 && m.btn.bottom <= height + 1, 'model save button on screen ' + tag + ' ' + JSON.stringify(m.btn));
       assert(m.body[0] >= 80, 'model body has room ' + tag + ' ' + m.body);
-      assert(m.threeD === null || m.threeD === 'Üç boyutlu (3B)', 'short 3D label ' + tag + ' ' + m.threeD);
-      assert(m.threeDRight <= width + 1, '3D button on screen ' + tag);
+      assert(m.threeD === null || m.threeD === '' || /^üç boyutlu \(3b\)/i.test(m.threeD), '3D label (side panel / drawer) ' + tag + ' ' + m.threeD);
+      assert(m.threeDInDrawer || m.threeDRight <= width + 1, '3D button on screen (or in the side drawer on phones) ' + tag);
       await page.screenshot({ path: path.join(output, 'model-' + tag + '.png') });
       assert.deepEqual(errors, [], tag);
       await ctx.close();

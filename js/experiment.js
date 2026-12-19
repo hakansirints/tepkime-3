@@ -435,7 +435,7 @@
   }
   // Called every frame by the laboratory scene while the replay runs.
   function updateReviewCard(replay, state) {
-    var card = document.querySelector('#benchDock.review-card');
+    var card = document.querySelector('#benchDock.review-card, .deney-tekrar');
     if (!card || !replay) return;
     var done = replay.elapsed >= REPLAY_SECONDS, set = function(el, text) { if (el && el.textContent !== text) el.textContent = text; };
     set(card.querySelector('[data-review-elapsed]'), elapsedText(replay.elapsed * 1000));
@@ -444,7 +444,7 @@
     set(card.querySelector('[data-review-badge-text]'), done ? 'İzleme tamamlandı' : replay.paused ? 'Duraklatıldı' : 'Tekrar izleniyor');
     var t = state && isFinite(state.currentTemp) ? number(state.currentTemp,1) + ' °C' : '';
     set(document.getElementById('explanationReplayStatus'), done ? 'Tekrar tamamlandı' + (t ? ' · Son sıcaklık ' + t : '') : replay.paused ? 'Duraklatıldı' : replay.elapsed < 5 ? 'Maddeler karıştırılıyor…' : 'Değişimleri gözle…');
-    var pause = card.querySelector('[data-review-pause]');
+    var pause = card.querySelector('[data-review-pause]') || document.querySelector('[data-review-pause]');
     if (pause) { pause.disabled = done; pause.setAttribute('aria-pressed', replay.paused && !done ? 'true' : 'false'); set(pause.querySelector('span'), replay.paused && !done ? 'Devam et' : 'Duraklat'); }
   }
   function safetyIconSVG(kind) {

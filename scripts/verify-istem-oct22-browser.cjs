@@ -118,7 +118,7 @@ async function shot(page, name) { await page.screenshot({ path: path.join(out, n
   await shot(page, 'equation-balanced-light');
   await dispatch(page, 'toggleTheme');
   await shot(page, 'equation-balanced-dark');
-  await advance(page, '.prediction-actions [data-action="saveEquation"]', () => !!window.TepkimeArenasi.state.showCompletionModal);
+  await advance(page, ':is(.prediction-actions, .masa-eylem-dugmeler) [data-action="saveEquation"]', () => !!window.TepkimeArenasi.state.showCompletionModal);
   checks.push('three-term first coefficient works; live balanced tip, no check button; no equation error in footer; equation save ring');
   await page.close();
 

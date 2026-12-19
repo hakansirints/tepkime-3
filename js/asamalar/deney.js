@@ -14,7 +14,8 @@
 
   /* İskelette çizilen Deney durumları: dökmeden önce, tepkime sürerken (B1), gözlem ve karşılaştırma (B2).
      Deneyi yeniden izleme (explanationReview) ve 3B tanecik görünümü D adımına kadar eski düzende kalır. */
-  function kapsar(S) { return S.screen === 'lab' && !S.stageReview && !S.explanationReview && !S.particleInspection && /^(ready|pouring|reacting|observed)$/.test(S.labStep); }
+  /* D: Açıkla'dan ya da karşılaştırmadan deneyi yeniden izleme (laboratuvara dönüş) de iskelette çizilir. */
+  function kapsar(S) { return S.screen === 'lab' && !S.stageReview && !S.particleInspection && /^(ready|pouring|reacting|observed)$/.test(S.labStep); }
   function O() { return window.MebiObservation; }
   /* Karşılaştırma görünümü: kayıt var ve öğrenci karşılaştırma sekmesinde. Laboratuvar bu görünümde kapalıdır. */
   function karsilastiriyor(S) { if (S.labStep !== 'observed') return false; var o = O().get(S); return o.tab === 'compare' && !!o.record; }
@@ -135,7 +136,42 @@
     return '<div class="deney-sekme-bandi"><div class="deney-sekmeler" role="tablist" aria-label="Ölçüm ve ' + kac(panelAd) + '">' + dugme('olcum', 'Ölçüm', bekliyor && acik !== 'olcum') + dugme('panel', kac(panelAd), false) + '</div></div>';
   }
 
+  /* D · Laboratuvara dönüş: deney yeniden oynatılır, öğrencinin kaydı değişmez. Yan panel tekrarın durumunu
+     ve öğrencinin gözlem kaydını gösterir; js/experiment.js updateReviewCard bu paneli (.deney-tekrar) günceller. */
+  function tekrarYanHTML(S) {
+    var X = E(), r = S.explanationReview || {}, bitti = r.elapsed >= X.REPLAY_SECONDS;
+    var satir = O().answerSummary ? O().answerSummary(S.observation.record, S) : [];
+    var sure = function (s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); };
+    return '<div class="deney-tekrar review-card' + (bitti ? ' is-done' : '') + '">' +
+      '<header class="deney-panel-bas"><h2 class="deney-panel-baslik">' + ikon('eye') + '<span data-review-badge-text>' + (bitti ? 'İzleme tamamlandı' : 'Tekrar izleniyor') + '</span></h2><span class="deney-panel-not" data-review-elapsed aria-label="Geçen süre">' + sure(r.elapsed) + '</span></header>' +
+      karisimHTML(S) +
+      '<div class="deney-tekrar-ilerleme"><div class="deney-tekrar-cubuk" aria-hidden="true"><i data-review-bar style="width:' + Math.min(100, (r.elapsed || 0) / X.REPLAY_SECONDS * 100).toFixed(1) + '%"></i></div><p class="deney-durum" id="explanationReplayStatus" role="status">' + (bitti ? 'Tekrar tamamlandı' : 'Maddeler karıştırılıyor…') + '</p></div>' +
+      (satir.length ? '<section class="deney-bolum"><h3 class="deney-bolum-baslik">Gözlem kaydım</h3><ul class="deney-belirtiler">' + satir.map(function (s) {
+        return '<li class="deney-belirti' + (/^(yes|up|down)$/.test(s.value) ? ' is-bekleniyor' : '') + '"><span class="deney-belirti-ikon review-glyph" data-v="' + kac(s.value) + '" aria-hidden="true">' + s.glyph + '</span><span class="deney-belirti-ad">' + kac(s.short) + '</span><span class="deney-belirti-tahmin">' + kac(s.brief) + '</span></li>';
+      }).join('') + '</ul></section>' : '') +
+      '<section class="deney-bolum"><p class="deney-kutu"><b>Neye bak?</b> Kabarcık, bulanıklık ya da renk değişimi görüyor musun? Kaydınla karşılaştır.</p></section></div>';
+  }
+  function tekrarHTML(S, tezgah) {
+    var r = S.explanationReview, X = E(), bitti = r.elapsed >= X.REPLAY_SECONDS, gozlemden = r.from === 'observation';
+    return window.MebiMasa.iskelet({
+      asama: 'deney',
+      nitelik: { gorunum: 'tekrar', sekme: S.deneySekme === 'olcum' ? 'olcum' : 'panel' },
+      ara: sekmelerHTML(S, 'Tekrar izleme'),
+      sahne: true,
+      sol: '<div class="lab-experiment-heading" id="deneyOlcum">' + X.cardHTML(X.replayState(S, 0)) + '</div>',
+      icerik: tezgah,
+      yan: { ad: 'Tekrar izleme', kalici: true, html: tekrarYanHTML(S) },
+      eylem: {
+        ilerleme: { metin: gozlemden ? 'Gözlem kaydın değişmez.' : 'Açıklaman kaydedilmedi; dönünce kaldığın yerden sürer.' },
+        dugmeler: '<button type="button" class="mebi-btn mebi-btn-secondary" data-action="toggleExplanationReplay" data-review-pause aria-pressed="' + (r.paused ? 'true' : 'false') + '"' + (bitti ? ' disabled' : '') + '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><span>' + (r.paused ? 'Devam et' : 'Duraklat') + '</span></button>' +
+          '<button type="button" class="mebi-btn mebi-btn-secondary" data-action="restartExplanationReplay">' + ikon('reset') + '<span>Baştan izle</span></button>' +
+          '<button type="button" class="mebi-btn mebi-btn-primary" data-action="closeExplanationExperiment">← <span>' + (gozlemden ? 'Karşılaştırmaya dön' : 'Açıklamaya dön') + '</span></button>'
+      }
+    });
+  }
+
   function ekranHTML(S, tezgah) {
+    if (S.explanationReview) return tekrarHTML(S, tezgah);
     if (karsilastiriyor(S)) return karsilastirHTML(S);
     var gozlem = S.labStep === 'observed';
     var panelAd = S.labStep === 'ready' ? 'Dökmeye hazır' : gozlem ? 'Gözlem alanı' : 'Tepkime sürüyor';

@@ -70,7 +70,7 @@ async function run() {
     passedChecks.push('Model kartı başarıyla açıldı');
 
     // Verify "3 Boyutlu Tanecik Modellerini İncele" button exists and has data-arg="before"
-    const inspectBtn = page.locator('#modelCard [data-action="openParticleInspection"]');
+    const inspectBtn = page.locator('.masa[data-asama="model"] [data-action="openParticleInspection"]');
     assert.equal(await inspectBtn.count(), 1, '3 Boyutlu Tanecik Modellerini İncele butonu mevcut olmalı');
     const arg = await inspectBtn.getAttribute('data-arg');
     assert.equal(arg, 'before', 'Buton data-arg="before" taşımalı');
@@ -100,7 +100,7 @@ async function run() {
     assert((await returnBtn.innerText()).toUpperCase().includes('MODEL KARTINA DÖN'), 'Panelde "Model kartına dön" düğmesi olmalı');
     await returnBtn.click();
     await page.waitForSelector('#modelCard');
-    assert.equal(await page.locator('#modelCard [data-model-3d]:not(.is-fresh)').count(), 1, 'Bir kez açılan 3B butonu artık nabız atmamalı');
+    assert.equal(await page.locator('.masa[data-asama="model"] [data-model-3d]:not(.is-fresh)').count(), 1, 'Bir kez açılan 3B butonu artık nabız atmamalı');
     passedChecks.push('Model Kartına Dön butonu ile Model kartına geri dönüldü');
 
     // Roles are set on the card's relationship board

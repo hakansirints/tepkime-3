@@ -129,7 +129,7 @@ const OUT_DIR = path.resolve('C:/Users/hakan/.gemini/antigravity/brain/5a4a6705-
   await page.waitForTimeout(500);
 
   const celebrationState = await page.evaluate(() => {
-    const saveBtn = document.querySelector('.prediction-actions [data-action="saveEquation"]');
+    const saveBtn = document.querySelector(':is(.prediction-actions, .masa-eylem-dugmeler) [data-action="saveEquation"]');
     return {
       confettiFired: window.__confettiFired,
       checkButtonPresent: !!document.querySelector('.equation-check-button, .equation-action-row [data-action="checkEquation"]'),
@@ -160,7 +160,7 @@ const OUT_DIR = path.resolve('C:/Users/hakan/.gemini/antigravity/brain/5a4a6705-
     };
   });
 
-  await page.click('.prediction-actions [data-action="saveEquation"]');
+  await page.click(':is(.prediction-actions, .masa-eylem-dugmeler) [data-action="saveEquation"]');
   await page.waitForTimeout(500);
 
   const choiceState = await page.evaluate(() => {

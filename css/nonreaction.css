@@ -16,8 +16,8 @@
   overflow: hidden !important;
   min-height: 0 !important;
 }
-:root:not([data-theme="dark"]) #app #explanationCard.nr-card:not(.is-collapsed):not(.model-card),
-:root:not([data-theme="dark"]) #app #modelCard.nr-card:not(.is-collapsed) {
+:root:not([data-theme="dark"]) #app #explanationCard.nr-card:not(.is-collapsed):not(.model-card):not(.masa-kart),
+:root:not([data-theme="dark"]) #app #modelCard.nr-card:not(.is-collapsed):not(.masa-kart) {
   background: #f8f6fe !important;
   border-color: #e7e0f7 !important;
 }

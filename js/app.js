@@ -465,7 +465,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=e05570db4624)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=d9e1442815f7)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -674,7 +674,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=e05570db4624" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=d9e1442815f7" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -927,7 +927,7 @@
     // Yeni düzen (B sistemi): dökmeden önce ve tepkime sürerken Deney, çalışma masası iskeletinde
     // çizilir (js/asamalar/deney.js). Gözlem durumu B2'ye kadar aşağıdaki eski kartta kalır.
     if (window.MebiDeney && window.MebiDeney.kapsar(S)) {
-      return topbarHTML(true, S.labStep) +
+      return topbarHTML(true, S.explanationReview && S.explanationReview.from !== 'observation' ? 'card' : S.labStep) +
         window.MebiDeney.ekranHTML(S, '<div class="mebi-card lab-workspace lab-workspace--masa"><div class="lab-bench" id="labBenchContainer">' + benchStageHTML + labSettingsHTML() + '</div></div>') +
         window.MebiExperiment.safetyHTML(S);
     }
@@ -948,11 +948,11 @@
   // Evidence and particle relationships replace the former report, quiz and model cards.
   function screenCard() {
     if (!window.MebiExplanation.eligible(S)) return screenLab();
-    return topbarHTML(true, 'card') + window.MebiExplanation.render(S);
+    return topbarHTML(true, 'card') + window.MebiAcikla.aciklaHTML(S);
   }
   function screenModel() {
     if (!window.MebiModel.canEnter(S)) return screenCard();
-    return topbarHTML(true,'model') + window.MebiModel.render(S);
+    return topbarHTML(true,'model') + window.MebiAcikla.modelHTML(S);
   }
 
   // EKRAN 6: KOLEKSİYON (COLLECTION)
@@ -2234,7 +2234,7 @@
     },
     reviewExplanationExperiment: function() {
       if (S.screen !== 'card' || !window.MebiExplanation.eligible(S)) return;
-      S.explanationReview = {elapsed:0,frameAt:null,observationId:S.observation.record.id,scroll:document.querySelector('.explanation-content')?.scrollTop || 0};
+      S.explanationReview = {elapsed:0,frameAt:null,observationId:S.observation.record.id,scroll:(document.querySelector('.masa .masa-gorev-ic') || document.querySelector('.explanation-content'))?.scrollTop || 0};
       S.screen = 'lab'; S.particleInspection = null; render(false);
     },
     toggleExplanationReplay: function() {
@@ -2267,7 +2267,7 @@
       }
       var scroll = S.explanationReview.scroll;
       S.explanationReview = null; S.screen = 'card'; render(false);
-      var content = document.querySelector('.explanation-content'); if(content)content.scrollTop=scroll;
+      var content = document.querySelector('.masa .masa-gorev-ic') || document.querySelector('.explanation-content'); if(content)content.scrollTop=scroll;
       var heading = document.getElementById('explanationTitle'); if(heading)heading.focus({preventScroll:true});
     },
     toCard: function(arg, btn) {
