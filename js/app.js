@@ -139,6 +139,8 @@
     if (S.stageReview) return false;
     if (S.particleInspection || S.explanationReview) return true;
     if (S.screen === 'menu') return true;
+    // Comparison (js/asamalar/deney.js) is read on the plain page, without the lab.
+    if (window.MebiDeney && S.screen === 'lab' && window.MebiDeney.karsilastiriyor(S)) return false;
     return S.screen === 'lab' && !/^(predict|predictionSaved)$/.test(S.labStep);
   }
   function scheduleStageLayout() {
@@ -463,7 +465,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=c30d794880b4)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=9352711279bb)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -672,7 +674,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=c30d794880b4" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=9352711279bb" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -741,7 +743,7 @@
     if (S.labStep === 'predict' || S.labStep === 'predictionSaved') {
       return topbarHTML(true, S.labStep) + window.MebiPrediction.render(S);
     }
-    if (S.labStep === 'observed' && !S.explanationReview && !window.MebiObservation.get(S).labVisible) {
+    if (S.labStep === 'observed' && !S.explanationReview && !window.MebiObservation.get(S).labVisible && !(window.MebiDeney && window.MebiDeney.kapsar(S))) {
       return topbarHTML(true, 'observed') + window.MebiObservation.render(S);
     }
     var r1 = window.MebiData.getReagent(S.selectedSlot1);
@@ -1321,7 +1323,7 @@
     },
     // Dikey telefonda Deney: sahnenin altındaki Ölçüm / adım paneli sekmesi (js/asamalar/deney.js).
     setDeneySekme: function(arg) {
-      S.deneySekme = arg === 'olcum' ? 'olcum' : 'panel';
+      S.deneySekme = arg === 'olcum' ? 'olcum' : 'panel'; S.deneySekmeAdim = S.labStep;
       var masa = document.querySelector('.masa[data-asama="deney"]');
       if (masa) masa.setAttribute('data-sekme', S.deneySekme);
       document.querySelectorAll('[data-action="setDeneySekme"]').forEach(function(b) { b.setAttribute('aria-selected', String(b.getAttribute('data-arg') === S.deneySekme)); });
@@ -1876,7 +1878,7 @@
       var parts = String(arg || '').split(':'), which = parts.shift(), E = window.MebiExperiment;
       var ok = E.submitReading(S, which, parts.join(':'));
       render(false);
-      var next = ok ? (which === 'initial' ? document.querySelector('[data-action="triggerPour"]') : document.querySelector('#benchDock [data-action="openObservationCard"]')) : document.getElementById('tempRead-' + which);
+      var next = ok ? (which === 'initial' ? document.querySelector('[data-action="triggerPour"]') : (document.querySelector('#observationPanel [data-observation-control]') || document.querySelector('#benchDock [data-action="openObservationCard"]'))) : document.getElementById('tempRead-' + which);
       if (next) next.focus({ preventScroll:true });
     },
     openObservationCard: function() {
@@ -2632,6 +2634,11 @@
     var listCard = listOwner(oldList);
     var oldObservationPanel = app.querySelector('#observationPanel');
     var observationScroll = oldObservationPanel ? oldObservationPanel.scrollTop : 0;
+    // Work desk: the side panel and task area keep their scroll when the same view is redrawn.
+    var masaKey = function(masa) { var yan = masa && masa.querySelector('.masa-yan'); return masa ? masa.getAttribute('data-asama') + '|' + (masa.getAttribute('data-gorunum') || '') + '|' + (yan ? yan.getAttribute('aria-label') : '') : null; };
+    var MASA_KAYAN = ['.masa-yan-ic', '.masa-gorev-ic', '.masa-sol'];
+    var oldMasa = app.querySelector('.masa'), oldMasaKey = masaKey(oldMasa);
+    var masaScroll = oldMasa ? MASA_KAYAN.map(function(sel) { var el = oldMasa.querySelector(sel); return el ? el.scrollTop : 0; }) : null;
     if (S.screen !== 'pool') S.safetyNoticeOpen = false;
     // Moving to another card: keep a copy of the old one so it can fold up under the header band.
     var swapGhost = cardChanged(nextHeaderScreen) ? takeCardGhost(app) : null;
@@ -2640,6 +2647,8 @@
     if (newList) newList.scrollTop = listOwner(newList) === listCard ? listScroll : 0;
     var newObservationPanel = app.querySelector('#observationPanel');
     if (newObservationPanel) newObservationPanel.scrollTop = observationScroll;
+    var newMasa = app.querySelector('.masa');
+    if (newMasa && masaScroll && oldMasaKey === masaKey(newMasa)) MASA_KAYAN.forEach(function(sel, i) { var el = newMasa.querySelector(sel); if (el) el.scrollTop = masaScroll[i]; });
     app.dataset.screen = S.stageReview === 'pool' ? 'pool' : S.stageReview ? 'lab' : S.screen;
     if (window.MebiMasa) window.MebiMasa.bagla();
     // Portrait only: a screen moved to the work desk lifts the "rotate" shield (js/ui.js). In landscape the

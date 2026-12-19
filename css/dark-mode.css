@@ -57,7 +57,7 @@
 [data-theme="dark"] #app .learning-matrix .prediction-label small { color: var(--dark-muted) !important; }
 [data-theme="dark"] #app .learning-matrix .learning-mark:hover { background: #343947 !important; }
 [data-theme="dark"] #app .learning-mark[aria-pressed="true"] .learning-tick { background: var(--dark-action) !important; border-color: #38bdf8 !important; }
-[data-theme="dark"] #app .observation-card .observation-peek-toggle { background: var(--dark-action) !important; color: #fff !important; }
+[data-theme="dark"] #app :is(.observation-card,.masa-form) .observation-peek-toggle { background: var(--dark-action) !important; color: #fff !important; }
 [data-theme="dark"] #app :is(.observation-temperature,.observation-saved-note,.comparison-reflection) { background: #252d3a !important; border-color: #566479 !important; color: #cbd5e1 !important; }
 [data-theme="dark"] #app .observation-temperature strong { color: #f1f5f9 !important; }
 [data-theme="dark"] #app .observation-notes.comparison-evidence .observation-saved-note { background: #252d3a !important; border-color: #566479 !important; }

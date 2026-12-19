@@ -81,10 +81,10 @@ async function shot(page, name) { await page.screenshot({ path: path.join(out, n
   const page = await freshPage();
   // H₂O₂ + HCl is "no visible change" at 0,10 M; a three-reactant redox pair drives the equation builder.
   await observe(page, 'AgNO3', 'H2O2', true);
-  assert.match(await page.locator('[data-action="backToObservation"]').textContent(), /Gözlem Kartına Dön/);
+  assert.match(await page.locator('[data-action="backToObservation"]').textContent(), /Gözlem alanına dön/);
   await page.locator('[data-action="backToObservation"]').click();
   assert.equal(await page.evaluate(() => window.MebiObservation.get(window.TepkimeArenasi.state).tab), 'observe');
-  assert(await page.locator('.observation-card:not(.is-comparing)').isVisible());
+  assert(await page.locator('.masa-yan #observationPanel').isVisible()); // work desk: back to the Gözlem alanı beside the lab
   await advance(page, '[data-action="saveObservationAndProceed"]', () => window.TepkimeArenasi.state.observation.tab === 'compare' && !window.TepkimeArenasi.state.saveTransition);
   await dispatch(page, 'toCard'); await page.waitForFunction(() => window.TepkimeArenasi.state.screen === 'card');
   await toModel(page, true);

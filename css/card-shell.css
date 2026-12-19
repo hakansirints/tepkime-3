@@ -149,19 +149,19 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 
 /* Inputs and textareas inside learning cards */
-#app :is(.prediction-card,.explanation-card) :is(.prediction-reason,.observation-textarea) {
+#app :is(.prediction-card,.explanation-card,.masa-form) :is(.prediction-reason,.observation-textarea) {
  background:#f8fafc !important;
  border:0 !important;
  box-shadow:inset 0 0 0 1.5px #e2e8f0 !important;
  color:#0f172a !important;
  border-radius:10px !important;
 }
-#app :is(.prediction-card,.explanation-card) :is(.prediction-reason,.observation-textarea):focus {
+#app :is(.prediction-card,.explanation-card,.masa-form) :is(.prediction-reason,.observation-textarea):focus {
  box-shadow:inset 0 0 0 2px #0279b8, 0 0 0 3px rgba(2, 132, 199, 0.12) !important;
  background:#ffffff !important;
  outline:none !important;
 }
-#app :is(.prediction-card,.explanation-card) :is(.prediction-reason,.observation-textarea)::placeholder {
+#app :is(.prediction-card,.explanation-card,.masa-form) :is(.prediction-reason,.observation-textarea)::placeholder {
  color:#556275 !important;
 }
 
@@ -1016,20 +1016,20 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   border-color: #e2e8f0 !important;
 }
 
-#app .observation-card #observationNote,
-#app .observation-card .observation-textarea {
+#app :is(.observation-card,.masa-form) #observationNote,
+#app :is(.observation-card,.masa-form) .observation-textarea {
   min-height: 100px !important;
   height: 105px !important;
 }
 
 #app .observation-textarea.has-error,
-#app .observation-card #observationNote.has-error {
+#app :is(.observation-card,.masa-form) #observationNote.has-error {
   background: #fef2f2 !important;
   border-color: #fca5a5 !important;
   box-shadow: inset 0 0 0 1.5px #fca5a5, 0 0 0 3px rgba(239, 68, 68, 0.12) !important;
 }
 
-#app .observation-card .observation-temperature {
+#app :is(.observation-card,.masa-form) .observation-temperature {
   margin-top: 14px !important;
   margin-bottom: 12px !important;
 }
@@ -1315,17 +1315,17 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 
 /* Input ve Textarea'lar */
-[data-theme="dark"] #app :is(.prediction-card,.explanation-card) :is(.prediction-reason,.observation-textarea) {
+[data-theme="dark"] #app :is(.prediction-card,.explanation-card,.masa-form) :is(.prediction-reason,.observation-textarea) {
   background: #18181b !important;
   border-color: #38383e !important;
   color: #f4f4f5 !important;
   box-shadow: inset 0 0 0 1.5px #38383e !important;
 }
-[data-theme="dark"] #app :is(.prediction-card,.explanation-card) :is(.prediction-reason,.observation-textarea):focus {
+[data-theme="dark"] #app :is(.prediction-card,.explanation-card,.masa-form) :is(.prediction-reason,.observation-textarea):focus {
   background: #1e1e24 !important;
   box-shadow: inset 0 0 0 2px #0284c7, 0 0 0 3px rgba(2, 132, 199, 0.25) !important;
 }
-[data-theme="dark"] #app :is(.prediction-card,.explanation-card) :is(.prediction-reason,.observation-textarea)::placeholder {
+[data-theme="dark"] #app :is(.prediction-card,.explanation-card,.masa-form) :is(.prediction-reason,.observation-textarea)::placeholder {
   color: #71717a !important;
 }
 

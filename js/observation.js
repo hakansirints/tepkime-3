@@ -495,11 +495,14 @@
     var interpretation = /çünkü|nedeniyle|yüzünden|bu yüzden|tepkime(?:si)? (?:oldu|gerçekleşti)|oluştu çünkü|kimyasal değişim|fiziksel değişim|tanecik|molekül/i.test(text);
     return formula || interpretation ? 'Bu notta yorum veya formül var gibi görünüyor. Gözlem notunda yalnızca gördüklerini yaz; nedenini Açıkla adımında anlatacaksın.' : '';
   }
-  function formHTML(state) {
+  // opt.yan: the work desk's narrow Gözlem alanı (js/asamalar/deney.js) — short column headings, and no
+  // readings block (the readings stay in the Ölçüm alanı on the left).
+  function formHTML(state, opt) {
+    opt = opt || {};
     var o = get(state);
     var errRows = (o.errors && o.errors.rows) || {};
     var errNote = !!(o.errors && o.errors.note);
-    return '<div class="observation-form-layout"><div class="observation-signs"><table class="learning-matrix observation-matrix"><caption class="sr-only">Her belirti için gözlemini kaydet. Emin Değilim geçerli bir yanıttır.</caption><colgroup><col class="obs-sign-col"><col class="obs-col-yes"><col class="obs-col-no"><col class="obs-col-unsure"></colgroup><thead><tr><th scope="col">Belirti</th>' + choices.map(function(choice) { return '<th scope="col" class="learning-choice-heading obs-heading-' + choice.value + '">' + choice.label + '</th>'; }).join('') + '</tr></thead><tbody>' + rows().map(function(item) {
+    return '<div class="observation-form-layout"><div class="observation-signs"><table class="learning-matrix observation-matrix"><caption class="sr-only">Her belirti için gözlemini kaydet. Emin Değilim geçerli bir yanıttır.</caption><colgroup><col class="obs-sign-col"><col class="obs-col-yes"><col class="obs-col-no"><col class="obs-col-unsure"></colgroup><thead><tr><th scope="col">Belirti</th>' + choices.map(function(choice) { return '<th scope="col" class="learning-choice-heading obs-heading-' + choice.value + '">' + (opt.yan ? (SHORT_HEAD[choice.value] || choice.label) : choice.label) + '</th>'; }).join('') + '</tr></thead><tbody>' + rows().map(function(item) {
       var rowError = !!errRows[item.key], P = window.MebiPrediction;
       if (item.key === 'temp') {
         // Same wording as the prediction card's temperature question.
@@ -511,9 +514,10 @@
         return '<td class="sign-cell">' + P.choiceButtonHTML({ value:choice.value, action:'setObservationChoice', arg:item.key + ':' + choice.value, controlAttr:'data-observation-control', control:item.key + '-' + choice.value,
           aria:label + ': ' + choice.label, title:choice.label, glyph:choice.glyph, pressed:o.answers[item.key] === choice.value }) + '</td>';
       }).join('') + '</tr>' + (item.key === 'color' && whereNeeded(o.answers) ? whereRowHTML(o, rowError, state) : '');
-    }).join('') + '</tbody></table></div><div class="observation-notes">' + reviseHTML(o) + readingsHTML(state) + noteChipsHTML(state) + '<label class="observation-label" for="observationNote">Gözlem Notum</label><textarea class="observation-textarea' + (errNote ? ' has-error' : '') + '" id="observationNote" data-observation-control="note" rows="4" maxlength="400" placeholder="' + esc(notePlaceholder) + '" aria-describedby="observationNoteHint">' + esc(o.note) + '</textarea>' +
+    }).join('') + '</tbody></table></div><div class="observation-notes">' + reviseHTML(o) + (opt.yan ? '' : readingsHTML(state)) + noteChipsHTML(state) + '<label class="observation-label" for="observationNote">Gözlem Notum</label><textarea class="observation-textarea' + (errNote ? ' has-error' : '') + '" id="observationNote" data-observation-control="note" rows="4" maxlength="400" placeholder="' + esc(notePlaceholder) + '" aria-describedby="observationNoteHint">' + esc(o.note) + '</textarea>' +
       '<div class="observation-note-meta"><span id="observationNoteHint" class="' + (interpretationWarning(o.note) ? 'is-warning' : '') + '" role="status" aria-live="polite">' + esc(interpretationWarning(o.note) || noteHelp) + '</span><span id="observationNoteCount">' + o.note.length + ' / 400</span></div>' + hintChipsHTML() + '</div></div>';
   }
+  var SHORT_HEAD = { yes:'Evet', no:'Hayır', unsure:'Emin değil' };
   // Teacher review: after the scientific observation has been seen, a change to the saved record is a
   // reasoned correction; the first record stays.
   function reviseHTML(o) {
@@ -643,5 +647,5 @@
   }
 
   window.MebiObservation = { pairHTML:pairHTML, answerSummary:answerSummary, reset:reset, get:get, editable:editable, complete:complete, setChoice:setChoice, setNote:setNote, save:save,
-    setTab:setTab, openKey:openKey, openReasons:openReasons, showReason:showReason, openReasonKey:openReasonKey, reasonsOpen:function(state) { return !!(state.observation && get(state).reasonsOpen); }, scienceKeyRows:scienceKeyRows, showLab:showLab, setReviseReason:setReviseReason, setReflection:setReflection, saveReflection:saveReflection, render:render, deskHTML:deskHTML, reviewModalHTML:reviewModalHTML, reviewBodyHTML:function(state) { return comparisonHTML(state, true); }, wireInputs:wireInputs };
+    setTab:setTab, openKey:openKey, openReasons:openReasons, showReason:showReason, openReasonKey:openReasonKey, reasonsOpen:function(state) { return !!(state.observation && get(state).reasonsOpen); }, scienceKeyRows:scienceKeyRows, showLab:showLab, setReviseReason:setReviseReason, setReflection:setReflection, saveReflection:saveReflection, render:render, deskHTML:deskHTML, formHTML:formHTML, comparisonHTML:comparisonHTML, rows:rows, reviewModalHTML:reviewModalHTML, reviewBodyHTML:function(state) { return comparisonHTML(state, true); }, wireInputs:wireInputs };
 })(window);

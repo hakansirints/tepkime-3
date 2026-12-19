@@ -7,8 +7,8 @@
   box-shadow:0 20px 45px -12px rgba(15,23,42,0.12),0 0 0 1px rgba(15,23,42,0.05) !important;
 }
 [data-theme="dark"] #app .prediction-card { background:var(--mebi-bg-surface-solid); }
-.prediction-card * { box-sizing:border-box; }
-.prediction-card > header { flex:none; }
+:is(.prediction-card,.masa-form) * { box-sizing:border-box; }
+:is(.prediction-card,.masa-form) > header { flex:none; }
 .prediction-heading { margin-bottom:4px; }
 .prediction-eyebrow { display:flex; align-items:center; gap:7px; color:#0279b8 !important; font-weight:800 !important; }
 .prediction-eyebrow svg { width:18px; height:18px; color:#0279b8 !important; }
@@ -99,9 +99,9 @@
 .prediction-reasons { font-size:12px; margin:6px 0; }
 .prediction-reasons .prediction-summary-row { grid-template-columns:1fr auto; font-size:12px; padding:8px 0; }
 .prediction-reasons .prediction-summary-row p { grid-column:1/-1; }
-.prediction-card :is(button,input,textarea,summary):focus-visible { outline:3px solid #0279b8; outline-offset:2px; }
-.prediction-card .sr-only { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-[data-theme="dark"] #app .prediction-card :is(.arena-stage-heading,.prediction-eyebrow,.prediction-icon,.prediction-answer,.prediction-saved-status) { color:var(--mebi-text-main); }
+:is(.prediction-card,.masa-form) :is(button,input,textarea,summary):focus-visible { outline:3px solid #0279b8; outline-offset:2px; }
+:is(.prediction-card,.masa-form) .sr-only { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+[data-theme="dark"] #app :is(.prediction-card,.masa-form) :is(.arena-stage-heading,.prediction-eyebrow,.prediction-icon,.prediction-answer,.prediction-saved-status) { color:var(--mebi-text-main); }
 @media(min-width:1051px) and (min-height:651px) and (max-height:800px) {
   #app .prediction-card { padding:12px 18px; gap:8px; }
   .prediction-intro { font-size:12px; }
@@ -160,50 +160,50 @@
 }
 
 /* Prediction: one compact tick per choice (no outer frame), and the temperature drop-down. */
-#app .prediction-card :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark {
+#app :is(.prediction-card,.masa-form) :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark {
   position:relative; display:inline-grid; place-items:center; width:32px !important; height:32px !important; min-height:32px !important;
   padding:0 !important; margin:0 auto; border:0 !important; border-radius:8px !important; background:transparent !important;
   box-shadow:none !important; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
 }
-#app .prediction-card :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark::before { content:""; position:absolute; inset:-6px; }
-#app .prediction-card :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark .learning-tick {
+#app :is(.prediction-card,.masa-form) :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark::before { content:""; position:absolute; inset:-6px; }
+#app :is(.prediction-card,.masa-form) :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark .learning-tick {
   width:20px !important; height:20px !important; border:1.5px solid #cbd5e1 !important; border-radius:6px !important;
   background:#ffffff !important; box-shadow:none !important; color:#ffffff !important; pointer-events:none;
   transition:background-color 120ms ease, border-color 120ms ease, transform 120ms ease;
 }
-#app .prediction-card :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark svg { width:13px !important; height:13px !important; opacity:0; pointer-events:none; }
-#app .prediction-card :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark:hover .learning-tick { border-color:#0279b8 !important; background:#f0f9ff !important; }
-#app .prediction-card :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark:active .learning-tick { transform:scale(.92); }
-#app .prediction-card :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark[aria-pressed="true"] .learning-tick { background:#0279b8 !important; border-color:#0279b8 !important; }
-#app .prediction-card :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark[aria-pressed="true"] svg { opacity:1; }
-#app .prediction-card :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark:focus-visible { outline:none; }
-#app .prediction-card :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark:focus-visible .learning-tick { box-shadow:0 0 0 3px rgba(2,132,199,.25) !important; }
-[data-theme="dark"] #app .prediction-card :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark .learning-tick { background:#262c38 !important; border-color:#55657f !important; }
-[data-theme="dark"] #app .prediction-card :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark:hover .learning-tick { border-color:#38bdf8 !important; background:#2b3a4d !important; }
-[data-theme="dark"] #app .prediction-card :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark[aria-pressed="true"] .learning-tick { background:#0284c7 !important; border-color:#38bdf8 !important; }
+#app :is(.prediction-card,.masa-form) :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark svg { width:13px !important; height:13px !important; opacity:0; pointer-events:none; }
+#app :is(.prediction-card,.masa-form) :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark:hover .learning-tick { border-color:#0279b8 !important; background:#f0f9ff !important; }
+#app :is(.prediction-card,.masa-form) :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark:active .learning-tick { transform:scale(.92); }
+#app :is(.prediction-card,.masa-form) :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark[aria-pressed="true"] .learning-tick { background:#0279b8 !important; border-color:#0279b8 !important; }
+#app :is(.prediction-card,.masa-form) :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark[aria-pressed="true"] svg { opacity:1; }
+#app :is(.prediction-card,.masa-form) :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark:focus-visible { outline:none; }
+#app :is(.prediction-card,.masa-form) :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark:focus-visible .learning-tick { box-shadow:0 0 0 3px rgba(2,132,199,.25) !important; }
+[data-theme="dark"] #app :is(.prediction-card,.masa-form) :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark .learning-tick { background:#262c38 !important; border-color:#55657f !important; }
+[data-theme="dark"] #app :is(.prediction-card,.masa-form) :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark:hover .learning-tick { border-color:#38bdf8 !important; background:#2b3a4d !important; }
+[data-theme="dark"] #app :is(.prediction-card,.masa-form) :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark[aria-pressed="true"] .learning-tick { background:#0284c7 !important; border-color:#38bdf8 !important; }
 .prediction-select-cell { padding-left:6px !important; padding-right:6px !important; }
 .prediction-select-wrap { display:block; position:relative; }
 .prediction-select-wrap::after { content:""; position:absolute; right:11px; top:50%; width:7px; height:7px; margin-top:-5px; border-right:1.6px solid #64748b; border-bottom:1.6px solid #64748b; transform:rotate(45deg); pointer-events:none; }
-#app .prediction-card .prediction-select {
+#app :is(.prediction-card,.masa-form) .prediction-select {
   display:block; width:100%; height:32px; margin:0; padding:0 28px 0 10px; -webkit-appearance:none; appearance:none;
   border:1.5px solid #cbd5e1 !important; border-radius:8px !important; background:#ffffff !important; box-shadow:none !important;
   font:inherit; font-size:12px; font-weight:600; color:#556275 !important; cursor:pointer;
 }
-#app .prediction-card .prediction-select.has-value { color:#0f172a !important; border-color:#0279b8 !important; background:#f0f9ff !important; }
-#app .prediction-card .prediction-select:hover { border-color:#0279b8 !important; }
-#app .prediction-card .prediction-select:focus-visible { outline:none; box-shadow:0 0 0 3px rgba(2,132,199,.2) !important; }
-#app .prediction-card .prediction-select option { color:#0f172a; }
-[data-theme="dark"] #app .prediction-card .prediction-select { background:#262c38 !important; border-color:#55657f !important; color:#94a3b8 !important; }
-[data-theme="dark"] #app .prediction-card .prediction-select.has-value { background:#1f3346 !important; border-color:#38bdf8 !important; color:#f1f5f9 !important; }
+#app :is(.prediction-card,.masa-form) .prediction-select.has-value { color:#0f172a !important; border-color:#0279b8 !important; background:#f0f9ff !important; }
+#app :is(.prediction-card,.masa-form) .prediction-select:hover { border-color:#0279b8 !important; }
+#app :is(.prediction-card,.masa-form) .prediction-select:focus-visible { outline:none; box-shadow:0 0 0 3px rgba(2,132,199,.2) !important; }
+#app :is(.prediction-card,.masa-form) .prediction-select option { color:#0f172a; }
+[data-theme="dark"] #app :is(.prediction-card,.masa-form) .prediction-select { background:#262c38 !important; border-color:#55657f !important; color:#94a3b8 !important; }
+[data-theme="dark"] #app :is(.prediction-card,.masa-form) .prediction-select.has-value { background:#1f3346 !important; border-color:#38bdf8 !important; color:#f1f5f9 !important; }
 [data-theme="dark"] .prediction-select-wrap::after { border-color:#94a3b8; }
 @media (max-width:1024px) and (max-height:650px) and (orientation:landscape) {
-  #app .prediction-card :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark { width:32px !important; height:32px !important; min-height:32px !important; }
-  #app .prediction-card :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark::before { inset:-5px; }
-  #app .prediction-card :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark .learning-tick { width:19px !important; height:19px !important; border-radius:5px !important; }
-  #app .prediction-card .prediction-select { height:32px; font-size:12px; padding-left:8px; }
+  #app :is(.prediction-card,.masa-form) :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark { width:32px !important; height:32px !important; min-height:32px !important; }
+  #app :is(.prediction-card,.masa-form) :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark::before { inset:-5px; }
+  #app :is(.prediction-card,.masa-form) :is(.prediction-matrix .prediction-choices,.observation-matrix .observation-options) button.learning-mark .learning-tick { width:19px !important; height:19px !important; border-radius:5px !important; }
+  #app :is(.prediction-card,.masa-form) .prediction-select { height:32px; font-size:12px; padding-left:8px; }
 }
 @media (pointer:coarse) and (max-width:1024px) {
-  #app .prediction-card .prediction-select { font-size:16px; }
+  #app :is(.prediction-card,.masa-form) .prediction-select { font-size:16px; }
 }
 /* Saving a prediction is not a correctness signal: neutral info style, no success colour or check. */
 #app .prediction-saved-status { color:#475569 !important; font-weight:600; max-width:260px; line-height:1.3; }

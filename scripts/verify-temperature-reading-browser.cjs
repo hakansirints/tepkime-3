@@ -69,19 +69,16 @@ const num = v => v.toFixed(1).replace('.', ',');
       await all.waitFor({ timeout: 5000 }); await all.click(); await page.click('#experimentSafetyAccept');
       await page.waitForFunction(() => TepkimeArenasi.state.labStep === 'observed', null, { timeout: 30000 }); await page.waitForTimeout(800);
       assert(await page.locator('#tempRead-final').isVisible(), name + ': final reading step at the bench');
-      assert(await page.locator('#benchDock [data-action="openObservationCard"]').isDisabled(), name + ': card closed before the final reading');
-      await d('openObservationCard'); await page.waitForTimeout(300);
-      assert.equal(await page.locator('#observationCard').count(), 0, name + ': the card does not open without the final reading');
+      assert(await page.locator('#saveAndProceedButton').isDisabled(), name + ': saving waits for the final reading');
+      assert.equal(await page.locator('.masa-yan .deney-kutu--uyari').count(), 1, name + ': the Gözlem alanı asks for the final reading');
       await page.screenshot({ path: path.join(output, name + '-4-son.png') });
       const t1 = await page.evaluate(() => Math.round(TepkimeArenasi.state.currentTemp * 10) / 10);
       await page.fill('#tempRead-final', num(t1 + 0.1)); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
-      assert(!(await page.locator('#benchDock [data-action="openObservationCard"]').isDisabled()), name + ': card opens after the final reading');
+      assert(!(await page.locator('#saveAndProceedButton').isDisabled()), name + ': saving opens after the final reading');
 
       // 5 · the card and the record use the student's readings
-      await page.click('#benchDock [data-action="openObservationCard"]'); await page.waitForTimeout(900);
-      const strip = page.locator('#observationCard.is-collapsed .observation-peek-toggle');
-      if (await strip.count()) { await strip.click(); await page.waitForTimeout(700); }
-      const card = await page.textContent('.obs-readings');
+      // Work desk: the readings stay in the Ölçüm alanı beside the Gözlem alanı.
+      const card = await page.textContent('.masa-sol .experiment-read-cells');
       const dT = Math.round(((t1 + 0.1) - (t0 - 0.1)) * 10) / 10;
       assert(card.includes(num(t0 - 0.1)) && card.includes(num(t1 + 0.1)), name + ': card shows both readings');
       assert(card.includes((dT > 0 ? '+' : dT < 0 ? '−' : '') + num(Math.abs(dT))), name + ': ΔT from the readings');

@@ -99,12 +99,12 @@ async function run() {
     // ==========================================
     // 2. İSTEM 1 & 3: GÖZLEM KARTI, SICAKLIK NOTU, EMİN DEĞİLİM, HATA VURGUSU, SICAKLIK KISITLAMASI
     // ==========================================
-    await page.waitForSelector('#observationCard');
+    await page.waitForSelector('#observationPanel'); // work desk: the Gözlem alanı beside the lab
     // The observation card never opens by itself; the student opens it from the strip.
     if (await page.locator('#observationCard.is-collapsed').count()) { await page.click('#observationCard .observation-peek-toggle'); await page.waitForSelector('#observationCard:not(.is-collapsed)'); }
 
     // İstem 3 Kontrol: "Sıcaklıklar sanal deney modeline aittir" yazısı kaldırılmış olmalı
-    const obsText = await page.locator('#observationCard').innerText();
+    const obsText = await page.locator('.masa').innerText();
     assert.equal(obsText.includes('Sıcaklıklar sanal deney modeline aittir'), false, 'Gözlem kartında sanal model notu bulunmamalı');
     passedChecks.push('İstem 3: Sıcaklık altındaki "Sıcaklıklar sanal deney modeline aittir" yazısı kaldırıldı');
 

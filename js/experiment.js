@@ -231,7 +231,7 @@
     if (!isFinite(initial)) initial = 22;
     if (!isFinite(current)) current = initial;
     var delta = Math.round((current - initial) * 10) / 10;
-    var change = (delta > 0 ? '+' : '') + number(delta,1) + ' °C';
+    var change = (delta > 0 ? '+' : delta < 0 ? '−' : '') + number(Math.abs(delta),1) + ' °C';
     var estimated = state.explanationReview ? state.observation.record.temperature.estimated : reaction && reaction.temperatureEstimated;
     var modelNote = reaction && estimated && state.labStep === 'observed' ? reaction.temperatureModelNote : '';
     var minimum = 0, maximum = 100;
@@ -318,7 +318,7 @@
     // The reading the student has to make now sits right under the cells (teacher review job 4).
     var open = r ? '' : ['initial','final'].filter(function(w) { return readingOpen(state, w) && !reading(state)[w]; }).map(function(w) { return readingHTML(state, w); }).join('');
     return '<section class="experiment-row experiment-temperature is-read' + (open ? ' has-open-reading' : '') + '" aria-label="Sıcaklık: senin okumaların"><div class="experiment-row-head"><span class="experiment-row-name"><strong>Sıcaklık</strong><small>termometreden oku</small></span></div>' +
-      '<div class="experiment-read-cells">' + cell('İlk', ini) + cell('Son', fin) + '<span class="experiment-read-cell is-delta"><small>ΔT</small><strong>' + (delta == null ? '—' : (delta > 0 ? '+' : '') + number(delta,1) + ' °C') + '</strong></span></div>' + open + '</section>';
+      '<div class="experiment-read-cells">' + cell('İlk', ini) + cell('Son', fin) + '<span class="experiment-read-cell is-delta"><small>ΔT</small><strong>' + (delta == null ? '—' : (delta > 0 ? '+' : delta < 0 ? '−' : '') + number(Math.abs(delta),1) + ' °C') + '</strong></span></div>' + open + '</section>';
   }
   function actionsHTML() {
     return '<div class="experiment-live-actions"><button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="restartExperiment">' + window.MebiSVG.icon('reset') + '<span>Deneyi Yeniden Başlat</span></button><button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="changeReactants">' + window.MebiSVG.icon('undo') + '<span>Tepkenleri Değiştir</span></button></div>';

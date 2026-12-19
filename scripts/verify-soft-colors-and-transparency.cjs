@@ -90,7 +90,7 @@ async function run() {
     await page.waitForTimeout(300);
 
     const obsStyles = await page.evaluate(() => {
-      const card = document.getElementById('observationCard');
+      const card = document.querySelector('.masa-yan'); // work desk: the Gözlem alanı panel
       const cs = window.getComputedStyle(card);
       return {
         bg: cs.backgroundColor,
@@ -99,9 +99,9 @@ async function run() {
       };
     });
     console.log('Observation Card Styles:', obsStyles);
-    assert.equal(obsStyles.bg, 'rgb(243, 248, 253)', 'Observation card has soft ice blue background');
+    assert.match(obsStyles.bg, /^rgb\(255, 255, 255\)/, 'The Gözlem alanı is a plain light surface beside the lab (B system)');
     assert.ok(parseFloat(obsStyles.borderLeftWidth) <= 1.5, 'Observation card has no coloured left stripe');
-    passed.push('Stage 3 (Gözlem): Soft ice blue background (#f3f8fd), no left stripe');
+    passed.push('Stage 3 (Gözlem): plain light Gözlem alanı panel, no left stripe');
 
     await page.screenshot({ path: path.join(brainDir, 'stage-3-deney-soft.png') });
 

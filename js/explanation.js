@@ -314,7 +314,7 @@
           '<p id="explanationStatus" role="status" aria-live="polite"></p>' +
         '</div>' +
         '<div class="prediction-actions">' +
-          '<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="backToObservation">← Gözlem Kartına Dön</button>' +
+          '<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="backToObservation">← Gözlem alanına dön</button>' +
           '<span id="explanationSavedStatus" class="prediction-saved-status" role="status" aria-live="polite"></span>' +
           (function(){var n=nextStep(state);return '<button type="button" id="toModelButton" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="'+n[0]+'">'+window.MebiSVG.icon('save')+' <span data-next-label>'+n[1]+'</span></button>';})() +
         '</div>' +

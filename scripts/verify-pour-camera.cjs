@@ -54,25 +54,25 @@ const near = (a, b, tol) => a.every((v, i) => Math.abs(v - b[i]) <= tol);
     const manual = await cam();
     if (!near(auto.position, manual.position, 0.01) || !near(auto.target, manual.target, 0.01)) problems.push('after the pour the camera is not the "Beherleri Merkeze Al" framing');
 
-    // Observation card: opens centred over the lab like the prediction card; the live data card is hidden.
+    // Gözlem alanı (öğretmenin Şekil 2'si): after the final reading the observation is recorded in the
+    // right-hand panel of the work desk while the lab and the Ölçüm alanı stay in view.
     await page.waitForFunction(() => TepkimeArenasi.state.labStep === 'observed', null, { timeout: 15000 });
-    await enterStudentInputs.readThermometer(page, 'final'); // reads the final value, then opens the card
+    await enterStudentInputs.readThermometer(page, 'final');
     await page.waitForTimeout(1500);
     const card = await page.evaluate(() => {
-      const c = document.querySelector('#app #observationCard:not(.is-collapsed)'); if (!c) return null;
-      const r = c.getBoundingClientRect(), live = document.querySelector('.experiment-live-data');
-      const liveShown = !!live && getComputedStyle(live).display !== 'none' && getComputedStyle(live).visibility !== 'hidden' && live.getBoundingClientRect().width > 0;
-      return { side: c.classList.contains('is-side'), width: Math.round(r.width), centre: Math.round(r.left + r.width / 2 - innerWidth / 2), liveShown };
+      const yan = document.querySelector('.masa-yan #observationPanel'), sahne = document.querySelector('.masa-sahne');
+      if (!yan || !sahne) return null;
+      const y = document.querySelector('.masa-yan').getBoundingClientRect(), s = sahne.getBoundingClientRect();
+      return { right: Math.round(innerWidth - y.right), sahneWidth: Math.round(s.width), overlap: s.right > y.left + 1, lab: document.body.dataset.lab };
     });
     await page.screenshot({ path: path.join(output, 'observation-card.png') });
     console.log(JSON.stringify({ during: during.view, card }));
-    if (!card) problems.push('observation card did not open');
+    if (!card) problems.push('Gözlem alanı did not open beside the lab');
     else {
-      if (card.side) problems.push('observation card still docks at the side');
-      if (Math.abs(card.centre) > 40) problems.push('observation card is not centred: ' + card.centre);
-      if (card.liveShown) problems.push('live data card stays visible behind the observation card');
-    }
-    if (errors.length) problems.push('page errors: ' + errors.join(' | '));
+      if (card.right > 1) problems.push('Gözlem alanı is not at the right edge: ' + card.right);
+      if (card.overlap) problems.push('Gözlem alanı covers the lab');
+      if (card.lab !== 'acik' || card.sahneWidth < 300) problems.push('the lab is not in view while observing');
+    }    if (errors.length) problems.push('page errors: ' + errors.join(' | '));
   } finally { await browser.close(); server.close(); }
   if (problems.length) { console.log(problems.join('\n')); process.exit(1); }
   console.log('verify-pour-camera: OK → ' + output);

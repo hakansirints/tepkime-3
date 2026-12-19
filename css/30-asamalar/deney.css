@@ -1,7 +1,9 @@
 /* 3. Deney · ekran düzeni (öğretmen incelemesi, Şekil 2).
    Solda "Ölçüm alanı" (öğrencinin sıcaklık okumaları, okuma girişi, beherler), sağda adım kartı
    (dök, izle, değişim durdu), ortada masa. Kamera boş alanı kendisi bulur (js/lab-scene.js freeCameraRect).
-   body[data-deney-duzen] js/app.js'te, ölçüm alanının hazır olduğu her deney ekranında açılır.
+   body[data-deney-duzen] js/app.js'te yazılır: "masa" çalışma masasında (dök, izle, gözlem, karşılaştırma);
+   "true" yalnız henüz taşınmamış laboratuvar görünümlerinde (deneyi yeniden izleme, 3B tanecik görünümü).
+   Bu ilk bölüm o görünümler D adımında masaya taşınınca silinecek.
    Eski konum kuralları (bench-strip.css, experiment-card.css, lab-world.css) silindi; adım kartının
    eski kuralı genişliğini ve yerini buradaki --adim-karti-* değişkenlerinden okur. */
 @layer asama {
@@ -333,4 +335,41 @@
 }
 @layer asama {
   [data-theme="dark"] .deney-durum { color: #fdba74; }
+}
+
+/* =====================================================================
+   B2 · Gözlem alanı (sağ panel) ve karşılaştırma (laboratuvarsız görev alanı).
+   ===================================================================== */
+@layer asama {
+  .observation-form-layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.18fr); gap: 16px; align-items: start; }
+  .masa-yan .observation-form-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .deney-gozlem { display: block; }
+  .masa-yan .observation-matrix thead th.learning-choice-heading { white-space: nowrap; padding-inline: 2px; letter-spacing: 0; }
+  /* Dar Gözlem alanı (telefonda yan panel ≈ 220–280 px): her belirti iki satır olur — üstte adı, altta
+     seçenekleri; sütun başlıkları seçeneklerin üstünde hizalı kalır. */
+  .masa[data-asama="deney"] .masa-yan { container: masa-yan / inline-size; }
+  @container masa-yan (max-width: 320px) {
+    .masa-yan .observation-matrix,
+    .masa-yan .observation-matrix :is(thead, tbody) { display: block; width: 100%; }
+    .masa-yan .observation-matrix colgroup { display: none; }
+    .masa-yan .observation-matrix tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; row-gap: 4px; padding: 6px 0; border-bottom: 1px solid var(--mebi-border, #e3e8ef); }
+    .masa-yan .observation-matrix :is(th, td) { border-bottom: 0; }
+    .masa-yan .observation-matrix thead th:first-child { display: none; }
+    .masa-yan .observation-matrix thead th.learning-choice-heading { white-space: normal; }
+    .masa-yan .observation-matrix tbody th[scope="row"],
+    .masa-yan .observation-matrix td[colspan] { grid-column: 1 / -1; }
+    .masa-yan .observation-matrix :is(th, td) { display: block; width: auto; padding-inline: 0; }
+    .masa-yan .observation-matrix td.sign-cell { display: flex; justify-content: center; }
+  }
+  .masa-yan .observation-message:empty { display: none; }
+  .masa-yan .observation-message { margin: 0; font-size: 13px; font-weight: 700; color: #b91c1c; }
+  [data-theme="dark"] .masa-yan .observation-message { color: #fca5a5; }
+
+  /* Karşılaştırma: laboratuvar kapalı, sayfa zemini görünür; görev alanı okunur genişlikte. */
+  .masa[data-asama="deney"][data-gorunum="karsilastir"] { pointer-events: auto; background: var(--sayfa-zemin, var(--mebi-bg-body)); }
+  .masa[data-gorunum="karsilastir"] .masa-gorev { background: var(--mebi-bg-elevated, #fff); }
+  .masa[data-gorunum="karsilastir"] .masa-gorev-ic { padding: 20px 28px 28px; }
+  .masa[data-gorunum="karsilastir"] .deney-karsilastir { max-width: 1180px; margin: 0 auto; }
+  :root[data-ekran="yatay"] .masa[data-gorunum="karsilastir"] .masa-gorev-ic,
+  :root[data-ekran="dikey"] .masa[data-gorunum="karsilastir"] .masa-gorev-ic { padding: 12px 14px 18px; }
 }

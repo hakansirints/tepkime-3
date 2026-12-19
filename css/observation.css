@@ -1,20 +1,21 @@
 /* Observation shares the prediction card, with room inspection available separately. */
-.observation-card #observationPanel { overscroll-behavior:contain; }
-.observation-card .observation-tabs { flex:none; }
-.observation-form-layout { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1.18fr); gap:16px; align-items:start; }
+:is(.observation-card,.masa-form) #observationPanel { overscroll-behavior:contain; }
+:is(.observation-card,.masa-form) .observation-tabs { flex:none; }
+/* .observation-form-layout ızgarası css/30-asamalar/deney.css içinde (katmanlı): çalışma masasının dar Gözlem alanında tek sütun olur. */
 .observation-compare-layout { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:16px; align-items:start; }
-.observation-notes { min-width:0; border-left:1px solid #f1f5f9 !important; padding-left:16px; }
-.observation-card .observation-textarea { min-height:100px; height:105px; }
+.observation-notes { min-width:0; }
+.observation-notes:not(.masa-yan *) { border-left:1px solid #f1f5f9 !important; padding-left:16px; }
+:is(.observation-card,.masa-form) .observation-textarea { min-height:100px; height:105px; }
 .comparison-reflection .observation-textarea, #observationReflection.observation-textarea { min-height:60px !important; height:65px !important; }
-.observation-card .observation-temperature { margin-top:14px !important; margin-bottom:12px !important; padding:10px 14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; }
+:is(.observation-card,.masa-form) .observation-temperature { margin-top:14px !important; margin-bottom:12px !important; padding:10px 14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; }
 
 /* Shifted headings for single-line 'Emin Değilim' */
 .observation-matrix .obs-sign-col { width: 34%; }
 .observation-matrix .obs-col-yes { width: 64px; }
 .observation-matrix .obs-col-no { width: 72px; }
 .observation-matrix .obs-col-unsure { width: 92px; }
-.observation-matrix thead th.learning-choice-heading { white-space:nowrap !important; padding:5px 2px 7px; text-align:center; }
-.observation-matrix thead th.obs-heading-unsure { white-space:nowrap !important; }
+.observation-matrix:not(.masa-yan *) thead th.learning-choice-heading { white-space:nowrap !important; padding:5px 2px 7px; text-align:center; }
+.observation-matrix:not(.masa-yan *) thead th.obs-heading-unsure { white-space:nowrap !important; }
 
 /* Soft red error state */
 .observation-row.has-error { background:#fef2f2 !important; outline:1.5px solid #fca5a5 !important; border-radius:8px !important; }
@@ -62,7 +63,7 @@
 .observation-saved-note { margin:10px 0; font-size:12px; }
 .observation-saved-note blockquote { color:var(--mebi-text-secondary); margin:5px 0 0; padding-left:9px; border-left:3px solid var(--mebi-border); white-space:pre-wrap; overflow-wrap:anywhere; }
 .observation-reflect { width:100%; justify-content:center; white-space:normal; margin:9px 0 7px; }
-[data-theme="dark"] .observation-card :is(.observation-tabs button[aria-selected="true"],.observation-saved,.observation-comparison-row p,.observation-reason summary) { color:var(--mebi-text-main); }
+[data-theme="dark"] :is(.observation-card,.masa-form) :is(.observation-tabs button[aria-selected="true"],.observation-saved,.observation-comparison-row p,.observation-reason summary) { color:var(--mebi-text-main); }
 @media(max-width:1100px),(max-height:760px) {
   .observation-options button { font-size:12px; }
   .observation-row legend,.observation-label { font-size:12px; }
@@ -87,7 +88,7 @@
 }
 
 #observationNote.observation-textarea,
-.observation-card .observation-textarea {
+:is(.observation-card,.masa-form) .observation-textarea {
   min-height: 140px !important;
   height: 145px !important;
 }

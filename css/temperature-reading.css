@@ -36,7 +36,7 @@
 #app .experiment-read-cell.is-delta strong { color:#1d4ed8; }
 
 /* Observation card */
-#app .prediction-card.observation-card .observation-temperature.obs-readings { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px 10px; align-items:end; }
+#app :is(.prediction-card.observation-card,.masa-form) .observation-temperature.obs-readings { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px 10px; align-items:end; }
 #app .obs-read-cell { display:flex; flex-direction:column; gap:4px; min-width:0; }
 #app .obs-read-label { font-size:12px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:#556275; }
 #app .obs-read-value { display:flex; align-items:center; gap:6px; min-height:38px; padding:0 10px; border-radius:10px; font-size:15px; font-weight:800; }
@@ -104,7 +104,7 @@
   #app .observation-note-chip > summary { min-height:28px; padding:3px 9px 3px 4px; font-size:12px; }
 }
 /* Teacher review: a fourth cell, the time window of the observation (time-compressed pairs only). */
-#app .prediction-card.observation-card .observation-temperature.obs-readings:has(.obs-read-cell:nth-child(4)) { grid-template-columns:repeat(4,minmax(0,1fr)); }
+#app :is(.prediction-card.observation-card,.masa-form) .observation-temperature.obs-readings:has(.obs-read-cell:nth-child(4)) { grid-template-columns:repeat(4,minmax(0,1fr)); }
 #app .obs-read-note { font-size:11px; color:#556275; line-height:1.2; }
 
 /* Teacher review: temperatures are labelled as approximate model data. */

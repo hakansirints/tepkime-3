@@ -165,17 +165,17 @@ const output=path.join(os.tmpdir(),'tepkime-prediction-qa');fs.mkdirSync(output,
   // Complete the model instantly to inspect the genuine blank observation screen.
   await page.evaluate(()=>{const s=TepkimeArenasi.state;s.labStep='observed';s.poured=true;s.experiment.transfer=1;s.currentTemp=s.activeReaction.tempFinal;TepkimeArenasi.render(false);});
   await page.waitForTimeout(1200);
-  // The observation card now starts as a collapsed strip; open it with its toggle (no minimized tile since af9a6e4).
-  await page.locator('#observationCard .observation-peek-toggle').click();await page.waitForTimeout(410);
-  assert.equal(await page.locator('#observationCard').count(),1);
-  assert.equal(await page.locator('.observation-peek-toggle').count(),1);
-  assert.equal(await page.locator('.observation-footer [data-action="showObservationDesk"]').count(),0);
+  // Work desk (B system, Şekil 2): the Gözlem alanı is the right-hand panel beside the lab; no card, no strip.
+  await page.waitForSelector('.masa-yan #observationPanel');
+  assert.equal(await page.locator('#observationCard').count(),0);
+  assert.equal(await page.locator('.observation-peek-toggle').count(),0);
+  assert.equal(await page.locator('.masa-yan [data-action="showObservationDesk"]').count(),0);
   for(const [width,height] of [[1366,768],[844,390],[667,375]]){
    await page.setViewportSize({width,height});await page.waitForTimeout(180);
    for(const theme of ['light','dark']){
     await page.evaluate(theme=>MebiUI.applyTheme(theme),theme);await page.waitForTimeout(380);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
-    const bounds=await page.locator('#observationCard').boundingBox();assert(bounds.y+bounds.height<=height+1);
+    const bounds=await page.locator('.masa-yan').boundingBox();assert(bounds.y+bounds.height<=height+1&&bounds.x+bounds.width<=width+1);
     await page.screenshot({path:path.join(output,`observation-${width}-${theme}.png`)});
     assert((await page.locator('#observationPanel').boundingBox()).height>40,'Observation content height at '+width+': '+JSON.stringify(await page.locator('#observationPanel').boundingBox()));
    }
@@ -190,43 +190,20 @@ const output=path.join(os.tmpdir(),'tepkime-prediction-qa');fs.mkdirSync(output,
    await page.setViewportSize({width,height});await page.waitForTimeout(180);
    for(const theme of ['light','dark']){
     await page.evaluate(theme=>MebiUI.applyTheme(theme),theme);await page.waitForTimeout(380);
-    const card=page.locator('#observationCard'),panel=card.locator('#observationPanel');
-    const original=await card.boundingBox();
-    await panel.evaluate(element=>element.scrollTop=60);const scroll=await panel.evaluate(element=>element.scrollTop);
+    const yan=page.locator('.masa-yan-ic');
+    await yan.evaluate(element=>element.scrollTop=60);const scroll=await yan.evaluate(element=>element.scrollTop);
     const snapshot=await page.evaluate(()=>JSON.stringify(TepkimeArenasi.state.observation));
-    await card.locator('.observation-peek-toggle').click();
-    await page.waitForTimeout(410);
-    assert(await card.evaluate(element=>element.classList.contains('is-collapsed')));
-    assert.equal(await card.locator('.observation-peek-toggle').textContent(),'Gözlem kartını aç');
-    assert.equal(await card.locator('.observation-peek-toggle').getAttribute('aria-expanded'),'false');
-    const compact=await card.boundingBox();// The collapsed card is the same compact strip it starts as (no longer full card width).
-     assert(compact.height<=60&&compact.x>=0&&compact.x+compact.width<=width+1&&compact.y>=0,JSON.stringify({width,height,original,compact}));
-    assert(await panel.isHidden());assert(await card.locator('.prediction-pair').isHidden());assert(await card.locator('footer').isHidden());
-    await liveData();
-    assert.equal(await page.locator('#benchDock [data-experiment-value="volume"]').textContent(),(await page.evaluate(()=>2*MebiExperiment.defaults.solutionMl)).toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1})+' mL');
-    assert.equal(await page.locator('#benchDock [data-experiment-value="remainingMl"]').textContent(),'0,0 mL');
-    assert.equal(await page.locator('#benchDock details').count(),0);
-    assert.equal(await page.locator('#benchDock [data-experiment-value="concentration1"]').textContent(),'0,050');
-    await liveData();
+    // The Ölçüm alanı stays beside the panel with the live amounts.
+    assert.equal(await page.locator('.masa-sol [data-experiment-value="volume"]').textContent(),(await page.evaluate(()=>2*MebiExperiment.defaults.solutionMl)).toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1})+' mL');
+    assert.equal(await page.locator('.masa-sol [data-experiment-value="remainingMl"]').textContent(),'0,0 mL');
+    // A redraw keeps the answers and the panel's scroll.
     await page.evaluate(()=>TepkimeArenasi.render(false));
-    assert(await card.evaluate(element=>element.classList.contains('is-collapsed')));
-    await liveData();
-    await page.screenshot({path:path.join(output,`observation-peek-${width}-${theme}.png`)});
-    await card.locator('.observation-peek-toggle').click();await page.waitForTimeout(410);
-    // Wide screens reopen the card as a side panel beside the live data card.
-    const side=false; // every screen reopens the card centred, like the prediction card
-    assert.equal(await card.evaluate(element=>element.classList.contains('is-side')),side);
-    assert.equal(await page.locator('.observation-live-dock').count(),side?1:0);
-    assert(await panel.isVisible());assert.equal(await panel.evaluate(element=>element.scrollTop),scroll);
-    assert.equal(await card.locator('.observation-peek-toggle').textContent(),side?'Kartı küçült':'Deneyi gözle');
-    const restored=await card.boundingBox();for(const key of ['x','y','width','height'])assert(Math.abs(restored[key]-original[key])<1,key+' '+JSON.stringify({restored,original,width,theme}));
+    assert(await page.locator('#observationPanel').isVisible());assert.equal(await page.locator('.masa-yan-ic').evaluate(element=>element.scrollTop),scroll);
+    await page.screenshot({path:path.join(output,`observation-filled-${width}-${theme}.png`)});
     assert.equal(await page.evaluate(()=>JSON.stringify(TepkimeArenasi.state.observation)),snapshot);
    }
   }
-  assert(await page.locator('#observationPanel').isVisible());
-  await page.emulateMedia({reducedMotion:'reduce'});
-  await page.locator('.observation-peek-toggle').click();assert.equal(await page.locator('[data-floating-ghost]').count(),0);
-  await page.locator('.observation-peek-toggle').click();await page.emulateMedia({reducedMotion:'no-preference'});
+  assert.equal(await page.locator('[data-floating-ghost]').count(),0);
   // Minimizable floating cards were removed in af9a6e4; the card must not offer the old control.
   assert.equal(await page.locator('.floating-card-minimize').count(),0);
   assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,output,checks:['pair-specific automatic choices and reasons','inline save keeps form','edits require re-save','experiment button gating','close selected materials','four viewports in light/dark with touch targets','original five-step guide and keyboard navigation','no leftover minimize controls','screen bounds after resize','draft and scroll preservation through render','observation peek strip in three viewports and both themes','reduced motion'],errors}));

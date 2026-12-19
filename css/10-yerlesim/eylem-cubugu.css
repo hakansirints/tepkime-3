@@ -55,6 +55,7 @@
   :root[data-ekran="dikey"] .masa-ilerleme-cubuk { flex: 1; width: auto; }
   :root[data-ekran="dikey"] .masa-eylem-dugmeler { flex: 1; }
   :root[data-ekran="dikey"] .masa-eylem-dugmeler > * { flex: 1; }
+  :root[data-ekran="dikey"] .masa-eylem-dugmeler > .mebi-btn-primary { flex: 2; }
 
   /* Dar görev alanı (küçük yatay telefonda Deney): yalnız ilerleme çubuğu kalır, düğmeler yayılır. */
   @container masa-gorev (max-width: 480px) {

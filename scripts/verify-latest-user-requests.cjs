@@ -111,7 +111,7 @@ async function run() {
       MebiExperiment.reading(s).final = { value: s.currentTemp, tries: 1 };
       TepkimeArenasi.render(false);
     });
-    await page.waitForSelector('#observationCard');
+    await page.waitForSelector('#observationPanel'); // work desk: the Gözlem alanı beside the lab
     // The observation card now opens as a collapsed strip; open it before measuring its fields.
     if (await page.locator('#observationCard.is-collapsed').count()) {
       await page.click('#observationCard .observation-peek-toggle');
@@ -119,16 +119,15 @@ async function run() {
     }
 
     // 2.0 "5 / 5 belirti seçildi" ve "Emin Değilim geçerli bir yanıttır." ifadeleri kaldırılmış olmalı
-    const obsFooterText = await page.locator('.observation-footer').innerText();
+    const obsFooterText = await page.locator('.masa-eylem').innerText();
     assert.equal(obsFooterText.includes('belirti seçildi'), false, '"5 / 5 belirti seçildi" yazısı kaldırılmış olmalı');
     assert.equal(obsFooterText.includes('Emin Değilim geçerli bir yanıttır'), false, '"Emin Değilim geçerli bir yanıttır." yazısı kaldırılmış olmalı');
     passedChecks.push('2. Görsel: "5 / 5 belirti seçildi" ve "Emin Değilim geçerli bir yanıttır." ifadeleri kaldırıldı');
 
     // 2.1 Sıcaklık barı başlık kenarından aşağıda olmalı (margin-top >= 12px)
-    const tempMarginTop = await page.locator('.observation-card .observation-temperature').evaluate(el => {
-      return parseInt(window.getComputedStyle(el).marginTop, 10);
-    });
-    assert(tempMarginTop >= 12, 'Sıcaklık barı başlık kenarından aşağıya alınmış olmalı (margin-top >= 12px)');
+    // Work desk: the readings stay in the Ölçüm alanı on the left; the Gözlem alanı does not repeat them.
+    assert.equal(await page.locator('.masa-yan .observation-temperature').count(), 0, 'Okumalar Gözlem alanında tekrarlanmamalı');
+    assert.equal(await page.locator('.masa-sol .experiment-read-cells').count(), 1, 'Okumalar Ölçüm alanında görünmeli');
 
     // 2.2 Gözlem notu metin kutusu yüksekliği biraz azaltılmış olmalı (yaklaşık 100-110px)
     const obsNoteHeight = await page.locator('#observationNote').evaluate(el => el.clientHeight);
@@ -177,7 +176,7 @@ async function run() {
     const proceedBtn = page.locator('#saveAndProceedButton');
     await proceedBtn.click();
     await page.waitForTimeout(100);
-    assert.equal(await page.locator('#observationCard .mebi-saving-indicator').count(), 1, 'Kaydet ve ilerle tıklandığında kaydetme göstergesi görünmeli');
+    assert.equal(await page.locator('#app .mebi-saving-indicator').count(), 1, 'Kaydet ve ilerle tıklandığında kaydetme göstergesi görünmeli');
     assert.equal(await proceedBtn.isDisabled(), true, 'Geçiş süresince buton pasif olmalı');
     assert(await page.evaluate(() => !!TepkimeArenasi.state.observation.record), 'Gözlem tıklama anında kaydedilmeli');
     await page.waitForFunction(() => TepkimeArenasi.state.screen === 'lab', null, { timeout: 4000 });
@@ -188,7 +187,7 @@ async function run() {
     // 3. GÖRSEL 3 KONTROLLERİ (Karşılaştırma Ekranı)
     // ==========================================
     // 3.1 Sıcaklık barı başlık kenarından aşağıda olmalı
-    const compareTempMarginTop = await page.locator('.observation-card .observation-temperature').evaluate(el => {
+    const compareTempMarginTop = await page.locator('.masa .observation-temperature').first().evaluate(el => {
       return parseInt(window.getComputedStyle(el).marginTop, 10);
     });
     assert(compareTempMarginTop >= 12, 'Karşılaştırma ekranında da sıcaklık barı aşağıda olmalı');
@@ -200,7 +199,7 @@ async function run() {
     assert(reflectionHeight <= 80 && reflectionHeight >= 50, `Tahmininde ne değişti yüksekliği yarıya inmiş olmalı (~60-70px), mevcut: ${reflectionHeight}px`);
 
     // 3.3 "Gözlem kaydedildi." kırmızı/uyarı yazısı kaldırılmış olmalı
-    const comparisonText = await page.locator('#observationCard').innerText();
+    const comparisonText = await page.locator('.masa').innerText();
     assert.equal(comparisonText.includes('Gözlem kaydedildi.'), false, '"Gözlem kaydedildi." yazısı kaldırılmış olmalı');
     const obsMsgText = await page.locator('#observationMessage').innerText();
     assert.equal(obsMsgText, '', 'Hata/mesaj alanında "Gözlem kaydedildi." yazısı olmamalı');
