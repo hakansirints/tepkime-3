@@ -258,7 +258,7 @@
   #app .learning-matrix button.learning-mark:focus-visible { outline:2px solid var(--mebi-primary); outline-offset:3px; }
   #app :is(input[type="checkbox"],input[type="radio"]) { touch-action:manipulation; accent-color:var(--mebi-primary); }
 
-  body.lab-3d-active #app[data-screen="lab"] .lab-experiment-heading,
+  body.lab-3d-active #app[data-screen="lab"] .lab-experiment-heading:not(.masa-sol > *),
   body.lab-3d-active #app[data-screen="lab"] #benchDock:not(.observation-live-dock):not(.masa-tanecik) {
     position:fixed !important; top:var(--lab-card-top,51px) !important;
     max-height:calc(100dvh - var(--lab-card-top,51px) - 8px) !important;

@@ -136,8 +136,13 @@
   });
 
   /* Yeniden çizimden sonra çağrılır: açık çekmece yeni HTML'de de açık kalsın (düğme durumu). */
+  var sonSayfa = null;
   function bagla() {
-    if (!document.getElementById('masaYan')) { cekmeceKapat(false); return; }
+    if (!document.getElementById('masaYan')) { cekmeceKapat(false); sonSayfa = null; return; }
+    // Başka bir aşamaya ya da görünüme geçilince açık çekmece kapanır; aynı sayfanın yeniden çiziminde açık kalır.
+    var m = document.querySelector('.masa'), sayfa = m ? (m.getAttribute('data-asama') || '') + '|' + (m.getAttribute('data-gorunum') || '') : null;
+    if (sonSayfa !== null && sayfa !== sonSayfa) cekmeceKapat(false);
+    sonSayfa = sayfa;
     var acik = cekmeceAcik();
     document.querySelectorAll('[data-masa="cekmece-ac"]').forEach(function (d) { d.setAttribute('aria-expanded', String(acik)); });
   }

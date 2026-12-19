@@ -66,7 +66,7 @@
   }
   function readingHTML(state, which) {
     var r = reading(state), done = r[which], err = r.error[which];
-    var label = which === 'initial' ? 'İlk sıcaklık' : 'Son sıcaklık';
+    var label = which === 'initial' ? 'İlk sıcaklık değerini yaz' : 'Son sıcaklık değerini yaz';
     if (done) return '';
     var id = 'tempRead-' + which;
     return '<form class="temp-read nt-form' + (err ? ' has-error' : '') + '" data-temp-read="' + which + '" novalidate>' +
@@ -81,6 +81,8 @@
     document.querySelectorAll('form[data-temp-read]').forEach(function(form) {
       var which = form.dataset.tempRead, input = form.querySelector('input');
       if (input) input.addEventListener('input', function() { setReadingDraft(state, which, input.value); form.classList.remove('has-error'); input.removeAttribute('aria-invalid'); var m = form.querySelector('.temp-read-msg'); if (m) m.textContent = ''; });
+      // Kutuya dokununca kamera termometreye yaklaşır; kutudan çıkınca ya da kaydedince adımın görünümüne döner.
+      if (input) { input.addEventListener('focus', function() { if (window.LabScene && window.LabScene.okumaOdagi) window.LabScene.okumaOdagi(true); }); input.addEventListener('blur', function() { if (window.LabScene && window.LabScene.okumaOdagi) window.LabScene.okumaOdagi(false); }); }
       form.addEventListener('submit', function(event) { event.preventDefault(); if (window.TepkimeArenasi) window.TepkimeArenasi.dispatch('submitTemperatureReading', which + ':' + (input ? input.value : '')); });
     });
   }
@@ -587,7 +589,9 @@
     if (!r || !r.width || !w) return;
     backdrop.style.setProperty('--safety-x', x + 'px');
     backdrop.style.setProperty('--safety-w', w + 'px');
-    backdrop.style.setProperty('--safety-y', (r.bottom + (window.innerHeight < 650 ? 8 : 12)) + 'px');
+    // Kart sabit başlık barının alt kenarına yapışık asılır ve onun altından aşağı kayarak açılır.
+    var head = document.getElementById('mebiStageHeader'), hb = head && head.getBoundingClientRect();
+    backdrop.style.setProperty('--safety-y', (hb && hb.height ? hb.bottom : r.bottom) + 'px');
   }
   if (window.addEventListener) window.addEventListener('resize', dockSafety);
   function syncSafetyDOM(state) {

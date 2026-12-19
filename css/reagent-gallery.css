@@ -348,10 +348,10 @@
 }
 @media (prefers-reduced-motion:reduce) { .safety-sheet[open] { animation:none; } }
 /* Teacher review: the same sentence on the selection safety sheet. */
-.safety-sheet-virtual { margin:10px 0 0; padding:6px 10px; border-radius:8px; border:1px solid var(--safety-tone, #c2410c); font-size:12.5px; font-weight:700; text-align:center; color:var(--safety-tone, #c2410c); }
+.safety-sheet-virtual { margin:10px 0 12px; padding:6px 10px; border-radius:8px; border:1px solid var(--safety-tone, #c2410c); font-size:12.5px; font-weight:700; text-align:center; color:var(--safety-tone, #c2410c); }
 @media (max-height:560px) and (orientation:landscape) {
   .safety-sheet-rules { margin-bottom:6px; }
-  .safety-sheet-virtual { margin:0 0 6px; padding:3px 8px; font-size:11.5px; }
+  .safety-sheet-virtual { margin:0 0 8px; padding:3px 8px; font-size:11.5px; }
 }
 
 /* Teacher review: condition and beaker order are fixed in the Seç step. */

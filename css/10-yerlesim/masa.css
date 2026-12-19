@@ -84,7 +84,7 @@
 
   /* ---- Yatay telefon ---- */
   :root[data-ekran="yatay"] .masa-gorev-bas { padding: 8px var(--masa-kenar) 6px; gap: 6px 10px; }
-  :root[data-ekran="yatay"] .masa-aciklama { display: none; }
+  :root[data-ekran="yatay"] .masa-aciklama { font-size: 12.5px; line-height: 1.35; }
   :root[data-ekran="yatay"] .masa-gorev-ic > .masa-gorev-bas { padding: 8px 0 6px; }
   :root[data-ekran="yatay"] .masa-gorev-ic { padding: 0 var(--masa-kenar) 10px; }
   :root[data-ekran="yatay"] .masa-yan-ic { padding: 12px 14px 16px; gap: 12px; }
@@ -93,7 +93,7 @@
   :root[data-ekran="yatay"] .masa[data-sol="true"] { grid-template-columns: var(--masa-sol-ray-w) minmax(0, 1fr) 0; }
   :root[data-ekran="yatay"] .masa:has(> .masa-yan[data-kalici="true"]) { grid-template-columns: 0 minmax(0, 1fr) var(--masa-yan-kalici-w); }
   :root[data-ekran="yatay"] .masa[data-sol="true"]:has(> .masa-yan[data-kalici="true"]) { grid-template-columns: var(--masa-sol-ray-w) minmax(0, 1fr) var(--masa-yan-kalici-w); }
-  :root[data-ekran="yatay"][data-sol-acik] .masa[data-sol="true"] { --masa-sol-ray-w: 236px; }
+  :root[data-ekran="yatay"][data-sol-acik] .masa[data-sol="true"] { --masa-sol-ray-w: 256px; }
 
   /* ---- Dikey telefon: tek sütun, alt alta ---- */
   :root[data-ekran="dikey"] .masa { display: flex; flex-direction: column; }
@@ -124,3 +124,7 @@
     --mebi-border-hover: #4e4e56;
   }
 }
+
+/* Yan paneli olmayan sayfalar (karşılaştırma, tahmin ve gerekçelerim, nedenler…) masaüstünde de ortada belli bir
+   genişlikte okunur. Başlık da aynı sütunda durur, böylece başlığın sol ve sağ kenarı içerikle hizalı kalır. */
+:root[data-ekran="masa"] .masa:not([data-yan]):not([data-sahne]) .masa-gorev-ic { padding-inline: max(var(--masa-kenar), calc((100% - var(--masa-okuma-w, 1180px)) / 2)); }

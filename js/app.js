@@ -225,7 +225,15 @@
       if (!S.safetyNoticeSeen) S.safetyNoticeSeen = {};
       if (!S.safetyNoticeSeen[safetyPairKey()]) S.safetyNoticeOpen = true;
     }
+    // Telefonda ikinci madde seçilince "Seçimin" paneli kendiliğinden açılır (güvenlik notu varsa o kapanınca).
+    S.secimPaneliBekliyor = !!(S.selectedSlot1 && S.selectedSlot2);
     render(false);
+    secimPaneliniAc();
+  }
+  function secimPaneliniAc() {
+    if (!S.secimPaneliBekliyor || S.safetyNoticeOpen || S.screen !== 'pool' || !(S.selectedSlot1 && S.selectedSlot2)) return;
+    S.secimPaneliBekliyor = false;
+    if (window.MebiMasa && window.MebiMasa.ekran() !== 'masa') window.MebiMasa.cekmeceAc();
   }
 
   // Koleksiyonu yerel depolamadan yükle
@@ -465,7 +473,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=62ee0d8ed923)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=068d0f9f0a4d)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -674,7 +682,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=62ee0d8ed923" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=068d0f9f0a4d" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -1644,6 +1652,7 @@
       render(false);
       var chip = Array.prototype.find.call(document.querySelectorAll('.gallery-safety-chip'), function(c) { return c.getClientRects().length > 0; });
       if (chip) chip.focus({ preventScroll: true });
+      secimPaneliniAc();
     },
     clearSlot: function(num) {
       if (S.screen !== 'pool') return;
@@ -1899,6 +1908,7 @@
     submitTemperatureReading: function(arg) {
       var parts = String(arg || '').split(':'), which = parts.shift(), E = window.MebiExperiment;
       var ok = E.submitReading(S, which, parts.join(':'));
+      if (ok && window.LabScene && window.LabScene.okumaOdagi) window.LabScene.okumaOdagi(false);
       render(false);
       var next = ok ? (which === 'initial' ? document.querySelector('[data-action="triggerPour"]') : (document.querySelector('#observationPanel [data-observation-control]') || document.querySelector('#benchDock [data-action="openObservationCard"]'))) : document.getElementById('tempRead-' + which);
       if (next) next.focus({ preventScroll:true });

@@ -48,7 +48,14 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       assert(await page.evaluate(() => document.getElementById('safetyNoticeDialog').contains(document.activeElement)), name + ': focus trapped');
       await page.keyboard.press('Escape');
       await dialog.waitFor({ state: 'detached' });
-      assert.equal(await page.evaluate(() => document.activeElement.classList.contains('gallery-safety-chip')), true, name + ': focus returns to the chip');
+      // Telefonda not kapanınca "Seçimin" paneli kendiliğinden açılır ve odak onun içine gider; masada çipe döner.
+      if (await page.evaluate(() => document.documentElement.hasAttribute('data-cekmece'))) {
+        assert(await page.evaluate(() => document.getElementById('masaYan').contains(document.activeElement)), name + ': focus moves into the opened Seçimin panel');
+        await page.keyboard.press('Escape');
+        await page.waitForFunction(() => !document.documentElement.hasAttribute('data-cekmece'));
+      } else {
+        assert.equal(await page.evaluate(() => document.activeElement.classList.contains('gallery-safety-chip')), true, name + ': focus returns to the chip');
+      }
       await page.click('.gallery-safety-chip:visible');
       await dialog.waitFor({ state: 'visible' });
       await page.click('.safety-sheet-ok');

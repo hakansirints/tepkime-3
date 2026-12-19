@@ -81,7 +81,7 @@
   function gozlemEylem(S) {
     var o = O().get(S), toplam = O().rows ? O().rows().length : 4, yanit = O().complete(S), okuma = sonOkumaGerek(S);
     return {
-      ilerleme: { metin: okuma ? 'Son sıcaklığı oku' : yanit + ' / ' + toplam + ' yanıtlandı', oran: okuma ? 0 : yanit / toplam },
+      ilerleme: { metin: okuma ? 'Son sıcaklık değerini yaz' : yanit + ' / ' + toplam + ' yanıtlandı', oran: okuma ? 0 : yanit / toplam },
       dugmeler: '<button type="button" class="mebi-btn mebi-btn-secondary" data-action="restartExperiment">' + ikon('reset') + '<span>Yeniden başlat</span></button>' +
         '<button type="button" id="saveAndProceedButton" class="mebi-btn mebi-btn-primary" data-action="saveObservationAndProceed"' + (okuma ? ' disabled' : '') + '>' + ikon('save') + '<span>' + (o.record ? 'Kaydet ve karşılaştır' : 'Gözlemimi kaydet') + '</span></button>'
     };
@@ -108,7 +108,7 @@
       var okuma = ilkOkumaGerek(S), e = E().get(S);
       var pasif = okuma || e.mode !== 'idle' || e.transfer >= 1 || e.safetyOpen;
       return {
-        ilerleme: { metin: okuma ? 'Adım 1 / 3 · ilk sıcaklığı oku' : 'Adım 2 / 3 · beheri dök', oran: okuma ? 1 / 3 : 2 / 3 },
+        ilerleme: { metin: okuma ? 'Adım 1 / 3 · İlk sıcaklık değerini yaz' : 'Adım 2 / 3 · beheri dök', oran: okuma ? 1 / 3 : 2 / 3 },
         dugmeler: ikincil + '<button type="button" class="mebi-btn mebi-btn-primary" data-action="triggerPour"' + (pasif ? ' disabled' : '') + '>' + ikon('flaskIc') + '<span>Beheri dök</span></button>'
       };
     }

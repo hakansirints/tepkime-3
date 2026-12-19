@@ -92,7 +92,7 @@ const near = (a, b, msg, tol = 1.5) => assert(Math.abs(a - b) <= tol, msg + ' ' 
       await page.screenshot({ path: path.join(output, tag + '-deney.png') });
       if (tur === 'yatay') {
         await page.goto(base + '?ornek=deney&sol=acik', { waitUntil: 'networkidle' });
-        near((await page.evaluate(probe)).sol.w, 236, tag + ' açık ölçüm alanı');
+        near((await page.evaluate(probe)).sol.w, 256, tag + ' açık ölçüm alanı');
       }
       // Laboratuvara dönüş: sahne, yan panel çekmecede
       await page.goto(base + '?ornek=sahne', { waitUntil: 'networkidle' });

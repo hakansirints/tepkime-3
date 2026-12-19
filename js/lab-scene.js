@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 window.THREE = THREE;
 globalThis.THREE = THREE;
-import { OrbitControls } from './vendor/three/OrbitControls.js?v=62ee0d8ed923';
-import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=62ee0d8ed923';
-import { createPowderMotion } from './powder-motion.js?v=62ee0d8ed923';
-import { createLiquidSurface } from './liquid-surface.js?v=62ee0d8ed923';
-import { createPourStream } from './pour-stream.js?v=62ee0d8ed923';
-import { createPowderPour } from './powder-pour.js?v=62ee0d8ed923';
-import { createGasEmitter } from './gas-emitter.js?v=62ee0d8ed923';
-import { createPrecipitate } from './precipitate.js?v=62ee0d8ed923';
-import { createColorField } from './color-field.js?v=62ee0d8ed923';
+import { OrbitControls } from './vendor/three/OrbitControls.js?v=068d0f9f0a4d';
+import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=068d0f9f0a4d';
+import { createPowderMotion } from './powder-motion.js?v=068d0f9f0a4d';
+import { createLiquidSurface } from './liquid-surface.js?v=068d0f9f0a4d';
+import { createPourStream } from './pour-stream.js?v=068d0f9f0a4d';
+import { createPowderPour } from './powder-pour.js?v=068d0f9f0a4d';
+import { createGasEmitter } from './gas-emitter.js?v=068d0f9f0a4d';
+import { createPrecipitate } from './precipitate.js?v=068d0f9f0a4d';
+import { createColorField } from './color-field.js?v=068d0f9f0a4d';
 
 // Real load stages move the loading screen's progress (see the controller in index.html).
 function loaderProgress(value) { if (window.MebiLoader) window.MebiLoader.set(value); }
@@ -420,7 +420,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   let particleLoadError = false;
   function ensureParticleLayer() {
     if (particleLayer || particleLoading || particleLoadError) return;
-    particleLoading = import('./beaker-particles.js?v=62ee0d8ed923').then(module => {
+    particleLoading = import('./beaker-particles.js?v=068d0f9f0a4d').then(module => {
       particleLayer = module.createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature});
       particleLayer.sync(state);resize();if (labHidden()) renderParticlesOnly(); else renderFrame();
     }).catch(error => {
@@ -598,12 +598,14 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
                    (the emptied beaker may sit behind the Gözlem alanı);
        beherler  : otherwise — both beakers and the thermometer.
      Old layouts (no work desk) keep their own framing: null. */
+  var okumaOdak = false;
   function deskFocus() {
     if (!state || state.screen !== 'lab' || state.particleInspection || state.explanationReview) return null;
     if (!document.querySelector('.masa[data-asama="deney"][data-sahne="true"]')) return null;
     const E = window.MebiExperiment, r = E && E.reading ? E.reading(state) : {};
-    if (state.labStep === 'ready') return r.initial ? 'beherler' : 'termometre';
-    if (state.labStep === 'observed') return r.final ? 'karisim' : 'termometre';
+    // Termometreye yalnız öğrenci sıcaklık kutusuna dokununca yaklaşılır; kaydedince adımın olağan görünümüne dönülür.
+    if (state.labStep === 'ready') return !r.initial && okumaOdak ? 'termometre' : 'beherler';
+    if (state.labStep === 'observed') return !r.final && okumaOdak ? 'termometre' : 'karisim';
     return 'beherler';
   }
   function thermometerReadPoints() {
@@ -1499,6 +1501,8 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   document.addEventListener('visibilitychange', resume);
   window.LabScene = {
     available: true,
+    // js/experiment.js: sıcaklık kutusu odakta mı (termometre yakın planı).
+    okumaOdagi: (acik) => { okumaOdak = !!acik; followDeskFocus(); },
     handlesTransfer: true,
     // Read-only scene values also allow the shared trajectory to be verified.
     getTransferPose: () => ({ path:state && state.experiment ? state.experiment.path : 0, angle:secondary.group.rotation.z, position:secondary.group.position.toArray(), home:secondaryHome.toArray(), screen:screenPoint(secondary.group.position.clone().add(new THREE.Vector3(0,.20,0))), powder:secondary.powderMotion.summary, powderFlow:powderPour.summary().flowing, powderGrains:powderPour.summary(), liquids:[main,secondary].map(v=>({visible:v.liquid.visible,opacity:v.liquid.material.opacity,surface:v.surface.visible,surfaceOpacity:v.surface.material.opacity,surfaceVertices:v.liquidSurface?.summary?.vertices||0})), stream:liquidPour.summary(), effects:effectSummary(), spout:secondary.group.localToWorld(secondary.spoutPoint.clone()).toArray() }),
