@@ -66,7 +66,7 @@
   }
   function readingHTML(state, which) {
     var r = reading(state), done = r[which], err = r.error[which];
-    var label = which === 'initial' ? 'İlk sıcaklık değerini yaz' : 'Son sıcaklık değerini yaz';
+    var label = which === 'initial' ? 'İlk sıcaklık' : 'Son sıcaklık';
     if (done) return '';
     var id = 'tempRead-' + which;
     return '<form class="temp-read nt-form' + (err ? ' has-error' : '') + '" data-temp-read="' + which + '" novalidate>' +
