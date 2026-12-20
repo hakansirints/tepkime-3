@@ -1020,9 +1020,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 
 /* Tahmin Tablosu / Seçenekler */
-[data-theme="dark"] #app .prediction-row {
-  border-top-color: #2e2e36 !important;
-}
 [data-theme="dark"] #app .prediction-label strong {
   color: #f4f4f5 !important;
 }
@@ -1071,12 +1068,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 
 /* Hiçbiri Kontrolü */
-[data-theme="dark"] #app .prediction-none {
-  border-top-color: #2e2e36 !important;
-}
-[data-theme="dark"] #app .prediction-none label {
-  color: #f4f4f5 !important;
-}
 
 /* Gözlem Seçenekleri ve Notları */
 [data-theme="dark"] #app .observation-options button {

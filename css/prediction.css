@@ -12,7 +12,6 @@
 .prediction-heading { margin-bottom:4px; }
 .prediction-eyebrow { display:flex; align-items:center; gap:7px; color:#0279b8 !important; font-weight:800 !important; }
 .prediction-eyebrow svg { width:18px; height:18px; color:#0279b8 !important; }
-#predictionTitle { color:#0f172a !important; font-weight:800 !important; font-size:18px !important; margin:0 !important; }
 .prediction-intro { margin:0; font-size:12px; color:#556275 !important; }
 .prediction-pair {
   display:flex; align-items:center; justify-content:flex-start; gap:12px; flex:none; padding:6px 10px;
@@ -27,36 +26,13 @@
 .prediction-material strong { display:block; font-size:15px; font-weight:800; color:#0f172a !important; }
 .prediction-material small { display:block; color:#556275 !important; font-size:12px; overflow-wrap:anywhere; }
 .prediction-content { flex:1; min-height:0; overflow:auto; scrollbar-width:thin; scrollbar-color:var(--mebi-border) transparent; padding:0 3px; }
-.prediction-columns,.prediction-row { display:grid; grid-template-columns:minmax(160px,.8fr) 226px minmax(235px,1.6fr); align-items:center; gap:10px; }
-.prediction-row { border-top:1px solid #f1f5f9 !important; padding:6px 0; }
 .prediction-label { display:flex; align-items:center; gap:10px; }
-.prediction-icon {
-  display:flex; align-items:center; justify-content:center; width:30px; height:30px; flex:none;
-  background:rgba(2,132,199,0.1) !important; color:#0279b8 !important; border:1px solid rgba(2,132,199,0.18) !important;
-  border-radius:9px !important;
-}
-.prediction-icon svg { width:19px; height:19px; }
 .prediction-label strong { display:block; font-size:13px; font-weight:800; color:#0f172a !important; }
 .prediction-label small { display:block; color:#556275 !important; font-size:12px; }
 .prediction-choices button[aria-pressed="true"] {
   background:#0279b8 !important; color:#ffffff !important; border-color:#0369a1 !important;
   box-shadow:0 2px 6px rgba(2,132,199,0.3) !important; font-weight:800 !important;
 }
-.prediction-reason-label { display:block; min-width:0; }
-.prediction-reason {
-  display:block; width:100%; min-height:62px; height:62px; resize:vertical;
-  border:1.5px solid #e2e8f0 !important; border-radius:10px !important; padding:7px 10px;
-  color:#0f172a !important; background:#f8fafc !important; box-shadow:none !important;
-  font:inherit; font-size:12px; line-height:1.4;
-}
-.prediction-reason:focus {
-  border-color:#0279b8 !important; background:#ffffff !important; outline:none !important;
-  box-shadow:0 0 0 3px rgba(2,132,199,0.12) !important;
-}
-.prediction-reason::placeholder { color:#556275 !important; opacity:1; }
-.prediction-none { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:8px 0; border-top:1px solid #f1f5f9 !important; }
-.prediction-none label { display:flex; align-items:center; gap:8px; font-size:12px; font-weight:700; color:#0f172a !important; cursor:pointer; }
-.prediction-none input { width:17px; height:17px; accent-color:#0279b8 !important; margin:0; }
 .prediction-footer {
   display:flex; flex-direction:column; align-items:stretch; gap:8px; flex:none;
   border-top:1px solid #f1f5f9 !important; padding-top:8px; background:#f8fafc !important;
@@ -65,8 +41,6 @@
 .prediction-saved-status { display:inline-flex; align-items:center; gap:4px; color:#0279b8 !important; font-size:12px; font-weight:700; }
 .prediction-saved-status:empty { display:none; }
 .prediction-actions .mebi-btn { min-height:36px; height:auto; border-radius:9px !important; font-weight:800 !important; font-size:12px !important; white-space:nowrap; }
-.prediction-message { margin:0; font-size:12px; color:var(--mebi-danger); }
-.prediction-message:empty { display:none; }
 :is(.prediction-card,.masa-form) :is(button,input,textarea,summary):focus-visible { outline:3px solid #0279b8; outline-offset:2px; }
 :is(.prediction-card,.masa-form) .sr-only { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 [data-theme="dark"] #app :is(.prediction-card,.masa-form) :is(.arena-stage-heading,.prediction-eyebrow,.prediction-icon,.prediction-answer,.prediction-saved-status) { color:var(--mebi-text-main); }
@@ -74,17 +48,12 @@
   #app .prediction-card { padding:12px 18px; gap:8px; }
   .prediction-intro { font-size:12px; }
   .prediction-pair { padding:5px 10px; }
-  .prediction-row { padding:5px 0; }
-  .prediction-none { padding:8px 0; }
   .prediction-footer { padding-top:8px; }
 }
 @media(max-width:1050px) {
   #app .prediction-card { width:calc(100% - 12px); max-height:calc(100dvh - 166px); padding:12px 14px; }
-  .prediction-columns,.prediction-row { grid-template-columns:minmax(145px,1fr) 222px minmax(205px,1.3fr); gap:9px; }
 }
 @media(max-width:800px) {
-  .prediction-row { grid-template-columns:1fr auto; }
-  .prediction-reason-label { grid-column:1/-1; }
   .prediction-footer { flex-wrap:wrap; }
 }
 @media(max-height:650px) and (orientation:landscape) {
@@ -102,14 +71,11 @@
   .prediction-pair { gap:7px; padding:8px; }
   .prediction-material { flex-direction:column; align-items:flex-start; gap:4px; }
   .prediction-material small { font-size:12px; }
-  .prediction-row { grid-template-columns:1fr; gap:8px; padding:12px 0; }
-  .prediction-reason { font-size:16px; height:72px; }
   .prediction-actions { width:100%; flex-wrap:wrap; }
   .prediction-actions .mebi-btn { flex:1; white-space:normal; }
 }
 @media(pointer:coarse) {
   .prediction-choices button,.prediction-actions .mebi-btn { min-height:44px; }
-  .prediction-reason { font-size:16px; }
 }
 @media(prefers-reduced-motion:no-preference) {
   .prediction-card { transition:background-color 350ms ease,color 350ms ease; }
@@ -130,6 +96,3 @@
 [data-theme="dark"] #app .prediction-saved-status { color:#cbd5e1 !important; }
 @media (max-height:650px) and (orientation:landscape) { #app .prediction-saved-status { max-width:190px; font-size:12px; } }
 /* Teacher review: the prediction is made for one saved setup. */
-#app .prediction-setup { margin:0 0 8px; padding:6px 10px; border-radius:10px; background:#eff6ff; border:1px solid #bfdbfe; font-size:12.5px; line-height:1.4; color:#0f2a44; }
-[data-theme="dark"] #app .prediction-setup { background:#0f2236; border-color:#1e3a5f; color:#e2e8f0; }
-@media (max-height:560px) and (orientation:landscape) { #app .prediction-setup { margin-bottom:5px; padding:3px 8px; font-size:12px; } }
