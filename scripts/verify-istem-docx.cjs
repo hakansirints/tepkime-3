@@ -224,21 +224,21 @@ async function run() {
       s.collection.push({ r1: MebiData.getReagent(s.selectedSlot1).f, r2: MebiData.getReagent(s.selectedSlot2).f, type: s.activeReaction.canonical, eq: MebiModel.summary(s), pair, reaction: s.activeReaction.typeCategory !== 'none', explanationId: s.observation.record.id });
       TepkimeArenasi.dispatch('goCollection');
     });
-    await page.waitForSelector('.collection-shell');
+    await page.waitForSelector('.masa[data-asama="gunluk"]');
 
     // 1. Başlık "Laboratuvar günlüğü" ve kayıt sayısını gösterir
-    const titleText = await page.locator('.collection-heading').innerText();
+    const titleText = await page.locator('.masa[data-asama="gunluk"] .masa-gorev-bas').innerText();
     assert(/Laboratuvar günlüğü/i.test(titleText) && /1 deney/.test(titleText), 'Günlük başlığı ve kayıt sayısı görünmeli');
 
     // 2. "Menüye Dön" kaldırılmış, "Kapat" bağlantısı eklenmiş
-    const goMenuCount = await page.locator('.collection-shell [data-action="goMenu"]').count();
-    const closeBtnCount = await page.locator('.collection-shell [data-action="closeCollection"]').count();
+    const goMenuCount = await page.locator('.masa[data-asama="gunluk"] [data-action="goMenu"]').count();
+    const closeBtnCount = await page.locator('.masa[data-asama="gunluk"] [data-action="closeCollection"]').count();
     assert.equal(goMenuCount, 0, 'Menüye dön bağlantısı kaldırılmış olmalı');
     assert(closeBtnCount > 0, 'Kartı kapatma bağlantısı eklenmiş olmalı');
 
     // 3. "Deneye devam et" ve "Yeni deney başlat" bağlantıları kaldırılmış
-    const resumeCount = await page.locator('.collection-shell [data-action="resumeExperiment"]').count();
-    const goPoolCount = await page.locator('.collection-shell [data-action="goPool"]').count();
+    const resumeCount = await page.locator('.masa[data-asama="gunluk"] [data-action="resumeExperiment"]').count();
+    const goPoolCount = await page.locator('.masa[data-asama="gunluk"] [data-action="goPool"]').count();
     assert.equal(resumeCount, 0, 'Deneye devam et bağlantısı kaldırılmış olmalı');
     assert.equal(goPoolCount, 0, 'Yeniden başlat bağlantısı kaldırılmış olmalı');
 
@@ -246,7 +246,7 @@ async function run() {
     const firstColCard = page.locator('.collection-card').first();
     assert.equal(await firstColCard.getAttribute('data-action'), 'selectCollectionEntry', 'Deney kartı ayrıntıyı açmalı');
     await firstColCard.click();
-    await page.waitForSelector('.collection-detail [data-action="replayCollectionEntry"]');
+    await page.waitForSelector('#masaYan [data-action="replayCollectionEntry"]');
 
     // 5. Koleksiyonu sıfırla bilgi penceresi standart stil ve renk tonlarında
     await page.click('[data-action="clearCollection"]');

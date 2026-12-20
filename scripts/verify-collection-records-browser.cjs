@@ -70,7 +70,7 @@ async function runExperiment(page, condition) {
     const metas = await page.locator('.collection-card-meta').allInnerTexts();
     assert.deepEqual(metas.map(t => t.replace(/\s+/g, ' ')), ['0,10 M HCl', 'Derişik HCl', 'Derişik HCl · 2. deney · 1 önceki sürüm']);
     await d('selectCollectionEntry', '2'); await page.waitForTimeout(400);
-    const setup = await page.locator('.collection-detail .collection-setup').innerText();
+    const setup = await page.locator('#masaYan .collection-setup').innerText();
     assert.match(setup, /Derişik HCl/); assert.match(setup, /HCl → Cu\(NO₃\)₂/); assert.match(setup, /1 önceki kayıt saklandı/);
     await page.screenshot({ path: path.join(output, 'ayrinti.png') });
 

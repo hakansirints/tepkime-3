@@ -211,7 +211,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 
 /* Kaydedilen Deney Modelleri (Koleksiyon Kartı) - Laboratuvar Rehberi stili, genişlik ve kaydırma */
-#app[data-screen="collection"] > .mebi-card.collection-shell,
 #app .collection-shell {
   width: var(--activity-card-width) !important;
   max-width: 100% !important;
@@ -227,78 +226,17 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   padding: 0 !important;
   overflow: hidden !important;
 }
-#app .collection-shell .collection-heading {
-  flex-shrink: 0 !important;
-  margin: 0 !important;
-  padding: 16px 22px !important;
-  background: #f8fafc !important;
-  border-bottom: 1px solid #f1f5f9 !important;
-  border-radius: 19px 19px 0 0 !important;
-}
-#app .collection-shell .collection-heading .mebi-badge {
-  background: #f1f5f9 !important;
-  border: 1px solid #e2e8f0 !important;
-  color: #0279b8 !important;
-  font-weight: 800 !important;
-  border-radius: 999px !important;
-  padding: 4px 10px !important;
-}
-#app .collection-shell .collection-heading h2 {
-  color: #0f172a !important;
-  font-weight: 800 !important;
-  font-size: 22px !important;
-}
-#app .collection-shell .collection-grid {
-  flex: 1 1 auto !important;
-  overflow-y: auto !important;
-  padding: 16px 20px !important;
-  margin: 0 !important;
-  scrollbar-width: thin !important;
-  gap: 12px !important;
-}
-#app .collection-shell .collection-card {
-  background: #ffffff !important;
-  border: 1px solid #e2e8f0 !important;
-  border-radius: 14px !important;
-  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.04) !important;
-  padding: 12px 14px !important;
-  cursor: default !important;
-  transition: all 0.15s ease !important;
-}
-#app .collection-shell .collection-card:hover {
-  background: #ffffff !important;
-  border-color: #e2e8f0 !important;
-  transform: none !important;
-  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.04) !important;
-  cursor: default !important;
-}
-#app .collection-shell .collection-card-num {
-  font-size: 12px !important;
-  font-weight: 800 !important;
-  color: #556275 !important;
-}
-#app .collection-shell .collection-card-formula {
-  font-size: 14px !important;
-  font-weight: 800 !important;
-  color: #0f172a !important;
-}
-#app .collection-shell .collection-card-type {
-  font-size: 12px !important;
-  font-weight: 700 !important;
-  color: #0279b8 !important;
-}
-#app .collection-shell .collection-card-eq {
-  font-size: 12px !important;
-  color: #475569 !important;
-}
-#app .collection-shell .collection-footer {
-  flex-shrink: 0 !important;
-  margin: 0 !important;
-  padding: 14px 22px !important;
-  background: #f8fafc !important;
-  border-top: 1px solid #f1f5f9 !important;
-  border-radius: 0 0 19px 19px !important;
-}
+
+
+
+
+
+
+
+
+
+
+
 
 /* Kalan Eski Sarı/Bej Bilgi, Not ve Uyarı Kartlarının Laboratuvar Rehberi Diline Uyarlanması */
 #app .comparison-evidence .observation-saved-note {
@@ -993,28 +931,10 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 
 /* Laboratuvar Günlüğü Başlık Rozeti ve Tıklanamaz Kartlar (Item 6) */
-#app .collection-title-badge {
-  font-size: 12px !important;
-  padding: 6px 14px !important;
-  gap: 8px !important;
-  font-weight: 800 !important;
-  letter-spacing: 0.5px !important;
-  text-transform: uppercase !important;
-  display: inline-flex !important;
-  align-items: center !important;
-}
-#app .collection-title-sep {
-  opacity: 0.5 !important;
-}
-#app .collection-card {
-  cursor: default !important;
-  transform: none !important;
-}
-#app .collection-card:hover {
-  transform: none !important;
-  box-shadow: none !important;
-  border-color: #e2e8f0 !important;
-}
+
+
+
+
 
 #app :is(.observation-card,.masa-form) #observationNote,
 #app :is(.observation-card,.masa-form) .observation-textarea {
@@ -1587,81 +1507,41 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 
 /* --- İSTEM GÜNCELLEMELERİ (Item 5: Laboratuvar Günlüğü Soft Renkler ve Filtre) --- */
-.collection-filter-bar {
-  display: flex !important;
-  align-items: center !important;
-  gap: 5px !important;
-}
 
-.collection-filter-btn {
-  min-height: 30px !important;
-  padding: 4px 12px !important;
-  border: 1px solid #cbd5e1 !important;
-  border-radius: 999px !important;
-  background: #ffffff !important;
-  color: #475569 !important;
-  font: inherit !important;
-  font-size: 12px !important;
-  font-weight: 700 !important;
-  cursor: pointer !important;
-  transition: all 0.15s ease !important;
-}
 
-.collection-filter-btn:hover:not(.is-active) {
-  background: #f1f5f9 !important;
-  color: #0f172a !important;
-  border-color: #94a3b8 !important;
-}
 
-.collection-filter-btn.is-active {
-  background: #0279b8 !important;
-  border-color: #0279b8 !important;
-  color: #ffffff !important;
-  box-shadow: 0 2px 6px rgba(2, 132, 199, 0.3) !important;
-}
+
+
+
+
 
 /* Soft colors by reaction category */
-#app .collection-shell .collection-card.is-ppt {
-  background: #f0fdf4 !important;
-  border: 1.5px solid #bbf7d0 !important;
-}
-#app .collection-shell .collection-card.is-ppt .collection-card-num { color: #047857 !important; }
-#app .collection-shell .collection-card.is-ppt .collection-card-type { color: #047857 !important; }
 
-#app .collection-shell .collection-card.is-acidbase {
-  background: #fff1f2 !important;
-  border: 1.5px solid #fecdd3 !important;
-}
-#app .collection-shell .collection-card.is-acidbase .collection-card-num { color: #e11d48 !important; }
-#app .collection-shell .collection-card.is-acidbase .collection-card-type { color: #be123c !important; }
 
-#app .collection-shell .collection-card.is-redox {
-  background: #f0f9ff !important;
-  border: 1.5px solid #bae6fd !important;
-}
-#app .collection-shell .collection-card.is-redox .collection-card-num { color: #0279b8 !important; }
-#app .collection-shell .collection-card.is-redox .collection-card-type { color: #0369a1 !important; }
 
-#app .collection-shell .collection-card.is-complex {
-  background: #f5f3ff !important;
-  border: 1.5px solid #ddd6fe !important;
-}
-#app .collection-shell .collection-card.is-complex .collection-card-num { color: #7c3aed !important; }
-#app .collection-shell .collection-card.is-complex .collection-card-type { color: #6d28d9 !important; }
 
-#app .collection-shell .collection-card.is-none {
-  background: #fafaf9 !important;
-  border: 1.5px solid #e7e5e4 !important;
-}
-#app .collection-shell .collection-card.is-none .collection-card-num { color: #78716c !important; }
-#app .collection-shell .collection-card.is-none .collection-card-type { color: #57534e !important; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* Dark mode soft tints */
-[data-theme="dark"] #app .collection-shell .collection-card.is-ppt { background: #064e3b33 !important; border-color: #065f46 !important; }
-[data-theme="dark"] #app .collection-shell .collection-card.is-acidbase { background: #88133733 !important; border-color: #9f1239 !important; }
-[data-theme="dark"] #app .collection-shell .collection-card.is-redox { background: #0c4a6e33 !important; border-color: #0369a1 !important; }
-[data-theme="dark"] #app .collection-shell .collection-card.is-complex { background: #3b076433 !important; border-color: #581c87 !important; }
-[data-theme="dark"] #app .collection-shell .collection-card.is-none { background: #1c191733 !important; border-color: #292524 !important; }
+
+
+
+
+
 
 /* Dark settings target the controls actually rendered by the toolbar. */
 [data-theme="dark"] #app .lab-settings-panel button {color:#e2e8f0!important;background:#30323d!important;border-color:#505362!important;box-shadow:none!important;}
@@ -1696,8 +1576,8 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 [data-theme="dark"] #app :is(.reagent-gallery,.masa[data-asama="sec"]) .gallery-filters button[aria-pressed="true"] {background:#0369a1!important;color:#fff!important;}
 
 /* Longer Turkish filter label (Yükseltgenme–indirgenme): keep the close button on the heading row; the filters wrap under the title badge. */
-#app .collection-shell .collection-heading { flex-wrap:nowrap !important; }
+
 
 /* Classification criterion line in the laboratory log. */
-#app .collection-shell .collection-criterion { flex:none; margin:10px 0 0; padding:0 22px; font-size:12px; line-height:1.45; color:var(--mebi-text-secondary); }
-@media (max-height:650px) and (orientation:landscape) { #app .collection-shell .collection-criterion { margin:4px 0 0; padding:0 12px; font-size:12px; line-height:1.35; } }
+
+

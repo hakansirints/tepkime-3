@@ -473,7 +473,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=276f034750a3)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=642e41e9f8cf)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -682,7 +682,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=276f034750a3" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=642e41e9f8cf" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -1226,32 +1226,24 @@
     }
     var criterion = 'Sınıflandırma ölçütü: Her deney, gözlenen ana değişime göre tek bir türde listelenir. Asit–baz tepkimesi için proton (H⁺) aktarımı ölçütü kullanılır. Sulu çözeltide proton su molekülüne bağlanarak H₃O⁺ (hidronyum) iyonu olarak bulunur; H⁺(suda) bu iyonun kısa gösterimidir. Denklemlerde H₃O⁺ yazılır. Metal iyonunun OH⁻ ile birleşip katı oluşturması çökelmedir. Bir sürecin ayrı bir asit–baz basamağı varsa (ör. NH₃ + H₂O ⇌ NH₄⁺ + OH⁻) açıklamada ayrıca belirtilir.';
 
-    return topbarHTML(true, resumeStage) +
-      '<div class="mebi-card collection-shell is-log' + (selected !== null ? ' has-detail' : '') + '">' +
-        '<div class="collection-heading">' +
-          '<h2 class="collection-title">Laboratuvar günlüğü</h2>' +
-          '<span class="collection-count">' + total + ' deney</span>' +
-          '<button type="button" class="collection-info" title="' + esc(criterion) + '" aria-label="' + esc(criterion) + '">i</button>' +
-          (S.experimentCompleted
-            ? '<button class="mebi-btn mebi-btn-primary mebi-btn-sm collection-new" data-action="startNewExperiment">' + window.MebiSVG.icon('beakerIc') + '<span>Yeni Bir Deney Yap</span></button>'
-            : '<button class="collection-close" data-action="closeCollection" title="Laboratuvar günlüğünü kapat" aria-label="Laboratuvar günlüğünü kapat">✕</button>') +
-        '</div>' +
-        filterButtonsHTML +
-        '<div class="collection-split">' +
-          '<div class="collection-list">' + gridHTML + '</div>' +
-          (total ? '<aside class="collection-detail" aria-live="polite">' +
-            (selected !== null ? collectionDetailHTML(S.collection[selected], selected)
-              : '<p class="collection-detail-empty">Ayrıntısını görmek için bir deney seç.</p>') +
-          '</aside>' : '') +
-        '</div>' +
-        '<div class="collection-footer">' +
-          '<span>Kartlar, deneyi kaydettiğin anki modelini saklar.</span>' +
-          (total ? '<div class="collection-footer-actions">' + reportPickerHTML() +
+    // Çalışma masası (E adımı): filtre + kartlar görev alanında, ayrıntı yan panelde, düğmeler eylem çubuğunda.
+    {
+      var back = S.experimentCompleted ? '' : '<button type="button" class="mebi-btn mebi-btn-secondary" data-action="closeCollection">← Geri dön</button>';
+      var yeni = S.experimentCompleted ? '<button type="button" class="mebi-btn mebi-btn-primary" data-action="startNewExperiment">' + window.MebiSVG.icon('beakerIc') + '<span>Yeni Bir Deney Yap</span></button>' : '';
+      return topbarHTML(true, resumeStage) + window.MebiGunluk.ekranHTML({
+        toplam: total,
+        secili: selected !== null,
+        bilgi: '<button type="button" class="collection-info" title="' + esc(criterion) + '" aria-label="' + esc(criterion) + '">i</button>',
+        filtreler: filterButtonsHTML,
+        liste: gridHTML,
+        ayrinti: selected !== null ? collectionDetailHTML(S.collection[selected], selected)
+          : '<p class="collection-detail-empty">Ayrıntısını görmek için bir deney seç.</p>',
+        katman: (selected !== null && S.collectionView === 'model' ? collectionModelHTML(S.collection[selected], selected) : '') + collectionCompareHTML(),
+        dugmeler: (total ? '<div class="collection-footer-actions">' + reportPickerHTML() +
             '<button type="button" class="collection-reset" data-action="clearCollection">' + window.MebiSVG.icon('reset') + '<span>Koleksiyonu sıfırla</span></button></div>' : '') +
-        '</div>' +
-        (selected !== null && S.collectionView === 'model' ? collectionModelHTML(S.collection[selected], selected) : '') +
-        collectionCompareHTML() +
-      '</div>';
+          back + yeni
+      });
+    }
   }
 
   /* ----------------- 4. SÜRÜKLE VE BIRAK MOTORU (DRAG & DROP) ----------------- */
@@ -2355,6 +2347,10 @@
       S.collectionSelected = index !== null && S.collection[index] ? index : null;
       S.collectionView = 'summary'; S.reportPicker = false;
       render(false);
+      // Telefonda ayrıntı çekmecede: karta dokununca açılır, "← Günlük" kapatır.
+      if (window.MebiMasa && window.MebiMasa.ekran() !== 'masa') {
+        if (S.collectionSelected !== null) window.MebiMasa.cekmeceAc(); else window.MebiMasa.cekmeceKapat();
+      }
       var focus = document.querySelector(S.collectionSelected !== null ? '.collection-detail-formula' : '.collection-card[data-arg="' + value + '"], .collection-card');
       if (focus) { if (focus.tagName === 'H3') focus.setAttribute('tabindex', '-1'); focus.focus({ preventScroll: true }); }
     },
@@ -2364,7 +2360,7 @@
       render(false);
       // Wide model card: focus moves into it; Escape or a click on the backdrop closes it and focus returns.
       var open = S.collectionView === 'model', back = document.querySelector('[data-collection-model-backdrop]');
-      var focus = document.querySelector(open ? '#collectionModelTitle' : '.collection-detail [data-action="toggleCollectionModel"]');
+      var focus = document.querySelector(open ? '#collectionModelTitle' : '#masaYan [data-action="toggleCollectionModel"]');
       if (focus) focus.focus({ preventScroll: true });
       if (back) {
         back.addEventListener('click', function(event) { if (event.target === back) actions.toggleCollectionModel(); });
@@ -2405,9 +2401,9 @@
       if (!c || !/^(observation|evidence|model|revision)$/.test(p[1]) || [0, 1, 2].indexOf(v) < 0) return;
       c.selfAssessment = Object.assign({}, c.selfAssessment || {}); c.selfAssessment[p[1]] = v;
       saveCollectionToStorage();
-      var panel = document.querySelector('.collection-detail-body'), top = panel ? panel.scrollTop : 0;
+      var panel = document.querySelector('#masaYan .masa-yan-ic'), top = panel ? panel.scrollTop : 0;
       render(false);
-      panel = document.querySelector('.collection-detail-body'); if (panel) panel.scrollTop = top;
+      panel = document.querySelector('#masaYan .masa-yan-ic'); if (panel) panel.scrollTop = top;
     },
     openCollectionCompare: function(value) {
       var i = Number(value), c = S.collection[i]; if (!c) return;

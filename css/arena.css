@@ -1483,14 +1483,14 @@ html, body {
 /* ----------------- 3. DENEY TEZGAHI VE SİMÜLASYON (GERÇEK LABORATUVAR MASASI) ----------------- */
 .lab-bench {
   background-color: #0b0f19;
-  background-image: url('../image/deney-masa.jpg?v=276f034750a3');
+  background-image: url('../image/deney-masa.jpg?v=642e41e9f8cf');
   background-image: -webkit-image-set(
-    url('../image/deney-masa.webp?v=276f034750a3') 1x,
-    url('../image/deney-masa.jpg?v=276f034750a3') 1x
+    url('../image/deney-masa.webp?v=642e41e9f8cf') 1x,
+    url('../image/deney-masa.jpg?v=642e41e9f8cf') 1x
   );
   background-image: image-set(
-    url('../image/deney-masa.webp?v=276f034750a3') type('image/webp'),
-    url('../image/deney-masa.jpg?v=276f034750a3') type('image/jpeg')
+    url('../image/deney-masa.webp?v=642e41e9f8cf') type('image/webp'),
+    url('../image/deney-masa.jpg?v=642e41e9f8cf') type('image/jpeg')
   );
   background-size: cover;
   background-position: center bottom;
@@ -3618,66 +3618,23 @@ html, body {
 }
 
 /* ----------------- 6. KOLEKSİYON VE REHBER EKRANLARI ----------------- */
-.collection-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 10px;
-  margin: 12px 0;
-}
 
-.collection-card {
-  background: var(--mebi-bg-surface);
-  border: 1.5px solid var(--mebi-border);
-  box-shadow: 0 2px 0 var(--mebi-base-card), var(--mebi-shadow-sm);
-  border-radius: var(--mebi-radius-md);
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease, background-color 120ms ease;
-}
 
-.collection-card:hover {
-  transform: translateY(-2px);
-  background: var(--mebi-bg-subtle);
-  border-color: var(--mebi-primary);
-  box-shadow: 0 3px 0 var(--mebi-base-card-hover), var(--mebi-shadow-md);
-}
 
-[data-theme="dark"] .collection-card {
-  background: var(--mebi-bg-surface);
-  border-color: rgba(255, 255, 255, 0.08);
-}
 
-.collection-card-num {
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--mebi-text-muted);
-  text-transform: uppercase;
-}
 
-.collection-card-formula {
-  font-size: 13.5px;
-  font-weight: 800;
-  color: var(--mebi-text-main);
-}
 
-.collection-card-type {
-  font-size: 12px;
-  color: var(--mebi-primary);
-  font-weight: 700;
-}
 
-[data-theme="dark"] .collection-card-type {
-  color: #38bdf8;
-}
 
-.collection-card-eq {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 12px;
-  color: var(--mebi-text-secondary);
-  margin-top: 2px;
-}
+
+
+
+
+
+
+
+
+
 
 /* ==========================================================================
    MOBİL YATAY (LANDSCAPE) SIFIR KAYDIRMA (ZERO-SCROLL) OPTİMİZASYONU

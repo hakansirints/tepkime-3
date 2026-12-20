@@ -194,8 +194,8 @@ const OUT_DIR = path.resolve('C:/Users/hakan/.gemini/antigravity/brain/5a4a6705-
 
   const journalState = await page.evaluate(() => {
     const S = window.TepkimeArenasi.state;
-    const newExpBtn = document.querySelector('.collection-heading [data-action="startNewExperiment"]');
-    const closeBtn = document.querySelector('.collection-heading [data-action="closeCollection"]');
+    const newExpBtn = document.querySelector('.masa-eylem [data-action="startNewExperiment"]');
+    const closeBtn = document.querySelector('.masa-eylem [data-action="closeCollection"]');
     return {
       screen: S.screen,
       experimentCompleted: S.experimentCompleted,
@@ -213,7 +213,7 @@ const OUT_DIR = path.resolve('C:/Users/hakan/.gemini/antigravity/brain/5a4a6705-
   console.log('Saved journal screenshot:', shot3Path);
 
   console.log('--- Step 5: Click "Yeni Bir Deney Yap" in journal header ---');
-  await page.click('.collection-heading [data-action="startNewExperiment"]');
+  await page.click('.masa-eylem [data-action="startNewExperiment"]');
   await page.waitForTimeout(500);
 
   const newExpState = await page.evaluate(() => {
@@ -240,8 +240,8 @@ const OUT_DIR = path.resolve('C:/Users/hakan/.gemini/antigravity/brain/5a4a6705-
 
   const normalJournalState = await page.evaluate(() => {
     const S = window.TepkimeArenasi.state;
-    const newExpBtn = document.querySelector('.collection-heading [data-action="startNewExperiment"]');
-    const closeBtn = document.querySelector('.collection-heading [data-action="closeCollection"]');
+    const newExpBtn = document.querySelector('.masa-eylem [data-action="startNewExperiment"]');
+    const closeBtn = document.querySelector('.masa-eylem [data-action="closeCollection"]');
     return {
       screen: S.screen,
       experimentCompleted: S.experimentCompleted,

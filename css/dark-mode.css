@@ -143,20 +143,12 @@
 [data-theme="dark"] #app .beaker-particle-timeline input { background: transparent !important; accent-color: #38bdf8; }
 
 /* Journal shell, filters and the five semantic card types. */
-[data-theme="dark"] #app[data-screen="collection"] > .mebi-card.collection-shell { background: var(--dark-surface) !important; border-color: #566479 !important; color: var(--dark-ink) !important; }
+
 [data-theme="dark"] #app .collection-shell :is(.collection-heading,.collection-footer) { background: #262b35 !important; border-color: #566479 !important; }
-[data-theme="dark"] #app .collection-shell .collection-heading .mebi-badge { background: #123e35 !important; color: #a7f3d0 !important; border-color: #417365 !important; }
-[data-theme="dark"] #app .collection-shell .collection-filter-btn { background: #292f3c !important; color: #e2e8f0 !important; border-color: #626a7d !important; }
-[data-theme="dark"] #app .collection-shell .collection-filter-btn.is-active { background: var(--dark-action) !important; color: #fff !important; }
-[data-theme="dark"] #app .collection-shell .collection-card { background: #292f3c !important; color: #f1f5f9 !important; border-color: #626a7d !important; }
-[data-theme="dark"] #app .collection-shell .collection-card.is-ppt { background: #153d34 !important; --journal-accent: #a7f3d0; }
-[data-theme="dark"] #app .collection-shell .collection-card.is-acidbase { background: #442634 !important; --journal-accent: #fecdd3; }
-[data-theme="dark"] #app .collection-shell .collection-card.is-redox { background: #173b50 !important; --journal-accent: #bae6fd; }
-[data-theme="dark"] #app .collection-shell .collection-card.is-complex { background: #35294e !important; --journal-accent: #ddd6fe; }
-[data-theme="dark"] #app .collection-shell .collection-card.is-none { background: #30313b !important; --journal-accent: #e2e8f0; }
+
 [data-theme="dark"] #app .collection-shell .collection-card :is(.collection-card-num,.collection-card-type) { color: var(--journal-accent,#e2e8f0) !important; }
 [data-theme="dark"] #app .collection-shell .collection-card :is(.collection-card-formula,.collection-card-eq) { color: #f1f5f9 !important; }
-[data-theme="dark"] #app .collection-shell [data-action="clearCollection"] { color: #fecdd3 !important; }
+
 [data-theme="dark"] #app :is(.reagent-gallery,.masa[data-asama="sec"]) .gallery-continue { background: #0369a1 !important; color: #fff !important; }
 
 /* Shared guide and confirmation surfaces live outside #app. */

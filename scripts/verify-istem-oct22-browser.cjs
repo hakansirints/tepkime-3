@@ -159,7 +159,7 @@ async function shot(page, name) { await page.screenshot({ path: path.join(out, n
       assert.equal(await p.evaluate(() => window.TepkimeArenasi.state.screen), 'collection');
       // The saved reasoning lives in the log entry's detail, under "Modelimi gör".
       await p.locator('.collection-card').first().click();
-      await p.locator('.collection-detail [data-action="toggleCollectionModel"]').click();
+      await p.locator('#masaYan [data-action="toggleCollectionModel"]').click();
       assert.match(await p.locator('.collection-model-dialog').textContent(), /Gözlemde yeni ürün oluşmadı/);
     } else {
       await p.locator('#nrNotice [data-action="startNewExperiment"]').click();

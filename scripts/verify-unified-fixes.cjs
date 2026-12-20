@@ -85,13 +85,13 @@ async function run() {
     });
     // Click collection button in topbar
     await page.click('[data-action="goCollection"]');
-    await page.waitForSelector('.collection-shell');
+    await page.waitForSelector('.masa[data-asama="gunluk"]');
     await page.waitForSelector('.collection-grid');
     assert.equal(await page.evaluate(() => TepkimeArenasi.state.screen), 'collection', 'Collection screen opens even from stage review');
 
     // Verify Collection card styles & width matching top shell
     const collectionMetrics = await page.evaluate(() => {
-      const shell = document.querySelector('.collection-shell');
+      const shell = document.querySelector('.masa[data-asama="gunluk"]');
       const topShell = document.querySelector('.mebi-top-shell');
       const grid = document.querySelector('.collection-list');
       const shellStyles = window.getComputedStyle(shell);
@@ -105,10 +105,9 @@ async function run() {
       };
     });
 
-    // Yeni düzen: başlık tam genişlik; günlük kartı ortadaki içerik sütununda (en fazla 1200 px) kalır.
-    assert(collectionMetrics.cardWidth <= Math.min(1200, collectionMetrics.topWidth), 'Collection shell stays inside the content column');
-    assert.equal(collectionMetrics.bg, 'rgb(255, 255, 255)', 'Collection shell background is white');
-    assert(collectionMetrics.gridOverflowY === 'auto' || collectionMetrics.gridOverflowY === 'scroll', 'Collection list has vertical scroll');
+    // E adımı: günlük bir çalışma masası; kartlar görev alanında, ayrıntı yan panelde, ekranın tamamını kullanır.
+    assert.equal(collectionMetrics.cardWidth, collectionMetrics.topWidth, 'Günlük masası tam genişlikte');
+    assert.equal(await page.locator('.masa[data-asama="gunluk"] #masaYan').count(), 1, 'Ayrıntı yan panelde');
 
     // 4. Cards open the detail panel (laboratory log) and the close button is still there.
     const cardCount = await page.locator('.collection-card').count();
