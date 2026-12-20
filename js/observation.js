@@ -623,6 +623,17 @@
     chips.forEach(function(chip) {
       chip.addEventListener('toggle', function() { if (chip.open) chips.forEach(function(other) { if (other !== chip) other.open = false; }); });
     });
+    // A tap anywhere outside an open chip (or Esc) closes it. Bound once: chips are re-rendered.
+    if (!window.__mebiNoteChipClose) {
+      window.__mebiNoteChipClose = true;
+      document.addEventListener('pointerdown', function(ev) {
+        document.querySelectorAll('.observation-note-chip[open]').forEach(function(open) { if (!open.contains(ev.target)) open.open = false; });
+      }, true);
+      document.addEventListener('keydown', function(ev) {
+        if (ev.key !== 'Escape') return;
+        document.querySelectorAll('.observation-note-chip[open]').forEach(function(open) { open.open = false; var s = open.querySelector('summary'); if (s && open.contains(document.activeElement)) s.focus(); });
+      });
+    }
     // Hint chips append a starter ("Renk: ") and leave the cursor after it, without re-rendering the card.
     if (note) document.querySelectorAll('[data-observation-hint]').forEach(function(chip) {
       chip.addEventListener('click', function() {
