@@ -183,13 +183,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   font-size: 12px !important;
   line-height: 1.45 !important;
 }
-#app .comparison-reflection {
-  background: #f8fafc !important;
-  border: 1px solid #e2e8f0 !important;
-  border-left: 3px solid #0279b8 !important;
-  border-radius: 12px !important;
-  padding: 10px 12px !important;
-}
 #app .comparison-reflection > .observation-label {
   color: #0279b8 !important;
   font-weight: 750 !important;
@@ -217,23 +210,8 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
    ========================================================================== */
 
 /* Yumuşak Geçiş Animasyonları */
-#app .experiment-safety-card,
-#app .experiment-safety-header,
-#app .experiment-safety-footer,
-#app .experiment-safety-note,
-#app .experiment-safety-row,
-#app .experiment-safety-header-icon,
-#app .experiment-safety-progress-pill,
-#app .experiment-safety-check-all,
-#app .experiment-safety-accept {
-  transition: background-color 220ms ease, border-color 220ms ease, color 220ms ease, box-shadow 220ms ease !important;
-}
 
 /* Erişilebilirlik ve Focus Stilleri */
-#app .experiment-safety-row:focus-visible {
-  outline: 2px solid #f59e0b !important;
-  outline-offset: 1px !important;
-}
 #app .experiment-safety-row.is-checked:focus-visible,
 #app .experiment-safety-card.is-all-approved .experiment-safety-row:focus-visible {
   outline: 2px solid #10b981 !important;
@@ -245,41 +223,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 
 /* 1. AYDINLIK MOD — SEÇİMLER YAPILMADAN ÖNCE (0/4..3/4: DİKKAT VE İNCELEME KEHRİBARI) */
-:root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) {
-  background: #fffdf7 !important;
-  border: 1.5px solid #fed7aa !important;
-  border-radius: 20px !important;
-  box-shadow: 0 20px 45px -12px rgba(217, 119, 6, 0.16), 0 0 0 1px rgba(217, 119, 6, 0.05) !important;
-}
-
-:root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) > .experiment-safety-header {
-  background: #fef3c7 !important;
-  border-bottom: 1px solid #fde68a !important;
-  box-shadow: inset 0 -1px 0 #fde68a !important;
-  border-radius: 19px 19px 0 0 !important;
-}
-
-:root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-header-icon {
-  background: rgba(245, 158, 11, 0.15) !important;
-  border: 1px solid rgba(245, 158, 11, 0.28) !important;
-  color: #b45309 !important;
-  border-radius: 11px !important;
-}
-
-:root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-badges .mebi-badge-sunken {
-  background: rgba(245, 158, 11, 0.12) !important;
-  border: 1px solid rgba(245, 158, 11, 0.25) !important;
-  color: #b45309 !important;
-  border-radius: 6px !important;
-  font-weight: 750 !important;
-}
-
-:root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-progress-pill {
-  background: #ffffff !important;
-  border: 1px solid #fed7aa !important;
-  color: #b45309 !important;
-  font-weight: 750 !important;
-}
 
 :root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-check-all {
   background: #ffffff !important;
@@ -287,40 +230,8 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   color: #b45309 !important;
   font-weight: 700 !important;
 }
-:root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-check-all:hover {
-  background: #fef3c7 !important;
-  border-color: #f59e0b !important;
-  color: #92400e !important;
-}
 
 /* General reminders only: the pair's own warning (.is-specific) keeps its tone (experiment.css). */
-:root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked):not(.is-specific) {
-  background: #ffffff !important;
-  border: 1px solid #fed7aa !important;
-  box-shadow: 0 1px 3px rgba(245, 158, 11, 0.05) !important;
-}
-:root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked):not(.is-specific):hover {
-  background: #fffbf2 !important;
-  border-color: #f59e0b !important;
-}
-
-:root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked):not(.is-specific) .experiment-safety-icon-badge {
-  background: #fff7ed !important;
-  color: #b45309 !important;
-  border: 1px solid rgba(245, 158, 11, 0.2) !important;
-}
-
-:root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked):not(.is-specific) .experiment-safety-status-tag {
-  background: rgba(245, 158, 11, 0.1) !important;
-  color: #b45309 !important;
-  border: 1px solid rgba(245, 158, 11, 0.18) !important;
-  font-weight: 700 !important;
-}
-
-:root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked):not(.is-specific) .experiment-safety-check-box {
-  background: #ffffff !important;
-  border: 1.5px solid #fed7aa !important;
-}
 
 :root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-note {
   background: #ffffff !important;
@@ -333,12 +244,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 
 :root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-note-icon {
   color: #b45309 !important;
-}
-
-:root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) > .experiment-safety-footer {
-  background: #fef3c7 !important;
-  border-top: 1px solid #fde68a !important;
-  border-radius: 0 0 19px 19px !important;
 }
 
 /* 2. AYDINLIK MOD — SEÇİMLERDEN SONRA (4/4 TAMAMLANDI: GÜVENLİ VE HAZIR ZÜMRÜT YEŞİLİ) */
@@ -453,73 +358,16 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 
 /* 3. KARANLIK MOD — SEÇİMLER YAPILMADAN ÖNCE (0/4..3/4: SICAK KOYU KEHRİBAR) */
-[data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) {
-  background: #191511 !important;
-  border: 1.5px solid rgba(245, 158, 11, 0.28) !important;
-  border-radius: 20px !important;
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.7) !important;
-}
-
-[data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) > .experiment-safety-header {
-  background: #231b14 !important;
-  border-bottom: 1px solid rgba(245, 158, 11, 0.2) !important;
-  box-shadow: inset 0 -1px 0 rgba(245, 158, 11, 0.2) !important;
-  border-radius: 19px 19px 0 0 !important;
-}
-
-[data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-header-icon {
-  background: rgba(245, 158, 11, 0.16) !important;
-  border: 1px solid rgba(245, 158, 11, 0.3) !important;
-  color: #fbbf24 !important;
-  border-radius: 11px !important;
-}
-
-[data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-badges .mebi-badge-sunken {
-  background: rgba(245, 158, 11, 0.16) !important;
-  border: 1px solid rgba(245, 158, 11, 0.3) !important;
-  color: #fbbf24 !important;
-}
-
-[data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-progress-pill {
-  background: #2a2016 !important;
-  border: 1px solid rgba(245, 158, 11, 0.25) !important;
-  color: #fbbf24 !important;
-}
 
 [data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-check-all {
   background: #231b14 !important;
   border: 1px solid rgba(245, 158, 11, 0.3) !important;
   color: #fbbf24 !important;
 }
-[data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-check-all:hover {
-  background: #2d231a !important;
-  border-color: #f59e0b !important;
-}
 
 [data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked):not(.is-specific) {
   background: #1f1914 !important;
   border: 1px solid rgba(245, 158, 11, 0.18) !important;
-}
-[data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked):not(.is-specific):hover {
-  background: #27201a !important;
-  border-color: rgba(245, 158, 11, 0.35) !important;
-}
-
-[data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked):not(.is-specific) .experiment-safety-icon-badge {
-  background: rgba(245, 158, 11, 0.14) !important;
-  color: #fbbf24 !important;
-  border: 1px solid rgba(245, 158, 11, 0.25) !important;
-}
-
-[data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked):not(.is-specific) .experiment-safety-status-tag {
-  background: rgba(245, 158, 11, 0.16) !important;
-  color: #fbbf24 !important;
-  border: 1px solid rgba(245, 158, 11, 0.25) !important;
-}
-
-[data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked):not(.is-specific) .experiment-safety-check-box {
-  background: #261f18 !important;
-  border: 1.5px solid rgba(245, 158, 11, 0.3) !important;
 }
 
 [data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-note {
@@ -532,12 +380,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 
 [data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-note-icon {
   color: #fbbf24 !important;
-}
-
-[data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) > .experiment-safety-footer {
-  background: #231b14 !important;
-  border-top: 1px solid rgba(245, 158, 11, 0.2) !important;
-  border-radius: 0 0 19px 19px !important;
 }
 
 /* 4. KARANLIK MOD — SEÇİMLERDEN SONRA (4/4 TAMAMLANDI: DERİN KOYU ZÜMRÜT) */
@@ -707,11 +549,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   font-size: 12px !important;
   line-height: 1.5 !important;
 }
-#app .comparison-reflection {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 6px !important;
-}
 
 /* Model Card styling enhancements */
 [data-theme="dark"] #app .model-card .explanation-help {
@@ -784,11 +621,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   margin-bottom: 12px !important;
 }
 
-#app .comparison-reflection .observation-textarea,
-#app #observationReflection.observation-textarea {
-  min-height: 60px !important;
-  height: 65px !important;
-}
 [data-theme="dark"] #app .explanation-species-card {
   background: #1e293b !important;
   border-color: #334155 !important;
@@ -1078,12 +910,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 [data-theme="dark"] #app .observation-options button[aria-pressed="true"] {
   background: #0284c7 !important;
   color: #ffffff !important;
-}
-[data-theme="dark"] #app .observation-label {
-  color: #f4f4f5 !important;
-}
-[data-theme="dark"] #app .observation-note-meta {
-  color: #a1a1aa !important;
 }
 [data-theme="dark"] #app .observation-saved-note {
   background: #26262c !important;

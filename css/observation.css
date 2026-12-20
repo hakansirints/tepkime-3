@@ -3,20 +3,12 @@
 .observation-compare-layout { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:16px; align-items:start; }
 .observation-notes { min-width:0; }
 .observation-notes:not(.masa-yan *) { border-left:1px solid #f1f5f9 !important; padding-left:16px; }
-:is(.observation-card,.masa-form) .observation-textarea { min-height:100px; height:105px; }
-.comparison-reflection .observation-textarea, #observationReflection.observation-textarea { min-height:60px !important; height:65px !important; }
 :is(.observation-card,.masa-form) .observation-temperature { margin-top:14px !important; margin-bottom:12px !important; padding:10px 14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; }
 
 /* Shifted headings for single-line 'Emin Değilim' */
-.observation-matrix .obs-sign-col { width: 34%; }
-.observation-matrix .obs-col-yes { width: 64px; }
-.observation-matrix .obs-col-no { width: 72px; }
-.observation-matrix .obs-col-unsure { width: 92px; }
 
 /* Soft red error state */
-.observation-row.has-error { background:#fef2f2 !important; outline:1.5px solid #fca5a5 !important; border-radius:8px !important; }
 .observation-row.has-error th { color:#991b1b !important; }
-.observation-textarea.has-error { background:#fef2f2 !important; border-color:#f87171 !important; box-shadow:0 0 0 3px rgba(239, 68, 68, 0.15) !important; }
 .observation-tabs button[aria-selected="true"] { background:#0279b8 !important; color:#ffffff !important; box-shadow:0 2px 6px rgba(2, 132, 199, 0.3) !important; font-weight:800; }
 .observation-tabs button:disabled { opacity:.5; cursor:default; }
 .observation-row { border:0; border-bottom:1px solid #f1f5f9 !important; margin:0 0 3px; padding:0 0 3px; min-width:0; }
@@ -45,7 +37,6 @@
 .observation-comparison-row { padding:8px 0; border-bottom:1px solid #f1f5f9 !important; }
 .observation-saved-note { margin:10px 0; font-size:12px; }
 .observation-saved-note blockquote { color:var(--mebi-text-secondary); margin:5px 0 0; padding-left:9px; border-left:3px solid var(--mebi-border); white-space:pre-wrap; overflow-wrap:anywhere; }
-[data-theme="dark"] :is(.observation-card,.masa-form) :is(.observation-tabs button[aria-selected="true"],.observation-saved,.observation-comparison-row p,.observation-reason summary) { color:var(--mebi-text-main); }
 @media(max-width:1100px),(max-height:760px) {
   .observation-row legend,.observation-label { font-size:12px; }
 }
@@ -55,19 +46,10 @@
   .observation-footer .prediction-actions { width:100%; }
   .observation-footer .prediction-actions .mebi-btn { flex:1; white-space:normal; }
 }
-@media(pointer:coarse) {
-  .observation-textarea { font-size:16px; }
-}
 @media(max-height:650px) and (orientation:landscape) {
   .observation-footer { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:6px; }
   .observation-footer .prediction-actions { width:auto; gap:6px; }
   .observation-footer .prediction-actions .mebi-btn { flex:none; font-size:12px; padding:6px 10px; }
-}
-
-#observationNote.observation-textarea,
-:is(.observation-card,.masa-form) .observation-textarea {
-  min-height: 140px !important;
-  height: 145px !important;
 }
 
 /* Observation note: gentle interpretation warning (not an error). */

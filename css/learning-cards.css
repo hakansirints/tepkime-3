@@ -24,7 +24,6 @@
 .observation-comparison-table th:first-child { width:32%; }
 .observation-comparison-table td { font-size:12px; line-height:1.3; overflow-wrap:anywhere; }
 .observation-saved-note { margin:6px 0; }
-.observation-label { margin:6px 0 4px; }
 #app .observation-card.is-collapsed > .learning-card-header { display:block; }
 .observation-card.is-collapsed .learning-card-header .prediction-pair { display:none; }
 @media(max-width:900px) and (min-height:651px) {
@@ -49,7 +48,6 @@
  .observation-form-layout:not(.masa-yan *),.observation-compare-layout { grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:10px; }
  .observation-notes:not(.masa-yan *) { border-left:1px solid var(--mebi-border); padding-left:10px; }
  .observation-temperature,.observation-label { font-size:12px; }
- .observation-model-note,.observation-note-meta { font-size:12px; }
  .observation-comparison-table td,.observation-comparison-table .observation-reason { font-size:12px; }
 }
 @media(max-width:520px) and (orientation:portrait) {
@@ -71,8 +69,6 @@
 .comparison-evidence .observation-saved-note strong,.comparison-reflection > .observation-label { display:flex; align-items:center; gap:6px; font-size:12px; font-weight:750; margin:0 0 6px; }
 .comparison-evidence .observation-saved-note strong svg,.comparison-reflection > .observation-label svg { flex:none; width:17px; height:17px; color:#0f766e; }
 .comparison-evidence .observation-saved-note blockquote { border:0; padding:0; margin:0; color:var(--mebi-text-main); font-size:12px; line-height:1.45; }
-.comparison-reflection { border-left-color:#2563eb; background:color-mix(in srgb,#2563eb 5%,var(--mebi-bg-surface-solid)); }
-.comparison-reflection > .observation-label { flex-wrap:wrap; gap:4px; }
 .comparison-reflection > .observation-label svg { color:#2563eb; }
 .comparison-reflection > .observation-label span { font-size:12px; color:var(--mebi-text-secondary); }
 [data-theme="dark"] .comparison-result.is-match { --result-color:#86efac; }
@@ -80,7 +76,6 @@
 [data-theme="dark"] .comparison-result.is-uncertain { --result-color:#fcd34d; }
 [data-theme="dark"] .comparison-evidence .observation-saved-note strong svg { color:#5eead4; }
 [data-theme="dark"] .comparison-reflection > .observation-label svg { color:#93c5fd; }
-.comparison-evidence .observation-saved { margin:0 0 7px; }
 :is(.observation-card,.masa-form) .observation-footer .prediction-actions { gap:6px; }
 :is(.observation-card,.masa-form) .observation-footer .prediction-actions .mebi-btn { font-size:12px; padding:7px 11px; }
 :is(.observation-card,.masa-form) .observation-footer .prediction-actions .mebi-btn:disabled { cursor:default; }

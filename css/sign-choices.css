@@ -22,7 +22,6 @@
 #app :is(.prediction-card,.masa-form) .sign-choice:focus-visible { outline:2px solid #0279b8; outline-offset:2px; }
 #app :is(.prediction-card,.masa-form) .sign-choice[aria-pressed="true"] { color:#fff; }
 #app :is(.prediction-card,.masa-form) .sign-choice[aria-pressed="true"][data-v="yes"] { background:var(--sign-ok) !important; border-color:var(--sign-ok) !important; }
-#app :is(.prediction-card,.masa-form) .sign-choice[aria-pressed="true"]:is([data-v="no"],[data-v="flat"]) { background:var(--sign-ink) !important; border-color:var(--sign-ink) !important; }
 #app :is(.prediction-card,.masa-form) .sign-choice[aria-pressed="true"][data-v="unsure"] { background:var(--sign-q) !important; border-color:var(--sign-q) !important; }
 #app :is(.prediction-card,.masa-form) .sign-choice[aria-pressed="true"][data-v="up"] { background:var(--sign-hot) !important; border-color:var(--sign-hot) !important; }
 #app :is(.prediction-card,.masa-form) .sign-choice[aria-pressed="true"][data-v="down"] { background:var(--sign-cold) !important; border-color:var(--sign-cold) !important; }
@@ -85,10 +84,7 @@
 #app .prediction-pair.is-chips .prediction-material small { display:inline; font-size:12px; line-height:1.2; color:#556275 !important; }
 
 /* Observation note starters (A-style hint chips) */
-#app :is(.prediction-card,.masa-form) .observation-hints { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
-#app :is(.prediction-card,.masa-form) .observation-hint { border:1px dashed #cbd5e1; background:transparent; font:inherit; font-size:12px; color:#475569; padding:4px 10px; min-height:26px; border-radius:999px; cursor:pointer; transition:border-color 120ms ease,color 120ms ease; }
 #app :is(.prediction-card,.masa-form) .observation-hint:hover { border-style:solid; border-color:#0279b8; color:#0279b8; }
-#app :is(.prediction-card,.masa-form) .observation-hint:focus-visible { outline:2px solid #0279b8; outline-offset:2px; }
 
 /* Dark theme */
 [data-theme="dark"] #app .prediction-pair.is-chips .prediction-material { background:#2b3140; }
@@ -98,7 +94,6 @@
 [data-theme="dark"] #app :is(.prediction-card,.masa-form) :is(.prediction-matrix,.observation-matrix) { --sign-line:#343947; --sign-ink:#e2e8f0; --sign-ok:#64748b; }
 [data-theme="dark"] #app :is(.prediction-card,.masa-form) .sign-choice { background:#262c38 !important; border-color:#55657f !important; }
 [data-theme="dark"] #app :is(.prediction-card,.masa-form) .sign-choice:hover { border-color:#94a3b8 !important; color:#64748b; }
-[data-theme="dark"] #app :is(.prediction-card,.masa-form) .sign-choice[aria-pressed="true"]:is([data-v="no"],[data-v="flat"]) { background:#e2e8f0 !important; border-color:#e2e8f0 !important; color:#0f172a; }
 
 /* Short landscape tablets and phones: slightly smaller buttons, still ≥ 32 px plus a 5 px hit margin */
 @media (max-width:1024px) and (max-height:650px) and (orientation:landscape) {
@@ -110,25 +105,15 @@
 }
 
 /* "Renk nerede değişti?" — follow-up chips under the colour row; opens only after "Gözledim". */
-#app :is(.prediction-card,.masa-form) .observation-matrix tbody tr.observation-where-row td { border-top:0 !important; padding:0 8px 8px 0; text-align:left; }
-#app :is(.prediction-card,.masa-form) .observation-where { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; padding:7px 10px; border-radius:10px; background:#f0f7ff; animation:obs-where-in .18s ease-out; }
-#app :is(.prediction-card,.masa-form) .observation-where-q { font-size:12px; font-weight:600; color:#334155; }
 #app :is(.prediction-card,.masa-form) .observation-where-q small { font-weight:400; color:var(--sign-mute); margin-left:2px; }
-#app :is(.prediction-card,.masa-form) .observation-where-chips { display:flex; flex-wrap:wrap; gap:6px; }
-#app :is(.prediction-card,.masa-form) .observation-where-chip { display:inline-flex; align-items:center; gap:6px; min-height:30px; padding:4px 11px; border-radius:999px; border:1.5px solid #cbd5e1; background:#fff; color:#334155; font:inherit; font-size:12.5px; cursor:pointer; text-transform:none; }
 #app :is(.prediction-card,.masa-form) .observation-where-chip:hover { border-color:#94a3b8; }
-#app :is(.prediction-card,.masa-form) .observation-where-chip:focus-visible { outline:2px solid #2563eb; outline-offset:2px; }
 #app :is(.prediction-card,.masa-form) .observation-where-chip.is-on { border-color:var(--sign-ok); background:#f1f5f9; color:#1e293b; font-weight:600; }
 #app :is(.prediction-card,.masa-form) .observation-where-chip[data-where="unsure"].is-on { border-color:var(--sign-q); background:#fffbeb; color:#92400e; }
-#app :is(.prediction-card,.masa-form) .observation-where-dot { width:10px; height:10px; border-radius:50%; border:1px solid rgba(15,23,42,.18); background:linear-gradient(135deg,#60a5fa,#a78bfa); }
-#app :is(.prediction-card,.masa-form) .observation-where-chip[data-where="precipitate"] .observation-where-dot { border-radius:2px; background:linear-gradient(135deg,#fde047,#38bdf8); }
 #app :is(.prediction-card,.masa-form) .observation-where-row.has-error .observation-where { background:#fef2f2; outline:1.5px solid #fca5a5; }
 #app .observation-compare-layout .cmp-where { display:block; margin-top:2px; font-size:12px; color:#556275; white-space:nowrap; }
 /* A new solid that is not a precipitate (metallic Ag): one full-width note under its row. */
 [data-theme="dark"] #app .observation-compare-layout .cmp-solid-note { background:#1e293b; border-left-color:#94a3b8; color:#e2e8f0; }
 @keyframes obs-where-in { from { opacity:0; transform:translateY(-3px); } to { opacity:1; transform:none; } }
-@media (prefers-reduced-motion:reduce) { #app :is(.prediction-card,.masa-form) .observation-where { animation:none; } }
-[data-theme="dark"] #app :is(.prediction-card,.masa-form) .observation-where { background:#16263a; }
 [data-theme="dark"] #app :is(.prediction-card,.masa-form) .observation-where-q { color:#e2e8f0; }
 [data-theme="dark"] #app :is(.prediction-card,.masa-form) .observation-where-chip { background:#0f1b2b; border-color:#334155; color:#e2e8f0; }
 [data-theme="dark"] #app :is(.prediction-card,.masa-form) .observation-where-chip.is-on { background:#334155; border-color:#94a3b8; color:#f1f5f9; }

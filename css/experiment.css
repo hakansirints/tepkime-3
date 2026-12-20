@@ -1,62 +1,13 @@
 /* Live quantities share the right experiment dock; the laboratory stays visible. */
 .lab-3d-active #app[data-screen="lab"] .lab-unified-experiment-badge { white-space:normal; flex-wrap:wrap; text-align:center; }
 .experiment-live-data { flex:none; min-width:0; display:flex; flex-direction:column; }
-.experiment-temperature { order:1; }
-.experiment-amount-meter { height:7px; margin-top:6px; overflow:hidden; border-radius:999px; background:var(--mebi-bg-sunken); }
 .experiment-amount-fill { display:block; height:100%; border-radius:inherit; background:#2563eb; transition:width .10s linear; }
 .experiment-reading[data-main] strong { color:var(--mebi-primary,#2563eb); }
-.experiment-temperature { padding:8px 0; border-top:1px solid var(--mebi-border); }
-.experiment-concentrations { display:flex; flex-wrap:wrap; gap:3px 12px; }
 /* ==========================================================================
    GÜVENLİ SANAL DENEY UYARISI — ANDROID FLAT MATERIAL DESIGN (YATAY GENİŞ KART)
    ========================================================================== */
-.experiment-safety-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1500;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12px 16px;
-  background: rgba(15, 23, 42, 0.48);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  pointer-events: auto;
-}
-
-.experiment-safety-card {
-  width: min(860px, 100%);
-  max-height: calc(100dvh - 24px);
-  overflow-y: auto;
-  color: var(--mebi-text-main, #0f172a);
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 18px;
-  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.08);
-  display: flex;
-  flex-direction: column;
-}
-
-[data-theme="dark"] .experiment-safety-card {
-  background: #1e1f22;
-  border-color: #313338;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
-}
 
 /* Header */
-.experiment-safety-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 13px 18px;
-  border-bottom: 1px solid #eef2f6;
-  flex-wrap: wrap;
-}
-
-[data-theme="dark"] .experiment-safety-header {
-  border-bottom-color: #2b2d31;
-}
 
 .experiment-safety-header-main {
   display: flex;
@@ -64,18 +15,6 @@
   gap: 12px;
   min-width: 0;
   flex: 1;
-}
-
-.experiment-safety-header-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: #fff3e0;
-  color: #e65100;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
 }
 
 .experiment-safety-header-icon svg {
@@ -95,13 +34,6 @@
   min-width: 0;
 }
 
-.experiment-safety-badges {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
 .experiment-safety-badges .mebi-badge-sunken {
   font-size: 12px;
   padding: 2px 8px;
@@ -111,11 +43,6 @@
   color: #b45309;
   box-shadow: none;
   border: 0;
-}
-
-[data-theme="dark"] .experiment-safety-badges .mebi-badge-sunken {
-  background: rgba(245, 158, 11, 0.14);
-  color: #fbbf24;
 }
 
 .experiment-safety-badges .mebi-badge-sunken svg {
@@ -212,12 +139,6 @@
 }
 
 /* 4 Güvenlik Kuralı — Yatay 2 Sütunlu Düz Materyal Grid */
-.experiment-safety-content {
-  padding: 12px 18px 8px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
 
 .experiment-safety-row {
   display: flex;
@@ -248,11 +169,6 @@
   border-color: #86efac;
 }
 
-[data-theme="dark"] .experiment-safety-row {
-  background: #26282c;
-  border-color: #33363c;
-}
-
 [data-theme="dark"] .experiment-safety-row:hover {
   background: #2d3035;
   border-color: #454950;
@@ -264,39 +180,10 @@
 }
 
 /* Uyarı İşareti İle Uyumlu Düz Materyal İkon Kutusu */
-.experiment-safety-icon-badge {
-  position: relative;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: #fff3e0;
-  border: 0;
-  box-shadow: none;
-  color: #e65100;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
 
 .experiment-safety-icon-badge > svg {
   width: 20px;
   height: 20px;
-}
-
-.experiment-safety-warn-corner {
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: #fff8e1;
-  border: 1px solid #ffe082;
-  color: #e65100;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .experiment-safety-warn-corner svg {
@@ -318,14 +205,6 @@
 .experiment-safety-row-body {
   flex: 1;
   min-width: 0;
-}
-
-.experiment-safety-row-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-bottom: 2px;
 }
 
 .experiment-safety-row-title strong {
@@ -392,10 +271,6 @@
   color: #ffffff;
 }
 
-[data-theme="dark"] .experiment-safety-check-box {
-  border-color: #64748b;
-}
-
 [data-theme="dark"] .experiment-safety-row.is-checked .experiment-safety-check-box {
   background: #10b981;
   border-color: #10b981;
@@ -415,24 +290,6 @@
 }
 
 /* Footer: Bir Daha Gösterme & Düz Materyal Onay Butonu */
-.experiment-safety-footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 18px 13px;
-  margin-top: 8px;
-  border-top: 1px solid #eef2f6;
-  background: #f8fafc;
-  border-bottom-left-radius: 18px;
-  border-bottom-right-radius: 18px;
-  flex-wrap: wrap;
-}
-
-[data-theme="dark"] .experiment-safety-footer {
-  background: #18191c;
-  border-top-color: #2b2d31;
-}
 
 /* Android Material 3 Flat Filled Button */
 .experiment-safety-accept {
@@ -471,50 +328,23 @@
   cursor: not-allowed;
 }
 
-[data-theme="dark"] .experiment-safety-accept:disabled,
-[data-theme="dark"] .experiment-safety-accept.is-disabled {
-  background: #2b2d31;
-  color: #71717a;
-}
-
 @media(max-height:680px) and (orientation:landscape) {
- .experiment-safety-backdrop { padding:6px 10px; }
- .experiment-safety-card { width:min(860px,100%); max-height:calc(100dvh - 12px); border-radius:14px; }
- .experiment-safety-header { padding:8px 14px; gap:8px; }
- .experiment-safety-header-icon { width:32px; height:32px; border-radius:8px; }
  .experiment-safety-header-icon svg { width:18px; height:18px; }
  .experiment-safety-card h2 { font-size:14px; }
- .experiment-safety-content { padding:6px 14px; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
- .experiment-safety-row { padding:6px 9px; gap:8px; border-radius:10px; }
- .experiment-safety-icon-badge { width:30px; height:30px; border-radius:8px; }
  .experiment-safety-icon-badge > svg { width:16px; height:16px; }
  .experiment-safety-row-title strong { font-size:12px; }
  .experiment-safety-row p { font-size:12px; line-height:1.28; }
- .experiment-safety-check-box { width:19px; height:19px; border-radius:5px; }
- .experiment-safety-footer { padding:6px 14px 8px; margin-top:4px; gap:8px; }
  .experiment-safety-accept { min-height:34px; padding:6px 12px; font-size:12px; }
 }
 @media(prefers-reduced-motion:reduce) { .experiment-amount-fill { transition:none; } }
 @media(max-width:600px) and (orientation:portrait) {
- .experiment-safety-backdrop { padding:10px; }
- .experiment-safety-card { max-height:calc(100dvh - 20px); border-radius:16px; }
  .experiment-safety-card h2 { font-size:15px; }
- .experiment-safety-content { grid-template-columns:1fr; padding:8px 12px; gap:6px; }
- .experiment-safety-row { gap:8px; padding:8px 10px; }
- .experiment-safety-header { padding:10px 12px; }
- .experiment-safety-footer { padding:8px 12px 12px; flex-direction:column; align-items:stretch; gap:8px; }
- .experiment-safety-accept { width:100%; }
 }
 /* Keep the purpose and exit controls visible while long reminders scroll. */
-.experiment-safety-card { overflow:hidden; border:0; background:var(--mebi-bg-surface-solid); box-shadow:0 6px 0 var(--mebi-base-card),var(--mebi-shadow-lg); }
-.experiment-safety-header,.experiment-safety-note,.experiment-safety-footer { flex:none; }
-.experiment-safety-content { overflow:auto; min-height:0; overscroll-behavior:contain; }
 .experiment-safety-intro { margin:5px 0 0; max-width:560px; color:var(--mebi-text-secondary); font-size:12px; line-height:1.45; }
-.experiment-safety-row { border:0; box-shadow:0 2px 0 var(--mebi-base-card); }
 .experiment-safety-footer > .mebi-btn { min-width:0; min-height:36px; white-space:normal; }
 @media(max-height:650px) and (orientation:landscape) {
   .experiment-safety-intro { font-size:12px; line-height:1.3; }
-  .experiment-safety-footer { gap:6px; }
 }
 
 /* Read safety reminders retain their symbols and adopt the completed state. */
@@ -525,65 +355,26 @@
 /* Pair-specific reminder (lead salts, chlorine gas): read first. Full width at the top of the list,
    in the selection card's tone, with its short rules; reads as an icon + words, never colour alone.
    !important beats the card-shell state colours (card-shell.css:488, :692) meant for the general rows. */
-#app .experiment-safety-row.is-specific { --spec-tone:#be123c; --spec-tint:#fff1f2; --spec-ink:#4c0519; --spec-line:#fda4af;
-  grid-column:1 / -1; display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:start; gap:14px;
-  padding:14px 16px; border-radius:16px; border:0 !important; background:var(--spec-tint) !important;
-  box-shadow:inset 0 0 0 2px var(--spec-tone), 0 8px 20px -12px var(--spec-tone) !important; }
-#app .experiment-safety-row.is-specific:is(.is-lead,.is-caution) { --spec-tone:#b45309; --spec-tint:#fffbeb; --spec-ink:#451a03; --spec-line:#fcd34d; }
-#app .experiment-safety-row.is-specific:hover { filter:brightness(.99); }
-.experiment-safety-specific-icon { width:50px; height:50px; border-radius:14px; display:grid; place-items:center; background:var(--spec-tone); color:#fff; }
-.experiment-safety-specific-eyebrow { display:flex; align-items:center; gap:6px; margin:0 0 2px !important; font-size:12px !important; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:var(--spec-tone) !important; }
 .experiment-safety-specific-eyebrow svg { width:12px; height:12px; flex:none; }
 .experiment-safety-specific-title { display:block; font-size:17px; font-weight:800; line-height:1.25; color:var(--spec-ink); }
 #app .experiment-safety-row.is-specific .experiment-safety-specific-lead { margin:5px 0 0; font-size:13px; font-weight:600; line-height:1.5; color:var(--spec-ink); }
-.experiment-safety-specific-rules { list-style:none; margin:9px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:6px; }
 .experiment-safety-specific-rules li { display:inline-flex; align-items:center; gap:6px; padding:3px 10px 3px 7px; border-radius:999px; background:#fff; border:1px solid var(--spec-line); font-size:12px; font-weight:700; color:var(--spec-ink); }
 .experiment-safety-specific-rules svg { flex:none; color:var(--spec-tone); }
-.experiment-safety-specific-side { display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
-#app .experiment-safety-row.is-specific:not(.is-checked) .experiment-safety-status-tag { background:#fff !important; color:var(--spec-tone) !important; border:1px solid var(--spec-line) !important; }
-#app .experiment-safety-row.is-specific:not(.is-checked) .experiment-safety-check-box { background:#fff !important; border:2px solid var(--spec-tone) !important; }
 /* Read: the same green as the other reminders, the words stay. */
 #app .experiment-safety-row.is-specific.is-checked { --spec-tone:#0f766e; --spec-tint:#ecfdf5; --spec-ink:#134e4a; --spec-line:#99f6e4; }
-[data-theme="dark"] #app .experiment-safety-row.is-specific { --spec-tone:#fb7185; --spec-tint:#3b1620; --spec-ink:#ffe4e6; --spec-line:#9f1239; }
-[data-theme="dark"] #app .experiment-safety-row.is-specific:is(.is-lead,.is-caution) { --spec-tone:#fbbf24; --spec-tint:#2b2414; --spec-ink:#fef3c7; --spec-line:#92400e; }
 [data-theme="dark"] #app .experiment-safety-row.is-specific.is-checked { --spec-tone:#5eead4; --spec-tint:#10302d; --spec-ink:#ccfbf1; --spec-line:#115e59; }
 [data-theme="dark"] .experiment-safety-specific-icon { color:#1c1917; }
 [data-theme="dark"] .experiment-safety-specific-rules li,
 [data-theme="dark"] #app .experiment-safety-row.is-specific:not(.is-checked) :is(.experiment-safety-status-tag,.experiment-safety-check-box) { background:rgba(0,0,0,.25) !important; }
 @media(max-height:680px) and (orientation:landscape) {
-  #app .experiment-safety-row.is-specific { padding:8px 11px; gap:10px; border-radius:12px; }
-  .experiment-safety-specific-icon { width:34px; height:34px; border-radius:9px; }
   .experiment-safety-specific-icon svg { width:20px; height:20px; }
   .experiment-safety-specific-title { font-size:13px; }
   #app .experiment-safety-row.is-specific .experiment-safety-specific-lead { font-size:12px; line-height:1.35; margin-top:2px; }
-  .experiment-safety-specific-rules { margin-top:5px; gap:4px; }
   .experiment-safety-specific-rules li { font-size:12px; padding:2px 8px 2px 5px; }
-}
-@media(max-width:600px) and (orientation:portrait) {
-  #app .experiment-safety-row.is-specific { grid-template-columns:auto minmax(0,1fr); gap:10px; padding:12px; }
-  .experiment-safety-specific-icon { width:40px; height:40px; border-radius:11px; }
-  .experiment-safety-specific-side { grid-column:1 / -1; flex-direction:row; justify-content:space-between; align-items:center; }
 }
 /* The safety card hangs from the stage bar at its width (js/experiment.js dockSafety), square on top like
    the other cards under the bar; the bar stays above the dimmed lab. */
-#app#app .experiment-safety-backdrop.is-docked { align-items:flex-start; justify-content:flex-start; padding:0; }
-#app#app .experiment-safety-backdrop.is-docked .experiment-safety-card {
-  position:fixed; left:var(--safety-x); top:var(--safety-y); width:var(--safety-w) !important; max-width:none;
-  max-height:calc(100dvh - var(--safety-y) - 12px) !important;
-  border-top-width:0 !important; border-radius:0 0 18px 18px !important;
-}
-#app#app .experiment-safety-backdrop.is-docked .experiment-safety-content { grid-template-columns:repeat(4,minmax(0,1fr)); }
-#app#app .experiment-safety-backdrop.is-docked .experiment-safety-content > .is-specific { grid-column:1 / -1; }
-@media (max-width:1100px), (max-height:650px) and (orientation:landscape) {
-  #app#app .experiment-safety-backdrop.is-docked .experiment-safety-content { grid-template-columns:repeat(2,minmax(0,1fr)); }
-}
-@media (max-width:600px) and (orientation:portrait) {
-  #app#app .experiment-safety-backdrop.is-docked .experiment-safety-content { grid-template-columns:1fr; }
-}
-
 /* Teacher review: "Sanal gösterim; gerçek deney yönergesi değildir." stays visible on the safety card. */
 #app .experiment-safety-virtual { display:inline-flex; align-items:center; gap:6px; margin:6px 0 0; padding:4px 10px; border-radius:8px; background:#fff; border:1px solid #f59e0b; color:#92400e; font-size:12.5px; font-weight:700; line-height:1.3; }
 #app .experiment-safety-virtual svg { width:13px; height:13px; flex:none; }
-[data-theme="dark"] #app .experiment-safety-virtual { background:#1f2937; border-color:#d97706; color:#fcd34d; }
 /* Başlık barına yapışık kartta üst bölüm de köşesiz: eski kart modelinden kalan yuvarlak üst köşeler görünmesin. */
-#app#app .experiment-safety-backdrop.is-docked .experiment-safety-header { border-radius:0 !important; }

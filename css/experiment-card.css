@@ -13,7 +13,6 @@
 .experiment-rows .experiment-condition button[aria-pressed="true"] { border-color:#378add; background:#e6f1fb; color:#0c447c; }
 .experiment-rows .experiment-condition button:disabled { cursor:default; opacity:.55; }
 .experiment-rows .experiment-condition button[aria-pressed="true"]:disabled { opacity:.85; }
-.experiment-rows .experiment-condition button:focus-visible { outline:2px solid var(--mebi-border-focus,#378add); outline-offset:1px; }
 .experiment-rows .experiment-condition-note { flex-basis:100%; font-size:12px; color:var(--mebi-text-secondary); }
 .experiment-rows .experiment-row { padding:0; margin:0 0 9px; border:0; }
 .experiment-rows .experiment-row-head { display:flex; justify-content:space-between; align-items:baseline; gap:6px; }
@@ -24,17 +23,12 @@
 .experiment-rows .experiment-row-name small { font-size:12px; color:var(--mebi-text-secondary); font-weight:400; white-space:nowrap; }
 .experiment-rows .experiment-row-value { flex:none; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .experiment-rows .experiment-formula { display:inline; padding:0; border-radius:0; background:none; color:inherit; font-weight:700; white-space:nowrap; letter-spacing:normal; font-variant:normal; }
-.experiment-live-data.experiment-rows .experiment-concentrations { display:inline; margin:0; font-size:inherit; color:inherit; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .experiment-rows .experiment-row-bar { position:relative; display:flex; height:4px; margin:5px 0 0; border:0; border-radius:999px; overflow:hidden; background:#e2e8f0; box-shadow:none; }
-.experiment-rows .experiment-row-bar .experiment-amount-fill { height:100%; border-radius:999px; background:#378add; }
 .experiment-rows .experiment-row-bar.is-solid .experiment-amount-fill { background:#888780; }
 .experiment-rows .experiment-row-bar.is-mixture .experiment-amount-fill { background:#85b7eb; }
 /* Source bar: the remaining part (light, right) shrinks; the transferred part (dark, left) is the track. */
-.experiment-rows .experiment-row-bar.is-split { justify-content:flex-end; background:#378add; }
 .experiment-rows .experiment-row-bar.is-split.is-solid { background:#888780; }
 .experiment-rows .experiment-row-bar.is-split .experiment-amount-fill { background:#d3d1c7; border-radius:0 999px 999px 0; }
-.experiment-rows .experiment-row-bar.is-split.is-liquid .experiment-amount-fill { background:#b5d4f4; }
-.experiment-live-data.experiment-rows .experiment-temperature { order:0; padding:8px 0 0; margin:0; border:0; border-top:1px solid var(--mebi-border); border-radius:0; }
 .experiment-rows .experiment-temp-bar.is-rise .experiment-amount-fill,.experiment-rows .experiment-temp-bar.is-rise .experiment-temp-dot { background:#d85a30; }
 .experiment-rows .experiment-temp-bar.is-fall .experiment-amount-fill,.experiment-rows .experiment-temp-bar.is-fall .experiment-temp-dot { background:#378add; }
 .lab-3d-active #app[data-screen="lab"] #benchDock.observation-live-dock { position:fixed!important; inset:0!important; width:auto!important; max-width:none!important; max-height:none!important; margin:0!important; padding:0!important; border:0!important; border-radius:0; background:transparent!important; box-shadow:none!important; pointer-events:none!important; overflow:visible!important; animation:none; }
@@ -59,9 +53,7 @@
  .experiment-rows .experiment-condition { margin-bottom:7px; padding-bottom:6px; }
  .experiment-rows .experiment-condition button { min-height:24px; font-size:12px; padding:2px 4px; }
  .experiment-rows .experiment-row-name,.experiment-rows .experiment-row-value { font-size:12px; }
- .experiment-rows .experiment-row-name { flex-wrap:wrap; }
  .experiment-rows .experiment-row-name small { flex-basis:100%; }
- .experiment-live-data.experiment-rows .experiment-temperature { padding-top:6px; }
  .lab-3d-active #app[data-screen="lab"] #benchDock:not(.observation-live-dock) { padding:8px 10px; gap:6px; }
  #labCameraTools { padding:3px; }
  #labCameraTools button { width:32px; height:32px; }
@@ -78,6 +70,4 @@
 }
 
 /* Teacher review: the condition is shown here, chosen in the Seç step. */
-.experiment-rows .experiment-condition.is-fixed .experiment-condition-value { font-size:12.5px; color:#0c447c; padding:2px 8px; border-radius:8px; background:#e6f1fb; }
 .experiment-rows .experiment-condition.is-fixed button { flex:0 0 auto; margin-left:auto; }
-[data-theme="dark"] .experiment-rows .experiment-condition.is-fixed .experiment-condition-value { background:#0c447c; color:#e6f1fb; }

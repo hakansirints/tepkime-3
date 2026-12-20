@@ -60,9 +60,6 @@
 #app .observation-compare-layout .comparison-evidence .observation-saved-note { background:#f6f8fb !important; border:0 !important; border-radius:12px !important; padding:10px 12px !important; }
 #app .observation-compare-layout .comparison-evidence .observation-saved-note strong { font-size:12px !important; font-weight:700 !important; letter-spacing:.06em; text-transform:uppercase; color:var(--cmp-mute) !important; }
 #app .observation-compare-layout .comparison-evidence .observation-saved-note blockquote { margin:4px 0 0 !important; padding:0 !important; border:0 !important; font-size:12.5px !important; color:#334155 !important; }
-#app .observation-compare-layout .comparison-reflection { background:transparent !important; border:1.5px dashed #cbd5e1 !important; border-radius:14px !important; }
-#app .observation-compare-layout .comparison-reflection > .observation-label { color:var(--cmp-ink) !important; }
-#app .observation-compare-layout .comparison-reflection > .observation-label svg { color:#0279b8 !important; }
 
 /* Dark theme */
 [data-theme="dark"] #app .observation-compare-layout { --cmp-line:#343947; --cmp-ink:#f1f5f9; --cmp-yes:#64748b; --cmp-quiet:#cbd5e1; --cmp-diff:#93c5fd; --cmp-diff-bg:#172554; --cmp-diff-bar:#3b82f6; }
