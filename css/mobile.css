@@ -26,7 +26,6 @@
     width:100%; max-width:none; min-width:0; min-height:32px; padding:4px 5px; margin:0; font-size:12px;
   }
   #explanationCard .prediction-actions > [data-action="backToObservation"] { margin-right:auto; }
-  .beaker-particle-panel .beaker-particle-phase { min-height:0; line-height:1.4; }
 
   .lab-settings-panel { position:fixed; top:48px; right:8px; max-width:calc(100vw - 24px); max-height:calc(100dvh - 55px); overflow:auto; overscroll-behavior:contain; }
   .explanation-prediction-dialog > header { padding:9px 12px; }
@@ -77,7 +76,6 @@
 
   #app .prediction-card[aria-labelledby="predictionTitle"] .arena-stage-heading h1 { white-space:nowrap; }
   #app .learning-card-header .prediction-eyebrow svg { width:13px; height:13px; }
-  #app .model-header-tools { min-width:0; }
   #app .observation-card:not(.is-comparing) .observation-footer { flex-direction:row; align-items:center; justify-content:space-between; }
   #app .observation-card:not(.is-comparing) .observation-footer .prediction-actions { display:flex; width:auto; margin-left:auto; }
   #app .observation-card:not(.is-comparing) .observation-footer .prediction-actions .mebi-btn { width:auto; max-width:none; }

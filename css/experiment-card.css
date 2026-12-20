@@ -54,7 +54,6 @@
  .experiment-rows .experiment-condition button { min-height:24px; font-size:12px; padding:2px 4px; }
  .experiment-rows .experiment-row-name,.experiment-rows .experiment-row-value { font-size:12px; }
  .experiment-rows .experiment-row-name small { flex-basis:100%; }
- .lab-3d-active #app[data-screen="lab"] #benchDock:not(.observation-live-dock) { padding:8px 10px; gap:6px; }
  #labCameraTools { padding:3px; }
  #labCameraTools button { width:32px; height:32px; }
 }

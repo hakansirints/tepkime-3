@@ -31,6 +31,5 @@ html body #app#app#app :is(textarea, input[type=text], input:not([type]), input[
 .mebi-toast-container { z-index:2147483000; }
 
 /* Particle card: pause button and legend drawings that match the particles. */
-#app .pc-pause { display:inline-flex; align-items:center; gap:6px; }
 #app .pc-pause svg { width:12px; height:12px; }
 #app .pc-chip i.is-sprite { width:22px; height:22px; flex:none; border-radius:0; background:var(--spr) center / 125% no-repeat !important; box-shadow:none !important; border:0 !important; }

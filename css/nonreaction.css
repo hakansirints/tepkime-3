@@ -38,26 +38,18 @@
 .nr-card p {line-height: 1.55;}
 .nr-card svg {width: 17px; height: 17px; flex: none;}
 .nr-card[data-nr-mode="dissolution"] .nr-terms {height:56px;}
-.nr-formula {display: inline-flex; flex-wrap: nowrap; align-items: baseline; gap: 5px; white-space: nowrap;}
 .nr-formula strong {font-size: 16px;}
 .nr-formula small {font-size: 12px; color: var(--nr-muted); font-weight: 500;}
-.nr-middle {display: grid; grid-template-columns: minmax(0, 7fr) minmax(230px, 3fr); gap: 24px; align-items: start;}
-.nr-work {min-width: 0;}
 .nr-dropzone.is-drop-active {outline: 2px solid #7c3aed; outline-offset: 2px;}
 .nr-ledger {border-left: 1px solid var(--nr-line); padding-left: 22px; min-width: 0;}
 .nr-card table {border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; line-height: 1.4; border: 1px solid var(--nr-line); border-radius: 9px; overflow: hidden;}
 .nr-card th, .nr-card td {padding: 11px 12px; text-align: center; border-bottom: 1px solid var(--nr-line); background: color-mix(in srgb, var(--nr-paper) 50%, transparent);}
 .nr-card th {font-weight: 750;}
-.nr-card thead th {background: var(--nr-tint); font-size: 12px; position: sticky; top: 0; z-index: 1;}
-.nr-card tr:last-child > * {border-bottom: 0;}
 .nr-radio-group {border: 0; padding: 0; margin: 16px 0 12px; min-width: 0;}
 .nr-radio-group legend {margin-bottom: 7px;}
 .nr-radio-group label {display: flex; align-items: flex-start; gap: 8px; font-size: 12px; line-height: 1.5; margin: 5px 0; cursor: pointer;}
 .nr-radio-group input {accent-color: #2854ec; flex: none; margin: 2px 0; width: 16px; height: 16px;}
-.nr-inline {display: flex; gap: 17px; flex-wrap: wrap;}
-.nr-reason {display: block; font-size: 12px; font-weight: 700; margin-top: 12px;}
 .nr-reason textarea {display: block; margin-top: 7px; padding: 10px 12px; width: 100%; box-sizing: border-box; border: 1px solid #b9c7f2; border-radius: 7px; font: inherit; font-weight: 500; font-size: 12px; color: var(--nr-ink); background: var(--nr-paper); min-height: 60px; resize: vertical; max-height: 130px;}
-.nr-aux {display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; border-top: 1px solid var(--nr-line); padding-top: 11px; margin-top: 14px; font-size: 12px; color: var(--nr-muted);}
 .nr-aux strong {color: var(--nr-ink);}
 .nr-feedback.is-error {color: var(--nr-amber);}
 .nr-pair.is-paired {background: var(--nr-tint); border-color: #9e7ce7;}
@@ -72,20 +64,10 @@
 #app #explanationCard.nr-card {height:auto!important;padding-bottom:var(--card-pad-y);}
 
 /* Compact inventory cards while preserving bounded scrolling for larger sets. */
-#app #modelCard.nr-card {height:auto!important;--card-pad-y:12px;--card-pad-x:18px;--card-gap:8px;padding-bottom:var(--card-pad-y);}
-#app #modelCard.nr-card .nr-body {padding:8px 14px;}
-#app #modelCard.nr-card h2 {font-size:14px;margin-bottom:7px;}
-#app #modelCard.nr-card .nr-middle {gap:18px;}
 #app #modelCard.nr-card .nr-formula strong {font-size:14px;}
-#app #modelCard.nr-card .nr-ledger {padding-left:16px;}
-#app #modelCard.nr-card :is(th,td) {padding:6px 8px;font-size:12px;}
-#app #modelCard.nr-card .nr-radio-group {margin:10px 0 7px;}
-#app #modelCard.nr-card .nr-reason {margin-top:8px;}
 #app #modelCard.nr-card .nr-reason textarea {min-height:48px;margin-top:5px;padding:7px 9px;}
-#app #modelCard.nr-card .nr-aux {margin-top:9px;padding-top:7px;}
 #app #modelCard.nr-card .nr-term.is-editable {position:relative;padding-right:25px;}
 .nr-card :is(button,input,textarea,[contenteditable]):focus-visible {outline: 2px solid #7c3aed; outline-offset: 2px;}
-.nr-button-short {display:none;}
 .nr-card[data-nr-mode="dissolution"] .nr-source-fold {margin-bottom:8px;}
 .nr-card[data-nr-mode="dissolution"] .nr-comparison {padding:8px 0 0;border:0;background:transparent;}
 .nr-card[data-nr-mode="dissolution"] .nr-inventory-row {position:relative;padding:8px 10px;}
@@ -97,12 +79,11 @@
 [data-theme="dark"] #app .nr-card {--nr-line:#3b4563;--nr-paper:#1c2439;--nr-tint:#292846;--nr-blue:#a7bdff;--nr-green:#63d9b4;--nr-amber:#f2c36b;}
 [data-theme="dark"] .nr-result p {color:#c4a6ff;}
 @media(min-width:1100px) and (min-height:800px) {.nr-card:not([data-nr-mode="dissolution"]) .nr-comparison {display:grid;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);gap:8px;align-items:stretch;}.nr-card:not([data-nr-mode="dissolution"]) .nr-process span {display:none;}.nr-card:not([data-nr-mode="dissolution"]) .nr-process svg {transform:rotate(-90deg);width:22px;height:22px;}.nr-card:not([data-nr-mode="dissolution"]) .nr-terms {height:106px;}}
-@media(max-width:1000px) {.nr-middle {grid-template-columns:minmax(0,7fr) minmax(190px,3fr);gap:14px;}.nr-ledger {padding-left:13px;}.nr-formula strong {font-size:14px;}.nr-formula small {font-size:12px;}.nr-explanation-writing {padding-left:16px;}}
+@media(max-width:1000px) {.nr-ledger {padding-left:13px;}.nr-formula strong {font-size:14px;}.nr-formula small {font-size:12px;}.nr-explanation-writing {padding-left:16px;}}
 @media(max-height:700px) {#app .nr-card {height:calc(100dvh - 94px)!important;max-height:calc(100dvh - 94px)!important;}#app .nr-card .nr-body {padding:12px 18px;}.nr-card h2 {font-size:14px;}.nr-card th,.nr-card td {padding:8px;}.nr-radio-group {margin:10px 0 7px;}}
-@media(max-width:720px) {.nr-middle,.nr-evidence-grid {grid-template-columns:1fr;}.nr-ledger,.nr-explanation-writing {border-left:0;border-top:1px solid var(--nr-line);padding:13px 0 0;}.nr-card .nr-inline {gap:10px;}}
+@media(max-width:720px) {.nr-ledger,.nr-explanation-writing {border-left:0;border-top:1px solid var(--nr-line);padding:13px 0 0;}}
 @media(max-height:500px) and (orientation:landscape) {
  #app .nr-card .nr-body {padding:9px 12px;}
- .nr-card :is(input[type="number"],textarea) {font-size:16px;}
 }
 
 /* Observation tools and the dry-mixture choices share one readable row. */
@@ -121,7 +102,6 @@
 [data-theme="dark"] #app #explanationCard.nr-card .nr-decision-tools [data-action="openParticleInspection"] {background:#35265d;color:#ddd6fe;border-color:#6d56a2;}
 
 /* Condition note: a missing visible sign is not proof of no chemical change. */
-.nr-condition-note { display:flex; gap:8px; align-items:flex-start; margin-top:10px; padding:8px 11px; border-radius:10px; background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; font-size:12px; line-height:1.45; }
 .nr-condition-note p { margin:0; }
 [data-theme="dark"] .nr-condition-note { background:#172033; border-color:#1e3a8a; color:#bfdbfe; }
 [data-theme="dark"] .nr-condition-note > svg { color:#93c5fd; }

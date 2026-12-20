@@ -898,10 +898,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   background: rgba(2, 132, 199, 0.18) !important;
   border-color: #0284c7 !important;
 }
-[data-theme="dark"] #app .explanation-map {
-  background: rgba(2, 132, 199, 0.08) !important;
-  border-color: #0369a1 !important;
-}
 
 /* Masa Yan Dock Paneli */
 [data-theme="dark"] #app :is(#benchDock,.beaker-particle-panel):not(.masa-tanecik) {
@@ -1058,8 +1054,6 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   border-color: rgba(52, 211, 153, 0.3) !important;
 }
 
-[data-theme="dark"] #app :is(.model-card, #modelCard):not(.is-collapsed) {
-}
 [data-theme="dark"] #app :is(.model-card, #modelCard) .prediction-eyebrow {
   background: rgba(167, 139, 250, 0.16) !important;
   color: #a78bfa !important;
