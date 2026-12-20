@@ -40,3 +40,10 @@
 :root[data-ekran="dikey"] #app .masa[data-asama="tahmin"] .prediction-reason { width: 100%; }
 :root[data-ekran="dikey"] #app .masa[data-asama="tahmin"] .prediction-matrix thead th { font-size: 10.5px; letter-spacing: 0; text-align: center; }
 :root[data-ekran="dikey"] #app .masa[data-asama="tahmin"] .prediction-matrix thead th:first-child { text-align: left; }
+
+/* Yan panelsiz Tahmin: koşul satırı ve tablo başlıkla aynı sağ kenara kadar uzanır (eski kart kuralları daraltıyordu). */
+#app .masa[data-asama="tahmin"] .tahmin-form,
+#app .masa[data-asama="tahmin"] .tahmin-form > *,
+#app .masa[data-asama="tahmin"] .tahmin-ozet,
+#app .masa[data-asama="tahmin"] .tahmin-ozet > * { max-width: none; width: auto; margin-inline: 0; }
+#app .masa[data-asama="tahmin"] .prediction-matrix { width: 100%; }

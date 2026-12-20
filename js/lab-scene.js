@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 window.THREE = THREE;
 globalThis.THREE = THREE;
-import { OrbitControls } from './vendor/three/OrbitControls.js?v=297fefd1bdc1';
-import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=297fefd1bdc1';
-import { createPowderMotion } from './powder-motion.js?v=297fefd1bdc1';
-import { createLiquidSurface } from './liquid-surface.js?v=297fefd1bdc1';
-import { createPourStream } from './pour-stream.js?v=297fefd1bdc1';
-import { createPowderPour } from './powder-pour.js?v=297fefd1bdc1';
-import { createGasEmitter } from './gas-emitter.js?v=297fefd1bdc1';
-import { createPrecipitate } from './precipitate.js?v=297fefd1bdc1';
-import { createColorField } from './color-field.js?v=297fefd1bdc1';
+import { OrbitControls } from './vendor/three/OrbitControls.js?v=55031e431e94';
+import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=55031e431e94';
+import { createPowderMotion } from './powder-motion.js?v=55031e431e94';
+import { createLiquidSurface } from './liquid-surface.js?v=55031e431e94';
+import { createPourStream } from './pour-stream.js?v=55031e431e94';
+import { createPowderPour } from './powder-pour.js?v=55031e431e94';
+import { createGasEmitter } from './gas-emitter.js?v=55031e431e94';
+import { createPrecipitate } from './precipitate.js?v=55031e431e94';
+import { createColorField } from './color-field.js?v=55031e431e94';
 
 // Real load stages move the loading screen's progress (see the controller in index.html).
 function loaderProgress(value) { if (window.MebiLoader) window.MebiLoader.set(value); }
@@ -254,6 +254,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   secondary.group.scale.setScalar(beakerScale);
   secondary.group.name = 'experiment-beaker-2';
   const secondaryHome = new THREE.Vector3(0.15, tableY, 0.48);
+  const secondaryAway = new THREE.Vector3(1.9, tableY, -0.9);
   secondary.group.position.copy(secondaryHome);
   main.powderMotion = createPowderMotion(main);
   secondary.powderMotion = createPowderMotion(secondary);
@@ -325,7 +326,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   // hand-held meter
   const mw = 0.052, mh = 0.088, md = 0.02, meterTilt = 0.27;
   const meter = new THREE.Group();
-  meter.position.set(main.group.position.x - beakerR - 0.06 * K, tableY, main.group.position.z + 0.016 * K);
+  meter.position.set(main.group.position.x - beakerR - 0.045 * K, tableY, main.group.position.z + 0.016 * K);
   meter.rotation.y = 0.24;
   meter.scale.setScalar(0.9 * K);
   thermometer.add(meter);
@@ -420,7 +421,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   let particleLoadError = false;
   function ensureParticleLayer() {
     if (particleLayer || particleLoading || particleLoadError) return;
-    particleLoading = import('./beaker-particles.js?v=297fefd1bdc1').then(module => {
+    particleLoading = import('./beaker-particles.js?v=55031e431e94').then(module => {
       particleLayer = module.createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature});
       particleLayer.sync(state);resize();if (labHidden()) renderParticlesOnly(); else renderFrame();
     }).catch(error => {
@@ -515,7 +516,8 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     // Work-desk layout (js/arayuz/masa.js): the beakers go into the scene box between the panels.
     const sahne = visibleRect(document.querySelector('.masa[data-sahne="true"] .masa-sahne'));
     const base = sahne ? {left:sahne.left+gap,right:sahne.right-gap,top:sahne.top+gap,bottom:sahne.bottom-gap} : {left:gap,right:innerWidth-gap,top,bottom:innerHeight-gap};
-    const selectors = '#labCameraTools,.lab-experiment-heading,.observation-live-dock>.experiment-live-data,#benchDock:not(.observation-live-dock),.observation-live-dock>.beaker-particle-entry,.prediction-card.is-minimized:not(.observation-card),.observation-card.is-collapsed,.observation-card.is-side';
+    // Telefonda sahnenin üstüne açılan Ölçüm alanı ve adım paneli de beherleri örtmesin (css/30-asamalar/deney.css).
+    const selectors = '#labCameraTools,.masa[data-asama="deney"] > .masa-sol,.masa[data-asama="deney"] > .masa-yan[data-kalici="true"],.lab-experiment-heading,.observation-live-dock>.experiment-live-data,#benchDock:not(.observation-live-dock),.observation-live-dock>.beaker-particle-entry,.prediction-card.is-minimized:not(.observation-card),.observation-card.is-collapsed,.observation-card.is-side';
     const obstacles = [...document.querySelectorAll(selectors)].filter(n => !n.closest('[data-floating-ghost]') && !n.hidden).map(visibleRect).filter(r => r && r.right>base.left && r.left<base.right && r.bottom>base.top && r.top<base.bottom);
     const xs = [base.left,base.right], ys = [base.top,base.bottom];
     for (const r of obstacles) {
@@ -555,7 +557,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     const sideCardOnly = !state?.particleInspection && innerWidth >= SIDE_CARD_WIDE && !!document.querySelector('#app .observation-card.is-side');
     // Work desk (js/asamalar/deney.js): the frame follows what the student is doing (deskFocus).
     const odak = deskFocus();
-    let points = sideCardOnly || odak === 'karisim' ? vesselCorners(main) : [...vesselCorners(main),...vesselCorners(secondary)];
+    let points = sideCardOnly || odak === 'karisim' || odak === 'karisimTermometre' ? vesselCorners(main) : [...vesselCorners(main),...vesselCorners(secondary)];
     if (odak === 'termometre') points = thermometerReadPoints();
     const hideTherm = !!(state?.particleInspection && ['model', 'card'].includes(state.particleInspection.returnScreen));
     const meterIdle = odak === 'karisim' || (odak === 'beherler' && state.labStep === 'ready');
@@ -602,11 +604,19 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   function deskFocus() {
     if (!state || state.screen !== 'lab' || state.particleInspection || state.explanationReview) return null;
     if (!document.querySelector('.masa[data-asama="deney"][data-sahne="true"]')) return null;
+    // Geniş masaüstü: sahnede yer var; termometre ve iki beher hep birlikte görünür, okumada yakınlaşma olmaz
+    // (değer Ölçüm alanındaki canlı ekran kopyasında da okunur).
+    if (genisMasa()) return state.labStep === 'observed' ? 'karisimTermometre' : 'genel';
     const E = window.MebiExperiment, r = E && E.reading ? E.reading(state) : {};
     // Termometreye yalnız öğrenci sıcaklık kutusuna dokununca yaklaşılır; kaydedince adımın olağan görünümüne dönülür.
     if (state.labStep === 'ready') return !r.initial && okumaOdak ? 'termometre' : 'beherler';
     if (state.labStep === 'observed') return !r.final && okumaOdak ? 'termometre' : 'karisim';
     return 'beherler';
+  }
+  function genisMasa() {
+    if (document.documentElement.dataset.ekran !== 'masa') return false;
+    const s = document.querySelector('.masa[data-asama="deney"] .masa-sahne'), r = s && s.getBoundingClientRect();
+    return !!r && r.width >= 640 && r.height >= 420;
   }
   function thermometerReadPoints() {
     const points = [];
@@ -865,25 +875,6 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
           }
         });
       });
-      if (state.labStep === 'ready') {
-        dragButton = document.createElement('button');
-        dragButton.className = 'lab-beaker-target';
-        dragButton.type = 'button';
-        dragButton.setAttribute('aria-label', 'İkinci beheri sola sürükleyerek dök');
-        dragButton.addEventListener('pointerdown', event => beginDrag(event, true));
-        dragButton.addEventListener('lostpointercapture', event => { if (drag) endDrag(event); });
-        dragButton.addEventListener('click', event => {
-          if (event.detail === 0 && state.labStep === 'ready') dispatch('triggerPour');
-        });
-        overlay.appendChild(dragButton);
-        const originalGuide = document.querySelector('.hand-guide-pill');
-        if (originalGuide) {
-          handGuide = document.createElement('div');
-          handGuide.className = 'lab-hand-guide';
-          handGuide.innerHTML = originalGuide.innerHTML;
-          overlay.appendChild(handGuide);
-        }
-      }
     }
     if (!hasPlayedIntro) {
       hasPlayedIntro = true;
@@ -967,7 +958,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     controls.enabled = false;
   }
 
-  renderer.domElement.addEventListener('pointerdown', event => beginDrag(event), true);
+  // Dökme yalnızca alttaki "Beheri dök" düğmesiyle yapılır; beheri sürükleyerek dökme kaldırıldı.
   window.addEventListener('pointermove', dragMove);
   window.addEventListener('pointerup', endDrag);
   window.addEventListener('pointercancel', endDrag);
@@ -1241,7 +1232,9 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     if (!powderPourRan) powderPour.update({ dt: document.hidden ? 0 : dt, time, active: false, flow: 0 });
     if (!(pouring && r2) && !drag) {
       main.surface.scale.set(1, 1, 1);
-      secondary.group.position.lerp(secondaryHome, 0.12);
+      // Gözlemde boş 2. beher masanın sağ arkasına çekilir; tekrar izlemede ve yeniden başlatınca yerine döner.
+      const bosBeherCekil = !!state && state.screen === 'lab' && state.labStep === 'observed' && !state.explanationReview && !state.particleInspection && transfer >= 1;
+      secondary.group.position.lerp(bosBeherCekil ? secondaryAway : secondaryHome, bosBeherCekil ? 0.06 : 0.12);
       secondary.group.rotation.z *= 0.82;
     }
     updateReactionEffects(snap, mix, dt, time, step, transfer);

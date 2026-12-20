@@ -473,7 +473,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=297fefd1bdc1)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=55031e431e94)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -682,7 +682,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=297fefd1bdc1" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=55031e431e94" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -845,7 +845,7 @@
     var statusTitle = '2. Aşama: Olası Değişimleri Tahmin Edin';
     var dotClass = '';
     if (S.labStep === 'ready') {
-      statusTitle = '3. Aşama: Beheri Dökün veya Sürükleyin';
+      statusTitle = '3. Aşama: Beheri Dökün';
     } else if (S.labStep === 'pouring') {
       statusTitle = 'Maddeler Karıştırılıyor...';
       dotClass = 'dot-reacting';
@@ -920,7 +920,7 @@
               // Dökülecek Beher
               '<div class="vessel-drag-wrap' + (S.labStep === 'pouring' ? ' pouring' : '') + '" id="dragReagentWrap">' +
                 '<div class="drag-beaker' + (S.labStep === 'pouring' ? ' pouring' : '') + '" id="dragBeaker">' +
-                  (S.labStep === 'ready' && window.MebiExperiment.reading(S).initial ? '<div class="hand-guide-pill">' + window.MebiSVG.icon('handIc') + 'Sola sürükle: dök</div>' : '') +
+                  
                   (isR2Solid
                     ? '<div class="drag-powder" style="height:' + (isPoured ? '0%' : '60%') + ';"></div>'
                     : '<div class="drag-liquid" style="background:' + (r2.id === 'Cu(NO3)2' ? '#0284c7' : 'rgba(232, 244, 253, 0.55)') + ';height:' + (isPoured ? '0%' : '65%') + ';"></div>'
@@ -1335,9 +1335,26 @@
       document.querySelectorAll('.olcum-ac').forEach(function(b) { b.setAttribute('aria-expanded', String(S.olcumAcik)); b.setAttribute('aria-label', S.olcumAcik ? 'Ölçüm alanını daralt' : 'Ölçüm alanını genişlet'); b.textContent = S.olcumAcik ? '‹' : '›'; });
       if (window.LabScene && window.LabScene.refreshLayout) window.LabScene.refreshLayout();
     },
+    // Yatay telefonda Deney: sağdaki dar şerit adım panelini sahnenin üstünde açar / kapatır (js/asamalar/deney.js).
+    toggleDeneyYan: function() {
+      var D = window.MebiDeney; if (!D) return;
+      S.deneyYan = !D.yanAcik(S); S.deneyYanAdim = D.adimAnahtari(S);
+      render(false);
+      if (window.LabScene && window.LabScene.refreshLayout) window.LabScene.refreshLayout();
+      var odak = document.querySelector(S.deneyYan ? '#masaYan .masa-yan-ic button, #masaYan .masa-yan-ic input' : '.deney-yan-serit'); if (odak) odak.focus({ preventScroll: true });
+    },
+    // Dikey telefonda Deney: Ölçüm / adım sayfası tutamakla aşağı iner ya da yarıya kadar açılır.
+    toggleDeneySayfa: function() {
+      var D = window.MebiDeney; if (!D) return;
+      S.deneySayfa = !D.sayfaAcik(S); S.deneySayfaAdim = D.adimAnahtari(S);
+      render(false);
+      if (window.LabScene && window.LabScene.refreshLayout) window.LabScene.refreshLayout();
+      var tut = document.querySelector('.deney-sayfa-tutamak'); if (tut) tut.focus({ preventScroll: true });
+    },
     // Dikey telefonda Deney: sahnenin altındaki Ölçüm / adım paneli sekmesi (js/asamalar/deney.js).
     setDeneySekme: function(arg) {
       S.deneySekme = arg === 'olcum' ? 'olcum' : 'panel'; S.deneySekmeAdim = S.labStep;
+      if (window.MebiDeney && !window.MebiDeney.sayfaAcik(S)) { S.deneySayfa = true; S.deneySayfaAdim = window.MebiDeney.adimAnahtari(S); render(false); if (window.LabScene && window.LabScene.refreshLayout) window.LabScene.refreshLayout(); }
       var masa = document.querySelector('.masa[data-asama="deney"]');
       if (masa) masa.setAttribute('data-sekme', S.deneySekme);
       document.querySelectorAll('[data-action="setDeneySekme"]').forEach(function(b) { b.setAttribute('aria-selected', String(b.getAttribute('data-arg') === S.deneySekme)); });
@@ -1534,7 +1551,7 @@
       var guideContent = '<div style="display:flex;flex-direction:column;gap:16px;line-height:1.65;font-size:14px;">' +
         '<div><b>1. Tepken Bölmesi:</b> Deney masasında incelemek istediğin iki kimyasal maddeyi seçerek 1. ve 2. tepken bölmesine yerleştir.</div>' +
         '<div><b>2. Tahmin Basamağı:</b> Maddeler karıştırılmadan önce bir kimyasal tepkimenin gerçekleşip gerçekleşmeyeceğini tahmin et. Gaz çıkışı, yeni bir katının/çökeleğin oluşması, renk değişimi veya sıcaklık değişimi gibi gözlenebilir belirtilerin ortaya çıkıp çıkmayacağını öngör.</div>' +
-        '<div><b>3. Beher İçeriğini Aktarma:</b> Sağdaki beheri soldaki beherin üzerine sürükleyerek maddeleri karıştır veya "Beheri Dök" butonuna tıkla.</div>' +
+        '<div><b>3. Beher İçeriğini Aktarma:</b> Maddeleri karıştırmak için alttaki "Beheri Dök" butonuna tıkla.</div>' +
         '<div><b>4. Taneciklerle Açıkla:</b> Gözlem kanıtlarını seç, taneciklerin rollerini ilişkilendir ve açıklamanı yaz. üç boyutlu (3B) beherleri inceleyip aynı karta dönerek açıklamanı geliştir.</div>' +
       '</div>';
       window.MebiUI.openDrawer('Uygulama ve Laboratuvar Rehberi', guideContent);

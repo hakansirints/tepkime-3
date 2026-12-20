@@ -56,12 +56,29 @@
 }
 
 /* Madde ızgarası (katmansız: eski katmansız kart kurallarıyla aynı düzeyde; E adımında katmana alınır). */
-#app .masa[data-asama="sec"] .sec-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); grid-auto-rows: 120px; gap: 10px; padding: 2px; }
-:root[data-ekran="yatay"] #app .masa[data-asama="sec"] .sec-izgara { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); grid-auto-rows: 96px; gap: 8px; }
-:root[data-ekran="dikey"] #app .masa[data-asama="sec"] .sec-izgara { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; gap: 8px; }
+/* Yan yana en çok 4, en az 2 kart. Kart --sec-kart-min'den daralmaz (yazılar kesilmesin); 2 sütun bile sığmıyorsa
+   kart dikey düzene geçer (görsel üstte, yazılar altta). Satır yüksekliği içeriğe göre büyür, etiketler alt satıra iner. */
+#app .masa[data-asama="sec"] .sec-izgara {
+  --sec-bosluk: 10px; --sec-kart-min: 250px;
+  display: grid; gap: var(--sec-bosluk); padding: 2px; grid-auto-rows: auto;
+  grid-template-columns: repeat(auto-fill, minmax(min(max(var(--sec-kart-min), calc((100% - 3 * var(--sec-bosluk)) / 4)), calc((100% - var(--sec-bosluk)) / 2)), 1fr));
+}
+#app .masa[data-asama="sec"] .sec-izgara .reagent-gallery-card { min-height: 120px; height: auto; container-type: inline-size; }
+#app .masa[data-asama="sec"] .sec-izgara .reagent-card-tags { flex-wrap: wrap; row-gap: 4px; }
+#app .masa[data-asama="sec"] .sec-izgara .reagent-card-caption { min-width: 0; overflow: visible; }
+#app .masa[data-asama="sec"] .sec-izgara .reagent-card-caption > span { white-space: normal; overflow-wrap: anywhere; }
+:root[data-ekran="yatay"] #app .masa[data-asama="sec"] .sec-izgara { --sec-bosluk: 8px; --sec-kart-min: 230px; }
+:root[data-ekran="yatay"] #app .masa[data-asama="sec"] .sec-izgara .reagent-gallery-card { min-height: 96px; }
+:root[data-ekran="dikey"] #app .masa[data-asama="sec"] .sec-izgara { --sec-bosluk: 8px; }
 :root[data-ekran="dikey"] #app .masa[data-asama="sec"] .sec-izgara .reagent-gallery-card { flex-direction: column; align-items: stretch; min-height: 0; }
 /* Güvenlik rozeti eylem çubuğunda yalnızca telefonda (yan panel orada çekmecede kapalı). */
 @layer asama {
   .masa[data-asama="sec"] .sec-eylem-guvenlik { display: none; }
   :root:is([data-ekran="yatay"], [data-ekran="dikey"]) .masa[data-asama="sec"] .sec-eylem-guvenlik { display: inline-flex; margin-left: 8px; }
+}
+/* Telefonda "Seçimin" paneli kapatıldıysa eylem çubuğundaki "Seçimi gör" onu yeniden açar; masada panel hep açık. */
+.masa[data-asama="sec"] .sec-secim-ac { display: none; }
+:root:is([data-ekran="yatay"], [data-ekran="dikey"]) .masa[data-asama="sec"] .sec-secim-ac {
+  display: inline-flex; align-items: center; min-height: 32px; margin-left: 8px; padding: 0 4px; border: 0; background: none;
+  color: var(--mebi-primary, #0279b8); font: 700 13px/1 inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
 }

@@ -60,7 +60,8 @@
     p = p || {};
     var yan = p.yan || null, b = p.baslik || null, e = p.eylem || {};
     var yanAd = yan && yan.ad ? yan.ad : 'Bağlam';
-    var acDugme = yan ? '<button type="button" class="masa-yan-ac" data-masa="cekmece-ac" aria-controls="masaYan" aria-expanded="false">' +
+    /* yan.dugmesiz: panel kendiliğinden açılır (Seç: ikinci madde seçilince); üstte sabit açma satırı çizilmez. */
+    var acDugme = yan && !yan.dugmesiz ? '<button type="button" class="masa-yan-ac" data-masa="cekmece-ac" aria-controls="masaYan" aria-expanded="false">' +
       '<span aria-hidden="true">☰</span> ' + kac(yanAd) + '</button>' : '';
     /* Sabit duran yalnız sayfanın en üstündeki başlık barıdır: görev başlığı içerikle birlikte kayar.
        Aşama adı (b.ust) gösterilmez; başlık barındaki aşama şeridi onu zaten söyler.

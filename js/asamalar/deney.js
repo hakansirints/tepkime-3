@@ -56,7 +56,7 @@
       var durum = ilkOkumaGerek(S) ? 'Önce soldaki Ölçüm alanında ilk sıcaklığı kaydet.' : e.safetyAccepted ? '' : 'Dökmeden önce kısa bir güvenlik kontrolü açılır.';
       return '<header class="deney-panel-bas"><h2 class="deney-panel-baslik">' + ikon('flaskIc') + '<span>Dökmeye hazır</span></h2><span class="deney-panel-not">dökerken izle</span></header>' +
         karisimHTML(S) + belirtilerHTML(S, 'Dökerken neye bakacaksın?') +
-        '<section class="deney-bolum"><h3 class="deney-bolum-baslik">Nasıl dökülür?</h3><p class="deney-kutu">2. beheri tut ve sola sürükle ya da alttaki <b>Beheri dök</b> düğmesine bas. Sağa sürüklersen akış azalır ve geri alınır.</p>' +
+        '<section class="deney-bolum">' +
         '<p class="deney-durum" id="experimentTransferStatus" role="status" aria-live="polite">' + kac(durum) + '</p></section>' +
         '<section class="deney-bolum"><p class="deney-kutu deney-kutu--uyari"><b>Sanal gösterim;</b> gerçek deney yönergesi değildir.</p></section>';
     }
@@ -128,12 +128,33 @@
     // Öğrencinin seçtiği sekme yalnız aynı adımda geçerli: yeni adım kendi paneliyle açılır.
     return S.deneySekme && S.deneySekmeAdim === S.labStep ? S.deneySekme : 'panel';
   }
+  /* Yatay telefon: sağdaki adım paneli dar bir şerittir, dokununca sahnenin üstüne açılır. Gözlem kaydı
+     sırasında (son sıcaklık kaydedildikten sonra) kendiliğinden açık gelir; öğrencinin seçimi yalnız o adımda geçerli. */
+  function adimAnahtari(S) { return S.explanationReview ? 'tekrar' : S.labStep; }
+  function yanAcik(S) {
+    if (S.deneyYan != null && S.deneyYanAdim === adimAnahtari(S)) return S.deneyYan;
+    return !S.explanationReview && S.labStep === 'observed' && !sonOkumaGerek(S);
+  }
+  /* Dikey telefon: Ölçüm ve adım paneli alttan açılan bir sayfadır. Tepkime izlenirken aşağı inik, öteki
+     adımlarda yarı açık gelir; bekleyen okuma varsa her zaman açıktır. */
+  function sayfaAcik(S) {
+    if (!S.explanationReview && okumaBekliyor(S)) return true;
+    if (S.deneySayfa != null && S.deneySayfaAdim === adimAnahtari(S)) return S.deneySayfa;
+    return !S.explanationReview && !/^(pouring|reacting)$/.test(S.labStep);
+  }
+  function seritHTML(S, panelAd) {
+    var acik = yanAcik(S), bekliyor = S.labStep === 'observed' && !sonOkumaGerek(S) && !acik;
+    return '<button type="button" class="deney-yan-serit" data-action="toggleDeneyYan" aria-controls="masaYan" aria-expanded="' + acik + '">' +
+      '<span class="deney-yan-serit-ok" aria-hidden="true">' + (acik ? '›' : '‹') + '</span><span class="deney-yan-serit-ad">' + kac(panelAd) + '</span>' +
+      (bekliyor ? '<i class="deney-sekme-nokta" aria-label="bekleyen iş"></i>' : '') + '</button>';
+  }
   function sekmelerHTML(S, panelAd) {
     var acik = sekme(S), bekliyor = okumaBekliyor(S);
     var dugme = function (arg, ad, nokta) {
       return '<button type="button" role="tab" class="deney-sekme" data-action="setDeneySekme" data-arg="' + arg + '" aria-selected="' + (acik === arg) + '" aria-controls="' + (arg === 'olcum' ? 'deneyOlcum' : 'masaYan') + '">' + ad + (nokta ? '<i class="deney-sekme-nokta" aria-label="bekleyen iş"></i>' : '') + '</button>';
     };
-    return '<div class="deney-sekme-bandi"><div class="deney-sekmeler" role="tablist" aria-label="Ölçüm ve ' + kac(panelAd) + '">' + dugme('olcum', 'Ölçüm', bekliyor && acik !== 'olcum') + dugme('panel', kac(panelAd), false) + '</div></div>';
+    var sayfa = sayfaAcik(S);
+    return '<div class="deney-sekme-bandi"><button type="button" class="deney-sayfa-tutamak" data-action="toggleDeneySayfa" aria-expanded="' + sayfa + '" aria-label="' + (sayfa ? 'Ölçüm ve panel sayfasını indir' : 'Ölçüm ve panel sayfasını aç') + '"><span aria-hidden="true"></span></button><div class="deney-sekmeler" role="tablist" aria-label="Ölçüm ve ' + kac(panelAd) + '">' + dugme('olcum', 'Ölçüm', bekliyor && acik !== 'olcum') + dugme('panel', kac(panelAd), false) + '</div></div>';
   }
 
   /* D · Laboratuvara dönüş: deney yeniden oynatılır, öğrencinin kaydı değişmez. Yan panel tekrarın durumunu
@@ -155,8 +176,8 @@
     var r = S.explanationReview, X = E(), bitti = r.elapsed >= X.REPLAY_SECONDS, gozlemden = r.from === 'observation';
     return window.MebiMasa.iskelet({
       asama: 'deney',
-      nitelik: { gorunum: 'tekrar', sekme: S.deneySekme === 'olcum' ? 'olcum' : 'panel' },
-      ara: sekmelerHTML(S, 'Tekrar izleme'),
+      nitelik: { gorunum: 'tekrar', sekme: S.deneySekme === 'olcum' ? 'olcum' : 'panel', 'yan-durum': yanAcik(S) ? 'acik' : 'kapali', sayfa: sayfaAcik(S) ? 'acik' : 'kapali' },
+      ara: sekmelerHTML(S, 'Tekrar izleme') + seritHTML(S, 'Tekrar izleme'),
       sahne: true,
       sol: '<div class="lab-experiment-heading" id="deneyOlcum">' + X.cardHTML(X.replayState(S, 0)) + '</div>',
       icerik: tezgah,
@@ -177,8 +198,10 @@
     var panelAd = S.labStep === 'ready' ? 'Dökmeye hazır' : gozlem ? 'Gözlem alanı' : 'Tepkime sürüyor';
     return window.MebiMasa.iskelet({
       asama: 'deney',
-      nitelik: { sekme: sekme(S) },
-      ara: sekmelerHTML(S, panelAd),
+      nitelik: { sekme: sekme(S), 'yan-durum': yanAcik(S) ? 'acik' : 'kapali', sayfa: sayfaAcik(S) ? 'acik' : 'kapali',
+        /* Gözlem adımında son sıcaklık kaydedildi: ölçüm işi bitti (masaüstünde Ölçüm alanı raya iner, gözlem paneli genişler). */
+        'olcum-bitti': S.labStep === 'observed' && !S.explanationReview && !!E().reading(S).final ? 'true' : null },
+      ara: sekmelerHTML(S, panelAd) + seritHTML(S, panelAd),
       sahne: true,
       sol: '<div class="lab-experiment-heading" id="deneyOlcum">' + E().cardHTML(S) + '</div>',
       icerik: tezgah,
@@ -187,5 +210,5 @@
     });
   }
 
-  window.MebiDeney = { kapsar: kapsar, ekranHTML: ekranHTML, karsilastiriyor: karsilastiriyor };
+  window.MebiDeney = { kapsar: kapsar, ekranHTML: ekranHTML, karsilastiriyor: karsilastiriyor, yanAcik: yanAcik, sayfaAcik: sayfaAcik, adimAnahtari: adimAnahtari };
 })(window);

@@ -375,8 +375,8 @@
 }
 /* tuy: live thermometer display beside the reading input on phones */
 @layer asama {
-  .temp-read-lcd { display: none; }
-  :root:is([data-ekran="yatay"], [data-ekran="dikey"]) .temp-read-lcd { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: none; padding: 4px; border-radius: 10px; background: #30363d; }
+  /* Canlı termometre ekranı her ekranda giriş kutusunun yanında (geniş masaüstünde sahne yakınlaşmıyor). */
+  .temp-read-lcd { display: flex; flex-direction: column; align-items: center; gap: 2px; flex: none; padding: 4px; border-radius: 10px; background: #30363d; }
   .temp-read-lcd canvas { width: 76px; height: 42px; border-radius: 6px; display: block; box-shadow: inset 0 0 0 2px #15181b; }
   .temp-read-lcd small { font-size: 10px; font-weight: 650; line-height: 1.1; color: #c8d0d8; }
 }
@@ -411,13 +411,13 @@
 #app .masa-sol .nt-chip.ok::before { content: "✓"; font-weight: 800; }
 #app .masa-sol .nt-chip.is-delta { background: #eff6ff; color: #1d4ed8; }
 #app .masa-sol .nt-chip.is-delta b { color: #1d4ed8; }
-:root:is([data-ekran="yatay"], [data-ekran="dikey"]) #app .masa-sol .nt-in { min-height: 0; border-radius: 14px; padding: 5px 6px 5px 12px; flex-wrap: wrap; column-gap: 6px; row-gap: 0; align-content: center; }
-:root:is([data-ekran="yatay"], [data-ekran="dikey"]) #app .masa-sol .nt-lb { flex: 1 0 100%; flex-direction: row; gap: 4px; min-width: 0; }
-:root:is([data-ekran="yatay"], [data-ekran="dikey"]) #app .masa-sol .nt-lb span { white-space: normal; line-height: 1.2; }
-:root:is([data-ekran="yatay"], [data-ekran="dikey"]) #app .masa-sol .nt-lb small, :root:is([data-ekran="yatay"], [data-ekran="dikey"]) #app .masa-sol .nt-lb span { font-size: 11.5px; font-weight: 700; color: #0f766e; }
-:root:is([data-ekran="yatay"], [data-ekran="dikey"]) #app .masa-sol .nt-lb small::after { content: " ·"; }
-:root:is([data-ekran="yatay"], [data-ekran="dikey"]) #app .masa-sol .nt-sep { display: none; }
-:root:is([data-ekran="yatay"], [data-ekran="dikey"]) #app .masa-sol .nt-main .nt-save { flex-basis: 34px; width: 34px; min-width: 34px; max-width: 34px; height: 34px; }
+#app .masa-sol .nt-in { min-height: 0; border-radius: 14px; padding: 5px 6px 5px 12px; flex-wrap: wrap; column-gap: 6px; row-gap: 0; align-content: center; }
+#app .masa-sol .nt-lb { flex: 1 0 100%; flex-direction: row; gap: 4px; min-width: 0; }
+#app .masa-sol .nt-lb span { white-space: normal; line-height: 1.2; }
+#app .masa-sol .nt-lb small, #app .masa-sol .nt-lb span { font-size: 11.5px; font-weight: 700; color: #0f766e; }
+#app .masa-sol .nt-lb small::after { content: " ·"; }
+#app .masa-sol .nt-sep { display: none; }
+#app .masa-sol .nt-main .nt-save { flex-basis: 34px; width: 34px; min-width: 34px; max-width: 34px; height: 34px; }
 [data-theme="dark"] #app .masa-sol .nt-in { background: #0f172a; border-color: #35b5a6; }
 [data-theme="dark"] #app .masa-sol .nt-lb small { color: #5fd3c4; }
 [data-theme="dark"] #app .masa-sol .nt-lb span, [data-theme="dark"] #app .masa-sol .nt-in input { color: #e2e8f0; }
@@ -435,3 +435,67 @@
   .masa[data-asama="deney"] .deney-tekrar.is-done .deney-tekrar-cubuk i { background: #15803d; }
   .masa[data-asama="deney"] .deney-tekrar .review-glyph { font-weight: 800; }
 }
+
+/* ---- Telefonda sahneye yer açmak (A + B yatayda, C dikeyde) ----
+   A · Yatay: Ölçüm alanı açılınca sahneyi itmez, sahnenin üstüne açılır; kayıttan sonra dar raya döner.
+   B · Yatay: sağdaki adım paneli 46 px'lik bir şerittir (.deney-yan-serit); dokununca sahnenin üstüne açılır.
+   C · Dikey: Ölçüm ve adım paneli tutamaklı, alttan açılan bir sayfadır; aşağı inince laboratuvar büyür.
+   Durumlar js/asamalar/deney.js'te: .masa[data-yan-durum="acik|kapali"], .masa[data-sayfa="acik|kapali"]. */
+.deney-yan-serit, .deney-sayfa-tutamak { display: none; }
+
+:root[data-ekran="yatay"] .masa[data-asama="deney"] { --masa-sol-ray-w: 128px; --masa-yan-kalici-w: 46px; --deney-acilir-w: 256px; --deney-yan-acik-w: clamp(240px, 32vw, 280px); }
+:root[data-ekran="yatay"] .masa[data-asama="deney"]:has(.has-open-reading) > .masa-sol,
+:root[data-ekran="yatay"][data-sol-acik] .masa[data-asama="deney"] > .masa-sol {
+  position: absolute; left: 0; top: 0; bottom: 0; width: var(--deney-acilir-w); z-index: 30;
+  box-shadow: 14px 0 30px -14px rgba(15, 23, 42, .45);
+}
+
+
+:root[data-ekran="yatay"] .masa[data-asama="deney"] > .deney-yan-serit {
+  grid-column: 3; grid-row: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; min-width: 0; margin: 0; padding: 10px 0; border: 0; border-left: 1px solid var(--mebi-border, #e3e8ef);
+  background: var(--mebi-bg-elevated, #fff); color: #0f766e; font: 700 13px/1 inherit; cursor: pointer;
+}
+:root[data-ekran="yatay"] .masa[data-asama="deney"] > .deney-yan-serit:hover { background: var(--mebi-bg-subtle, #f1f5f9); }
+:root[data-ekran="yatay"] .masa[data-asama="deney"] > .deney-yan-serit:focus-visible { outline: 3px solid #0279b8; outline-offset: -3px; }
+.deney-yan-serit-ad { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; letter-spacing: .02em; }
+.deney-yan-serit-ok { font-size: 18px; line-height: 1; }
+:root[data-ekran="yatay"] .masa[data-asama="deney"] > .masa-yan[data-kalici="true"] {
+  position: absolute; top: 0; bottom: var(--deney-eylem-h, 53px); right: var(--masa-yan-kalici-w); width: var(--deney-yan-acik-w); z-index: 30; border-bottom: 1px solid var(--mebi-border, #e3e8ef);
+  border-left: 1px solid var(--mebi-border, #e3e8ef); box-shadow: -14px 0 30px -14px rgba(15, 23, 42, .45);
+}
+:root[data-ekran="yatay"] .masa[data-asama="deney"][data-yan-durum="kapali"] > .masa-yan[data-kalici="true"] { display: none; }
+:root[data-ekran="yatay"] body[data-deney-duzen="masa"]:has(.masa[data-asama="deney"]) #labCameraTools { right: 54px; }
+
+:root[data-ekran="dikey"] .masa[data-asama="deney"] { --masa-sahne-dikey: 54vh; }
+:root[data-ekran="dikey"] .masa[data-asama="deney"][data-sayfa="kapali"] .masa-sahne { flex: 1 1 auto; height: auto; min-height: 0; }
+:root[data-ekran="dikey"] .masa[data-asama="deney"][data-sayfa="kapali"] > :is(.masa-sol, .masa-yan[data-kalici="true"]) { display: none; }
+:root[data-ekran="dikey"] .masa[data-asama="deney"] .deney-sekme-bandi {
+  position: relative; z-index: 3; margin-top: -18px; padding-top: 18px; border-top: 0; border-radius: 18px 18px 0 0;
+  box-shadow: 0 -10px 24px -12px rgba(15, 23, 42, .35);
+}
+:root[data-ekran="dikey"] .masa[data-asama="deney"][data-sayfa="kapali"] .deney-sekme-bandi { padding-bottom: 8px; }
+:root[data-ekran="dikey"] .masa[data-asama="deney"] .deney-sayfa-tutamak {
+  display: block; position: absolute; top: 0; left: 50%; width: 88px; height: 18px; margin: 0 0 0 -44px; padding: 0; border: 0; background: none; cursor: pointer;
+}
+.deney-sayfa-tutamak span { display: block; width: 38px; height: 4px; margin: 7px auto 0; border-radius: 4px; background: #cbd5e1; }
+.deney-sayfa-tutamak:focus-visible { outline: 3px solid #0279b8; outline-offset: 0; border-radius: 8px; }
+:root[data-ekran="dikey"] body[data-deney-duzen="masa"]:has(.masa[data-asama="deney"]) #labCameraTools { top: calc(var(--masa-ust) + 8px); bottom: auto; }
+[data-theme="dark"] .deney-sayfa-tutamak span { background: #52525b; }
+[data-theme="dark"] .masa[data-asama="deney"] > .deney-yan-serit { color: #5fd3c4; }
+:root[data-ekran="yatay"] body[data-deney-duzen="masa"]:has(.masa[data-asama="deney"][data-yan-durum="acik"]) #labCameraTools { right: calc(46px + clamp(240px, 32vw, 280px) + 8px); }
+/* Ölçüm alanı sahnenin üstüne açıkken alttaki çubuğun düğmeleri açık kalan yere kayar; ilerleme yazısı gizlenir (görevi panel söylüyor). */
+:root[data-ekran="yatay"] .masa[data-asama="deney"]:has(.has-open-reading) .masa-eylem,
+:root[data-ekran="yatay"][data-sol-acik] .masa[data-asama="deney"] .masa-eylem { padding-left: calc(var(--deney-acilir-w) - var(--masa-sol-ray-w) + var(--masa-kenar)); }
+:root[data-ekran="yatay"] .masa[data-asama="deney"]:has(.has-open-reading) .masa-ilerleme,
+:root[data-ekran="yatay"][data-sol-acik] .masa[data-asama="deney"] .masa-ilerleme { display: none; }
+
+/* Gözlem adımı, son okuma kaydedildikten sonra (masaüstü): Ölçüm alanı dar bir raya iner (İlk/Son/ΔT çipleri kalır),
+   açılan yer gözlem paneline verilir. Değişkenler kökte: kamera araçları da yeni panel genişliğine göre durur. */
+:root[data-ekran="masa"]:has(.masa[data-asama="deney"][data-olcum-bitti="true"]) { --masa-sol-w: 150px; --masa-yan-w: clamp(440px, 34vw, 560px); }
+:root[data-ekran="masa"] .masa[data-olcum-bitti="true"] { --masa-sol-w: 150px; --masa-yan-w: clamp(440px, 34vw, 560px); }
+:root[data-ekran="masa"] .masa[data-olcum-bitti="true"] .masa-sol .experiment-row:not(.experiment-temperature),
+:root[data-ekran="masa"] .masa[data-olcum-bitti="true"] .masa-sol .olcum-baslik,
+:root[data-ekran="masa"] .masa[data-olcum-bitti="true"] .masa-sol .olcum-not { display: none; }
+:root[data-ekran="masa"] .masa[data-olcum-bitti="true"] .masa-sol .experiment-card-heading { flex-wrap: wrap; row-gap: 4px; }
+:root[data-ekran="masa"] .masa[data-olcum-bitti="true"] .masa-sol .experiment-read-cells.nt-chips { flex-direction: column; align-items: stretch; }

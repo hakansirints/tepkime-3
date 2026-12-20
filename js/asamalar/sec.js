@@ -23,12 +23,9 @@
 
   function kosulHTML(S, p) {
     if (p.count !== 2) return '';
+    // Seçilebilir bir koşulu olmayan çiftte bu bölüm gösterilmez (p.setup yalnız koşullu çiftlerde gelir).
     var ic = p.setup;
-    if (!ic) {
-      var setup = D().experimentSetup(S.selectedSlot1, S.selectedSlot2);
-      ic = '<div class="sec-kutu"><b>' + kac(setup.items.map(function (i) { return i.amount; }).join(' + ')) + '</b>' +
-        '<p>2. beher 1. behere aktarılır. Bu çift için başka koşul yok.</p></div>';
-    }
+    if (!ic) return '';
     return '<section class="sec-yan-bolum"><h2 class="sec-yan-baslik">Deney koşulu</h2>' + ic + '</section>';
   }
 
@@ -53,13 +50,16 @@
       icerik: '<div class="sec-galeri" aria-labelledby="reagentGalleryTitle">' + p.grid + '</div>',
       yan: {
         ad: 'Seçimin',
+        dugmesiz: true,
         html: secimHTML(S) + kosulHTML(S, p) + guvenlikHTML(S, p) +
           (bos ? '<p class="sec-ipucu">Bir madde kartına dokun: 1. behere konur. İkinci kart 2. behere gider.</p>' : '')
       },
       eylem: {
         ilerleme: { metin: '<span class="gallery-selection-status" role="status" aria-live="polite">' + p.count + ' / 2 madde seçildi</span>' +
           /* Telefonda yan panel çekmecede kapalı durur: güvenlik rozeti eylem çubuğunda da görünür. */
-          (p.safetyChip ? '<span class="sec-eylem-guvenlik">' + p.safetyChip + '</span>' : ''), oran: p.count / 2 },
+          (p.safetyChip ? '<span class="sec-eylem-guvenlik">' + p.safetyChip + '</span>' : '') +
+          /* Telefonda panel kapatıldıysa buradan yeniden açılır (üstteki sabit Seçimin satırı yok). */
+          (p.count ? '<button type="button" class="sec-secim-ac" data-masa="cekmece-ac" aria-controls="masaYan">Seçimi gör</button>' : ''), oran: p.count / 2 },
         dugmeler: p.actions
       }
     });

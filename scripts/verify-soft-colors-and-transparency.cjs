@@ -58,7 +58,9 @@ async function run() {
       const desk = document.querySelector('#app > .masa[data-asama="tahmin"]');
       const card = desk ? desk.querySelector('.masa-gorev') : document.querySelector('.prediction-card');
       const cs = window.getComputedStyle(card);
-      const side = desk && window.getComputedStyle(desk.querySelector('.masa-yan')).backgroundColor;
+      /* Tahmin has no side panel any more (old card order, js/asamalar/tahmin.js): the page itself is the light surface. */
+      const zemin = el => { for (; el; el = el.parentElement) { const c = getComputedStyle(el).backgroundColor; if (c !== 'rgba(0, 0, 0, 0)' && c !== 'transparent') return c; } return 'rgb(255, 255, 255)'; };
+      const side = desk && zemin(desk.querySelector('.masa-gorev'));
       return {
         desk: !!desk, side,
         bg: cs.backgroundColor,
@@ -67,7 +69,7 @@ async function run() {
       };
     });
     console.log('Tahmin Card Styles:', tahminStyles);
-    if (tahminStyles.desk) assert.ok(/^rgba?\((2[3-5]\d), (2[3-5]\d), (2[3-5]\d)/.test(tahminStyles.side), 'Tahmin side panel is a light surface ' + tahminStyles.side);
+    if (tahminStyles.desk) assert.ok(/^rgba?\((2[3-5]\d), (2[3-5]\d), (2[3-5]\d)/.test(tahminStyles.side), 'Tahmin page is a light surface ' + tahminStyles.side);
     else assert.equal(tahminStyles.bg, 'rgb(253, 251, 247)', 'Tahmin card has soft warm ivory background');
     assert.ok(parseFloat(tahminStyles.borderLeftWidth) <= 1.5, 'Tahmin card has no coloured left stripe');
     passed.push('Stage 2 (Tahmin): Soft warm ivory background (#fdfbf7), no left stripe');

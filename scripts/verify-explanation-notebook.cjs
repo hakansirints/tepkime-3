@@ -58,7 +58,7 @@ const root=path.resolve(__dirname,'..'),output=path.join(root,'artifacts','expla
       assert.equal(draft.replace(/\s+/g,' ').trim(),'Gözlemimde kabarcık görmedim. Bu,','Starters and typed text reach the draft');
       // "Deneyi Tekrar Gözle": the live-card skin with the observation record; pause, restart, return.
       // "Deneyi Tekrar Gözle": laboratuvara dönüş masada; yan panelde tekrar paneli ve gözlem kaydı, altta duraklat / baştan izle / dön.
-      await page.locator('.nrx-tool.is-lab').evaluate(b=>b.click());await page.waitForSelector('.masa[data-gorunum="tekrar"] .deney-tekrar');
+      await page.locator('.nrx-tool.is-lab').evaluate(b=>b.click());await page.waitForSelector('.masa[data-gorunum="tekrar"]');/* Yatay telefonda tekrar paneli dar şeride katlanır (deney.css, A + B); şeride dokununca açılır. */if(await page.locator('.masa[data-gorunum="tekrar"][data-yan-durum="kapali"] .deney-yan-serit').isVisible())await page.locator('.deney-yan-serit').evaluate(b=>b.click());await page.waitForSelector('.masa[data-gorunum="tekrar"] .deney-tekrar');
       const dock=page.locator('.deney-tekrar'),bar=page.locator('.masa[data-gorunum="tekrar"] .masa-eylem-dugmeler');
       assert.equal(await dock.locator('.deney-belirti').count(),4);assert.equal(await dock.locator('.review-glyph').count(),4);
       assert(await page.locator('.masa[data-gorunum="tekrar"] .masa-sahne').isVisible(),'The lab scene is shown again');

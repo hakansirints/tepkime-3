@@ -88,7 +88,7 @@ const output=path.join(os.tmpdir(),'tepkime-prediction-qa');fs.mkdirSync(output,
     await page.evaluate(theme=>MebiUI.applyTheme(theme),theme);await page.waitForTimeout(380);
     /* Work desk (B system): the gallery is the Seç task area; the grid fills it (four columns on a desk, three on a phone). */const gallery=page.locator('.masa[data-asama="sec"] .masa-gorev');assert.equal(await gallery.locator('.reagent-gallery-card').count(),12);
     const grid=await gallery.locator('.sec-izgara').evaluate(el=>({columns:getComputedStyle(el).gridTemplateColumns.split(' ').length,overflow:el.scrollWidth>el.clientWidth+1}));
-    assert(grid.columns>=(width>=1280?4:3),'columns '+grid.columns+' at '+width);assert.equal(grid.overflow,false);
+    /* Yan yana en az 2, en çok 4 kart; kart yazı kesilmeyecek genişliğin altına inmez (sec.css). */assert(grid.columns>=2&&grid.columns<=4,'columns '+grid.columns+' at '+width);assert.equal(grid.overflow,false);
     const bounds=await gallery.boundingBox();assert(bounds.x>=0&&bounds.y+bounds.height<=height+1,JSON.stringify({width,height,bounds}));
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
     const cardOverflow=await gallery.locator('.reagent-card-caption').evaluateAll(elements=>elements.some(el=>el.scrollWidth>el.clientWidth+1));assert.equal(cardOverflow,false,'Material names and formulas fit at '+width);
