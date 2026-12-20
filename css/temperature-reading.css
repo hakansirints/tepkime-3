@@ -6,18 +6,9 @@
 #app .temp-read { margin:10px 0; padding:10px 12px; border-radius:14px; background:#fff7ed; border:1.5px solid #fdba74; }
 #app .temp-read.is-done { padding:8px 12px; background:#ecfdf5; border-color:#6ee7b7; }
 #app .temp-read.has-error { border-color:#fb923c; }
-#app .temp-read-title { display:flex; align-items:center; gap:6px; margin:0 0 3px; font-size:13px; font-weight:800; line-height:1.3; color:#9a3412; }
-#app .temp-read-title svg { width:16px; height:16px; flex:none; }
 #app .temp-read.is-done .temp-read-title { margin:0; color:#047857; font-weight:700; }
 #app .temp-read.is-done .temp-read-title strong { font-weight:800; }
-#app .temp-read-lead { margin:0 0 8px; font-size:12px; line-height:1.4; color:#475569; }
-#app .temp-read-row { display:flex; gap:8px; align-items:stretch; }
-#app .temp-read-field { flex:1; min-width:0; display:flex; align-items:center; gap:4px; height:42px; padding:0 8px; border:1.5px solid #94a3b8; border-radius:10px; background:#fff; cursor:text; }
-#app .temp-read-field:focus-within { border-color:#2563eb; box-shadow:0 0 0 3px #bfdbfe; }
 #app .temp-read.has-error .temp-read-field { border-color:#ea580c; box-shadow:0 0 0 3px #fed7aa; }
-#app .temp-read-field input { flex:1; min-width:0; width:100%; border:0; outline:0; background:transparent; font:inherit; font-size:12px; font-weight:400; color:#0f172a; padding:0; }
-#app .temp-read-field input::placeholder { color:#556275; font-weight:400; font-size:13px; }
-#app .temp-read-field > span { font-size:12px; font-weight:600; color:#556275; }
 #app .temp-read-save { flex:none; min-width:64px; height:42px; border:0; border-radius:10px; background:#0f766e; color:#fff; font:inherit; font-size:13px; font-weight:700; padding:0 10px; cursor:pointer; }
 #app .temp-read-save:hover { background:#115e59; }
 #app .temp-read-save:focus-visible, #app .temp-read-field input:focus-visible { outline:none; }
@@ -29,24 +20,13 @@
 /* Bench panel: the student's readings */
 #app .experiment-temperature.is-read .experiment-row-name small { font-style:italic; }
 /* Layout of the cells: css/30-asamalar/deney.css (Ölçüm alanı). */
-#app .experiment-read-cell { background:#f1f5f9; min-width:0; }
-#app .experiment-read-cell small { font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#556275; }
-#app .experiment-read-cell strong { font-weight:700; color:#0f172a; }
 #app .experiment-read-cell.is-delta { background:#eff6ff; }
 #app .experiment-read-cell.is-delta strong { color:#1d4ed8; }
 
 /* Observation card */
-#app :is(.prediction-card.observation-card,.masa-form) .observation-temperature.obs-readings { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px 10px; align-items:end; }
-#app .obs-read-cell { display:flex; flex-direction:column; gap:4px; min-width:0; }
-#app .obs-read-label { font-size:12px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:#556275; }
-#app .obs-read-value { display:flex; align-items:center; gap:6px; min-height:38px; padding:0 10px; border-radius:10px; font-size:15px; font-weight:800; }
 #app .obs-read-value.is-done { background:#ecfdf5; color:#047857; }
 #app .obs-read-value.is-delta { background:#eff6ff; color:#1d4ed8; }
 #app .obs-read-value.is-missing { background:#fff7ed; color:#9a3412; font-size:12px; font-weight:700; }
-#app .obs-readings .obs-read-note, #app .obs-readings .observation-temperature-rule, #app .obs-readings .obs-read-missing { grid-column:1/-1; margin:0; font-size:12px; color:#475569; }
-#app .obs-read-missing { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
-#app .obs-read-go { border:1.5px solid #0f766e; border-radius:999px; background:#fff; color:#0f766e; font:inherit; font-size:12px; font-weight:700; padding:5px 12px; min-height:32px; cursor:pointer; }
-#app .obs-read-go:focus-visible { outline:3px solid #38bdf8; outline-offset:2px; }
 
 /* Dark theme */
 [data-theme="dark"] #app .temp-read { background:#2a1a0e; border-color:#9a3412; }
@@ -71,9 +51,7 @@
 /* Landscape phones: a tighter step */
 @media (orientation:landscape) and (max-height:500px) {
   #app .temp-read { padding:7px 9px; margin:8px 0 6px; }
-  #app .temp-read-lead { display:none; }
   #app .temp-read-field, #app .temp-read-save { height:38px; }
-  #app .obs-read-value { min-height:32px; font-size:13px; }
 }
 
 /* Model notes under the readings (design review): one row of chips; the full sentence opens on click
@@ -104,10 +82,7 @@
   #app .observation-note-chip > summary { min-height:28px; padding:3px 9px 3px 4px; font-size:12px; }
 }
 /* Teacher review: a fourth cell, the time window of the observation (time-compressed pairs only). */
-#app :is(.prediction-card.observation-card,.masa-form) .observation-temperature.obs-readings:has(.obs-read-cell:nth-child(4)) { grid-template-columns:repeat(4,minmax(0,1fr)); }
-#app .obs-read-note { font-size:11px; color:#556275; line-height:1.2; }
 
 /* Teacher review: temperatures are labelled as approximate model data. */
-#app .obs-read-model { grid-column:1 / -1; margin:0; font-size:11px; color:#556275; }
 #app .key-panel li[data-key="temp"] i[data-v="model"] { background:#e2e8f0; color:#334155; }
 [data-theme="dark"] #app .obs-read-model { color:#94a3b8; }

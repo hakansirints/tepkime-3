@@ -114,19 +114,6 @@
 }
 
 /* Topbar Brand & Progress in Rehber visual identity */
-#app .mebi-topbar {
-  padding: 10px 18px !important;
-}
-#app .mebi-brand-icon {
-  background: rgba(2, 132, 199, 0.1) !important;
-  border: 1px solid rgba(2, 132, 199, 0.18) !important;
-  color: #0279b8 !important;
-  border-radius: 10px !important;
-}
-#app .mebi-brand span {
-  color: #0f172a !important;
-  font-weight: 800 !important;
-}
 #app .mebi-progress-wrapper {
   background: #ffffff !important;
   border: 1px solid #e2e8f0 !important;
@@ -139,18 +126,6 @@
 }
 #app .mebi-progress-fill-mini {
   background: #0279b8 !important;
-}
-#app .mebi-topbar-tools .mebi-btn {
-  background: #ffffff !important;
-  border: 1.5px solid #cbd5e1 !important;
-  color: #475569 !important;
-  border-radius: 9px !important;
-  box-shadow: none !important;
-}
-#app .mebi-topbar-tools .mebi-btn:hover {
-  background: #f1f5f9 !important;
-  color: #0f172a !important;
-  border-color: #94a3b8 !important;
 }
 #app .mebi-topbar-tools .mebi-btn.is-active {
   background: #0279b8 !important;
@@ -166,7 +141,6 @@
 #app .is-header-compact .mebi-stepper-inline-tools { display:flex; align-items:center; gap:5px; margin-left:8px; }
 #app .is-header-expanded .mebi-stepper-inline-tools { display:none !important; }
 #app .is-header-compact .mebi-stepper-inline-tools .mebi-btn { min-width:30px; width:30px; min-height:30px; height:30px; padding:0; }
-.prediction-review .prediction-content { overflow:auto; }
 @media(max-height:650px) and (orientation:landscape) {
   body.mebi-mobile-landscape #app button.mebi-step-item { padding:2px 6px !important; min-height:28px !important; font-size:12px !important; gap:4px !important; }
   body.mebi-mobile-landscape #app .mebi-step-node { width:18px !important; height:18px !important; font-size:12px !important; }

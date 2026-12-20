@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 window.THREE = THREE;
 globalThis.THREE = THREE;
-import { OrbitControls } from './vendor/three/OrbitControls.js?v=642e41e9f8cf';
-import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=642e41e9f8cf';
-import { createPowderMotion } from './powder-motion.js?v=642e41e9f8cf';
-import { createLiquidSurface } from './liquid-surface.js?v=642e41e9f8cf';
-import { createPourStream } from './pour-stream.js?v=642e41e9f8cf';
-import { createPowderPour } from './powder-pour.js?v=642e41e9f8cf';
-import { createGasEmitter } from './gas-emitter.js?v=642e41e9f8cf';
-import { createPrecipitate } from './precipitate.js?v=642e41e9f8cf';
-import { createColorField } from './color-field.js?v=642e41e9f8cf';
+import { OrbitControls } from './vendor/three/OrbitControls.js?v=c978a5bdf2ae';
+import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=c978a5bdf2ae';
+import { createPowderMotion } from './powder-motion.js?v=c978a5bdf2ae';
+import { createLiquidSurface } from './liquid-surface.js?v=c978a5bdf2ae';
+import { createPourStream } from './pour-stream.js?v=c978a5bdf2ae';
+import { createPowderPour } from './powder-pour.js?v=c978a5bdf2ae';
+import { createGasEmitter } from './gas-emitter.js?v=c978a5bdf2ae';
+import { createPrecipitate } from './precipitate.js?v=c978a5bdf2ae';
+import { createColorField } from './color-field.js?v=c978a5bdf2ae';
 
 // Real load stages move the loading screen's progress (see the controller in index.html).
 function loaderProgress(value) { if (window.MebiLoader) window.MebiLoader.set(value); }
@@ -421,7 +421,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   let particleLoadError = false;
   function ensureParticleLayer() {
     if (particleLayer || particleLoading || particleLoadError) return;
-    particleLoading = import('./beaker-particles.js?v=642e41e9f8cf').then(module => {
+    particleLoading = import('./beaker-particles.js?v=c978a5bdf2ae').then(module => {
       particleLayer = module.createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature});
       particleLayer.sync(state);resize();if (labHidden()) renderParticlesOnly(); else renderFrame();
     }).catch(error => {

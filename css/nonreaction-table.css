@@ -73,8 +73,6 @@
 #app #modelCard.nrt-card .nrt-work .nr-radio-group label:has(input:checked)::before { border:4px solid #fff; opacity:1; }
 #app #modelCard.nrt-card .nrt-work .nr-radio-group label:has(input:focus-visible) { outline:2px solid #0279b8; outline-offset:2px; }
 /* Interpretation sentences are longer: equal columns on one row, text wraps inside the pill */
-#app #modelCard.nrt-card .nrt-work .nr-radio-group:not(.nr-inline) label { flex:1 1 150px; align-self:stretch; }
-#app #modelCard.nrt-card .nrt-work .nr-radio-group:not(.nr-inline) label { border-radius:14px; }
 
 /* Reason field label and the quiet foot row (Unutma + solvent) */
 #app #modelCard.nrt-card .nrt-work .nr-reason { display:block; }
@@ -94,53 +92,21 @@
 #app #modelCard.nrt-card .nr-result-note > svg { flex:none; width:16px; height:16px; margin-top:2px; }
 #app #modelCard.nrt-card .nr-result-note p { margin:0; }
 #app #modelCard.nrt-card .nr-result-note strong { display:block; }
-#app #modelCard.nrt-card .nrt-net > .nr-result-note { margin-top:12px; }
 /* Possible but unobserved conversion (H₂O₂ + HCl): its own labelled line under the note. */
-#app #modelCard.nrt-card .nrt-note .nr-possible { display:grid; gap:4px; margin-top:8px; }
-#app #modelCard.nrt-card .nr-possible-label { display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:12px; font-weight:800; letter-spacing:.04em; text-transform:uppercase; color:#57534e; }
-#app #modelCard.nrt-card .nr-possible-badge { font-size:12px; font-weight:800; letter-spacing:.02em; text-transform:none; padding:1px 7px; border-radius:6px; background:#fffbeb; color:#b45309; border:1px solid #fde68a; }
-#app #modelCard.nrt-card .nr-possible-eq { font-family:'JetBrains Mono', monospace; font-size:12px; padding:6px 9px; border-radius:8px; background:#fff; border:1px solid #e4ded3; color:#1c1917; overflow-x:auto; white-space:nowrap; }
 
 /* Net change: one row per ion, purple strike-through when matched */
-#app #modelCard.nrt-card .nrt-net { display:flex; flex-direction:column; gap:0; }
-#app #modelCard.nrt-card .nrt-net-head,
-#app #modelCard.nrt-card .nrt-net-row { display:grid; grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr) 112px; align-items:center; gap:8px; }
-#app #modelCard.nrt-card .nrt-net-head { font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--nrt-mute); padding-bottom:6px; }
-#app #modelCard.nrt-card .nrt-net-rows { list-style:none; margin:0; padding:0; }
-#app #modelCard.nrt-card .nrt-net-row { padding:7px 0; border-top:1px solid var(--nrt-line); }
-#app #modelCard.nrt-card .nrt-net-side { display:inline-flex; align-items:baseline; gap:8px; min-width:0; transition:color .25s; }
-#app #modelCard.nrt-card .nrt-net-side > b { color:#556275; font-weight:700; font-variant-numeric:tabular-nums; }
-#app #modelCard.nrt-card .nrt-net-side .nr-formula strong { font-size:15px; font-weight:800; }
-#app #modelCard.nrt-card .nrt-net-eq { text-align:center; color:#556275; font-weight:800; }
 #app #modelCard.nrt-card .nrt-net-row.is-paired .nrt-net-side { text-decoration:line-through; text-decoration-color:var(--nrt-purple); text-decoration-thickness:2px; color:var(--nrt-mute); }
 #app #modelCard.nrt-card .nrt-net-row.is-paired .nrt-net-side strong { color:var(--nrt-mute); }
 #app #modelCard.nrt-card .nrt-net-row.is-paired .nrt-net-eq { color:var(--nrt-purple); }
-#app #modelCard.nrt-card .nrt-net-toggle { justify-self:end; display:inline-flex; align-items:center; justify-content:center; height:32px; min-width:96px; padding:0 12px !important; border-radius:10px !important; border:1px solid #e2e8f0 !important; background:#fff !important; font:inherit; font-size:12px !important; font-weight:700; color:#475569 !important; cursor:pointer; box-shadow:none !important; }
 #app #modelCard.nrt-card .nrt-net-toggle.is-paired { background:#f5f3ff !important; border-color:#c4b5fd !important; color:#6d28d9 !important; }
-#app #modelCard.nrt-card .nrt-net-toggle:focus-visible { outline:2px solid #7c3aed; outline-offset:2px; }
-#app #modelCard.nrt-card .nrt-net-result { margin:12px 0 0 !important; padding:14px 16px !important; border:0 !important; border-radius:14px !important; background:var(--nrt-panel) !important; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
 #app #modelCard.nrt-card .nrt-net-result.is-done { background:linear-gradient(135deg,#f5f3ff,#ecfdf5) !important; }
-#app #modelCard.nrt-card .nrt-net-result > div { min-width:0; }
-#app #modelCard.nrt-card .nrt-net-result h3 { margin:0 0 3px !important; }
-#app #modelCard.nrt-card .nrt-net-result p { margin:0; font-size:13px; color:#334155; }
-#app #modelCard.nrt-card .nrt-net-result p strong { font-size:14.5px; color:var(--nrt-ink); }
-#app #modelCard.nrt-card .nrt-net-result p small { display:block; margin-top:2px; font-size:12px; color:#475569; }
-#app #modelCard.nrt-card .nrt-eqline { margin-top:8px !important; font-size:13.5px !important; line-height:1.8; overflow-wrap:anywhere; }
 #app #modelCard.nrt-card .nrt-eqline .is-struck { text-decoration:line-through; text-decoration-color:var(--nrt-purple); text-decoration-thickness:2px; color:var(--nrt-mute); }
-#app #modelCard.nrt-card .nrt-net-progress { flex:none; font-size:12px; font-weight:700; color:#556275; white-space:nowrap; }
-#app #modelCard.nrt-card .nrt-net-tools { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:12px; }
-#app #modelCard.nrt-card .nrt-net > .nrt-note { margin-top:12px !important; }
 
 /* Narrow cards: the list drops under the table; the net rows put the toggle on its own line */
 @media (max-width:760px) {
   #app #modelCard.nrt-card .nr-middle { grid-template-columns:minmax(0,1fr) !important; gap:14px !important; }
   #app #modelCard.nrt-card .nrt-ledger { position:static; }
   #app #modelCard.nrt-card .nrt-foot-row { flex-direction:column; gap:8px; }
-}
-@media (max-width:560px) {
-  #app #modelCard.nrt-card .nrt-net-head { display:none; }
-  #app #modelCard.nrt-card .nrt-net-row { grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr); }
-  #app #modelCard.nrt-card .nrt-net-toggle { grid-column:1 / -1; justify-self:stretch; }
 }
 /* Short landscape phones: tighter rows, the ledger becomes a compact strip beside the table */
 @media (max-height:500px) and (orientation:landscape) {
@@ -157,8 +123,6 @@
   #app #modelCard.nrt-card .nrt-ledger-row { padding:3px 0; font-size:12px; }
   #app #modelCard.nrt-card .nrt-ledger-sum { font-size:12px; padding:5px 8px; }
   #app #modelCard.nrt-card .nrt-work .nr-radio-group label { min-height:32px; padding:5px 10px !important; font-size:12px !important; }
-  #app #modelCard.nrt-card .nrt-net-row { padding:4px 0; }
-  #app #modelCard.nrt-card .nrt-net-result { padding:10px 12px !important; }
 }
 
 /* Dark theme */

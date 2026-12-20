@@ -22,13 +22,9 @@ html body #app#app#app :is(textarea, input[type=text], input:not([type]), input[
   }
   .mebi-btn { overflow:visible !important; }
   /* particle-panel.css keeps this one static; relative changes nothing else and holds its touch band. */
-  #app .pc-card > .pp-return { position:relative; }
 }
 
 /* 3D scene unavailable: the 2D bench says so. */
-#app .lab-2d-note { position:absolute; left:12px; top:12px; z-index:3; max-width:min(360px, 55%); margin:0; padding:7px 11px; border-radius:10px;
-  background:rgba(255,255,255,.94); border:1px solid #bfdbfe; color:#1e3a8a; font-size:12.5px; line-height:1.4; box-shadow:0 2px 8px rgba(15,23,42,.08); }
-#app .lab-2d-note b { font-weight:700; }
 [data-theme="dark"] #app .lab-2d-note { background:rgba(15,23,42,.92); border-color:#1e3a8a; color:#dbeafe; }
 
 /* Toasts sat under the stage header (z-index 1000); they are messages, so they come first. */

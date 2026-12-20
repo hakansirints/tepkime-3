@@ -28,119 +28,12 @@ html, body {
   margin: 0 auto 16px;
 }
 
-.arena-hero-badge {
-  margin-bottom: 10px;
-}
-.arena-hero-badge .mebi-badge { min-width:min(430px,92%); justify-content:center; padding-inline:24px; }
-
-.arena-title {
-  font-size: 30px;
-  font-weight: 800;
-  letter-spacing: -0.5px;
-  color: var(--mebi-text-main);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-bottom: 8px;
-}
-
-.arena-title-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: var(--mebi-primary-light);
-  color: var(--mebi-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
 [data-theme="dark"] .arena-title-icon {
   background: #27272b;
   color: #38bdf8;
 }
 
-.arena-lead {
-  font-size: 14.5px;
-  color: var(--mebi-text-secondary);
-  max-width: 580px;
-  margin: 0 auto 20px;
-  line-height: 1.6;
-}
-
-.arena-menu-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-width: 480px;
-  margin: 0 auto 18px;
-}
-
-.arena-menu-btn {
-  width: 100%;
-  height: 52px;
-  font-size: 14px;
-  border-radius: var(--mebi-radius-lg);
-  justify-content: flex-start;
-  padding: 0 16px;
-  gap: 12px;
-  text-align: left;
-}
-
-.arena-menu-btn-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.22);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.arena-menu-btn-text {
-  display: flex;
-  flex-direction: column;
-}
-
-.arena-menu-btn-main {
-  font-size: 14px;
-  font-weight: 800;
-}
-
-.arena-menu-btn-sub {
-  font-size: 12px;
-  opacity: 0.88;
-  font-weight: 500;
-  text-transform: none;
-  letter-spacing: 0;
-}
-
 /* 16:9 Geniş Ekran Kimya Temalı Menü Kartı Stilleri (Madde 5) */
-.arena-menu-card.arena-menu-16-9 {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 28px;
-  width: min(940px, 94vw);
-  max-width: 940px;
-  aspect-ratio: 16 / 9;
-  max-height: min(85dvh, 540px);
-  margin: 20px auto 24px;
-  padding: 24px 32px;
-  text-align: left;
-  border-radius: 20px;
-  background: radial-gradient(circle at 12% 20%, rgba(16, 185, 129, 0.09) 0%, transparent 45%),
-              radial-gradient(circle at 88% 80%, rgba(6, 182, 212, 0.10) 0%, transparent 50%),
-              var(--mebi-bg-surface);
-  border: 1.5px solid var(--mebi-border);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(16, 185, 129, 0.1);
-  overflow: hidden;
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
 
 [data-theme="dark"] .arena-menu-card.arena-menu-16-9 {
   background: radial-gradient(circle at 12% 20%, rgba(16, 185, 129, 0.14) 0%, transparent 48%),
@@ -151,63 +44,12 @@ html, body {
 }
 
 /* Kimya Moleküler Kafes / Heksagon Zemin Deseni (Watermark) */
-.arena-menu-card.arena-menu-16-9::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.15;
-  background-image: 
-    radial-gradient(circle at center, #10b981 1.2px, transparent 1.2px),
-    linear-gradient(60deg, rgba(6, 182, 212, 0.08) 25%, transparent 25.5%, transparent 75%, rgba(6, 182, 212, 0.08) 75.5%),
-    linear-gradient(120deg, rgba(16, 185, 129, 0.08) 25%, transparent 25.5%, transparent 75%, rgba(16, 185, 129, 0.08) 75.5%);
-  background-size: 28px 28px, 48px 84px, 48px 84px;
-  background-position: 0 0, 0 0, 0 0;
-}
 
 [data-theme="dark"] .arena-menu-card.arena-menu-16-9::before {
   opacity: 0.22;
 }
 
 /* Sol Kolon: Marka, İkon, Başlık ve Rozetler */
-.arena-menu-16-9 .arena-menu-left {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 8px;
-}
-
-.arena-menu-16-9 .arena-hero-badge {
-  margin-bottom: 2px;
-  text-align: left;
-}
-
-.arena-menu-16-9 .arena-hero-badge .mebi-badge {
-  min-width: 0;
-  padding: 4px 12px;
-}
-
-.arena-menu-16-9 .arena-brand-hero {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.arena-menu-16-9 .arena-brand-glow-icon {
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(6, 182, 212, 0.25));
-  border: 1px solid rgba(52, 211, 153, 0.4);
-  color: #10b981;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 0 16px rgba(16, 185, 129, 0.25);
-}
 
 [data-theme="dark"] .arena-menu-16-9 .arena-brand-glow-icon {
   background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(6, 182, 212, 0.3));
@@ -216,162 +58,15 @@ html, body {
   box-shadow: 0 0 20px rgba(52, 211, 153, 0.35);
 }
 
-.arena-menu-16-9 .arena-brand-glow-icon svg {
-  width: 24px;
-  height: 24px;
-}
-
-.arena-menu-16-9 .arena-title {
-  font-size: 25px;
-  font-weight: 800;
-  letter-spacing: -0.5px;
-  margin: 0;
-  text-align: left;
-  justify-content: flex-start;
-  color: var(--mebi-text-main);
-}
-
-.arena-menu-16-9 .arena-lead {
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--mebi-text-secondary);
-  margin: 0 0 4px;
-  max-width: 100%;
-  text-align: left;
-}
-
-.arena-menu-16-9 .arena-status-pills {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 4px;
-}
-
-.arena-menu-16-9 .arena-status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 700;
-  background: var(--mebi-bg-subtle);
-  border: 1px solid var(--mebi-border);
-  color: var(--mebi-text-main);
-}
-
 /* Sağ Kolon: Aksiyon Kartları Grid */
-.arena-menu-16-9 .arena-menu-right {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.arena-menu-16-9 .arena-menu-actions-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  width: 100%;
-}
-
-.arena-menu-16-9 .arena-menu-btn {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  min-height: 56px;
-  height: auto;
-  border-radius: 12px;
-  text-align: left;
-  border: 1px solid var(--mebi-border);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-}
-
-.arena-menu-16-9 .arena-menu-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
-}
-
-.arena-menu-16-9 .arena-menu-btn-hero {
-  grid-column: span 2;
-  background: linear-gradient(135deg, #059669 0%, #0d9488 50%, #0279b8 100%) !important;
-  color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.25) !important;
-  box-shadow: 0 4px 16px rgba(5, 150, 105, 0.35) !important;
-}
-
-.arena-menu-16-9 .arena-menu-btn-hero:hover {
-  box-shadow: 0 8px 24px rgba(5, 150, 105, 0.5) !important;
-}
-
-.arena-menu-16-9 .arena-menu-btn-reset {
-  color: #ef4444 !important;
-  border: 1px solid rgba(239, 68, 68, 0.3) !important;
-  background: rgba(239, 68, 68, 0.06) !important;
-}
-
-.arena-menu-16-9 .arena-menu-btn-reset:hover {
-  background: rgba(239, 68, 68, 0.12) !important;
-  border-color: rgba(239, 68, 68, 0.5) !important;
-}
-
-.arena-menu-16-9 .arena-menu-btn-icon {
-  width: 32px;
-  height: 32px;
-  min-width: 32px;
-  border-radius: 9px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.06);
-}
 
 [data-theme="dark"] .arena-menu-16-9 .arena-menu-btn-icon {
   background: rgba(255, 255, 255, 0.08);
 }
 
-.arena-menu-16-9 .arena-menu-btn-hero .arena-menu-btn-icon {
-  background: rgba(255, 255, 255, 0.22);
-}
-
-.arena-menu-16-9 .arena-menu-btn-main {
-  font-size: 13px;
-  font-weight: 800;
-  line-height: 1.2;
-}
-
-.arena-menu-16-9 .arena-menu-btn-sub {
-  font-size: 12px;
-  line-height: 1.25;
-  opacity: 0.85;
-}
-
 /* -------------------------------------------------------------
    MİNT KİMYA TEMALI 16:9 YATAY GİRİŞ KARTI (media_1791378738382.png)
    ------------------------------------------------------------- */
-.arena-menu-card.arena-menu-mint-16-9 {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1.05fr 1fr;
-  align-items: center;
-  gap: 22px;
-  width: min(920px, 94vw);
-  max-width: 920px;
-  aspect-ratio: 16 / 9;
-  max-height: min(80dvh, 460px);
-  margin: 14px auto 18px;
-  padding: 22px 32px;
-  text-align: left;
-  border-radius: 28px;
-  background: linear-gradient(135deg, rgba(239, 246, 255, 0.92) 0%, rgba(219, 234, 254, 0.85) 50%, rgba(191, 219, 254, 0.65) 100%), rgba(255, 255, 255, 0.85);
-  border: 2px solid rgba(255, 255, 255, 0.95);
-  box-shadow: 0 20px 48px rgba(37, 99, 235, 0.14), 0 4px 14px rgba(30, 64, 175, 0.08);
-  overflow: hidden;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-}
 
 [data-theme="dark"] .arena-menu-card.arena-menu-mint-16-9 {
   background: linear-gradient(135deg, rgba(30, 58, 138, 0.42) 0%, rgba(23, 37, 84, 0.52) 100%), rgba(15, 23, 42, 0.94);
@@ -380,87 +75,12 @@ html, body {
 }
 
 /* Dekoratif Kimya Çizimleri (Arka Plan Çerçevesi) */
-.arena-mint-decorations {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 1;
-  overflow: hidden;
-}
-
-.arena-mint-decorations svg {
-  position: absolute;
-  color: rgba(37, 99, 235, 0.22);
-}
 
 [data-theme="dark"] .arena-mint-decorations svg {
   color: rgba(96, 165, 250, 0.18);
 }
 
-.mint-decor-hex.top-left {
-  top: -12px;
-  left: -12px;
-  width: 140px;
-  height: 140px;
-  transform: rotate(-10deg);
-}
-
-.mint-decor-bubbles.top-right {
-  top: 10px;
-  right: 18px;
-  width: 110px;
-  height: 110px;
-  opacity: 0.85;
-}
-
-.mint-decor-atom.bottom-left {
-  bottom: 8px;
-  left: 12px;
-  width: 100px;
-  height: 100px;
-  opacity: 0.9;
-}
-
-.mint-decor-hex.bottom-right {
-  bottom: -16px;
-  right: -16px;
-  width: 135px;
-  height: 135px;
-  transform: rotate(15deg);
-}
-
 /* Sol Kolon: Başlık, Açıklama ve Erlenmayer Rozeti */
-.arena-mint-left {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 10px;
-  padding-right: 8px;
-}
-
-.arena-mint-flask-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  margin-bottom: 2px;
-}
-
-.arena-mint-flask-badge {
-  width: 66px;
-  height: 66px;
-  min-width: 66px;
-  border-radius: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.92);
-  border: 2px solid rgba(255, 255, 255, 1);
-  box-shadow: 0 10px 24px rgba(30, 64, 175, 0.16), 0 2px 6px rgba(0, 0, 0, 0.04);
-  animation: mintFlaskFloat 4s ease-in-out infinite;
-}
 
 [data-theme="dark"] .arena-mint-flask-badge {
   background: rgba(30, 58, 138, 0.55);
@@ -477,26 +97,8 @@ html, body {
   }
 }
 
-.arena-mint-title {
-  font-size: clamp(24px, 2.8vw, 32px);
-  font-weight: 800;
-  line-height: 1.15;
-  color: var(--mebi-primary);
-  margin: 0;
-  letter-spacing: -0.5px;
-}
-
 [data-theme="dark"] .arena-mint-title {
   color: var(--mebi-primary-light);
-}
-
-.arena-mint-subtitle {
-  font-size: clamp(13px, 1.35vw, 15px);
-  line-height: 1.45;
-  color: var(--mebi-primary-hover);
-  margin: 0;
-  max-width: 380px;
-  font-weight: 500;
 }
 
 [data-theme="dark"] .arena-mint-subtitle {
@@ -504,30 +106,6 @@ html, body {
 }
 
 /* Sağ Kolon: Beyaz Buzlu Kapsül Buton Paneli */
-.arena-mint-right {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  width: 100%;
-}
-
-.arena-mint-actions-panel {
-  background: rgba(255, 255, 255, 0.65);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1.5px solid rgba(255, 255, 255, 0.9);
-  border-radius: 24px;
-  padding: 16px 16px 12px;
-  box-shadow: 0 12px 32px rgba(37, 99, 235, 0.1);
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  width: 100%;
-  max-width: 380px;
-  margin: 0 auto;
-}
 
 [data-theme="dark"] .arena-mint-actions-panel {
   background: rgba(15, 23, 42, 0.65);
@@ -638,13 +216,6 @@ html, body {
   text-overflow: ellipsis;
 }
 
-.arena-mint-reset-wrap {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-top: 3px;
-}
-
 .arena-mint-reset-link {
   background: none;
   border: none;
@@ -672,9 +243,6 @@ html, body {
   color: #bfdbfe;
 }
 
-.arena-mint-flask-badge { color:var(--mebi-primary); }
-.arena-mint-flask-badge svg [stroke]:not([stroke="none"]) { stroke:currentColor; }
-.arena-mint-flask-badge svg [fill]:not([fill="none"]) { fill:currentColor; }
 [data-theme="dark"] .arena-mint-flask-badge { color:#93c5fd; }
 
 /* Sıfırlama Onay Modalı Stilleri */
@@ -778,131 +346,8 @@ html, body {
 }
 
 /* Mobil / Dikey Ekran Uyumu */
-@media (max-width: 760px) {
-  .arena-menu-card.arena-menu-16-9 {
-    grid-template-columns: 1fr;
-    aspect-ratio: auto;
-    max-height: none;
-    padding: 18px 16px;
-    gap: 16px;
-  }
-  .arena-menu-16-9 .arena-title {
-    font-size: 22px;
-  }
-  .arena-menu-16-9 .arena-lead {
-    font-size: 12px;
-  }
-  .arena-menu-16-9 .arena-menu-actions-grid {
-    grid-template-columns: 1fr;
-  }
-  .arena-menu-16-9 .arena-menu-btn-hero {
-    grid-column: span 1;
-  }
-  .arena-menu-card.arena-menu-mint-16-9 {
-    grid-template-columns: 1fr;
-    aspect-ratio: auto;
-    max-height: calc(100dvh - 20px);
-    padding: 14px 16px 10px;
-    gap: 10px;
-    text-align: center;
-    margin: 8px auto;
-  }
-  .arena-menu-mint-16-9 .arena-mint-left {
-    align-items: center;
-    text-align: center;
-    padding-right: 0;
-    gap: 6px;
-  }
-  .arena-menu-mint-16-9 .arena-mint-flask-badge {
-    width: 48px;
-    height: 48px;
-    min-width: 48px;
-    border-radius: 14px;
-  }
-  .arena-menu-mint-16-9 .arena-mint-flask-badge svg {
-    width: 36px;
-    height: 42px;
-  }
-  .arena-menu-mint-16-9 .arena-mint-title {
-    font-size: 20px;
-  }
-  .arena-menu-mint-16-9 .arena-mint-subtitle {
-    font-size: 12px;
-    line-height: 1.35;
-    max-width: 100%;
-  }
-  .arena-menu-mint-16-9 .arena-mint-actions-panel {
-    max-width: 100%;
-    padding: 12px 14px 8px;
-    gap: 7px;
-    border-radius: 18px;
-  }
-  .arena-menu-mint-16-9 .arena-mint-pill-btn {
-    min-height: 38px;
-    padding: 4px 10px 4px 6px;
-  }
-  .arena-menu-mint-16-9 .pill-btn-icon-wrap {
-    width: 28px;
-    height: 28px;
-    min-width: 28px;
-  }
-  .arena-menu-mint-16-9 .pill-btn-icon-wrap svg {
-    width: 16px;
-    height: 16px;
-  }
-  .arena-menu-mint-16-9 .pill-btn-text {
-    font-size: 12px;
-  }
-  .arena-menu-mint-16-9 .arena-mint-reset-link {
-    font-size: 12px;
-    padding: 2px 6px;
-  }
-}
 
 /* ----------------- 2. MADDE HAVUZU EKRANI ----------------- */
-.pool-intro {
-  margin-bottom: 22px;
-  text-align: center;
-  position: relative;
-  padding: 4px 12px;
-}
-
-.pool-badge-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-bottom: 8px;
-  flex-wrap: wrap;
-}
-
-.pool-status-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 26px;
-  padding: 0 12px;
-  border-radius: var(--mebi-radius-full);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.2px;
-  background: var(--mebi-bg-subtle);
-  color: var(--mebi-text-secondary);
-  border: 1px solid var(--mebi-border);
-  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
-}
-
-.pool-status-chip.status-partial {
-  background: var(--mebi-primary-light);
-  color: var(--mebi-primary);
-  border-color: var(--mebi-primary-border);
-}
-
-.pool-status-chip.status-ready {
-  background: var(--mebi-success-light);
-  color: var(--mebi-success-taban);
-  border-color: var(--mebi-success-border);
-}
 
 [data-theme="dark"] .pool-status-chip {
   background: #27272a;
@@ -920,59 +365,6 @@ html, body {
   border-color: rgba(16, 185, 129, 0.4);
 }
 
-.pool-title {
-  font-size: 24px;
-  font-weight: 800;
-  letter-spacing: -0.4px;
-  color: var(--mebi-text-main);
-  margin-top: 4px;
-  margin-bottom: 6px;
-}
-
-.pool-subtitle {
-  color: var(--mebi-text-secondary);
-  font-size: 14px;
-  max-width: 680px;
-  margin: 0 auto;
-  line-height: 1.5;
-}
-
-.pool-controls-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
-}
-
-.pool-filters {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.mebi-filter-chip {
-  height: 34px;
-  padding: 0 14px;
-  border-radius: var(--mebi-radius-full);
-  border: 1px solid var(--mebi-border);
-  background: var(--mebi-bg-subtle);
-  color: var(--mebi-text-secondary);
-  box-shadow: 0 2px 0 var(--mebi-border);
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 120ms ease;
-  user-select: none;
-}
-
-.mebi-filter-chip:hover {
-  background: var(--mebi-border);
-  color: var(--mebi-text-main);
-}
-
 .mebi-filter-chip.is-active {
   background: var(--mebi-primary);
   color: #ffffff;
@@ -988,64 +380,8 @@ html, body {
 }
 
 /* Reaktifler Izgarası (Kesin 2 Satır x 6 Sütun Standart Düzeni) */
-.reagents-grid {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  grid-template-rows: repeat(2, auto);
-  gap: 10px;
-  margin-bottom: 20px;
-}
-
-@media (max-width: 1024px) {
-  .reagents-grid {
-    gap: 8px;
-    margin-bottom: 16px;
-  }
-}
 
 /* Mobil tarayıcılarda iki satır kuralını garantileyen akıllı düzen */
-@media (max-width: 760px) {
-  .reagents-grid {
-    display: grid;
-    grid-template-rows: repeat(2, 1fr);
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(130px, 1fr);
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scroll-snap-type: x mandatory;
-    padding-bottom: 12px;
-    gap: 8px;
-  }
-  .reagents-grid .beaker-card {
-    scroll-snap-align: start;
-    min-width: 0;
-  }
-}
-
-.beaker-card {
-  background: var(--mebi-bg-surface);
-  border: 1.5px solid var(--mebi-border);
-  box-shadow: 0 3px 10px -2px rgba(120, 113, 108, 0.06), 0 2px 0 var(--mebi-base-card);
-  border-radius: var(--mebi-radius-md);
-  padding: 9px 8px 9px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  cursor: pointer;
-  position: relative;
-  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease, background-color 160ms ease;
-  user-select: none;
-  min-height: 122px;
-  justify-content: space-between;
-}
-
-.beaker-card:hover {
-  transform: translateY(-2px);
-  background: var(--mebi-bg-subtle);
-  box-shadow: 0 6px 16px -4px rgba(120, 113, 108, 0.10), 0 2px 0 var(--mebi-border-hover);
-  border-color: var(--mebi-primary);
-}
 
 [data-theme="dark"] .beaker-card {
   background: rgba(34, 34, 40, 0.78);
@@ -1059,61 +395,16 @@ html, body {
   box-shadow: 0 10px 24px -4px rgba(0, 0, 0, 0.6), 0 4px 0 #2e2e33;
 }
 
-.beaker-card.selected-1 {
-  background: var(--mebi-primary-light);
-  border-color: var(--mebi-primary);
-  box-shadow: 0 0 0 2.5px var(--mebi-primary), 0 8px 24px -4px rgba(37, 99, 235, 0.28), 0 4px 0 var(--mebi-primary-taban);
-}
 [data-theme="dark"] .beaker-card.selected-1 {
   background: rgba(59, 130, 246, 0.18);
   border-color: #3b82f6;
   box-shadow: 0 0 0 2.5px #3b82f6, 0 8px 24px -4px rgba(59, 130, 246, 0.35), 0 4px 0 #1e3a8a;
 }
 
-.beaker-card.selected-2 {
-  background: var(--mebi-success-light);
-  border-color: var(--mebi-success);
-  box-shadow: 0 0 0 2.5px var(--mebi-success), 0 8px 24px -4px rgba(16, 185, 129, 0.28), 0 4px 0 var(--mebi-success-taban);
-}
 [data-theme="dark"] .beaker-card.selected-2 {
   background: rgba(16, 185, 129, 0.18);
   border-color: #10b981;
   box-shadow: 0 0 0 2.5px #10b981, 0 8px 24px -4px rgba(16, 185, 129, 0.35), 0 4px 0 #065f46;
-}
-
-.card-top-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  gap: 4px;
-}
-
-.card-cat-tag {
-  font-size: 12px;
-  font-weight: 700;
-  padding: 1.5px 6px;
-  border-radius: var(--mebi-radius-full);
-  line-height: 1.25;
-  letter-spacing: 0.1px;
-}
-
-.card-cat-tag.cat-acid {
-  background: #fee2e2;
-  color: #b91c1c;
-  border: 1px solid #fecaca;
-}
-
-.card-cat-tag.cat-base {
-  background: #e0f2fe;
-  color: #0369a1;
-  border: 1px solid #bae6fd;
-}
-
-.card-cat-tag.cat-salt {
-  background: #dcfce7;
-  color: #15803d;
-  border: 1px solid #bbf7d0;
 }
 
 [data-theme="dark"] .card-cat-tag.cat-acid {
@@ -1134,207 +425,20 @@ html, body {
   border-color: rgba(16, 185, 129, 0.35);
 }
 
-.card-state-pill {
-  font-size: 12px;
-  font-weight: 600;
-  padding: 1px 5px;
-  border-radius: var(--mebi-radius-full);
-  background: var(--mebi-bg-subtle);
-  color: var(--mebi-text-secondary);
-  border: 1px solid var(--mebi-border);
-  line-height: 1.25;
-}
-
-.card-sel-badge {
-  font-size: 12px;
-  font-weight: 800;
-  padding: 1.5px 5.5px;
-  border-radius: var(--mebi-radius-full);
-  letter-spacing: 0.2px;
-}
-.card-sel-badge.badge-slot1 {
-  background: var(--mebi-primary);
-  color: #ffffff;
-}
-.card-sel-badge.badge-slot2 {
-  background: var(--mebi-success);
-  color: #ffffff;
-}
-
 /* Kimyasal Reaktif Karo Alanı (2 satır uyumlu kompakt boyut) */
-.card-reagent-tile {
-  width: 100%;
-  height: 48px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  background: var(--mebi-bg-subtle);
-  border: 1px solid var(--mebi-border);
-  border-radius: var(--mebi-radius-sm);
-  margin: 6px 0 5px;
-  overflow: hidden;
-  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
-}
 
 [data-theme="dark"] .card-reagent-tile {
   background: rgba(0, 0, 0, 0.22);
   border-color: rgba(255, 255, 255, 0.07);
 }
 
-.card-tile-watermark {
-  position: absolute;
-  opacity: 0.07;
-  width: 38px;
-  height: 38px;
-  pointer-events: none;
-}
 [data-theme="dark"] .card-tile-watermark {
   opacity: 0.12;
 }
 
-.card-formula-hero {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 15.5px;
-  font-weight: 800;
-  letter-spacing: -0.2px;
-  color: var(--mebi-text-main);
-  position: relative;
-  z-index: 1;
-}
-
-.card-name {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--mebi-text-main);
-  margin-top: 1px;
-  line-height: 1.25;
-  width: 100%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 /* Yatay mobil cihazlarda tek bakışta sığmayı sağlayan mikro optimizasyon */
-@media (max-height: 540px) {
-  .pool-intro {
-    margin-bottom: 10px;
-    padding: 2px 0;
-  }
-  .pool-badge-row {
-    margin-bottom: 4px;
-    gap: 6px;
-  }
-  .pool-title {
-    font-size: 19px;
-    margin-top: 1px;
-    margin-bottom: 2px;
-  }
-  .pool-subtitle {
-    font-size: 12px;
-    line-height: 1.35;
-  }
-  .pool-controls-bar {
-    margin-bottom: 8px;
-    gap: 8px;
-  }
-  .beaker-card {
-    min-height: 110px;
-    padding: 7px 5px 6px;
-  }
-  .card-reagent-tile {
-    height: 40px;
-    margin: 4px 0 4px;
-  }
-  .card-formula-hero {
-    font-size: 14px;
-  }
-  .card-name {
-    font-size: 12px;
-  }
-  .staging-area {
-    margin-top: 8px;
-    margin-bottom: 12px;
-    gap: 10px;
-  }
-  .slot-card {
-    min-height: 78px;
-    padding: 10px 14px;
-  }
-}
 
 /* Deneme Alanı (Staging Area - Üst Yerleşim) */
-.staging-header-row {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-top: 4px;
-  margin-bottom: 8px;
-}
-
-.staging-title {
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.3px;
-  color: var(--mebi-text-main);
-}
-
-.staging-subtitle {
-  font-size: 12px;
-  color: var(--mebi-text-muted);
-}
-
-.staging-area {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr auto;
-  gap: 10px;
-  align-items: center;
-  margin-top: 2px;
-  margin-bottom: 12px;
-}
-
-@media (max-width: 820px) {
-  .staging-area {
-    grid-template-columns: 1fr;
-  }
-  .staging-plus {
-    display: none;
-  }
-}
-
-.staging-plus {
-  font-size: 22px;
-  font-weight: 800;
-  color: var(--mebi-text-muted);
-  text-align: center;
-}
-
-.slot-card {
-  background: var(--mebi-bg-surface);
-  border: 1.5px solid var(--mebi-border);
-  box-shadow: 0 2px 0 var(--mebi-base-card);
-  border-radius: var(--mebi-radius-lg);
-  padding: 8px 14px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 54px;
-  position: relative;
-  transition: all var(--mebi-transition);
-}
-
-.slot-card.slot-1.filled {
-  background: #eff6ff;
-  border-color: #bfdbfe;
-  box-shadow: 0 2px 0 #93c5fd, var(--mebi-shadow-sm);
-}
-
-.slot-card.slot-2.filled {
-  background: #f0fdf4;
-  border-color: #bbf7d0;
-  box-shadow: 0 2px 0 #86efac, var(--mebi-shadow-sm);
-}
 
 [data-theme="dark"] .slot-card {
   background: rgba(20, 20, 23, 0.72);
@@ -1343,40 +447,6 @@ html, body {
 
 [data-theme="dark"] .slot-card.filled {
   background: rgba(38, 38, 44, 0.86);
-}
-
-.slot-card.slot-1.filled {
-  box-shadow: 0 4px 0 #3b82f6, 0 0 14px rgba(59, 130, 246, 0.2);
-}
-
-.slot-card.slot-2.filled {
-  box-shadow: 0 4px 0 #10b981, 0 0 14px rgba(16, 185, 129, 0.2);
-}
-
-.slot-tile-badge {
-  width: 58px;
-  height: 44px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--mebi-radius-md);
-  border: 1.5px solid var(--mebi-border);
-  background: var(--mebi-bg-subtle);
-  flex-shrink: 0;
-  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.05);
-}
-
-.slot-1-badge {
-  background: var(--mebi-primary-light);
-  border-color: var(--mebi-primary-border);
-  color: var(--mebi-primary);
-}
-
-.slot-2-badge {
-  background: var(--mebi-success-light);
-  border-color: var(--mebi-success-border);
-  color: var(--mebi-success-taban);
 }
 
 [data-theme="dark"] .slot-1-badge {
@@ -1391,90 +461,6 @@ html, body {
   color: #6ee7b7;
 }
 
-.slot-order-tag {
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.3px;
-  opacity: 0.85;
-}
-
-.slot-formula-big {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 14px;
-  font-weight: 800;
-  margin-top: 1px;
-}
-
-.slot-icon-box {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--mebi-bg-subtle);
-  border: 2px dashed var(--mebi-border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--mebi-text-muted);
-  flex-shrink: 0;
-}
-
-.slot-icon-box svg {
-  width: 20px;
-  height: 20px;
-}
-
-.slot-beaker-box {
-  width: 76px;
-  height: 90px;
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-}
-
-.slot-text-box {
-  flex: 1;
-  min-width: 0;
-}
-
-.slot-main-text {
-  font-size: 15.5px;
-  font-weight: 800;
-  color: var(--mebi-text-main);
-}
-
-.slot-sub-text {
-  font-size: 12px;
-  color: var(--mebi-text-muted);
-  margin-top: 2px;
-}
-
-.btn-remove-slot {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  border: 0;
-  background: #fee2e2;
-  color: #dc2626;
-  font-weight: 800;
-  font-size: 12px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 120ms ease;
-}
-
-.btn-remove-slot:hover {
-  transform: scale(1.15);
-  background: #ef4444;
-  color: #ffffff;
-}
-
 [data-theme="dark"] .btn-remove-slot {
   background: #361d1d;
   color: #fca5a5;
@@ -1483,14 +469,14 @@ html, body {
 /* ----------------- 3. DENEY TEZGAHI VE SİMÜLASYON (GERÇEK LABORATUVAR MASASI) ----------------- */
 .lab-bench {
   background-color: #0b0f19;
-  background-image: url('../image/deney-masa.jpg?v=642e41e9f8cf');
+  background-image: url('../image/deney-masa.jpg?v=c978a5bdf2ae');
   background-image: -webkit-image-set(
-    url('../image/deney-masa.webp?v=642e41e9f8cf') 1x,
-    url('../image/deney-masa.jpg?v=642e41e9f8cf') 1x
+    url('../image/deney-masa.webp?v=c978a5bdf2ae') 1x,
+    url('../image/deney-masa.jpg?v=c978a5bdf2ae') 1x
   );
   background-image: image-set(
-    url('../image/deney-masa.webp?v=642e41e9f8cf') type('image/webp'),
-    url('../image/deney-masa.jpg?v=642e41e9f8cf') type('image/jpeg')
+    url('../image/deney-masa.webp?v=c978a5bdf2ae') type('image/webp'),
+    url('../image/deney-masa.jpg?v=c978a5bdf2ae') type('image/jpeg')
   );
   background-size: cover;
   background-position: center bottom;
@@ -1521,83 +507,9 @@ html, body {
 }
 
 /* Canlı Sensör ve Telemetri Paneli (Sensor Bar) */
-.lab-sensor-bar {
-  background: var(--mebi-bg-surface);
-  border: 1.5px solid var(--mebi-border);
-  box-shadow: 0 2px 0 var(--mebi-base-card), var(--mebi-shadow-sm);
-  border-radius: var(--mebi-radius-lg);
-  padding: 10px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: auto;
-  position: relative;
-  z-index: 10;
-  flex-wrap: wrap;
-}
 
 [data-theme="dark"] .lab-sensor-bar {
   border-color: var(--mebi-border);
-}
-
-.sensor-status-chip {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--mebi-text-main);
-  background: var(--mebi-bg-sunken);
-  box-shadow: var(--mebi-base-sunken-shadow);
-  padding: 6px 14px;
-  border-radius: var(--mebi-radius-full);
-}
-
-.sensor-pulse-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #3b82f6;
-  box-shadow: 0 0 8px #3b82f6;
-  animation: mebiPulse 1.4s infinite;
-}
-
-.sensor-pulse-dot.dot-reacting {
-  background: #f59e0b;
-  box-shadow: 0 0 10px #f59e0b;
-}
-
-.sensor-pulse-dot.dot-done {
-  background: #10b981;
-  box-shadow: 0 0 10px #10b981;
-  animation: none;
-}
-
-.sensor-detectors-wrap {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
-.sensor-detector-pill {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 5px 10px;
-  border-radius: var(--mebi-radius-full);
-  background: var(--mebi-bg-subtle);
-  color: var(--mebi-text-muted);
-  transition: all 180ms ease;
-  user-select: none;
-}
-
-.sensor-detector-pill svg {
-  width: 13px;
-  height: 13px;
 }
 
 .sensor-detector-pill.is-active {
@@ -1612,62 +524,12 @@ html, body {
   color: #34d399;
 }
 
-.sensor-temp-block {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.sensor-temp-display {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 13.5px;
-  font-weight: 800;
-  color: #dc2626;
-  background: var(--mebi-bg-sunken);
-  box-shadow: var(--mebi-base-sunken-shadow);
-  padding: 5px 12px;
-  border-radius: var(--mebi-radius-full);
-}
-
-.sensor-temp-display svg {
-  width: 15px;
-  height: 15px;
-}
-
-.sensor-temp-badge {
-  font-size: 12px;
-  font-weight: 800;
-  padding: 4px 10px;
-  border-radius: var(--mebi-radius-full);
-  letter-spacing: 0.3px;
-}
-
-.badge-exothermic {
-  background: #fef2f2;
-  color: #dc2626;
-  box-shadow: 0 0 10px rgba(239, 68, 68, 0.25);
-}
 [data-theme="dark"] .badge-exothermic {
   background: #361d1d;
   color: #f87171;
 }
 
-.badge-isothermic {
-  background: var(--mebi-bg-subtle);
-  color: var(--mebi-text-secondary);
-}
-
-
 /* Yapay Stand ve Yüzey Çizimleri (Gerçek Masa Görseli Kullanıldığından Gizlendi) */
-.lab-stand-rod,
-.lab-stand-base,
-.lab-stand-clamp,
-.lab-surface {
-  display: none !important;
-}
 
 .bench-stage {
   flex: 1;
@@ -1709,14 +571,6 @@ html, body {
     gap: 36px;
     padding-bottom: 20px;
   }
-  .bench-dock {
-    width: calc(100% - 10px) !important;
-    max-width: calc(100% - 10px) !important;
-    border: 1.5px solid var(--mebi-border);
-    border-radius: 0 0 calc(var(--mebi-radius-xl) - 5px) calc(var(--mebi-radius-xl) - 5px);
-    padding: 16px 14px 16px;
-    margin: 0 5px 5px 5px !important;
-  }
   [data-theme="dark"] .bench-dock {
   background: #222226;
   border-color: var(--mebi-border);
@@ -1725,26 +579,6 @@ html, body {
 }
 
 /* Deney Masası Sağ Kontrol ve Gözlem Dock'u (Konsept 1: Fildişi & Milimetrik) */
-.bench-dock {
-  width: 400px;
-  max-width: 45%;
-  flex-shrink: 0;
-  background-color: var(--mebi-bg-surface);
-  background-image: var(--mebi-dot-pattern);
-  background-size: 16px 16px;
-  border: 1.5px solid var(--mebi-border);
-  border-radius: 0 calc(var(--mebi-radius-xl) - 5px) calc(var(--mebi-radius-xl) - 5px) 0;
-  padding: 20px 18px 18px;
-  margin: 5px 5px 5px 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
-  z-index: 10;
-  box-shadow: -4px 0 0 var(--mebi-base-card), var(--mebi-shadow-md);
-  overflow-y: auto;
-  transition: all var(--mebi-transition);
-}
 
 [data-theme="dark"] .bench-dock {
   background-color: #222226;
@@ -1754,71 +588,10 @@ html, body {
   box-shadow: -4px 0 0 #121214, var(--mebi-shadow-md);
 }
 
-.dock-header {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.dock-badge {
-  align-self: flex-start;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
-  padding: 2px 7px;
-  border-radius: 5px;
-  background: var(--mebi-primary-light);
-  color: var(--mebi-primary);
-  border: 1px solid var(--mebi-primary-border);
-}
-
-.dock-title {
-  font-size: 13.5px;
-  font-weight: 800;
-  color: var(--mebi-text-main);
-  margin: 0;
-}
-
-.dock-subtext {
-  font-size: 12px;
-  color: var(--mebi-text-secondary);
-  line-height: 1.35;
-  margin: 0;
-}
-
-.dock-obs-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.dock-obs-chip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 7px 10px;
-  border-radius: var(--mebi-radius-md);
-  border: 1.5px solid var(--mebi-border);
-  background: var(--mebi-bg-subtle);
-  color: var(--mebi-text-main);
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all 120ms ease;
-  user-select: none;
-}
-
 [data-theme="dark"] .dock-obs-chip {
   background: rgba(255, 255, 255, 0.07);
   border-color: rgba(255, 255, 255, 0.10);
   color: var(--mebi-text-main);
-}
-
-.dock-obs-chip:hover {
-  border-color: var(--mebi-primary);
-  background: var(--mebi-border);
 }
 
 [data-theme="dark"] .dock-obs-chip:hover {
@@ -1852,24 +625,11 @@ html, body {
 }
 
 /* Deney Sonrası Geri Bildirim Vurgu Stilleri */
-.dock-obs-chip.feedback-correct {
-  background: rgba(16, 185, 129, 0.15) !important;
-  border-color: #10b981 !important;
-  color: #065f46 !important;
-  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.25) !important;
-}
 
 [data-theme="dark"] .dock-obs-chip.feedback-correct {
   background: rgba(16, 185, 129, 0.24) !important;
   border-color: #34d399 !important;
   color: #6ee7b7 !important;
-}
-
-.dock-obs-chip.feedback-wrong {
-  background: rgba(239, 68, 68, 0.13) !important;
-  border-color: #ef4444 !important;
-  color: #991b1b !important;
-  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2) !important;
 }
 
 [data-theme="dark"] .dock-obs-chip.feedback-wrong {
@@ -1878,24 +638,10 @@ html, body {
   color: #fca5a5 !important;
 }
 
-.dock-obs-chip.feedback-missed {
-  background: rgba(245, 158, 11, 0.14) !important;
-  border-color: #f59e0b !important;
-  color: #92400e !important;
-  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2) !important;
-}
-
 [data-theme="dark"] .dock-obs-chip.feedback-missed {
   background: rgba(245, 158, 11, 0.22) !important;
   border-color: #fbbf24 !important;
   color: #fde68a !important;
-}
-
-.dock-obs-chip.feedback-neutral {
-  background: rgba(255, 255, 255, 0.35) !important;
-  border-color: rgba(148, 163, 184, 0.3) !important;
-  color: var(--mebi-text-secondary) !important;
-  opacity: 0.65;
 }
 
 [data-theme="dark"] .dock-obs-chip.feedback-neutral {
@@ -1906,161 +652,10 @@ html, body {
 }
 
 /* Çip İçerisindeki Durum / Geri Bildirim Rozeti */
-.dock-chip-status {
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.3px;
-  padding: 2px 6px;
-  border-radius: 4px;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.status-correct {
-  background: #10b981;
-  color: #ffffff;
-}
-
-.status-wrong {
-  background: #ef4444;
-  color: #ffffff;
-}
-
-.status-missed {
-  background: #f59e0b;
-  color: #ffffff;
-}
-
-.status-neutral {
-  background: rgba(148, 163, 184, 0.22);
-  color: var(--mebi-text-secondary);
-}
 
 [data-theme="dark"] .status-neutral {
   background: rgba(255, 255, 255, 0.12);
   color: #94a3b8;
-}
-
-.status-pred {
-  background: var(--mebi-primary);
-  color: #ffffff;
-}
-
-.dock-chip-left {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.dock-chip-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  color: inherit;
-}
-
-.dock-chip-icon svg {
-  width: 17px;
-  height: 17px;
-}
-
-.dock-chip-label {
-  font-size: 12px;
-  color: inherit;
-}
-
-.dock-chip-check {
-  font-weight: 900;
-  font-size: 12px;
-  color: var(--mebi-primary);
-  width: 14px;
-  text-align: right;
-}
-
-.dock-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  margin-top: auto;
-  padding-top: 8px;
-}
-
-.dock-btn-full {
-  width: 100%;
-  justify-content: center;
-  height: 38px;
-  font-size: 12.5px;
-  padding: 0 12px;
-}
-
-.dock-predictions-summary {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 7px 9px;
-  border-radius: var(--mebi-radius-md);
-  background: var(--mebi-bg-subtle);
-}
-
-.dock-summary-label {
-  font-weight: 700;
-  color: var(--mebi-text-secondary);
-  font-size: 12px;
-}
-
-.dock-summary-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-
-.dock-summary-pill {
-  font-size: 12px;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 5px;
-  background: var(--mebi-primary-light);
-  color: var(--mebi-primary);
-  border: 1px solid var(--mebi-primary-border);
-}
-
-.dock-live-box {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: var(--mebi-radius-md);
-  background: var(--mebi-bg-subtle);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--mebi-text-main);
-  line-height: 1.4;
-}
-
-.dock-obs-result-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 4px 0;
-}
-
-.dock-result-item {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--mebi-text-main);
-  padding: 5px 8px;
-  border-radius: var(--mebi-radius-sm);
-  background: var(--mebi-bg-subtle);
-}
-
-.dock-result-check {
-  color: var(--mebi-success);
-  font-weight: 900;
 }
 
 /* Sabit Beher ve Daldırılmış Termometre */
@@ -2113,11 +708,6 @@ html, body {
   border-top: 2px solid rgba(203, 213, 225, 0.95);
   z-index: 6;
   transition: all 1.2s ease;
-}
-
-.main-beaker-powder.settled {
-  height: 26%;
-  opacity: 0.92;
 }
 
 /* ----------------- DİJİTAL LABORATUVAR TERMOMETRESİ (DALDIRMA PROBU) ----------------- */
@@ -2263,14 +853,6 @@ html, body {
   letter-spacing: 0.2px;
 }
 
-.digital-mode-tag {
-  background: rgba(56, 189, 248, 0.15);
-  color: #38bdf8;
-  padding: 0 2px;
-  border-radius: 2px;
-  font-size: 12px;
-}
-
 /* Prob Bağlantı Halkası / Boğaz (Göstergenin hemen altında) */
 .digital-probe-collar {
   width: 12px;
@@ -2315,9 +897,6 @@ html, body {
 }
 
 /* Geriye dönük uyumluluk sınıfları */
-.beaker-thermo-wrap, .thermo-tube, .thermo-mercury, .thermo-bulb, .thermo-readout-pin {
-  display: none !important;
-}
 
 /* Sürüklenen / Dökülen Beher Taşıyıcı Alan (Masa Üzerinde Sabit) */
 .vessel-drag-wrap {
@@ -2344,45 +923,11 @@ html, body {
   z-index: 22;
 }
 
-.drag-beaker.dragging {
-  cursor: grabbing;
-  z-index: 99;
-  filter: drop-shadow(0 20px 36px rgba(0, 0, 0, 0.45));
-  transition: none !important;
-}
-
-.drag-beaker.dragging .hand-guide-pill {
-  opacity: 0;
-  pointer-events: none;
-}
-
 .vessel-drag-wrap.pouring .drag-beaker,
 .drag-beaker.pouring {
   transform: translate(-105px, -135px) rotate(-55deg) !important;
   transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
   z-index: 99;
-}
-
-.hand-guide-pill {
-  position: absolute;
-  top: -46px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #fef3c7;
-  border: 1.5px solid #f59e0b;
-  color: #92400e;
-  font-size: 12px;
-  font-weight: 800;
-  padding: 4px 12px;
-  border-radius: 20px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  pointer-events: none;
-  white-space: nowrap;
-  box-shadow: 0 3px 8px rgba(245, 158, 11, 0.25);
-  animation: mebiPulse 1.8s infinite;
-  z-index: 30;
 }
 
 [data-theme="dark"] .hand-guide-pill {
@@ -2409,25 +954,6 @@ html, body {
   z-index: 4;
 }
 
-.drag-powder {
-  position: absolute;
-  bottom: 12px;
-  left: 18px;
-  right: 17px;
-  height: 60%;
-  background-color: #ffffff;
-  background-image: 
-    radial-gradient(circle at 50% 15%, rgba(255, 255, 255, 0.98) 0%, transparent 60%),
-    radial-gradient(circle, rgba(148, 163, 184, 0.45) 1.5px, transparent 1.6px),
-    linear-gradient(180deg, #ffffff 0%, #f1f5f9 65%, #cbd5e1 100%);
-  background-size: 100% 100%, 6px 6px, 100% 100%;
-  border-radius: 35% 35% 10px 10px / 14px 14px 10px 10px;
-  border-top: 1.5px solid rgba(203, 213, 225, 0.95);
-  transition: height 1.2s ease, opacity 0.8s ease;
-  box-shadow: inset 0 3px 6px rgba(15, 23, 42, 0.12);
-  z-index: 4;
-}
-
 .pour-stream {
   position: absolute;
   top: 10px;
@@ -2445,50 +971,14 @@ html, body {
   box-shadow: 0 0 10px rgba(255, 255, 255, 0.6);
 }
 
-.pour-stream.powder-stream {
-  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 40%, #cbd5e1 100%);
-  box-shadow: 0 0 8px rgba(255, 255, 255, 0.9);
-  background-image: radial-gradient(circle, rgba(148, 163, 184, 0.45) 1.2px, transparent 1.3px);
-  background-size: 4px 4px;
-}
-
 .pour-stream.active {
   height: 145px;
   opacity: 0.95;
 }
 
 /* Deney Masası Dökülen Beherin Sağındaki Dökme Butonu */
-.beaker-side-pour-btn {
-  position: absolute;
-  left: calc(100% + 22px);
-  top: 38px;
-  white-space: nowrap;
-  z-index: 30;
-  box-shadow: 0 2px 0 #1e3a8a, 0 4px 14px rgba(30, 64, 175, 0.25);
-  animation: mebiPulse 2.2s infinite;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-}
-
-.beaker-side-pour-btn:hover {
-  animation: none;
-  transform: translateY(-1px);
-  box-shadow: 0 3px 0 #1e3a8a, 0 6px 18px rgba(30, 64, 175, 0.3);
-}
-
-.beaker-side-pour-btn:active {
-  transform: translateY(1px) !important;
-  box-shadow: 0 1px 0 #1e3a8a !important;
-}
 
 /* Sürükleme veya dökülme sırasında yan butonu gizle */
-.vessel-drag-wrap.dragging .beaker-side-pour-btn,
-.vessel-drag-wrap.pouring .beaker-side-pour-btn {
-  display: none !important;
-}
 
 /* Gaz Kabarcıkları ve Buhar Efektleri */
 .gas-vapor-container {
@@ -2571,71 +1061,7 @@ html, body {
   100% { transform: translateY(80px); opacity: 0.6; }
 }
 
-.reagent-tag {
-  margin-top: 10px;
-  text-align: center;
-  background: rgba(15, 23, 42, 0.85);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 10px;
-  padding: 5px 14px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
-  z-index: 10;
-  min-width: 110px;
-}
-
-.reagent-formula {
-  font-size: 16px;
-  font-weight: 800;
-  color: #ffffff;
-  letter-spacing: 0.3px;
-}
-
-.reagent-name {
-  font-size: 12px;
-  font-weight: 600;
-  color: #556275;
-  margin-top: 2px;
-}
-
-.reagent-state {
-  font-size: 12px;
-  font-weight: 700;
-  color: #38bdf8;
-  margin-top: 1px;
-}
-
 /* Tahmin & Gözlem Kartları (Observation Chips) */
-.observation-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 12px;
-  margin: 16px 0;
-}
-
-.observation-chip {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 12px;
-  border-radius: var(--mebi-radius-md);
-  border: 1.5px solid var(--mebi-border);
-  background: var(--mebi-bg-subtle);
-  box-shadow: 0 2px 0 var(--mebi-base-card);
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--mebi-text-secondary);
-  text-align: center;
-  cursor: pointer;
-  transition: all 120ms ease;
-  user-select: none;
-}
-
-.observation-chip svg {
-  width: 28px;
-  height: 28px;
-}
 
 .observation-chip:hover:not(:disabled) {
   transform: translateY(-1px);
@@ -2692,146 +1118,20 @@ html, body {
 }
 
 /* ----------------- GÖZLEM VE TAHMİN KARŞILAŞTIRMA MATRİSİ ----------------- */
-.obs-matrix-wrap {
-  margin-top: 22px;
-  margin-bottom: 20px;
-}
 
-.obs-matrix-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 14px;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.obs-matrix-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-  margin-bottom: 18px;
-}
-
-.obs-matrix-card {
-  background: var(--mebi-bg-surface);
-  box-shadow: 0 4px 0 var(--mebi-base-card), var(--mebi-shadow-sm);
-  border-radius: var(--mebi-radius-lg);
-  padding: 16px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  position: relative;
-  transition: transform 120ms ease;
-}
-
-.obs-matrix-card:hover {
-  transform: translateY(-2px);
-}
-
-.obs-matrix-card-top {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.obs-matrix-icon-box {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--mebi-bg-sunken);
-  box-shadow: var(--mebi-base-sunken-shadow);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  color: var(--mebi-text-main);
-}
-
-.obs-matrix-icon-box svg {
-  width: 20px;
-  height: 20px;
-}
-
-.obs-matrix-title {
-  font-size: 13.5px;
-  font-weight: 800;
-  color: var(--mebi-text-main);
-  line-height: 1.2;
-}
-
-.obs-matrix-status-row {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  font-size: 12px;
-  padding: 8px 10px;
-  border-radius: var(--mebi-radius-sm);
-  background: var(--mebi-bg-subtle);
-}
-
-.obs-status-label {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: var(--mebi-text-secondary);
-}
-
-.obs-status-label strong {
-  font-weight: 800;
-}
-
-.obs-matrix-result-badge {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 800;
-  padding: 5px 8px;
-  border-radius: var(--mebi-radius-full);
-  text-align: center;
-}
-
-.obs-result-hit {
-  background: #ecfdf5;
-  color: #047857;
-  border: 1px solid rgba(16, 185, 129, 0.4);
-}
 [data-theme="dark"] .obs-result-hit {
   background: rgba(16, 185, 129, 0.2);
   color: #34d399;
 }
 
-.obs-result-miss {
-  background: #fef2f2;
-  color: #b91c1c;
-  border: 1px solid rgba(239, 68, 68, 0.4);
-}
 [data-theme="dark"] .obs-result-miss {
   background: rgba(239, 68, 68, 0.2);
   color: #f87171;
 }
 
-.obs-result-over {
-  background: #fffbeb;
-  color: #b45309;
-  border: 1px solid rgba(245, 158, 11, 0.4);
-}
 [data-theme="dark"] .obs-result-over {
   background: rgba(245, 158, 11, 0.2);
   color: #fde68a;
-}
-
-.obs-matrix-reason-box {
-  background: var(--mebi-bg-sunken);
-  box-shadow: var(--mebi-base-sunken-shadow);
-  border-radius: var(--mebi-radius-md);
-  padding: 12px 16px;
-  font-size: 13px;
-  color: var(--mebi-text-secondary);
-  line-height: 1.5;
-  margin-top: 10px;
 }
 
 .mebi-modal-overlay {
@@ -2930,14 +1230,6 @@ html, body {
   line-height: 1.25 !important;
 }
 
-.welcome-modal-subtitle {
-  font-size: 12px !important;
-  color: #556275 !important;
-  margin: 2px 0 0 0 !important;
-  line-height: 1.3 !important;
-  font-weight: 500 !important;
-}
-
 .welcome-modal-close-btn {
   background: #f1f5f9 !important;
   border: none !important;
@@ -2973,82 +1265,6 @@ html, body {
 }
 
 /* 5'li Sekme Çubuğu (Segmented Step Controller) */
-.welcome-tabs-track {
-  display: flex !important;
-  gap: 6px !important;
-  background: #f1f5f9 !important;
-  border: 1px solid #e2e8f0 !important;
-  border-radius: 14px !important;
-  padding: 5px !important;
-  overflow-x: auto !important;
-  scrollbar-width: none !important;
-  -webkit-overflow-scrolling: touch !important;
-  flex-shrink: 0 !important;
-}
-
-.welcome-tabs-track::-webkit-scrollbar {
-  display: none !important;
-}
-
-.welcome-tabs-track .welcome-tab-btn {
-  min-width: 140px !important;
-  white-space: normal !important;
-  line-height: 1.25 !important;
-}
-.welcome-tabs-track .tab-text {
-  min-width: 0;
-  text-align: center;
-}
-
-.welcome-tab-btn {
-  flex: 1 1 0 !important;
-  min-width: 105px !important;
-  padding: 7px 12px !important;
-  border-radius: 9px !important;
-  font-size: 13.5px !important;
-  font-weight: 700 !important;
-  border: none !important;
-  background: transparent !important;
-  color: #475569 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 7px !important;
-  cursor: pointer !important;
-  transition: all 0.15s ease !important;
-  white-space: nowrap !important;
-  user-select: none !important;
-}
-
-.welcome-tab-btn:hover:not(.tab-active) {
-  color: #0279b8 !important;
-  background: rgba(255, 255, 255, 0.6) !important;
-}
-
-.welcome-tab-btn .tab-num {
-  width: 21px !important;
-  height: 21px !important;
-  border-radius: 50% !important;
-  background: #e2e8f0 !important;
-  color: #475569 !important;
-  font-size: 12px !important;
-  font-weight: 900 !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  flex-shrink: 0 !important;
-}
-
-.welcome-tab-btn.tab-active {
-  background: #0279b8 !important;
-  color: #ffffff !important;
-  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35) !important;
-}
-
-.welcome-tab-btn.tab-active .tab-num {
-  background: #ffffff !important;
-  color: #0279b8 !important;
-}
 
 /* Adım İçerik Kartı */
 .welcome-step-card {
@@ -3085,11 +1301,6 @@ html, body {
   justify-content: center !important;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
   flex-shrink: 0 !important;
-}
-
-.welcome-illus-svg {
-  width: 104px !important;
-  height: 88px !important;
 }
 
 .welcome-step-text {
@@ -3141,26 +1352,6 @@ html, body {
   margin: 0 !important;
 }
 
-.welcome-step-desc b {
-  color: #0f172a !important;
-  font-weight: 700 !important;
-}
-
-.welcome-tip-box {
-  font-size: 12.5px !important;
-  line-height: 1.5 !important;
-  color: #475569 !important;
-  background: #ffffff !important;
-  border: 1px solid #e2e8f0 !important;
-  border-radius: 10px !important;
-  padding: 8px 12px !important;
-  margin-top: 3px !important;
-}
-
-.welcome-tip-box b {
-  color: #0f172a !important;
-}
-
 /* Alt Kontrol Hattı: Johnstone Boyutu Rozeti & İleri/Geri Navigasyon */
 .welcome-stepper-ctrl-bar {
   display: flex !important;
@@ -3184,48 +1375,6 @@ html, body {
   color: #556275 !important;
   letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
-}
-
-.welcome-johnstone-pill {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-  font-size: 12.5px !important;
-  font-weight: 800 !important;
-  padding: 5px 13px !important;
-  border-radius: 999px !important;
-  border: 1px solid transparent !important;
-  transition: all 0.15s ease !important;
-}
-
-.welcome-johnstone-pill.pill-makro {
-  background: #e0f2fe !important;
-  color: #0369a1 !important;
-  border-color: #bae6fd !important;
-}
-
-.welcome-johnstone-pill.pill-sembolik {
-  background: #fef3c7 !important;
-  color: #92400e !important;
-  border-color: #fde68a !important;
-}
-
-.welcome-johnstone-pill.pill-cyan {
-  background: #e0f2fe !important;
-  color: #0369a1 !important;
-  border-color: #bae6fd !important;
-}
-
-.welcome-johnstone-pill.pill-emerald {
-  background: #d1fae5 !important;
-  color: #065f46 !important;
-  border-color: #a7f3d0 !important;
-}
-
-.welcome-johnstone-pill.pill-purple {
-  background: #ede9fe !important;
-  color: #5b21b6 !important;
-  border-color: #ddd6fe !important;
 }
 
 .welcome-step-nav-wrap {
@@ -3258,13 +1407,6 @@ html, body {
 .welcome-nav-prev:disabled {
   opacity: 0.4 !important;
   cursor: not-allowed !important;
-}
-
-.welcome-step-counter {
-  font-size: 13px !important;
-  font-weight: 800 !important;
-  color: #556275 !important;
-  padding: 0 4px !important;
 }
 
 .welcome-nav-next {
@@ -3308,31 +1450,6 @@ html, body {
   cursor: pointer !important;
   width: 16px !important;
   height: 16px !important;
-}
-
-.welcome-modal-buttons {
-  display: flex !important;
-  align-items: center !important;
-  gap: 8px !important;
-}
-
-.welcome-btn-close-footer {
-  background: #ffffff !important;
-  border: 1.5px solid #cbd5e1 !important;
-  color: #334155 !important;
-  border-radius: 9px !important;
-  padding: 7px 18px !important;
-  font-size: 13px !important;
-  font-weight: 800 !important;
-  cursor: pointer !important;
-  transition: all 0.15s ease !important;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
-}
-
-.welcome-btn-close-footer:hover {
-  background: #f1f5f9 !important;
-  border-color: #94a3b8 !important;
-  color: #0f172a !important;
 }
 
 /* Karanlık Tema Uyumluluğu */
@@ -3453,27 +1570,9 @@ html, body {
   .welcome-modal-title {
     font-size: 14.5px !important;
   }
-  .welcome-modal-subtitle {
-    font-size: 12px !important;
-  }
   .welcome-modal-body {
     padding: 12px 14px !important;
     gap: 10px !important;
-  }
-  .welcome-tabs-track {
-    justify-content: flex-start !important;
-    padding: 3px !important;
-  }
-  .welcome-tab-btn {
-    min-width: 86px !important;
-    padding: 5px 8px !important;
-    font-size: 12px !important;
-    gap: 4px !important;
-  }
-  .welcome-tab-btn .tab-num {
-    width: 16px !important;
-    height: 16px !important;
-    font-size: 12px !important;
   }
   .welcome-step-card {
     flex-direction: column !important;
@@ -3487,20 +1586,12 @@ html, body {
     height: 80px !important;
     min-width: 0 !important;
   }
-  .welcome-illus-svg {
-    width: 75px !important;
-    height: 65px !important;
-  }
   .welcome-step-title {
     font-size: 13.5px !important;
   }
   .welcome-step-desc {
     font-size: 12px !important;
     line-height: 1.4 !important;
-  }
-  .welcome-tip-box {
-    font-size: 12px !important;
-    padding: 5px 8px !important;
   }
   .welcome-stepper-ctrl-bar {
     flex-direction: column !important;
@@ -3537,26 +1628,9 @@ html, body {
   .welcome-modal-title {
     font-size: 13px !important;
   }
-  .welcome-modal-subtitle {
-    display: none !important;
-  }
   .welcome-modal-body {
     padding: 6px 14px !important;
     gap: 6px !important;
-  }
-  .welcome-tabs-track {
-    padding: 2px !important;
-    gap: 3px !important;
-  }
-  .welcome-tab-btn {
-    padding: 3px 8px !important;
-    min-width: 78px !important;
-    font-size: 12px !important;
-  }
-  .welcome-tab-btn .tab-num {
-    width: 14px !important;
-    height: 14px !important;
-    font-size: 12px !important;
   }
   .welcome-step-card {
     padding: 6px 10px !important;
@@ -3568,21 +1642,12 @@ html, body {
     height: 70px !important;
     min-width: 75px !important;
   }
-  .welcome-illus-svg {
-    width: 60px !important;
-    height: 55px !important;
-  }
   .welcome-step-title {
     font-size: 12px !important;
   }
   .welcome-step-desc {
     font-size: 12px !important;
     line-height: 1.3 !important;
-  }
-  .welcome-tip-box {
-    font-size: 12px !important;
-    padding: 3px 6px !important;
-    margin-top: 1px !important;
   }
   .welcome-stepper-ctrl-bar {
     gap: 4px !important;
@@ -3591,26 +1656,14 @@ html, body {
   .welcome-johnstone-label {
     font-size: 12px !important;
   }
-  .welcome-johnstone-pill {
-    font-size: 12px !important;
-    padding: 2px 7px !important;
-  }
   .welcome-nav-prev,
   .welcome-nav-next {
     font-size: 12px !important;
     padding: 3px 8px !important;
   }
-  .welcome-step-counter {
-    font-size: 12px !important;
-  }
   .welcome-modal-footer {
     padding: 5px 14px !important;
     min-height: 36px !important;
-  }
-  .welcome-btn-close-footer {
-    padding: 3px 10px !important;
-    font-size: 12px !important;
-    min-height: 26px !important;
   }
   .welcome-modal-dont-show {
     font-size: 12px !important;
@@ -3619,36 +1672,10 @@ html, body {
 
 /* ----------------- 6. KOLEKSİYON VE REHBER EKRANLARI ----------------- */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* ==========================================================================
    MOBİL YATAY (LANDSCAPE) SIFIR KAYDIRMA (ZERO-SCROLL) OPTİMİZASYONU
    ========================================================================== */
 @media (orientation: landscape) and (max-height: 520px) {
-  .mebi-topbar {
-    height: 42px;
-    padding: 0 14px;
-    margin-bottom: 8px;
-  }
-  .mebi-brand {
-    font-size: 13.5px;
-    gap: 7px;
-  }
   .mebi-card {
     padding: 10px 14px;
   }
@@ -3658,32 +1685,6 @@ html, body {
     margin: 6px 0;
     flex-direction: row !important;
     align-items: stretch !important;
-  }
-  .lab-sensor-bar {
-    padding: 4px 10px;
-    gap: 6px;
-    margin-bottom: 2px;
-  }
-  .sensor-status-chip {
-    font-size: 12px;
-    gap: 6px;
-  }
-  .sensor-detectors-wrap {
-    gap: 4px;
-  }
-  .sensor-detector-pill {
-    padding: 2px 7px;
-    font-size: 12px;
-  }
-  .sensor-temp-block {
-    gap: 6px;
-  }
-  .sensor-temp-display {
-    font-size: 12px;
-  }
-  .sensor-temp-badge {
-    font-size: 12px;
-    padding: 2px 6px;
   }
   .bench-stage {
     flex: 1;
@@ -3703,68 +1704,8 @@ html, body {
     transform: scale(0.85);
     transform-origin: left bottom;
   }
-  .bench-dock {
-    width: 300px !important;
-    max-width: 44% !important;
-    padding: 10px 12px;
-    margin: 5px 5px 5px 0 !important;
-    border: 1.5px solid var(--mebi-border) !important;
-    border-radius: 0 calc(var(--mebi-radius-xl) - 5px) calc(var(--mebi-radius-xl) - 5px) 0 !important;
-    gap: 6px;
-  }
   [data-theme="dark"] .bench-dock {
     border-color: var(--mebi-border) !important;
-  }
-  .dock-title {
-    font-size: 12px;
-  }
-  .dock-subtext {
-    display: none;
-  }
-  .dock-obs-chip {
-    padding: 4px 8px;
-    font-size: 12px;
-  }
-  .dock-chip-icon {
-    width: 15px;
-    height: 15px;
-  }
-  .dock-chip-icon svg {
-    width: 14px;
-    height: 14px;
-  }
-  .dock-btn-full {
-    height: 32px;
-    font-size: 12px;
-  }
-  .staging-area {
-    margin-top: 2px;
-    margin-bottom: 6px;
-    gap: 6px;
-  }
-  .slot-card {
-    min-height: 46px;
-    padding: 4px 10px;
-    gap: 6px;
-  }
-  .slot-tile-badge {
-    width: 46px;
-    height: 36px;
-  }
-  .slot-formula-big {
-    font-size: 12px;
-  }
-  .slot-main-text {
-    font-size: 12px;
-  }
-  .slot-sub-text {
-    font-size: 12px;
-  }
-  .staging-start-btn {
-    height: 44px !important;
-    min-width: 130px !important;
-    font-size: 12.5px !important;
-    padding: 0 12px !important;
   }
 }
 
@@ -3773,12 +1714,7 @@ body.mebi-mobile-landscape { overflow:hidden; }
 body.mebi-mobile-landscape #app .mebi-step-node { width:20px; height:20px; font-size:12px; }
 body.mebi-mobile-landscape #app .mebi-step-label { margin-top:1px; font-size:12px; }
 body.mebi-mobile-landscape #app .mebi-step-line { top:12px; }
-body.mebi-mobile-landscape #app .mebi-brand { font-size:12px; gap:5px; white-space:nowrap; }
-body.mebi-mobile-landscape #app .mebi-brand-icon { width:25px; height:25px; }
 body.mebi-mobile-landscape #app .mebi-progress-wrapper { display:none; }
-body.mebi-mobile-landscape #app .mebi-topbar-tools { gap:3px; }
-body.mebi-mobile-landscape #app .mebi-topbar-tools .mebi-btn-icon { width:27px; min-width:27px; height:27px; }
-body.mebi-mobile-landscape #app .mebi-topbar-tools .mebi-btn { min-height:27px; padding:0 6px; font-size:12px; }
 body.mebi-mobile-landscape #app[data-screen="menu"] .arena-menu-card.arena-menu-16-9 {
   width: min(840px, 98vw) !important;
   aspect-ratio: 16 / 9 !important;
@@ -3789,19 +1725,6 @@ body.mebi-mobile-landscape #app[data-screen="menu"] .arena-menu-card.arena-menu-
   margin: 0 auto !important;
   overflow: hidden !important;
 }
-body.mebi-mobile-landscape .arena-menu-16-9 .arena-hero-badge { margin-bottom: 2px !important; }
-body.mebi-mobile-landscape .arena-menu-16-9 .arena-hero-badge .mebi-badge { min-width: 0 !important; padding: 2px 8px !important; font-size: 12px !important; }
-body.mebi-mobile-landscape .arena-menu-16-9 .arena-brand-glow-icon { width: 30px !important; height: 30px !important; min-width: 30px !important; }
-body.mebi-mobile-landscape .arena-menu-16-9 .arena-brand-glow-icon svg { width: 18px !important; height: 18px !important; }
-body.mebi-mobile-landscape .arena-menu-16-9 .arena-title { font-size: 16px !important; margin: 0 !important; }
-body.mebi-mobile-landscape .arena-menu-16-9 .arena-lead { font-size: 12px !important; line-height: 1.25 !important; margin: 0 !important; }
-body.mebi-mobile-landscape .arena-menu-16-9 .arena-status-pills { margin-top: 2px !important; gap: 4px !important; }
-body.mebi-mobile-landscape .arena-menu-16-9 .arena-status-pill { padding: 1px 6px !important; font-size: 12px !important; }
-body.mebi-mobile-landscape .arena-menu-16-9 .arena-menu-actions-grid { gap: 6px !important; }
-body.mebi-mobile-landscape .arena-menu-16-9 .arena-menu-btn { min-height: 34px !important; height: 34px !important; padding: 4px 8px !important; gap: 6px !important; border-radius: 8px !important; }
-body.mebi-mobile-landscape .arena-menu-16-9 .arena-menu-btn-icon { width: 22px !important; height: 22px !important; min-width: 22px !important; }
-body.mebi-mobile-landscape .arena-menu-16-9 .arena-menu-btn-main { font-size: 12px !important; }
-body.mebi-mobile-landscape .arena-menu-16-9 .arena-menu-btn-sub { font-size: 12px !important; }
 body.mebi-mobile-landscape #app[data-screen="menu"] .arena-menu-card.arena-menu-mint-16-9 {
   width: min(840px, 98vw) !important;
   aspect-ratio: 16 / 9 !important;
@@ -3811,53 +1734,6 @@ body.mebi-mobile-landscape #app[data-screen="menu"] .arena-menu-card.arena-menu-
   grid-template-columns: 1fr 1fr !important;
   margin: 0 auto !important;
   overflow: hidden !important;
-}
-body.mebi-mobile-landscape .arena-menu-mint-16-9 .arena-mint-flask-badge {
-  width: 46px !important;
-  height: 46px !important;
-  min-width: 46px !important;
-  border-radius: 12px !important;
-}
-body.mebi-mobile-landscape .arena-menu-mint-16-9 .arena-mint-flask-badge svg {
-  width: 32px !important;
-  height: 38px !important;
-}
-body.mebi-mobile-landscape .arena-menu-mint-16-9 .arena-mint-title {
-  font-size: 17px !important;
-  margin: 0 !important;
-}
-body.mebi-mobile-landscape .arena-menu-mint-16-9 .arena-mint-subtitle {
-  font-size: 12px !important;
-  line-height: 1.3 !important;
-  max-width: 280px !important;
-  margin: 0 !important;
-}
-body.mebi-mobile-landscape .arena-menu-mint-16-9 .arena-mint-actions-panel {
-  padding: 10px 12px 6px !important;
-  gap: 6px !important;
-  border-radius: 16px !important;
-  max-width: 320px !important;
-}
-body.mebi-mobile-landscape .arena-menu-mint-16-9 .arena-mint-pill-btn {
-  min-height: 34px !important;
-  height: 34px !important;
-  padding: 3px 10px 3px 5px !important;
-}
-body.mebi-mobile-landscape .arena-menu-mint-16-9 .pill-btn-icon-wrap {
-  width: 26px !important;
-  height: 26px !important;
-  min-width: 26px !important;
-}
-body.mebi-mobile-landscape .arena-menu-mint-16-9 .pill-btn-icon-wrap svg {
-  width: 14px !important;
-  height: 14px !important;
-}
-body.mebi-mobile-landscape .arena-menu-mint-16-9 .pill-btn-text {
-  font-size: 12px !important;
-}
-body.mebi-mobile-landscape .arena-menu-mint-16-9 .arena-mint-reset-link {
-  font-size: 12px !important;
-  padding: 2px 6px !important;
 }
 
 /* Override Thermo CSS to match 2nd image exactly */
@@ -4005,7 +1881,6 @@ body.mebi-mobile-landscape .arena-menu-mint-16-9 .arena-mint-reset-link {
   }
 }
 
-
 /* 🌟 Item 4 & 5 UI Enhancements */
 .mebi-btn-icon-only {
   min-width: 34px !important;
@@ -4036,59 +1911,8 @@ body.mebi-mobile-landscape .arena-menu-mint-16-9 .arena-mint-reset-link {
 }
 
 /* 🌟 UYGULA-4 MADDE 4: Aydınlık ve Karanlık Tema Toast Okunabilirlik ve Kontrast İyileştirmesi */
-.mebi-toast {
-  color: var(--mebi-text-main, #0f172a) !important;
-  background: var(--mebi-bg-surface, #ffffff) !important;
-  border: 1.5px solid var(--mebi-border, #e2e8f0) !important;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12), 0 2px 0 var(--mebi-base-card, #cbd5e1) !important;
-}
-
-.mebi-toast-title {
-  color: var(--mebi-text-main, #0f172a) !important;
-  font-weight: 800 !important;
-}
-
-.mebi-toast-desc {
-  color: var(--mebi-text-secondary, #334155) !important;
-  opacity: 1 !important;
-}
-
-.mebi-toast-close {
-  color: var(--mebi-text-secondary, #64748b) !important;
-}
-.mebi-toast-close:hover {
-  color: var(--mebi-text-main, #0f172a) !important;
-}
-
-.mebi-toast-circle-bg {
-  stroke: rgba(100, 116, 139, 0.2) !important;
-}
-
-.mebi-toast-circle-meter {
-  stroke: var(--mebi-primary, #0279b8) !important;
-}
 
 /* Toast tipleri ikon ve vurgu renkleri - Aydınlık Tema */
-.mebi-toast-settings .mebi-toast-icon,
-.mebi-toast-info .mebi-toast-icon {
-  background: rgba(2, 132, 199, 0.12) !important;
-  color: #0279b8 !important;
-}
-
-.mebi-toast-success .mebi-toast-icon {
-  background: rgba(16, 185, 129, 0.15) !important;
-  color: #047857 !important;
-}
-
-.mebi-toast-warning .mebi-toast-icon {
-  background: rgba(245, 158, 11, 0.15) !important;
-  color: #b45309 !important;
-}
-
-.mebi-toast-danger .mebi-toast-icon {
-  background: rgba(239, 68, 68, 0.15) !important;
-  color: #dc2626 !important;
-}
 
 /* Karanlık Tema Toast Ayarları */
 [data-theme="dark"] .mebi-toast {
@@ -4131,7 +1955,6 @@ body.mebi-mobile-landscape .arena-menu-mint-16-9 .arena-mint-reset-link {
    MEBİ 3B LABORATUVAR YÜKLEME BİLDİRİM KARTI (Lab Loader Overlay)
    ========================================================================== */
 /* Loading screen styles live in css/lab-loader.css. */
-
 
 /* Time-compression pill: minimal, thin frame, right under the reacting beaker (lab-scene.js). */
 .lab-time-scale { position:absolute; left:0; top:0; z-index:5; pointer-events:none; padding:2px 10px; border:1px solid rgba(248,250,252,.55); border-radius:999px; background:rgba(15,23,42,.62); color:#f8fafc; font:600 12px/1.5 system-ui,sans-serif; letter-spacing:.02em; white-space:nowrap; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); text-shadow:0 1px 2px rgba(15,23,42,.35); }
