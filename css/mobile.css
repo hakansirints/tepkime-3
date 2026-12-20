@@ -28,10 +28,6 @@
   #app .prediction-card[aria-labelledby="predictionTitle"] .prediction-actions { display:flex; justify-content:flex-end !important; }
   #app .prediction-card[aria-labelledby="predictionTitle"] .prediction-save-group { display:flex; flex:0 1 auto; align-items:center; justify-content:flex-end; gap:3px; }
   #app .prediction-card[aria-labelledby="predictionTitle"] .prediction-actions .mebi-btn { flex:0 1 auto; width:auto; min-height:32px; padding:5px 10px; font-size:12px; }
-  .reagent-gallery-tools { width:100%; max-width:none; gap:8px; }
-  .gallery-search { flex:1 1 0; width:auto; min-width:0; }
-  .gallery-filters { flex:none; gap:2px; }
-  .gallery-filters button { padding:5px 9px; }
   #app .observation-footer { display:flex; flex-direction:column; align-items:stretch; gap:4px; }
   .observation-footer > div:first-child { min-width:0; }
   #app .observation-card:not(.is-comparing) .observation-footer .prediction-actions {
@@ -60,10 +56,6 @@
   .learning-matrix .learning-choice-col { width:54px; }
   .comparison-result { white-space:normal; }
   #explanationCard .explanation-interpretation-grid { grid-template-columns:minmax(0,1fr); }
-  .reagent-card-visual { flex-basis:46px; }
-  .reagent-card-caption { padding:4px 6px; }
-  .reagent-card-caption strong { font-size:13px; }
-  .reagent-card-caption > span:not(.reagent-card-tags) { font-size:12px; line-height:1.25; }
   .gallery-selected-slot.is-filled > span { font-size:12px; }
 }
 /* Text boxes match the 12–13px labels around them. The iOS focus zoom is stopped by the viewport
@@ -109,18 +101,6 @@
     display:flex; flex-wrap:nowrap; align-items:center; gap:8px; padding:7px 10px !important;
     margin:-9px -12px 2px;
   }
-  #app .reagent-gallery-tools { flex:1 1 0; width:auto; gap:6px; justify-content:flex-end; }
-  #app .gallery-search { flex:1 1 120px; min-width:80px; max-width:180px; }
-  #app .gallery-search input { height:30px; padding-inline:7px; }
-  #app .gallery-filters { gap:0; }
-  #app .gallery-filters button { min-height:30px; padding:4px 7px; font-size:12px; }
-  #app .reagent-gallery-card { flex-direction:row; }
-  #app .reagent-card-visual { flex:0 0 48px; margin:3px 0 3px 3px; }
-  #app .reagent-card-caption { padding:5px; gap:2px; }
-  #app .reagent-card-caption strong { font-size:12px; }
-  #app .reagent-card-caption > span:not(.reagent-card-tags) { font-size:12px; line-height:1.25; }
-  #app .reagent-chip { padding:1px 5px; font-size:12px; gap:3px; }
-  #app .reagent-card-slot { top:3px; left:3px; width:18px; height:18px; font-size:12px; }
 
   #app .prediction-card:not(.is-collapsed) > .learning-card-header {
     grid-template-columns:minmax(0,1fr) auto !important; align-items:center; gap:8px !important;
