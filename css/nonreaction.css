@@ -68,11 +68,7 @@
 #app .nr-card .nr-editor {min-height: 125px; height: 135px; max-height: 190px; margin: 0 0 12px; padding: 13px; font-size: 13px; border: 1px solid #adbcf3; border-radius: 8px; background: var(--nr-paper); box-shadow: none;}
 
 /* Keep the decision and its tools together, with field-level validation. */
-#app #explanationCard.nr-card .nr-decision-card {border:1px solid var(--nr-line);border-radius:10px;padding:12px 14px;margin-bottom:14px;background:color-mix(in srgb,var(--nr-paper) 48%,transparent);}
-#app #explanationCard.nr-card .nr-decision {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0 12px;}
 #app #explanationCard.nr-card .nr-decision label {display:flex;align-items:flex-start;gap:7px;min-width:0;border:0;padding:0;margin:0;background:transparent;font-size:12px;line-height:1.45;}
-#app #explanationCard.nr-card #explanationEditor {min-height:68px!important;height:68px!important;max-height:68px!important;overflow:auto;}
-#app #explanationCard.nr-card :is(.nr-decision-card,#explanationEditor).is-invalid {border-color:#ef9fa8!important;box-shadow:0 0 0 2px #ef9fa81f!important;}
 #app #explanationCard.nr-card {height:auto!important;padding-bottom:var(--card-pad-y);}
 
 /* Compact inventory cards while preserving bounded scrolling for larger sets. */

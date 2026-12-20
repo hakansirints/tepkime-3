@@ -1,9 +1,7 @@
 /* Shared compact learning forms. Card layout never reframes the laboratory. */
-#app :is(.prediction-card,.masa-form) > .learning-card-header { display:grid; grid-template-columns:minmax(240px,1fr) auto; align-items:center; gap:14px; }
 .learning-header-copy { min-width:0; }
 .learning-card-header .prediction-pair { min-width:0; width:max-content; max-width:100%; justify-self:end; gap:8px; padding:5px 8px; margin:0; }
 .learning-card-header .prediction-material { flex:0 1 auto; gap:6px; }
-.learning-card-header .prediction-material > span:last-child { min-width:0; }
 .learning-card-header .prediction-material strong { font-size:13px; line-height:1.2; }
 .learning-card-header .prediction-material small { font-size:12px; line-height:1.3; }
 .learning-matrix { border-collapse:collapse; table-layout:fixed; width:100%; text-align:left; font-size:12px; }
@@ -26,12 +24,7 @@
 .observation-saved-note { margin:6px 0; }
 #app .observation-card.is-collapsed > .learning-card-header { display:block; }
 .observation-card.is-collapsed .learning-card-header .prediction-pair { display:none; }
-@media(max-width:900px) and (min-height:651px) {
- #app :is(.prediction-card,.masa-form) > .learning-card-header { grid-template-columns:1fr; gap:6px; }
-}
 @media(max-height:650px) and (orientation:landscape) {
- #app .prediction-card { gap:5px; padding:8px 10px; }
- #app :is(.prediction-card,.masa-form) > .learning-card-header { grid-template-columns:minmax(180px,.85fr) minmax(0,1.15fr); gap:9px; }
  .learning-header-copy .arena-stage-heading,.learning-header-copy .arena-stage-heading h1 { font-size:12px; line-height:1.25; }
  .learning-header-copy .prediction-intro { font-size:12px; line-height:1.25; }
  .learning-card-header .prediction-pair { padding:4px 6px; gap:5px; }
@@ -76,8 +69,6 @@
 [data-theme="dark"] .comparison-result.is-uncertain { --result-color:#fcd34d; }
 [data-theme="dark"] .comparison-evidence .observation-saved-note strong svg { color:#5eead4; }
 [data-theme="dark"] .comparison-reflection > .observation-label svg { color:#93c5fd; }
-:is(.observation-card,.masa-form) .observation-footer .prediction-actions { gap:6px; }
-:is(.observation-card,.masa-form) .observation-footer .prediction-actions .mebi-btn { font-size:12px; padding:7px 11px; }
 :is(.observation-card,.masa-form) .observation-footer .prediction-actions .mebi-btn:disabled { cursor:default; }
 @media(max-height:650px) and (orientation:landscape) {
  #app .observation-card.is-collapsed > .learning-card-header { padding-right:38px; }
@@ -86,8 +77,6 @@
  .comparison-result svg { width:14px; height:14px; }
  .comparison-evidence .observation-saved-note,.comparison-reflection { padding:7px 8px; }
  .comparison-evidence .observation-saved-note strong,.comparison-reflection > .observation-label,.comparison-evidence .observation-saved-note blockquote { font-size:12px; }
- :is(.observation-card,.masa-form) .observation-footer .prediction-actions { gap:4px; }
- :is(.observation-card,.masa-form) .observation-footer .prediction-actions .mebi-btn { font-size:12px; padding:6px 8px; min-height:34px; white-space:normal; }
 }
 
 /* Neutral save note: grey ring, no success colour, no icon; the line under it says where the

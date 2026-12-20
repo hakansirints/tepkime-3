@@ -30,8 +30,6 @@
 .observation-note-meta span:last-child { white-space:nowrap; }
 .observation-message { font-size:12px; color:var(--mebi-danger-taban); line-height:1.5; margin:0; }
 .observation-message:empty { display:none; }
-.observation-footer { flex-direction:row; align-items:center; justify-content:space-between; flex-wrap:wrap; }
-.observation-footer .prediction-actions { flex-wrap:wrap; }
 .observation-saved { display:flex; align-items:center; gap:5px; color:var(--mebi-primary); font-size:12px; margin:0 0 9px; }
 .observation-saved:empty { display:none; }
 .observation-comparison-row { padding:8px 0; border-bottom:1px solid #f1f5f9 !important; }
@@ -44,12 +42,9 @@
   .observation-form-layout,.observation-compare-layout { grid-template-columns:1fr; gap:16px; }
   .observation-notes { border-left:0; padding-left:0; }
   .observation-footer .prediction-actions { width:100%; }
-  .observation-footer .prediction-actions .mebi-btn { flex:1; white-space:normal; }
 }
 @media(max-height:650px) and (orientation:landscape) {
-  .observation-footer { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:6px; }
   .observation-footer .prediction-actions { width:auto; gap:6px; }
-  .observation-footer .prediction-actions .mebi-btn { flex:none; font-size:12px; padding:6px 10px; }
 }
 
 /* Observation note: gentle interpretation warning (not an error). */

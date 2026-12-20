@@ -101,10 +101,7 @@
 [data-theme="dark"] #app .hand-guide-pill { color: #dbeafe !important; background: #202630 !important; border-color: #566479 !important; }
 
 /* Explanation decision, action links and the chemical writing toolbar. */
-[data-theme="dark"] #app #explanationCard:not(.nr-card) #explanationDecisionGroup { background: #242b38 !important; border-color: #566479 !important; color: #f1f5f9 !important; }
-[data-theme="dark"] #app #explanationCard #explanationDecisionGroup legend { color: #e2e8f0 !important; }
 [data-theme="dark"] #app #explanationCard .explanation-change-option { background: #202630 !important; border-color: #626a7d !important; color: #f1f5f9 !important; }
-[data-theme="dark"] #app #explanationCard .explanation-change-option:has(input:checked) { background: #163d52 !important; border-color: #38bdf8 !important; }
 [data-theme="dark"] #app #explanationCard .explanation-change-option strong { color: #f1f5f9 !important; }
 [data-theme="dark"] #app #explanationCard .explanation-change-option small { color: #cbd5e1 !important; }
 [data-theme="dark"] #app #explanationCard .explanation-decision-actions .explanation-writing-btn { background: #303b50 !important; color: #e0f2fe !important; border-color: #607391 !important; }
@@ -113,7 +110,6 @@
 [data-theme="dark"] #app :is(.explanation-format-buttons button,#explanationFormatState) { color: #bae6fd !important; }
 [data-theme="dark"] #app .explanation-format-buttons button[aria-pressed="true"] { background: #16435b !important; border-color: #38bdf8 !important; }
 [data-theme="dark"] #app .mebi-comparison-dialog .modal-close-btn-topright { background: #303b50 !important; color: #f1f5f9 !important; border-color: #607391 !important; }
-[data-theme="dark"] #app .explanation-prediction-dialog.mebi-comparison-dialog { border-color: #607391 !important; }
 
 /* Model and equation detail states. Scientific species colors stay in the SVGs. */
 [data-theme="dark"] #app :is(.model-map-empty,.equation-aux-sep) { color: #b8c2d5 !important; }

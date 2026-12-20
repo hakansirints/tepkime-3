@@ -70,7 +70,6 @@
 /* "Hiçbiri" stays a checkbox, in the quieter row style */
 
 /* Reagent chips in the card header: round icon, formula, amount — no outer frame */
-#app .learning-card-header .prediction-pair.is-chips { background:transparent !important; border:0 !important; box-shadow:none !important; padding:0; gap:8px; }
 #app .prediction-pair.is-chips > span { color:#556275 !important; font-size:12px; }
 #app .prediction-pair.is-chips .prediction-material { flex:0 1 auto; flex-direction:row; align-items:center; min-width:0; gap:8px; padding:4px 12px 4px 4px; border-radius:999px; background:#f1f5f9; }
 /* Explanation and model headers stretched the old picture cards; chips keep their own width */

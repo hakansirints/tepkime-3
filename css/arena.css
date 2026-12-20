@@ -16,9 +16,6 @@ html, body {
 
 /* Shared stage heading: the former 11px prediction label enlarged by 20%. */
 #app .arena-stage-heading { display:flex; align-items:center; justify-content:flex-start; flex-wrap:wrap; gap:8px; color:var(--mebi-primary); font-size:13.2px; font-weight:800; line-height:1.3; letter-spacing:.06em; text-align:left; }
-#app .arena-stage-heading :is(.reagent-gallery-eyebrow,.prediction-eyebrow,h1) { margin:0; font:inherit; color:inherit; }
-#app .arena-stage-heading .prediction-eyebrow { white-space:nowrap; }
-[data-theme="dark"] #app .arena-stage-heading { color:#bfdbfe; }
 
 /* ----------------- 1. AÇILIŞ MENÜSÜ EKRANI ----------------- */
 .arena-menu-card {
