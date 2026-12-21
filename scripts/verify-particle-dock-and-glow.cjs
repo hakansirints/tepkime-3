@@ -65,14 +65,17 @@ async function run() {
     await dispatch('toModel');
     await page.waitForSelector('#modelCard');
 
-    // Click "3 Boyutlu Tanecik Modellerini İncele"
-    await page.locator('.masa[data-asama="model"] [data-action="openParticleInspection"]').evaluate(b => b.click());
+    // The Model stage has no link to the 3D view; it opens from Açıkla.
+    assert.equal(await page.locator('.masa[data-asama="model"] [data-action="openParticleInspection"]').count(), 0, 'Model aşamasında 3B butonu olmamalı');
+    await dispatch('backToExplanation');
+    await page.waitForSelector('#explanationCard');
+    await page.locator('.masa[data-asama="acikla"] [data-action="openParticleInspection"]').evaluate(b => b.click());
     await page.waitForTimeout(500);
 
     // --- KONTROL 1: 1. Görsel Başlığın sağında "Model kartına dön" bağlantısı ---
     // The 3D view is for looking only: no role dock, the panel's own link returns to the card.
     assert.equal(await page.locator('#particleInspectionModelDock').count(), 0, '3B görünümde rol belirleme kartı açılmamalı');
-    passedChecks.push('1. Görsel: 3B görünümde rol kartı yok; dönüş paneldeki "Model kartına dön" ile');
+    passedChecks.push('1. Görsel: 3B görünümde rol kartı yok; dönüş alt çubuktaki "Açıklamaya dön" ile');
 
     // --- KONTROL 2: 2. Görsel Beherlerin İçini İncele, Canlı görünüm ve Normal görünüm kaldırıldı ---
     const titleExists = await page.evaluate(() => !!document.querySelector('.beaker-particle-panel .dock-title'));
@@ -93,11 +96,11 @@ async function run() {
     console.log('Button texts:', { beforeText, reactionText, dockReturnText });
     assert.equal(beforeText.trim(), 'Önce', 'Seçicide "Önce" yazmalı');
     assert.equal(await beforeBtn.getAttribute('title'), 'Karıştırmadan önce', '"Önce" düğmesinin tam adı "Karıştırmadan önce" olmalı');
-    assert.equal(await beforeBtn.getAttribute('aria-pressed'), 'true', 'Modelden açılınca "Önce" seçili olmalı');
+    assert.equal(await beforeBtn.getAttribute('aria-pressed'), 'true', 'Açılınca "Önce" seçili olmalı');
     assert.equal(reactionText.trim(), 'Tepkime', 'Seçicide "Tepkime" yazmalı');
     assert.equal(await reactionBtn.getAttribute('title'), 'Tepkimeyi izle', '"Tepkime" düğmesinin tam adı "Tepkimeyi izle" olmalı');
     assert.equal(await page.locator('.beaker-particle-panel .pp-seg button[data-arg="after"]').innerText(), 'Sonra', 'Seçicide "Sonra" yazmalı');
-    assert(dockReturnText.includes('Modele dön'), 'Modele dön ilk harfi büyük olmalı');
+    assert(dockReturnText.includes('Açıklamaya dön'), 'Açıklamaya dön ilk harfi büyük olmalı');
 
     const btnStyles = await page.evaluate(() => {
       const b1 = document.querySelector('.beaker-particle-panel .pp-seg button[data-arg="before"]');
@@ -143,11 +146,11 @@ async function run() {
     await page.screenshot({ path: screenshotPath, fullPage: true });
     console.log('Screenshot saved to', screenshotPath);
 
-    // The panel's return link brings the student back to the Model card
+    // The panel's return link brings the student back to Açıkla
     await dockReturnBtn.click();
-    await page.waitForSelector('#modelCard');
-    assert.equal(await page.locator('#modelCard').isVisible(), true, 'Model kartına başarıyla dönüldü');
-    passedChecks.push('Model kartına dön bağlantısı başarıyla Model kartına yönlendiriyor');
+    await page.waitForSelector('#explanationCard');
+    assert.equal(await page.locator('#explanationCard').isVisible(), true, 'Açıkla sayfasına başarıyla dönüldü');
+    passedChecks.push('"Açıklamaya dön" düğmesi Açıkla sayfasına götürüyor');
 
     console.log('\n--- TÜM İSTEMLER BAŞARIYLA DOĞRULANDI ---');
     passedChecks.forEach(c => console.log('✓ ' + c));

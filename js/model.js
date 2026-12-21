@@ -165,7 +165,7 @@
     } else {
       el.textContent = draft.storageError
         ? 'Bu oturumda korunuyor; tarayıcıya kaydedilemedi.'
-        : draft.message || '';
+        : /^Modelin kaydedildi/.test(draft.message || '') ? '' : draft.message || ''; // older drafts may still carry the removed note
     }
     var feedbackEl = document.getElementById('modelFeedback');
     if (feedbackEl) feedbackEl.classList.toggle('is-error', draft.subView === 'equation' ? !!draft.storageError : draft.error);
@@ -298,7 +298,7 @@
         createdAt: new Date().toISOString()
       });
     }
-    draft.message = 'Modelin kaydedildi. Açıklamana dönüp düşünceni geliştirebilir veya denklemini kurabilirsin.';
+    draft.message = '';
     draft.error = false;
     persist(state);
     status(state);
@@ -954,19 +954,6 @@
     '</div>';
   }
 
-  // Opens the experiment beakers at particle level; the inspection panel's "Model kartına dön" brings the
-  // student back here. It pulses until the student has opened it once.
-  function inspect3DHTML(state){
-    if (!window.MebiParticleInspection || !window.MebiParticleInspection.eligible(state)) return '';
-    var fresh = !get(state).inspected3D;
-    return '<button type="button" class="model-3d-btn' + (fresh ? ' is-fresh' : '') + '" data-action="openParticleInspection" data-arg="before" data-model-3d' +
-      ' title="Beherlerdeki tanecikleri üç boyutlu (3B) incele; istediğinde bu karta geri dön">' +
-      '<span class="model-3d-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7zM12 22V12M21 7l-9 5-9-5"/></svg></span>' +
-      '<span class="model-3d-text"><strong><span class="model-3d-long">Üç Boyutlu (3B) Tanecik Modellerini İncele</span><span class="model-3d-short">Üç boyutlu (3B)</span></strong><small>Tanecikleri incele, sonra modeline dön</small></span>' +
-      (fresh ? '<span class="model-3d-ping" aria-hidden="true"></span>' : '') +
-    '</button>';
-  }
-
   function summary(state){
     var model = data(state), draft = get(state);
     if (!model) return '';
@@ -1246,7 +1233,6 @@
         '</div>' +
         '<div class="model-header-tools">' +
           window.MebiObservation.pairHTML(state) +
-          inspect3DHTML(state) +
         '</div>' +
       '</header>' +
 
@@ -1315,7 +1301,6 @@
         '</div>' +
         '<div class="model-header-tools">' +
           window.MebiObservation.pairHTML(state) +
-          inspect3DHTML(state) +
         '</div>' +
       '</header>' +
       '<div class="prediction-content model-content">' +

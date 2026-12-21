@@ -25,6 +25,8 @@
 }
 #app .masa .masa-kart > :is(.explanation-content, .model-content) { overflow: visible; height: auto; max-height: none; padding: 0; }
 #app .masa .masa-kart > :is(.explanation-content, .model-content) > section { max-width: none; }
+/* Model tablosu başlık ve alt düğmelerle aynı sağ kenarda biter. */
+:root[data-ekran="masa"] #app .masa #modelMap > .mra { padding-right: 0; }
 
 /* Yan paneldeki araç düğmeleri: alt alta, tam genişlik. */
 #app .masa .masa-kart-yan .explanation-decision-actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin: 0; }

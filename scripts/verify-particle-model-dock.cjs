@@ -69,8 +69,11 @@ async function run() {
     await page.waitForSelector('#modelCard');
     passedChecks.push('Model kartı başarıyla açıldı');
 
-    // Verify "3 Boyutlu Tanecik Modellerini İncele" button exists and has data-arg="before"
-    const inspectBtn = page.locator('.masa[data-asama="model"] [data-action="openParticleInspection"]');
+    // The Model stage has no link to the 3D view; it opens from Açıkla.
+    assert.equal(await page.locator('.masa[data-asama="model"] [data-action="openParticleInspection"]').count(), 0, 'Model aşamasında 3B butonu olmamalı');
+    await dispatch('backToExplanation');
+    await page.waitForSelector('#explanationCard');
+    const inspectBtn = page.locator('.masa[data-asama="acikla"] [data-action="openParticleInspection"]');
     assert.equal(await inspectBtn.count(), 1, '3 Boyutlu Tanecik Modellerini İncele butonu mevcut olmalı');
     const arg = await inspectBtn.getAttribute('data-arg');
     assert.equal(arg, 'before', 'Buton data-arg="before" taşımalı');
@@ -84,7 +87,7 @@ async function run() {
     const state = await page.evaluate(() => TepkimeArenasi.state);
     assert.equal(state.screen, 'lab', 'Ekran lab (3B) olmalı');
     assert.equal(state.particleInspection.view, 'before', 'particleInspection.view "before" (dökülmeden önce) olmalı');
-    assert.equal(state.particleInspection.returnScreen, 'model', 'returnScreen "model" olmalı');
+    assert.equal(state.particleInspection.returnScreen, 'card', 'returnScreen "card" olmalı');
     passedChecks.push('3B Tanecik görünümü deney öncesi (before) durumunda açıldı');
 
     // The 3D view is for looking only: no role dock opens over the beakers
@@ -95,13 +98,14 @@ async function run() {
     const screenshot1Path = path.join(artifactDir, '3d-particle-view-with-dock.png');
     await page.screenshot({ path: screenshot1Path, fullPage: true });
 
-    // Click "Model Kartına Dön"
+    // Click "Açıklamaya dön"
     const returnBtn = page.locator('.masa-eylem [data-action="closeParticleInspection"]');
-    assert((await returnBtn.innerText()).toUpperCase().includes('MODELE DÖN'), 'Eylem çubuğunda "Modele dön" düğmesi olmalı');
+    assert((await returnBtn.innerText()).includes('Açıklamaya dön'), 'Eylem çubuğunda "Açıklamaya dön" düğmesi olmalı');
     await returnBtn.click();
+    await page.waitForSelector('#explanationCard');
+    await dispatch('toModel');
     await page.waitForSelector('#modelCard');
-    assert.equal(await page.locator('.masa[data-asama="model"] [data-model-3d]:not(.is-fresh)').count(), 1, 'Bir kez açılan 3B butonu artık nabız atmamalı');
-    passedChecks.push('Model Kartına Dön butonu ile Model kartına geri dönüldü');
+    passedChecks.push('Açıklamaya dön butonu ile geri dönüldü, Model yeniden açıldı');
 
     // Roles are set on the card's relationship board
     // For NaHCO3 + CaCl2: species are Na+, HCO3-, Ca2+, Cl-, CaCO3, CO2, H2O

@@ -62,8 +62,8 @@
     });
   }
 
-  /* Üç boyutlu (3B) tanecik görünümü masada: kart değil. Laboratuvar gizliyken görev alanını doldurur;
-     laboratuvar gösterilince sahne ortada, tanecikler sağdaki panelde durur. */
+  /* Üç boyutlu (3B) tanecik görünümü masada: kart değil, görev alanını dolduran bir sayfa.
+     Laboratuvar bu sayfada gösterilmez. */
   function tanecikHTML(S) {
     var p = S.particleInspection, t = document.createElement('template');
     t.innerHTML = window.MebiParticleInspection.panelHTML(S);
@@ -74,11 +74,6 @@
     var eylem = { dugmeler: '<button type="button" class="mebi-btn mebi-btn-primary" data-action="closeParticleInspection">← ' + donus + '</button>' };
     var html = panel ? panel.outerHTML : '';
     var asama = p && p.returnScreen === 'model' ? 'model' : 'acikla';
-    if (p && p.lab) {
-      // Laboratuvar görünür: Deney masasıyla aynı saydam sahne ve kamera araçları.
-      return window.MebiMasa.iskelet({ asama: 'deney', sahne: true, nitelik: { gorunum: 'tanecik' }, icerik: '',
-        yan: { ad: 'Tanecik modeli', html: html, kalici: true }, eylem: eylem });
-    }
     return window.MebiMasa.iskelet({ asama: asama, nitelik: { gorunum: 'tanecik' }, icerik: html, eylem: eylem });
   }
 
@@ -95,8 +90,7 @@
   function modelHTML(S) {
     return K().masaHTML(window.MebiModel.render(S), {
       asama: 'model',
-      karisimBaslikta: true,
-      araclarEylemde: true
+      karisimBaslikta: true
     });
   }
 

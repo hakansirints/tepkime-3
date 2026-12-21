@@ -32,7 +32,7 @@
     });
   }
 
-  /* Sonraki bir aşamadan kaydedilmiş ilk tahmine bakış: değiştirilemez. */
+  /* Sonraki bir aşamadan ilk tahmine bakış: tahmin ekranı ilk hâliyle, kayıttaki yanıtlarla; seçilemez, yazılamaz. */
   function incelemeHTML(S) {
     var p = window.MebiPrediction.parts(S), setup = p.record && p.record.setup;
     return window.MebiMasa.iskelet({
@@ -40,12 +40,12 @@
       nitelik: { gorunum: 'inceleme' },
       baslik: {
         ust: '2. Tahmin',
-        baslik: '<span id="predictionReviewTitle">Kaydettiğim ilk tahmin</span>',
-        aciklama: 'Deneyden önceki tahminin korunur. Yeni değerlendirmeni gözlem alanındaki karşılaştırmaya yazabilirsin.',
+        baslik: '<span id="predictionReviewTitle">Tepkime Belirtilerini Tahmin Et</span>',
+        aciklama: 'Maddeler karıştırıldığında hangi değişimlerin gözlenebileceğini tahmin et. Her kararını gerekçelendir.',
         ek: p.pair
       },
-      icerik: '<div class="tahmin-ozet masa-form prediction-review">' + kosulHTML(setup) + (p.record ? p.answers : '<p>Henüz tahmin kaydı yok.</p>') + '</div>',
-      eylem: { dugmeler: '<button type="button" class="mebi-btn mebi-btn-primary" data-action="closeStageReview">Kaldığım aşamaya dön <span aria-hidden="true">→</span></button>' }
+      icerik: '<div class="tahmin-form is-kilitli masa-form" aria-labelledby="predictionReviewTitle">' + kosulHTML(setup) + (p.record ? window.MebiPrediction.lockedMatrix(S) : '<p>Henüz tahmin kaydı yok.</p>') + '</div>',
+      eylem: { ilerleme: { metin: 'Deneyden önceki tahminin; değiştirilemez.' }, dugmeler: '<button type="button" class="mebi-btn mebi-btn-primary" data-action="closeStageReview">Kaldığım aşamaya dön <span aria-hidden="true">→</span></button>' }
     });
   }
   window.MebiTahmin = { ekranHTML: ekranHTML, incelemeHTML: incelemeHTML };

@@ -93,12 +93,9 @@ async function run() {
     const footerActions = page.locator('.masa[data-asama="model"] .masa-eylem-dugmeler');
     assert(await footerActions.isVisible(), 'Footer prediction-actions görünür olmalı');
 
-    // 4.1 3B inceleme butonu kart başlığında; beherlere götürür
-    const particle3DBtn = page.locator('.masa[data-asama="model"] .masa-eylem-dugmeler [data-model-3d][data-action="openParticleInspection"]');
-    assert(await particle3DBtn.isVisible(), '3B inceleme butonu alt çubukta olmalı');
-    const particle3DText = await particle3DBtn.evaluate(el => el.textContent);
-    assert(particle3DText.includes('Üç boyutlu (3B) model'), `Buton metni "Üç Boyutlu (3B) Tanecik Modellerini İncele" olmalı, mevcut: "${particle3DText}"`);
-    passedChecks.push('3B inceleme butonu "Üç Boyutlu (3B) Tanecik Modellerini İncele" olarak kart başlığında yer alıyor');
+    // 4.1 Model aşamasından 3B tanecik görünümüne bağlantı verilmez (kontrol formu, 2026-12-21)
+    assert.equal(await page.locator('.masa[data-asama="model"] [data-action="openParticleInspection"]').count(), 0, 'Model aşamasında 3B butonu olmamalı');
+    passedChecks.push('Model aşamasında 3B görünüm bağlantısı yok');
 
     assert.equal(await page.getByText('Test İçin Doldur', {exact:true}).count(), 0);
     passedChecks.push('Model kartında test doldurma düğmesi bulunmuyor');

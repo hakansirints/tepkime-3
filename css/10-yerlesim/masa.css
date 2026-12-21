@@ -126,5 +126,5 @@
 }
 
 /* Yan paneli olmayan sayfalar (karşılaştırma, tahmin ve gerekçelerim, nedenler…) masaüstünde de ortada belli bir
-   genişlikte okunur. Başlık da aynı sütunda durur, böylece başlığın sol ve sağ kenarı içerikle hizalı kalır. */
-:root[data-ekran="masa"] .masa:not([data-yan]):not([data-sahne]) .masa-gorev-ic { padding-inline: max(var(--masa-kenar), calc((100% - var(--masa-okuma-w, 1180px)) / 2)); }
+   genişlikte okunur. Başlık ve alttaki eylem çubuğu da aynı sütunda durur: sol ve sağ kenarları içerikle hizalı kalır. */
+:root[data-ekran="masa"] .masa:not([data-yan]):not([data-sahne]) :is(.masa-gorev-ic, .masa-eylem) { padding-inline: max(var(--masa-kenar), calc((100% - var(--masa-okuma-w, 1180px)) / 2)); }

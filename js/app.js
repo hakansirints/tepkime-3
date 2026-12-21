@@ -473,7 +473,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=388e5fd87e0a)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=e1c729a1926a)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -682,7 +682,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=388e5fd87e0a" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=e1c729a1926a" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -1102,7 +1102,7 @@
           r.levels.map(function(text, v) {
             var on = self[r.key] === v;
             return '<button type="button" class="collection-self-opt' + (on ? ' is-on' : '') + '" data-action="setSelfAssessment" data-arg="' + index + ':' + r.key + ':' + v + '" aria-pressed="' + on + '" title="' + v + ' · ' + names[v] + ': ' + esc(text) + '">' + v + ' · ' + names[v] + '</button>';
-          }).join('') + '</span>' + (self[r.key] != null ? '<small class="collection-self-text">' + esc(r.levels[self[r.key]]) + '</small>' : '') + '</div>';
+          }).join('') + '</span></div>';
       }).join('') + '<small class="collection-self-note">Toplam puan gösterilmez. Öz değerlendirmen öğretmen raporunda görünür.</small></section>';
   }
   // Günlük: bir deneyin tek penceresi. Üstte deney ve tek kapatma düğmesi, altında Özet · Modelim · Karşılaştır
@@ -1350,7 +1350,8 @@
       document.body.dataset.olcumAcik = String(S.olcumAcik);
       document.documentElement.toggleAttribute('data-sol-acik', !!S.olcumAcik);
       document.querySelectorAll('.olcum-ac').forEach(function(b) { b.setAttribute('aria-expanded', String(S.olcumAcik)); b.setAttribute('aria-label', S.olcumAcik ? 'Ölçüm alanını daralt' : 'Ölçüm alanını genişlet'); b.textContent = S.olcumAcik ? '‹' : '›'; });
-      if (window.LabScene && window.LabScene.refreshLayout) window.LabScene.refreshLayout();
+      // Masaüstünde alan sahnenin üstüne kısa süreliğine açılır: beherler yerinden oynamaz.
+      if (document.documentElement.getAttribute('data-ekran') !== 'masa' && window.LabScene && window.LabScene.refreshLayout) window.LabScene.refreshLayout();
     },
     // Yatay telefonda Deney: sağdaki dar şerit adım panelini sahnenin üstünde açar / kapatır (js/asamalar/deney.js).
     toggleDeneyYan: function() {
@@ -2347,8 +2348,7 @@
       var startAt = view === 'after' ? 16 : 0; if (view === 'after') view = 'reaction';
       if (S.screen === 'card') { var draft = window.MebiExplanation.get(S); draft.visits++; window.MebiExplanation.persist(S); }
       if (S.screen === 'model') { var modelDraft = window.MebiModel.get(S); modelDraft.inspected3D = true; window.MebiModel.persist(S); }
-      var lab = previous ? !!previous.lab : (function(){ try { return localStorage.getItem('mebi_particle_lab') === '1'; } catch (e) { return false; } })();
-      S.particleInspection = {view:view,micro:true,lab:lab,time:startAt,revision:(previous ? previous.revision : 0)+1,returnScreen:previous ? previous.returnScreen : S.screen,cardScroll:previous ? previous.cardScroll : (document.querySelector('.explanation-content,.model-content')?.scrollTop || 0)};
+      S.particleInspection = {view:view,micro:true,time:startAt,revision:(previous ? previous.revision : 0)+1,returnScreen:previous ? previous.returnScreen : S.screen,cardScroll:previous ? previous.cardScroll : (document.querySelector('.explanation-content,.model-content')?.scrollTop || 0)};
       S.screen='lab'; S.labStep='observed'; render(false);
     },
     closeParticleInspection: function() {
@@ -2359,7 +2359,6 @@
       // opens the on-screen keyboard although the student only came back from the model.
       var target=document.querySelector('#modelCard [data-model-3d]')||document.querySelector('#app :is(#explanationCard,#modelCard,.model-content) [data-action="openParticleInspection"][data-arg="before"]')||document.getElementById('modelStepTitle')||document.getElementById('explanationTitle');if(target){if(/^H\d$/.test(target.tagName)&&!target.hasAttribute('tabindex'))target.setAttribute('tabindex','-1');target.focus({preventScroll:true});}}
     },
-    toggleParticleLab: function() {var p=S.particleInspection;if(!p)return;p.lab=!p.lab;try{localStorage.setItem('mebi_particle_lab',p.lab?'1':'0')}catch(e){}render(false);},
     seekParticleInspection: function(value) {var p=S.particleInspection;if(!p||p.view!=='reaction')return;p.time=Math.max(0,Math.min(16,Number(value)||0));p.revision++;window.MebiParticleInspection.paint(S);},
     setCollectionFilter: function(filter) {
       S.collectionFilter = filter;
@@ -2686,8 +2685,8 @@
     if(S.particleInspection && (S.screen!=='lab'||S.stageReview||!window.MebiParticleInspection.eligible(S)))S.particleInspection=null;
     if(S.tahminSayfa && (S.screen!=='card'||S.stageReview))S.tahminSayfa=false;
     document.body.dataset.particleInspection=String(!!S.particleInspection);
-    // Hidden lab: the particle card fills the screen and the 3D scene is not drawn.
-    document.body.dataset.particleLab=S.particleInspection?(S.particleInspection.lab?'shown':'hidden'):'';
+    // The particle view is a page of its own: the lab is never shown beside it and the 3D scene is not drawn.
+    document.body.dataset.particleLab=S.particleInspection?'hidden':'';
     document.body.dataset.lab = labShown() ? 'acik' : 'kapali';
     document.body.dataset.olcumAcik = String(!!S.olcumAcik);
     document.documentElement.toggleAttribute('data-sol-acik', !!S.olcumAcik && S.screen === 'lab');

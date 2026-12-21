@@ -210,5 +210,15 @@
     });
   }
 
+  /* Masaüstünde gözlem sırasında genişletilen Ölçüm alanı, başka yere dokununca ya da Esc ile daralır. */
+  function olcumDaralt(e) {
+    var T = window.TepkimeArenasi;
+    if (!T || !T.state.olcumAcik || document.documentElement.getAttribute('data-ekran') !== 'masa') return;
+    if (e.type === 'keydown' ? e.key !== 'Escape' : !!(e.target.closest && e.target.closest('.masa-sol'))) return;
+    T.dispatch('toggleOlcumAlani');
+  }
+  document.addEventListener('pointerdown', olcumDaralt, true);
+  document.addEventListener('keydown', olcumDaralt);
+
   window.MebiDeney = { kapsar: kapsar, ekranHTML: ekranHTML, karsilastiriyor: karsilastiriyor, yanAcik: yanAcik, sayfaAcik: sayfaAcik, adimAnahtari: adimAnahtari };
 })(window);

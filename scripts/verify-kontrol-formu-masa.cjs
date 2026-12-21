@@ -1,0 +1,87 @@
+/* Kontrol formu, masaüstü geniş ekran (2026-12-21): net düzeltmeler.
+   Alt düğmeler içerikle hizalı, Ölçüm alanı genişleyip daralıyor, geri dönülen tahmin ilk ekranla aynı ama kilitli,
+   tanecik sayfasında laboratuvar düğmesi yok, Model'de 3B düğmesi ve "Modelin kaydedildi" yazısı yok. */
+const enterStudentInputs = require('./student-inputs.cjs');
+const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), os = require('node:os'), assert = require('node:assert/strict');
+let playwright;
+try { playwright = require('playwright'); } catch { playwright = require(path.join(os.homedir(), '.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')); }
+
+const root = path.resolve(__dirname, '..');
+const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
+const server = http.createServer((req, res) => {
+  const file = path.join(root, req.url === '/' ? 'index.html' : decodeURIComponent(req.url.split('?')[0]));
+  fs.readFile(file, (err, body) => { res.writeHead(err ? 404 : 200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' }); res.end(err ? 'not found' : body); });
+});
+
+(async () => {
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const browser = await playwright.chromium.launch({ headless: true, executablePath: process.env.EDGE_BINARY || (process.platform === 'win32' ? 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' : undefined), args: ['--enable-webgl', '--ignore-gpu-blocklist'] });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1760, height: 860 } }), errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    // Eski "Laboratuvarı göster" tercihi açık kalmış bir tarayıcı.
+    await page.addInitScript(() => { localStorage.setItem('mebi_hide_welcome_modal', 'true'); localStorage.setItem('mebi_particle_lab', '1'); });
+    await page.goto(`http://127.0.0.1:${server.address().port}/`, { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => window.LabScene?.available && window.MebiExplanationModel);
+    const dispatch = (action, arg) => page.evaluate(([a, b]) => TepkimeArenasi.dispatch(a, b), [action, arg]);
+    const aligned = async name => {
+      const m = await page.evaluate(() => {
+        const box = document.querySelector('.masa-gorev-ic'), style = getComputedStyle(box), left = box.getBoundingClientRect().left + box.clientLeft;
+        const last = [...document.querySelectorAll('.masa-eylem-dugmeler button')].pop();
+        return { content: left + box.clientWidth - parseFloat(style.paddingRight), button: last.getBoundingClientRect().right };
+      });
+      assert(Math.abs(m.content - m.button) < 1.5, name + ': son düğme içeriğin sağ kenarında ' + JSON.stringify(m));
+    };
+    const table = () => page.evaluate(() => {
+      const box = s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); };
+      return { title: document.querySelector('.masa-baslik').textContent, titleBox: box('.masa-baslik'), box: box('.prediction-matrix'),
+        picked: [...document.querySelectorAll('.prediction-matrix [aria-pressed="true"]')].map(b => b.dataset.arg), reasons: [...document.querySelectorAll('.prediction-reason')].map(t => t.value) };
+    });
+
+    await dispatch('goPool'); await dispatch('clickReagent', 'KI'); await dispatch('clickReagent', 'Cu(NO3)2');
+    await page.waitForFunction(() => !TepkimeArenasi.state.isFilling);
+    await dispatch('startExperiment'); await enterStudentInputs(page, 'prediction');
+    await aligned('Tahmin');
+    const first = await table();
+    await dispatch('savePrediction'); await dispatch('beginExperiment');
+    await page.evaluate(() => { const s = TepkimeArenasi.state; s.labStep = 'observed'; s.poured = true; s.experiment.transfer = 1; s.currentTemp = s.activeReaction.tempFinal; MebiObservation.reset(s); TepkimeArenasi.render(false); });
+    await enterStudentInputs(page, 'observation');
+
+    // Ölçüm alanı: dar hâlde kesik yazı yok; düğme genişletir, dışına tıklamak ve Esc daraltır.
+    const width = () => page.locator('.masa-sol').evaluate(e => Math.round(e.getBoundingClientRect().width));
+    assert.equal(await width(), 150);
+    assert.equal(await page.locator('.masa-sol .experiment-temperature .experiment-row-name small').isVisible(), false, 'dar alanda kesilen yazı görünmez');
+    await page.locator('.olcum-ac').click(); assert.equal(await width(), 300);
+    assert(await page.locator('.masa-sol .is-first').isVisible(), 'geniş alanda beherler de görünür');
+    await page.mouse.click(700, 500); assert.equal(await width(), 150, 'dışına tıklayınca daralır');
+    await page.locator('.olcum-ac').click(); await page.keyboard.press('Escape'); assert.equal(await width(), 150, 'Esc daraltır');
+
+    await dispatch('saveObservation'); await dispatch('setObservationTab', 'compare'); await aligned('Karşılaştırma');
+    await dispatch('toCard'); await enterStudentInputs(page, 'explanation'); await aligned('Açıkla');
+
+    // Tahmine geri dönüş: aynı ekran, aynı yanıtlar, kilitli.
+    const record = await page.evaluate(() => JSON.stringify(TepkimeArenasi.state.predictionRecord));
+    await dispatch('navigateStage', 1); await page.waitForTimeout(600);
+    assert.deepEqual(await table(), first, 'geri dönülen tahmin ilk ekranla aynı');
+    assert.equal(await page.locator('.tahmin-form .sign-choice:not([disabled]), .tahmin-form textarea:not([readonly]), .tahmin-form input:not([disabled]), .tahmin-form [data-action]').count(), 0, 'seçim ve yazı kilitli');
+    await page.locator('.prediction-reason').first().click(); await page.keyboard.type('xyz');
+    assert.equal(await page.evaluate(() => JSON.stringify(TepkimeArenasi.state.predictionRecord)), record);
+    assert.deepEqual((await table()).reasons, first.reasons);
+    await aligned('Kilitli tahmin'); await dispatch('closeStageReview');
+
+    // Tanecik sayfası: laboratuvar düğmesi yok, eski tercih yan yana görünümü geri getirmez.
+    await page.locator('.masa[data-asama="acikla"] [data-action="openParticleInspection"]').click(); await page.waitForSelector('.masa[data-gorunum="tanecik"]');
+    assert.equal(await page.locator('.pc-lab, .masa-sahne').count(), 0); assert.equal(await page.evaluate(() => document.body.dataset.particleLab), 'hidden');
+    await aligned('Tanecik sayfası'); await dispatch('closeParticleInspection');
+
+    await dispatch('saveExplanation'); await dispatch('toModel');
+    await page.evaluate(() => document.querySelector('.model-info-modal-overlay:not(.is-hidden) [data-action]')?.click());
+    await enterStudentInputs(page, 'model'); await dispatch('saveModelAndToEquation');
+    assert.equal(await page.locator('.masa [data-action="openParticleInspection"]').count(), 0, 'denklem adımında 3B düğmesi yok'); await aligned('Denklem');
+    await dispatch('setModelSubView', 'relationships');
+    assert.equal(await page.locator('.masa [data-action="openParticleInspection"]').count(), 0, 'model adımında 3B düğmesi yok');
+    assert.equal((await page.locator('#modelStatus').textContent()).trim(), '', 'kayıttan sonra alt çubukta ileti yok'); await aligned('Model');
+    assert.deepEqual(errors, []);
+    console.log('verify-kontrol-formu-masa: OK');
+  } finally { await browser.close(); server.close(); }
+})().catch(e => { console.error(e); process.exit(1); });

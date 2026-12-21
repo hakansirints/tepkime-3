@@ -17,8 +17,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
   let failed = false;
   try {
     const page = await browser.newPage({ viewport: { width: 1318, height: 673 } });
-    // This check is about the lab-shown layout (the hidden-lab card covers the screen by design).
-    await page.addInitScript(() => { localStorage.setItem('mebi_hide_welcome_modal', 'true'); localStorage.setItem('mebi_particle_lab', '1'); });
+    // The particle view is a page of its own (the lab is not shown beside it): the page must not move during the replay.
+    await page.addInitScript(() => { localStorage.setItem('mebi_hide_welcome_modal', 'true'); });
     await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'networkidle' });
     await page.waitForFunction(() => window.LabScene?.available && window.MebiExplanationModel);
     const dispatch = (action, arg) => page.evaluate(({ action, arg }) => TepkimeArenasi.dispatch(action, arg), { action, arg });
@@ -33,9 +33,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     await dispatch('openParticleInspection', 'reaction');
 
     const probe = () => page.evaluate(() => {
-      const r = document.querySelector('.pc-card').getBoundingClientRect(), b = LabScene.getParticleState().beakerBounds[0];
-      const overlapX = Math.max(0, Math.min(r.right, b.right) - Math.max(r.left, b.left));
-      return { left: Math.round(r.left), top: Math.round(r.top), width: Math.round(r.width), coverOfBeaker: +(overlapX / Math.max(1, b.right - b.left)).toFixed(2) };
+      const r = document.querySelector('.pc-card').getBoundingClientRect();
+      return { left: Math.round(r.left), top: Math.round(r.top), width: Math.round(r.width) };
     });
     const seen = [];
     for (let t = 0; t <= 16; t += 0.5) {
@@ -47,7 +46,6 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     await page.setViewportSize({ width: 1318, height: 673 }); await page.waitForTimeout(300);
     const relaid = await probe();
     console.log(JSON.stringify({ first: seen[0], last: seen[seen.length - 1], relaid }));
-    if (seen.some(p => p.coverOfBeaker > 0)) { console.log('card covers the first beaker', JSON.stringify(seen.filter(p => p.coverOfBeaker > 0))); failed = true; }
     if (seen.some(p => p.left !== seen[0].left || p.top !== seen[0].top || p.width !== seen[0].width)) { console.log('card moved during the replay'); failed = true; }
     if (Math.abs(relaid.left - seen[0].left) > 1) { console.log('card moved after re-layout'); failed = true; }
   } finally { await browser.close(); server.close(); }

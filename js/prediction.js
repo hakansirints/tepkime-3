@@ -241,6 +241,19 @@
       record: state.predictionRecord
     };
   }
+  /* The first prediction screen again, from the saved record and locked: nothing can be chosen or typed. */
+  function lockedMatrix(state) {
+    var record = state.predictionRecord;
+    if (!record) return '';
+    var answers = copy(record.answers);
+    // Records from before the single temperature question keep two rows.
+    if (!answers.temp) answers.temp = { choice:answers.tempRise.choice === 'yes' ? 'up' : answers.tempFall.choice === 'yes' ? 'down' : answers.tempRise.choice === 'no' && answers.tempFall.choice === 'no' ? 'flat' : 'unsure', reason:answers.tempRise.reason };
+    return parts(Object.assign({}, state, { predictionAnswers:answers })).matrix
+      .replace(/<button type="button" class="sign-choice"/g, '<button type="button" disabled class="sign-choice"')
+      .replace(/<textarea /g, '<textarea readonly ')
+      .replace(/<input type="checkbox"/, '<input type="checkbox" disabled')
+      .replace(/ data-action="[^"]*"/g, '');
+  }
   function render(state) {
     var saved = state.labStep === 'predictionSaved';
     ensure(state);
@@ -295,5 +308,5 @@
     if (editable(state)) updateStatus(state);
   }
   window.MebiPrediction = { items:items, questions:questions, tempOptions:tempOptions, choiceButtonHTML:choiceButtonHTML, tempChoicesHTML:tempChoicesHTML, reagentPairHTML:reagentPairHTML, reset:reset, setChoice:setChoice, setReason:setReason, toggleNone:toggleNone, complete:complete, save:save, edit:edit, begin:begin,
-    started:started, outcomes:outcomes, matches:matches, render:render, parts:parts, reviewHTML:reviewHTML, wireInputs:wireInputs, decisionListHTML:decisionListHTML };
+    started:started, outcomes:outcomes, matches:matches, render:render, parts:parts, lockedMatrix:lockedMatrix, reviewHTML:reviewHTML, wireInputs:wireInputs, decisionListHTML:decisionListHTML };
 })(window);

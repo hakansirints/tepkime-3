@@ -7,7 +7,7 @@ const root=path.resolve(__dirname,'..'),output=path.join(root,'artifacts','beake
  const server=require('node:http').createServer((req,res)=>{const file=path.resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(!file.startsWith(root+path.sep)||file.includes(path.sep+'.git'+path.sep)){res.writeHead(403);return res.end()}fs.readFile(file,(err,body)=>{res.writeHead(err?404:200,{'Content-Type':({'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp'})[path.extname(file)]||'application/octet-stream'});res.end(err?'Not found':body)})});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));let browser;
  try{
   browser=await pw.chromium.launch({headless:true,executablePath:'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',args:['--enable-webgl','--ignore-gpu-blocklist']});
-  const page=await browser.newPage({viewport:{width:1366,height:768}}),errors=[],requests=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));await page.addInitScript(()=>{localStorage.setItem('mebi_hide_welcome_modal','true');localStorage.setItem('mebi_particle_lab','1')});
+  const page=await browser.newPage({viewport:{width:1366,height:768}}),errors=[],requests=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>requests.push(r.url()));await page.addInitScript(()=>{localStorage.setItem('mebi_hide_welcome_modal','true')});
   await page.goto('http://127.0.0.1:'+server.address().port+'/index.html',{waitUntil:'networkidle'});await page.waitForFunction(()=>window.LabScene?.available&&window.MebiExplanationModel);
   const dispatch=(action,arg)=>page.evaluate(({action,arg})=>TepkimeArenasi.dispatch(action,arg),{action,arg}),summary=()=>page.evaluate(()=>LabScene.getParticleState());
   const waitTime=n=>page.waitForFunction(n=>{const s=LabScene.getParticleState();return s&&s.time>=n&&s.time<n+.6&&s.panes?.length},n);
@@ -41,28 +41,24 @@ const root=path.resolve(__dirname,'..'),output=path.join(root,'artifacts','beake
   await dispatch('seekParticleInspection',0);await page.waitForFunction(()=>LabScene.getParticleState()?.step==='reaction');assert(await page.locator('#particleSummary').isHidden());
   await dispatch('openParticleInspection','after');await page.waitForFunction(()=>LabScene.getParticleState()?.step==='after');
   await dispatch('openParticleInspection','before');
-  const beforeCamera=await page.evaluate(()=>LabScene.getCameraState());await dispatch('openParticleInspection','reaction');await dispatch('seekParticleInspection',16);await page.waitForFunction(()=>LabScene.getParticleState()?.step==='after');s=await summary();assert.deepEqual(s.initialInventory,s.finalInventory);assert.equal(await records(),original);assert.deepEqual(await page.evaluate(()=>LabScene.getCameraState()),beforeCamera);
+  await dispatch('openParticleInspection','reaction');await dispatch('seekParticleInspection',16);await page.waitForFunction(()=>LabScene.getParticleState()?.step==='after');s=await summary();assert.deepEqual(s.initialInventory,s.finalInventory);assert.equal(await records(),original);
   let layouts=0;
   for(const [width,height]of[[1440,1000],[1366,768],[1024,768],[844,390],[667,375]])for(const theme of ['light','dark'])for(const step of ['before','reaction','after']){
    await page.setViewportSize({width,height});await page.evaluate(t=>MebiUI.applyTheme(t),theme);await dispatch('openParticleInspection',step);if(step==='reaction')await dispatch('seekParticleInspection',9);
    await page.waitForTimeout(500);await page.waitForFunction(()=>{const pose=LabScene.getCameraState(),last=window.lastPose;window.lastPose=pose;return !!last&&['position','target'].every(key=>pose[key].every((n,i)=>Math.abs(n-last[key][i])<.000001));});
    const card=await page.locator('.pc-card').boundingBox(),m=await summary(),tag=JSON.stringify({width,height,theme,step});
    assert(card.y>=0&&card.y+card.height<=height+1&&card.x+card.width<=width+1,tag);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),tag);
-   assert(m.beakerBounds[0].right<=card.x+1&&m.beakerBounds[0].left>=0,'first beaker beside the card '+tag+JSON.stringify(m.beakerBounds));
-   if(step==='before')assert(m.beakerBounds[1].right<=card.x+1,'second beaker beside the card '+tag);
    // Card parts follow each other without overlapping; every visible canvas has room.
    const parts=await page.evaluate(()=>[...document.querySelectorAll('.pc-card > *')].filter(el=>el.offsetParent&&getComputedStyle(el).position!=='absolute').map(el=>{const r=el.getBoundingClientRect();return{cls:el.className,top:r.top,bottom:r.bottom}}));
    for(let i=1;i<parts.length;i++)assert(parts[i].top>=parts[i-1].bottom-1,'overlap '+tag+JSON.stringify(parts));
    for(const pane of m.panes.filter(p=>!p.hidden)){assert(pane.height>=60,'canvas height '+tag+JSON.stringify(pane));for(const L of pane.labels)assert(L.x>=0&&L.y>=0&&L.x+L.w<=pane.width+1&&L.y+L.h<=pane.height+1,'label inside '+tag)}
-   const tools=await page.locator('#labCameraTools').boundingBox();if(tools)assert(tools.x+tools.width<=card.x+1,'camera tools beside the card '+tag);
    const ret=await page.locator('.pc-card .pp-return').boundingBox();assert(ret.y+ret.height<=card.y+card.height+1,tag);
    if(step==='before'&&height<650){assert.equal(m.panes.filter(p=>!p.hidden).length,1,'phone shows one beaker at a time');await page.locator('[data-particle-tab="1"]').click();await page.waitForFunction(()=>LabScene.getParticleState()?.tab===1);await page.waitForFunction(()=>LabScene.getParticleState()?.panes?.[1]?.drawn>0);await page.locator('[data-particle-tab="0"]').click()}
    if(step!=='reaction'||width===1366||width===667)await page.screenshot({path:path.join(output,step+'-'+width+'-'+theme+'.png')});layouts++;
   }
   // Hidden lab: the card fills the screen, no 3D frame is drawn, the particles keep moving; the choice is remembered.
   let hiddenLayouts=0;
-  await page.setViewportSize({width:1366,height:768});await page.locator('.pc-card .pc-lab').click();await page.waitForFunction(()=>document.body.dataset.particleLab==='hidden');
-  assert.equal(await page.evaluate(()=>localStorage.getItem('mebi_particle_lab')),'0');assert.equal(await page.locator('.pc-card .pc-lab').getAttribute('aria-pressed'),'false');
+  await page.setViewportSize({width:1366,height:768});assert.equal(await page.locator('.pc-lab').count(),0);assert.equal(await page.evaluate(()=>document.body.dataset.particleLab),'hidden');
   for(const [width,height]of[[1366,768],[1024,768],[667,375]])for(const theme of ['light','dark'])for(const step of ['before','reaction','after']){
    await page.setViewportSize({width,height});await page.evaluate(t=>MebiUI.applyTheme(t),theme);await dispatch('openParticleInspection',step);if(step==='reaction')await dispatch('seekParticleInspection',9);await page.waitForTimeout(400);
    const tag=JSON.stringify({hidden:true,width,height,theme,step}),frames=await page.evaluate(()=>LabScene.getFrameCount()),m0=await summary();await page.waitForTimeout(500);const m=await summary();
@@ -90,8 +86,6 @@ const root=path.resolve(__dirname,'..'),output=path.join(root,'artifacts','beake
    await page.screenshot({path:path.join(output,'zoom-check.png')});}
   // Showing the lab again frames the beakers beside the card.
   await page.setViewportSize({width:1366,height:768});await page.evaluate(()=>MebiUI.applyTheme('light'));await dispatch('openParticleInspection','before');
-  await page.locator('.pc-card .pc-lab').click();await page.waitForFunction(()=>document.body.dataset.particleLab==='shown');assert.equal(await page.evaluate(()=>localStorage.getItem('mebi_particle_lab')),'1');
-  {const f=await page.evaluate(()=>LabScene.getFrameCount());await page.waitForFunction(f=>LabScene.getFrameCount()>f+3,f);await page.waitForTimeout(900);const card=await page.locator('.pc-card').boundingBox(),m=await summary();assert(m.beakerBounds[1].right<=card.x+1,'beakers beside the card after showing the lab '+JSON.stringify(m.beakerBounds))}
   layouts+=hiddenLayouts;
   await page.setViewportSize({width:1366,height:768});await page.evaluate(()=>MebiUI.applyTheme('light'));await dispatch('closeParticleInspection');await page.waitForTimeout(100);assert.equal(await summary(),null);assert.equal(await records(),original);const restoredCamera=await page.evaluate(()=>LabScene.getCameraState());for(const key of ['position','target'])restoredCamera[key].forEach((n,i)=>assert(Math.abs(n-cameraBefore[key][i])<1e-9));for(const key of ['projection','fov','view','near','minDistance','zoomToCursor'])assert.deepEqual(restoredCamera[key],cameraBefore[key]);assert.equal(await page.locator('#explanationEditor').innerText(),'Taneciklerin yeniden düzenlendiğini düşünüyorum.');
   await dispatch('toModel');await enterStudentInputs(page, 'model');const roles=await page.evaluate(()=>JSON.stringify(TepkimeArenasi.state.particleModel.assignments));await dispatch('openParticleInspection','reaction');await page.waitForFunction(()=>LabScene.getParticleState()?.renderer==='2d');await page.getByRole('button',{name:/model kartına dön/i}).first().click();assert.equal(await page.evaluate(()=>JSON.stringify(TepkimeArenasi.state.particleModel.assignments)),roles);assert(await page.locator('#modelCard').isVisible());assert.equal(await records(),original);

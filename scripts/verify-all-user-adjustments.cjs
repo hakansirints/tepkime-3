@@ -93,15 +93,18 @@ async function run() {
     await dispatch('toModel');
     await page.waitForSelector('#modelCard');
 
-    // Click from Model card
-    await page.locator('.masa[data-asama="model"] [data-action="openParticleInspection"]').evaluate(b => b.click());
+    // The Model stage has no link to the 3D view; it opens from Açıkla.
+    assert.equal(await page.locator('.masa[data-asama="model"] [data-action="openParticleInspection"]').count(), 0, 'Model aşamasında 3B butonu olmamalı');
+    await dispatch('backToExplanation');
+    await page.waitForSelector('#explanationCard');
+    await page.locator('.masa[data-asama="acikla"] [data-action="openParticleInspection"]').evaluate(b => b.click());
     await page.waitForTimeout(600);
 
     // --- 2. GÖRSEL KONTROLLERİ ---
-    // Check thermometer is hidden from Model stage
+    // Check thermometer is still hidden after a visit to the Model stage
     thermoState = await page.evaluate(() => window.LabScene.getCameraState().thermometerVisible);
-    assert.equal(thermoState, false, 'Model aşamasından gelindiğinde termometre gizlenmiş olmalı');
-    passedChecks.push('Model aşamasından gelindiğinde 1. beherdeki termometre gizlendi');
+    assert.equal(thermoState, false, 'Model aşamasına uğradıktan sonra da termometre gizlenmiş olmalı');
+    passedChecks.push('Model aşamasına uğradıktan sonra açılan 3B görünümde termometre gizli');
 
     // Tanecik görünümü card: the model note sits in a folded "i" note under the kicker
     const note = page.locator('.beaker-particle-panel details.pp-head');
@@ -126,9 +129,9 @@ async function run() {
     assert.equal(order, true, 'Evre yazısı çizimin üstünde, Önce / Tepkime / Sonra seçicisi altta olmalı');
     passedChecks.push('Evre yazısı çizimin üstünde; Önce / Tepkime / Sonra seçicisi kartın altında');
 
-    // The 3D view from the Model card is for looking only: no draggable role dock over the beakers
+    // The 3D view is for looking only: no draggable role dock over the beakers
     assert.equal(await page.locator('#particleInspectionModelDock').count(), 0, '3B görünümde rol belirleme kartı açılmamalı');
-    passedChecks.push('Model kartından açılan 3B görünüm yalnızca inceleme için; rol kartı yok');
+    passedChecks.push('3B görünüm yalnızca inceleme için; rol kartı yok');
 
     // Check buttons casing across site
     const buttonsUppercaseCount = await page.evaluate(() => {
