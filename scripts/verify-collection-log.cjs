@@ -86,6 +86,46 @@ async function run() {
     const after = await d.page.evaluate(() => ({ screen: TepkimeArenasi.state.screen, s1: TepkimeArenasi.state.selectedSlot1, s2: TepkimeArenasi.state.selectedSlot2 }));
     assert.notEqual(after.screen, 'collection', 'replay leaves the log');
     assert.deepEqual([after.s1, after.s2], d.ids.react, 'replay restores the pair in the order it was poured');
+    // Title line: one line, opens on click, closes on an outside click and by itself after the reading time.
+    const g = await openLog(browser, port, { width: 1760, height: 860 }, false), info = g.page.locator('.gunluk-bilgi');
+    const open = () => info.getAttribute('aria-expanded'), high = async () => (await info.boundingBox()).height;
+    assert.match(await info.innerText(), /^2 deney · Sınıflandırma ölçütü/); assert.equal(await g.page.locator('.collection-info').count(), 0);
+    const line = await high(); assert(line <= 34, 'one line ' + line);
+    const cardsAt = async () => (await g.page.locator('.collection-card').first().boundingBox()).y, y0 = await cardsAt();
+    await info.click(); assert.equal(await open(), 'true'); assert(await high() > line * 2, 'opens downwards'); assert.equal(await cardsAt(), y0, 'cards do not move');
+    await g.page.locator('h1.masa-baslik').click(); assert.equal(await open(), 'false', 'outside click closes');
+    await g.page.clock.install(); await info.click(); await g.page.mouse.move(900, 700); await g.page.clock.runFor(10000); assert.equal(await open(), 'true', 'time to read');
+    await g.page.clock.runFor(40000); assert.equal(await open(), 'false', 'closes by itself');
+    // The pair name takes the colour of the reaction type, on the card and in the window, readable in both themes.
+    await g.page.evaluate(() => {
+      const S = TepkimeArenasi.state, R = MebiData.REAGENTS, seen = {};
+      for (const a of R) for (const b of R) { if (a === b) continue; const rx = MebiData.getReaction(a.id, b.id, null); if (!rx) continue; const k = (rx.typeCategories && rx.typeCategories[0]) || rx.typeCategory; if (!seen[k]) seen[k] = { r1: a.f, r2: b.f, pair: [a.id, b.id].sort().join('|'), first: a.id, typeCategory: k, eq: 'x', reaction: true }; }
+      const id = f => R.find(r => r.id === f); seen.complex = { r1: id('NH3').f, r2: id('Cu(NO3)2').f, pair: 'Cu(NO3)2|NH3', first: 'NH3', condition: 'excess', typeCategory: 'complex', eq: 'x', reaction: true };
+      S.collection = Object.values(seen); S.collectionSelected = null; TepkimeArenasi.render(false);
+    });
+    const kinds = await g.page.locator('.collection-card').evaluateAll(els => els.map(e => e.dataset.tur)); assert.deepEqual([...kinds].sort(), ['acidbase', 'complex', 'none', 'ppt', 'redox']);
+    const look = sel => g.page.locator(sel).first().evaluate(el => {
+      const rgb = c => c.match(/[\d.]+/g).map(Number), lum = c => { const [r, g, b] = c.slice(0, 3).map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+      const color = getComputedStyle(el).color; let p = el, bg = [255, 255, 255];
+      while (p) { const c = rgb(getComputedStyle(p).backgroundColor); if (c.length === 3 || c[3] === 1) { bg = c; break; } p = p.parentElement; }
+      const a = lum(rgb(color)), b = lum(bg); return { color, contrast: (Math.max(a, b) + .05) / (Math.min(a, b) + .05) };
+    });
+    for (const theme of ['light', 'dark']) {
+      await g.page.evaluate(t => MebiUI.applyTheme(t), theme); const colours = new Set();
+      for (let i = 0; i < kinds.length; i++) {
+        const card = await look('.collection-card[data-tur="' + kinds[i] + '"] .collection-card-formula');
+        await g.page.evaluate(n => TepkimeArenasi.dispatch('selectCollectionEntry', String(n)), i);
+        const win = await look('.gp-kimlik .collection-detail-formula'); assert.equal(win.color, card.color, 'same colour in the window ' + kinds[i]);
+        for (const x of [card, win]) assert(x.contrast >= 4.5, theme + ' ' + kinds[i] + ' ' + x.contrast);
+        colours.add(card.color);
+        const [n, h] = await Promise.all(['.gp-kimlik .collection-detail-num', '.gp-kimlik .collection-detail-formula'].map(q => g.page.locator(q).boundingBox()));
+        assert(Math.abs(n.y + n.height / 2 - h.y - h.height / 2) < 4, 'number and pair on one line');
+        assert.equal((await g.page.locator('.gp-kapat').innerText()).trim(), 'Kapat');
+        await g.page.evaluate(() => TepkimeArenasi.dispatch('selectCollectionEntry', ''));
+      }
+      assert.equal(colours.size, 5, 'five types, five colours');
+    }
+    assert.deepEqual(g.errors, [], 'no page errors'); await g.page.close();
     assert.deepEqual(d.errors, [], 'no page errors on desktop');
     await d.page.close();
 

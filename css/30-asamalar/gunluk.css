@@ -267,3 +267,73 @@
 :root[data-theme="dark"] .masa[data-asama="gunluk"] :is(.gp-sekmeler, .gp-yan) { border-color: #334155; }
 :root[data-theme="dark"] .masa[data-asama="gunluk"] .gp-sekme.is-on { color: #93c5fd; border-bottom-color: #60a5fa; }
 :root[data-theme="dark"] .masa[data-asama="gunluk"] .gp-kapat { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+/* Günlük başlığı: "4 deney · Sınıflandırma ölçütü…" tek satır; açılınca kartların üstüne iner, onları kaydırmaz. */
+.masa[data-asama="gunluk"] .masa-aciklama { position: relative; max-width: 760px; height: 32px; }
+.masa[data-asama="gunluk"] .gunluk-bilgi { position: absolute; top: 0; left: -10px; z-index: 5; display: flex; align-items: flex-start; gap: 8px; max-width: calc(100% + 10px); margin: 0; padding: 5px 10px; border: 1px solid transparent; border-radius: 10px; background: none; color: #475569; font: inherit; font-size: 14px; line-height: 20px; text-align: left; cursor: pointer; }
+.masa[data-asama="gunluk"] .gunluk-bilgi b { color: #0f172a; font-weight: 700; }
+.masa[data-asama="gunluk"] .gunluk-bilgi-metin { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.masa[data-asama="gunluk"] .gunluk-bilgi-ok { flex: none; width: 8px; height: 8px; margin: 4px 2px 0; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; }
+.masa[data-asama="gunluk"] .gunluk-bilgi:hover { background: #e9eef5; }
+.masa[data-asama="gunluk"] .gunluk-bilgi[aria-expanded="true"] { border-color: #dbe3ee; background: #fff; box-shadow: 0 14px 34px rgba(15, 23, 42, .16); }
+.masa[data-asama="gunluk"] .gunluk-bilgi[aria-expanded="true"] .gunluk-bilgi-metin { white-space: normal; }
+.masa[data-asama="gunluk"] .gunluk-bilgi[aria-expanded="true"] .gunluk-bilgi-ok { margin-top: 8px; transform: rotate(225deg); }
+:root[data-theme="dark"] .masa[data-asama="gunluk"] .gunluk-bilgi { color: #cbd5e1; }
+:root[data-theme="dark"] .masa[data-asama="gunluk"] .gunluk-bilgi b { color: #f1f5f9; }
+:root[data-theme="dark"] .masa[data-asama="gunluk"] .gunluk-bilgi:hover { background: #1e293b; }
+:root[data-theme="dark"] .masa[data-asama="gunluk"] .gunluk-bilgi[aria-expanded="true"] { border-color: #475569; background: #1e293b; }
+
+/* Deney penceresi: kimlik tek satırda, "Kapat" düğmesi, dolgulu sekmeler, etiket solda değer sağda. */
+.masa[data-asama="gunluk"] .gp-bas { align-items: center; padding: 14px 20px 12px; }
+.masa[data-asama="gunluk"] .gp-kimlik { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.masa[data-asama="gunluk"] .gp-kimlik .collection-detail-num { font-size: 15px; color: #475569; }
+.masa[data-asama="gunluk"] .gp-kimlik .collection-detail-formula { margin: 0 8px 0 0; font-size: 19px; }
+.masa[data-asama="gunluk"] .gp-kapat { width: auto; height: 36px; padding: 0 16px; border-color: #cbd5e1; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 700; }
+.masa[data-asama="gunluk"] .gp-sekmeler { gap: 6px; padding: 0 20px 12px; }
+.masa[data-asama="gunluk"] .gp-sekme { margin: 0; min-height: 36px; padding: 6px 18px; border: 1px solid #cbd5e1; border-radius: 10px; background: #f1f5f9; color: #334155; font-weight: 700; }
+.masa[data-asama="gunluk"] .gp-sekme:hover { background: #e2e8f0; }
+.masa[data-asama="gunluk"] .gp-sekme.is-on { border-color: #1d4ed8; background: #1d4ed8; color: #fff; }
+.masa[data-asama="gunluk"] .gp-govde { grid-template-columns: minmax(0, 1fr) 290px; gap: 20px; padding: 16px 20px; }
+.masa[data-asama="gunluk"] .gp-yan { padding-left: 20px; }
+.masa[data-asama="gunluk"] .gp-alt { padding: 10px 20px; }
+.masa[data-asama="gunluk"] .gunluk-pencere :is(.collection-setup, .collection-detail-list.is-stacked, .collection-model-roles) { grid-template-columns: 132px minmax(0, 1fr); gap: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; font-size: 14px; line-height: 1.45; }
+.masa[data-asama="gunluk"] .gunluk-pencere :is(.collection-setup, .collection-detail-list.is-stacked, .collection-model-roles) > :is(dt, dd) { margin: 0; padding: 8px 0; border-bottom: 1px solid #e8edf3; }
+.masa[data-asama="gunluk"] .gunluk-pencere :is(.collection-setup, .collection-detail-list.is-stacked, .collection-model-roles) > dt { padding-right: 12px; color: #556275; font-size: 13px; font-weight: 600; line-height: 20px; }
+.masa[data-asama="gunluk"] .gunluk-pencere :is(.collection-setup, .collection-detail-list.is-stacked, .collection-model-roles) > dd { color: #0f172a; font-weight: 600; }
+.masa[data-asama="gunluk"] .gunluk-pencere .collection-detail-body > dl:last-child > :is(dt:last-of-type, dd:last-of-type) { border-bottom: 0; }
+.masa[data-asama="gunluk"] .gunluk-pencere .collection-detail-callout { margin: 10px 0 4px; }
+.masa[data-asama="gunluk"] .gunluk-pencere .collection-detail-note { margin-top: 10px; }
+.masa[data-asama="gunluk"] .gp-iki { gap: 20px; }
+.masa[data-asama="gunluk"] .gp-yan .collection-detail-kicker { margin-top: 0; }
+.masa[data-asama="gunluk"] .gp-iki .gp-sutun + .gp-sutun { padding-left: 20px; border-left: 1px solid #e2e8f0; }
+.masa[data-asama="gunluk"] .gp-sutun h4:first-child { margin-top: 0; }
+.masa[data-asama="gunluk"] .gunluk-pencere .gp-iki :is(.collection-setup, .collection-detail-list.is-stacked) { grid-template-columns: 108px minmax(0, 1fr); }
+:root:is([data-ekran="yatay"], [data-ekran="dikey"]) .masa[data-asama="gunluk"] .gp-bas { padding: 8px 14px; }
+:root:is([data-ekran="yatay"], [data-ekran="dikey"]) .masa[data-asama="gunluk"] .gp-kimlik .collection-detail-formula { font-size: 17px; }
+:root:is([data-ekran="yatay"], [data-ekran="dikey"]) .masa[data-asama="gunluk"] .gp-sekmeler { padding: 0 14px 8px; }
+:root:is([data-ekran="yatay"], [data-ekran="dikey"]) .masa[data-asama="gunluk"] .gp-govde { padding: 10px 14px; }
+:root[data-ekran="yatay"] .masa[data-asama="gunluk"] .gp-govde:not(.is-genis) { grid-template-columns: minmax(0, 1fr) 250px; }
+:root[data-ekran="yatay"] .masa[data-asama="gunluk"] .gp-yan { padding: 0 0 0 14px; border-top: 0; border-left: 1px solid #e2e8f0; }
+:root[data-ekran="dikey"] .masa[data-asama="gunluk"] .gp-iki .gp-sutun + .gp-sutun { padding: 14px 0 0; border-left: 0; border-top: 1px solid #e2e8f0; }
+:root[data-ekran="dikey"] .masa[data-asama="gunluk"] .gp-sekme { flex: 1; padding: 6px 8px; }
+:root[data-ekran="dikey"] .masa[data-asama="gunluk"] .gunluk-pencere :is(.collection-setup, .collection-detail-list.is-stacked, .collection-model-roles) { grid-template-columns: 104px minmax(0, 1fr); }
+:root[data-theme="dark"] .masa[data-asama="gunluk"] .gp-kimlik .collection-detail-num { color: #cbd5e1; }
+:root[data-theme="dark"] .masa[data-asama="gunluk"] .gp-kapat { border-color: #64748b; }
+:root[data-theme="dark"] .masa[data-asama="gunluk"] .gp-sekme { border-color: #475569; background: #334155; color: #e2e8f0; }
+:root[data-theme="dark"] .masa[data-asama="gunluk"] .gp-sekme.is-on { border-color: #60a5fa; background: #1d4ed8; color: #fff; }
+:root[data-theme="dark"] .masa[data-asama="gunluk"] .gunluk-pencere :is(.collection-setup, .collection-detail-list.is-stacked, .collection-model-roles) > :is(dt, dd) { border-color: #334155; }
+:root[data-theme="dark"] .masa[data-asama="gunluk"] .gunluk-pencere :is(.collection-setup, .collection-detail-list.is-stacked, .collection-model-roles) > dt { color: #a3afbf; }
+:root[data-theme="dark"] .masa[data-asama="gunluk"] .gunluk-pencere :is(.collection-setup, .collection-detail-list.is-stacked, .collection-model-roles) > dd { color: #f1f5f9; }
+:root[data-theme="dark"] .masa[data-asama="gunluk"] .gp-sutun + .gp-sutun { border-color: #334155; }
+
+/* Madde çiftinin adı tepkime türünün renginde. Tonlar, türün noktasından yazı için okunur olacak kadar koyu (koyu temada açık). */
+.masa[data-asama="gunluk"] [data-tur] { --tur: #526075; }
+.masa[data-asama="gunluk"] [data-tur="ppt"] { --tur: #15803d; }
+.masa[data-asama="gunluk"] [data-tur="acidbase"] { --tur: #be123c; }
+.masa[data-asama="gunluk"] [data-tur="redox"] { --tur: #6d28d9; }
+.masa[data-asama="gunluk"] [data-tur="complex"] { --tur: #0e7490; }
+:root[data-theme="dark"] .masa[data-asama="gunluk"] [data-tur] { --tur: #b4bfcd; }
+:root[data-theme="dark"] .masa[data-asama="gunluk"] [data-tur="ppt"] { --tur: #4ade80; }
+:root[data-theme="dark"] .masa[data-asama="gunluk"] [data-tur="acidbase"] { --tur: #fb8a9b; }
+:root[data-theme="dark"] .masa[data-asama="gunluk"] [data-tur="redox"] { --tur: #b9a5fc; }
+:root[data-theme="dark"] .masa[data-asama="gunluk"] [data-tur="complex"] { --tur: #22d3ee; }
+.masa[data-asama="gunluk"] .collection-card[data-tur] .collection-card-formula, .masa[data-asama="gunluk"] .gp-kimlik[data-tur] .collection-detail-formula { color: var(--tur); }

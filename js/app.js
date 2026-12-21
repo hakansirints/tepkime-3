@@ -473,7 +473,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=ebe6ac7d12bc)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=c7b44fc29347)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -682,7 +682,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=ebe6ac7d12bc" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=c7b44fc29347" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -1111,10 +1111,10 @@
     var rx = collectionReaction(c), cats = collectionCategories(c, rx), none = cats[0] === 'none';
     var num = String(index + 1).padStart(3, '0'), sibs = collectionSiblings(c);
     var tab = S.collectionView === 'model' || (S.collectionView === 'compare' && sibs.length) ? S.collectionView : 'summary';
-    var head = '<header class="gp-bas"><div class="gp-kimlik"><span class="collection-detail-num">DENEY #' + num + '</span>' +
+    var head = '<header class="gp-bas"><div class="gp-kimlik" data-tur="' + cats[0] + '"><span class="collection-detail-num">DENEY #' + num + ' ·</span>' +
       '<h3 class="collection-detail-formula" id="gpBaslik" tabindex="-1">' + esc(c.r1) + ' + ' + esc(c.r2) + '</h3>' +
       '<span class="collection-type-pill">' + collectionDots(cats) + esc(collectionTypeLabel(c, rx)) + '</span></div>' +
-      '<button type="button" class="gp-kapat" data-action="selectCollectionEntry" data-arg="" aria-label="Pencereyi kapat">×</button></header>';
+      '<button type="button" class="gp-kapat" data-action="selectCollectionEntry" data-arg="">Kapat</button></header>';
     var sekmeler = [['summary', 'Özet'], ['model', 'Modelim']].concat(sibs.length ? [['compare', 'Karşılaştır']] : []);
     var tabs = '<div class="gp-sekmeler" role="tablist" aria-label="Deney ayrıntısı">' + sekmeler.map(function(t) {
       return '<button type="button" role="tab" class="gp-sekme' + (t[0] === tab ? ' is-on' : '') + '" aria-selected="' + (t[0] === tab) + '" data-action="setCollectionTab" data-arg="' + t[0] + '">' + t[1] + '</button>';
@@ -1234,7 +1234,7 @@
     else if (!filtered.length) gridHTML = '<div class="collection-empty"><p>Bu filtreye uygun kaydedilmiş deney yok.</p></div>';
     else gridHTML = '<div class="collection-grid">' + filtered.map(function(c) {
       var index = S.collection.indexOf(c), rx = collectionReaction(c), cats = collectionCategories(c, rx);
-      return '<button type="button" class="collection-card' + (cats[0] === 'none' ? ' is-none' : '') + (index === selected ? ' is-selected' : '') + '" data-action="selectCollectionEntry" data-arg="' + index + '" aria-pressed="' + (index === selected) + '">' +
+      return '<button type="button" class="collection-card' + (cats[0] === 'none' ? ' is-none' : '') + (index === selected ? ' is-selected' : '') + '" data-tur="' + cats[0] + '" data-action="selectCollectionEntry" data-arg="' + index + '" aria-pressed="' + (index === selected) + '">' +
         '<span class="collection-card-num">' + collectionDots(cats) + '#' + String(index + 1).padStart(3, '0') + '</span>' +
         '<span class="collection-card-formula">' + esc(c.r1) + ' + ' + esc(c.r2) + '</span>' +
         (collectionMetaText(c) ? '<span class="collection-card-meta">' + esc(collectionMetaText(c)) + '</span>' : '') +
@@ -1258,7 +1258,7 @@
       return topbarHTML(true, resumeStage) + window.MebiGunluk.ekranHTML({
         toplam: total,
         secili: selected !== null,
-        bilgi: '<button type="button" class="collection-info" title="' + esc(criterion) + '" aria-label="' + esc(criterion) + '">i</button>',
+        bilgi: esc(criterion),
         filtreler: filterButtonsHTML,
         liste: gridHTML,
         ayrinti: selected !== null ? collectionDetailHTML(S.collection[selected], selected)
