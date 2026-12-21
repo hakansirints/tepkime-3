@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 window.THREE = THREE;
 globalThis.THREE = THREE;
-import { OrbitControls } from './vendor/three/OrbitControls.js?v=947b546a840e';
-import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=947b546a840e';
-import { createPowderMotion } from './powder-motion.js?v=947b546a840e';
-import { createLiquidSurface } from './liquid-surface.js?v=947b546a840e';
-import { createPourStream } from './pour-stream.js?v=947b546a840e';
-import { createPowderPour } from './powder-pour.js?v=947b546a840e';
-import { createGasEmitter } from './gas-emitter.js?v=947b546a840e';
-import { createPrecipitate } from './precipitate.js?v=947b546a840e';
-import { createColorField } from './color-field.js?v=947b546a840e';
+import { OrbitControls } from './vendor/three/OrbitControls.js?v=3f98a6a0ab44';
+import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=3f98a6a0ab44';
+import { createPowderMotion } from './powder-motion.js?v=3f98a6a0ab44';
+import { createLiquidSurface } from './liquid-surface.js?v=3f98a6a0ab44';
+import { createPourStream } from './pour-stream.js?v=3f98a6a0ab44';
+import { createPowderPour } from './powder-pour.js?v=3f98a6a0ab44';
+import { createGasEmitter } from './gas-emitter.js?v=3f98a6a0ab44';
+import { createPrecipitate } from './precipitate.js?v=3f98a6a0ab44';
+import { createColorField } from './color-field.js?v=3f98a6a0ab44';
 
 // Real load stages move the loading screen's progress (see the controller in index.html).
 function loaderProgress(value) { if (window.MebiLoader) window.MebiLoader.set(value); }
@@ -254,7 +254,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   secondary.group.scale.setScalar(beakerScale);
   secondary.group.name = 'experiment-beaker-2';
   const secondaryHome = new THREE.Vector3(0.15, tableY, 0.48);
-  const secondaryAway = new THREE.Vector3(1.9, tableY, -0.9);
+  const secondaryAway = new THREE.Vector3(2.9, tableY, -1.1);
   secondary.group.position.copy(secondaryHome);
   main.powderMotion = createPowderMotion(main);
   secondary.powderMotion = createPowderMotion(secondary);
@@ -421,7 +421,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   let particleLoadError = false;
   function ensureParticleLayer() {
     if (particleLayer || particleLoading || particleLoadError) return;
-    particleLoading = import('./beaker-particles.js?v=947b546a840e').then(module => {
+    particleLoading = import('./beaker-particles.js?v=3f98a6a0ab44').then(module => {
       particleLayer = module.createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature});
       particleLayer.sync(state);resize();if (labHidden()) renderParticlesOnly(); else renderFrame();
     }).catch(error => {
@@ -585,7 +585,17 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
       if (b.left>=rect.left && b.right<=rect.right && b.top>=rect.top && b.bottom<=rect.bottom) high=middle;
       else low=middle;
     }
-    const fit = pose(high);
+    let fit = pose(high);
+    // Geniş masaüstü (genel): kadraj genişlikten dolduğunda alt tarafta tezgâhın önü ve zemin kalıyordu;
+    // içerik aşağı kaydırılır, boşluk üstte (duvar) kalır.
+    if (odak === 'genel') {
+      const bosAlt = rect.bottom - fit.bounds.bottom, bosUst = fit.bounds.top - rect.top;
+      const kay = Math.min(bosAlt - (rect.bottom - rect.top) * 0.06, bosUst);
+      if (kay > 4) {
+        const dy = 2 * kay / innerHeight * high * tangent;
+        fit.target.addScaledVector(up, dy); fit.position.addScaledVector(up, dy);
+      }
+    }
     cameraFraming = {safeRect,frameRect:rect};
     activeView = 'desk'; closeView = false;
     if (state) state.labView = 'desk';
