@@ -44,8 +44,26 @@ const server = http.createServer((req, res) => {
     await aligned('Tahmin');
     const first = await table();
     await dispatch('savePrediction'); await dispatch('beginExperiment');
+    // Madde kartı bütün Deney adımlarında laboratuvarın üstünde: yarı saydam, üzerine gelince netleşir ve adlar açılır.
+    const card = async step => {
+      await page.mouse.move(5, 5); await page.evaluate(() => document.activeElement?.blur()); await page.waitForTimeout(250);
+      const kart = page.locator('.masa-sahne .deney-madde'), look = () => kart.evaluate(e => +getComputedStyle(e).opacity), names = page.locator('.deney-madde-ayrinti');
+      assert.equal(await kart.count(), 1, 'madde kartı ' + step); assert.equal(await page.locator('.masa-yan .deney-denklem').count(), 0, 'yan panelde aynı satır yok');
+      assert.match((await kart.innerText()).replace(/\s/g, ''), /KI.*Cu\(NO₃\)₂/);
+      assert(await look() < .9, 'durgunken yarı saydam'); assert.equal(await names.isVisible(), false);
+      const m = await page.evaluate(() => { const q = x => document.querySelector(x).getBoundingClientRect(), a = q('.deney-madde'), b = q('.masa-sahne'), c = q('#labCameraTools'); return { ic: a.left >= b.left && a.right <= b.right && a.top >= b.top, arac: a.right <= c.left || a.bottom <= c.top || a.left >= c.right || a.top >= c.bottom }; });
+      assert.deepEqual(m, { ic: true, arac: true }, 'kart sahnenin içinde, kamera araçlarıyla çakışmaz ' + step);
+      await kart.hover(); await page.waitForTimeout(250); assert.equal(await look(), 1); assert.match(await names.innerText(), /Potasyum iyodür/); await page.mouse.move(5, 5);
+    };
+    await card('dökmeden önce');
     await page.evaluate(() => { const s = TepkimeArenasi.state; s.labStep = 'observed'; s.poured = true; s.experiment.transfer = 1; s.currentTemp = s.activeReaction.tempFinal; MebiObservation.reset(s); TepkimeArenasi.render(false); });
     await enterStudentInputs(page, 'observation');
+    // Gözlem alanı tek sütun: not alanı tablonun altında; masaüstünde kaydırmadan sığar.
+    for (const [w, h] of [[844, 390], [390, 844], [1366, 768], [1760, 860]]) {
+      await page.setViewportSize({ width: w, height: h }); await page.evaluate(() => TepkimeArenasi.render(false)); await card('gözlem ' + w);
+      const g = await page.evaluate(() => { const a = document.querySelector('.observation-signs').getBoundingClientRect(), b = document.querySelector('.observation-notes').getBoundingClientRect(), i = document.querySelector('.masa-yan-ic').parentElement; return { alt: b.top >= a.bottom, hiza: Math.abs(a.left - b.left) < 2 && Math.abs(a.width - b.width) < 3, tasma: document.documentElement.scrollWidth > innerWidth + 1, kayar: i.scrollHeight > i.clientHeight + 1 }; });
+      assert(g.alt && g.hiza && !g.tasma, 'not alanı tablonun altında ' + JSON.stringify([w, g])); if (w > 900) assert(!g.kayar, 'gözlem alanı kaydırmadan sığar ' + w);
+    }
 
     // Ölçüm alanı: dar hâlde kesik yazı yok; düğme genişletir, dışına tıklamak ve Esc daraltır.
     const width = () => page.locator('.masa-sol').evaluate(e => Math.round(e.getBoundingClientRect().width));

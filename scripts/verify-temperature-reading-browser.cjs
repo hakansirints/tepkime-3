@@ -20,6 +20,7 @@ const num = v => v.toFixed(1).replace('.', ',');
       ['masaustu', 1366, 768, 'light', false, ['AgNO3', 'KI']],
       ['masaustu-koyu', 1366, 768, 'dark', false, ['NaHCO3', 'KI']],
       ['mobil-yatay-844x390', 844, 390, 'light', true, ['AgNO3', 'KI']],
+      ['mobil-dikey-390x844', 390, 844, 'light', true, ['AgNO3', 'KI']],
     ]) {
       const page = await browser.newPage({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: mobile ? 2 : 1 });
       const errors = []; page.on('pageerror', e => errors.push(e.message));
@@ -69,12 +70,15 @@ const num = v => v.toFixed(1).replace('.', ',');
       await all.waitFor({ timeout: 5000 }); await all.click(); await page.click('#experimentSafetyAccept');
       await page.waitForFunction(() => TepkimeArenasi.state.labStep === 'observed', null, { timeout: 30000 }); await page.waitForTimeout(800);
       assert(await page.locator('#tempRead-final').isVisible(), name + ': final reading step at the bench');
-      assert(await page.locator('#saveAndProceedButton').isDisabled(), name + ': saving waits for the final reading');
-      assert.equal(await page.locator('.masa-yan .deney-kutu--uyari').count(), 1, name + ': the Gözlem alanı asks for the final reading');
+      assert.equal(await page.locator('#saveAndProceedButton, .observation-matrix, #observationNote').count(), 0, name + ': the observation form stays closed until the final reading');
+      assert.equal(await page.locator('.masa-yan .deney-son-okuma').count(), 1, name + ': the panel says where to write the final reading');
+      assert.match(await page.textContent('[data-experiment-status]'), /Son okuma bekleniyor/, name + ': the bench is not called finished yet');
+      await page.locator('.masa-eylem .mebi-btn-primary').click(); assert.equal(await page.evaluate(() => document.activeElement.id), 'tempRead-final', name + ': the main button leads to the reading field');
       await page.screenshot({ path: path.join(output, name + '-4-son.png') });
       const t1 = await page.evaluate(() => Math.round(TepkimeArenasi.state.currentTemp * 10) / 10);
       await page.fill('#tempRead-final', num(t1 + 0.1)); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
       assert(!(await page.locator('#saveAndProceedButton').isDisabled()), name + ': saving opens after the final reading');
+      assert(await page.locator('.observation-matrix').isVisible(), name + ': the observation form opens after the final reading'); assert.equal(await page.locator('.deney-son-okuma').count(), 0);
 
       // 5 · the card and the record use the student's readings
       // Work desk: the readings stay in the Ölçüm alanı beside the Gözlem alanı.

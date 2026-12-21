@@ -256,7 +256,7 @@
   }
   function statusText(state) {
     var e = get(state);
-    if (state.labStep === 'observed') return 'Tamamlandı';
+    if (state.labStep === 'observed') return needsFinalReading(state) && reading(state).initial ? 'Son okuma bekleniyor' : 'Tamamlandı';
     if (state.labStep === 'reacting') return 'Tepkime sürüyor';
     if (e.transfer >= 1) return 'Aktarıldı';
     return e.transfer > 0 || e.mode !== 'idle' ? 'Dökülüyor' : 'Hazır';
