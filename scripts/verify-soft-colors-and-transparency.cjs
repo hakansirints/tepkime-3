@@ -128,7 +128,7 @@ async function run() {
       const cs = window.getComputedStyle(card);
       const desk = card.closest('.masa');
       return {
-        desk: !!desk, side: desk && window.getComputedStyle(desk.querySelector('.masa-yan')).backgroundColor,
+        desk: !!desk, side: desk && window.getComputedStyle(desk.querySelector('.masa-yan') || desk).backgroundColor,
         bg: cs.backgroundColor,
         borderLeftColor: cs.borderLeftColor,
         borderLeftWidth: cs.borderLeftWidth
@@ -158,7 +158,7 @@ async function run() {
       const cs = window.getComputedStyle(card);
       const desk = card.closest('.masa');
       return {
-        desk: !!desk, side: desk && window.getComputedStyle(desk.querySelector('.masa-yan')).backgroundColor,
+        desk: !!desk, side: desk && window.getComputedStyle(desk.querySelector('.masa-yan') || desk).backgroundColor,
         bg: cs.backgroundColor,
         borderLeftColor: cs.borderLeftColor,
         borderLeftWidth: cs.borderLeftWidth

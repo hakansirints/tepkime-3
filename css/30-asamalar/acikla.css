@@ -673,3 +673,13 @@ body[data-particle-lab="hidden"] #app .pc-card .pc-scale-note { grid-area:note;p
 
 /* accessibility.css */
 #app .pc-pause { display:inline-flex; align-items:center; gap:6px; }
+
+/* Açıkla: yan panel kalktı; gözlem kaydı görev alanında küçük bir kart (eski kart düzeni gibi). */
+#app .masa[data-asama="acikla"] .explanation-observation-record { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 16px; margin: 12px 0; }
+#app .masa[data-asama="acikla"] .explanation-observation-record h2 { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #64748b; }
+#app .masa[data-asama="acikla"] .explanation-observation-record h2 svg { width: 14px; height: 14px; }
+#app .masa[data-asama="acikla"] .explanation-record-note { margin: 0; padding: 0; border: 0; background: transparent; font-size: 14px; line-height: 1.5; color: #0f172a; }
+#app .masa[data-asama="acikla"] .explanation-decision-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+:root[data-theme="dark"] #app .masa[data-asama="acikla"] .explanation-observation-record { background: #1e293b; border-color: #334155; }
+:root[data-theme="dark"] #app .masa[data-asama="acikla"] .explanation-observation-record h2 { color: #94a3b8; }
+:root[data-theme="dark"] #app .masa[data-asama="acikla"] .explanation-record-note { color: #e2e8f0; }

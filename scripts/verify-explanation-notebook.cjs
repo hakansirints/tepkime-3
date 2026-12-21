@@ -19,7 +19,7 @@ const root=path.resolve(__dirname,'..'),output=path.join(root,'artifacts','expla
       await page.evaluate(()=>{const s=TepkimeArenasi.state;s.labStep='observed';s.poured=true;s.experiment.transfer=1;s.currentTemp=s.activeReaction.tempFinal;MebiObservation.reset(s);TepkimeArenasi.render(false)});
       await enterStudentInputs(page,'observation');await dispatch('saveObservation');await dispatch('setObservationTab','compare');await dispatch('toCard');await page.waitForTimeout(400);
       assert.equal(await page.locator('#explanationCard.nrx-card').count(),1,'KI + HCl opens the notebook explanation card');
-      assert.equal(await page.locator('.masa-yan .prediction-pair.is-chips .prediction-material').count(),2,'Reagent chips in the header');
+      assert.equal(await page.locator('.masa-gorev-ek .prediction-pair.is-chips .prediction-material').count(),2,'Reagent chips in the header');
       // Tools keep their full accessible names (other checks and screen readers rely on them).
       assert.deepEqual(await page.locator('.nrx-tool').evaluateAll(b=>b.map(x=>x.getAttribute('aria-label'))),['Gözlem Kaydım','Deneyi Tekrar Gözle','Üç Boyutlu (3B) Tanecik Modelini İncele']);
       assert.equal(await page.locator('.nrx-tool[data-action="openParticleInspection"][data-arg="before"]').count(),1);
@@ -32,9 +32,9 @@ const root=path.resolve(__dirname,'..'),output=path.join(root,'artifacts','expla
       assert.match(await page.locator('.nrx-tool.is-obs').getAttribute('aria-description'),/^Kabarcık .+, Sıcaklık .+$/);
       const small=viewport.width<=1024&&viewport.height<650;
       // Çalışma masası (yeni düzen): araçlar yan panelde. Telefonda yan panel çekmecedir; açılınca araçlar görünür.
-      if(small){assert.equal(await page.locator('.nrx-tools').isVisible(),false,'Phone: tools wait in the side drawer');await page.locator('[data-masa="cekmece-ac"]').click();await page.waitForTimeout(350);}
-      const shape=await page.evaluate(()=>{const yan=document.querySelector('.masa-yan'),tools=document.querySelector('.nrx-tools'),hint=document.querySelector('.nrx-tool.is-lab small');return {inSide:!!(yan&&yan.contains(tools)),visible:tools.getClientRects().length>0&&tools.getBoundingClientRect().width>0,toolHeights:[...document.querySelectorAll('.nrx-tool')].map(t=>t.getBoundingClientRect().height),hintShown:getComputedStyle(hint).display!=='none',labels:[...document.querySelectorAll('.nrx-tool strong')].map(s=>s.scrollWidth<=s.clientWidth+1)};});
-      assert(shape.inSide&&shape.visible,'Tools sit in the side panel and are visible: '+JSON.stringify(shape));
+      // Yan panel kalktı: araçlar görev alanında, telefonda da çekmece yok.
+      const shape=await page.evaluate(()=>{const yan=document.querySelector('.masa-gorev'),tools=document.querySelector('.nrx-tools'),hint=document.querySelector('.nrx-tool.is-lab small');return {inSide:!!(yan&&yan.contains(tools)),visible:tools.getClientRects().length>0&&tools.getBoundingClientRect().width>0,toolHeights:[...document.querySelectorAll('.nrx-tool')].map(t=>t.getBoundingClientRect().height),hintShown:getComputedStyle(hint).display!=='none',labels:[...document.querySelectorAll('.nrx-tool strong')].map(s=>s.scrollWidth<=s.clientWidth+1)};});
+      assert(shape.inSide&&shape.visible,'Tools sit in the task area and are visible: '+JSON.stringify(shape));
       assert.equal(shape.hintShown,true,'Side panel tiles show a short description');assert(shape.labels.every(Boolean),'Tool labels fit: '+JSON.stringify(shape.labels));
       assert(await page.locator('.nrx-tool.is-obs .nrx-record-sum').isVisible(),'The glyphs stay visible');
       if(small){await page.keyboard.press('Escape');await page.waitForTimeout(350);}

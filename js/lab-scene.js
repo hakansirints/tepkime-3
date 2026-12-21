@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 window.THREE = THREE;
 globalThis.THREE = THREE;
-import { OrbitControls } from './vendor/three/OrbitControls.js?v=3f98a6a0ab44';
-import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=3f98a6a0ab44';
-import { createPowderMotion } from './powder-motion.js?v=3f98a6a0ab44';
-import { createLiquidSurface } from './liquid-surface.js?v=3f98a6a0ab44';
-import { createPourStream } from './pour-stream.js?v=3f98a6a0ab44';
-import { createPowderPour } from './powder-pour.js?v=3f98a6a0ab44';
-import { createGasEmitter } from './gas-emitter.js?v=3f98a6a0ab44';
-import { createPrecipitate } from './precipitate.js?v=3f98a6a0ab44';
-import { createColorField } from './color-field.js?v=3f98a6a0ab44';
+import { OrbitControls } from './vendor/three/OrbitControls.js?v=c254574bd613';
+import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=c254574bd613';
+import { createPowderMotion } from './powder-motion.js?v=c254574bd613';
+import { createLiquidSurface } from './liquid-surface.js?v=c254574bd613';
+import { createPourStream } from './pour-stream.js?v=c254574bd613';
+import { createPowderPour } from './powder-pour.js?v=c254574bd613';
+import { createGasEmitter } from './gas-emitter.js?v=c254574bd613';
+import { createPrecipitate } from './precipitate.js?v=c254574bd613';
+import { createColorField } from './color-field.js?v=c254574bd613';
 
 // Real load stages move the loading screen's progress (see the controller in index.html).
 function loaderProgress(value) { if (window.MebiLoader) window.MebiLoader.set(value); }
@@ -421,7 +421,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   let particleLoadError = false;
   function ensureParticleLayer() {
     if (particleLayer || particleLoading || particleLoadError) return;
-    particleLoading = import('./beaker-particles.js?v=3f98a6a0ab44').then(module => {
+    particleLoading = import('./beaker-particles.js?v=c254574bd613').then(module => {
       particleLayer = module.createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature});
       particleLayer.sync(state);resize();if (labHidden()) renderParticlesOnly(); else renderFrame();
     }).catch(error => {
@@ -640,8 +640,11 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   function followDeskFocus() {
     copyLcd();
     const odak = deskFocus();
-    if (odak === lastDeskFocus) return;
-    lastDeskFocus = odak;
+    // Son okumadan sonra gözlem paneli genişler, sahne daralır: odak aynı kalsa da kadraj yeniden kurulur.
+    const sahne = odak && document.querySelector('.masa[data-sahne="true"] .masa-sahne');
+    const anahtar = odak ? odak + '|' + (sahne ? Math.round(sahne.clientWidth / 8) + 'x' + Math.round(sahne.clientHeight / 8) : '') : null;
+    if (anahtar === lastDeskFocus) return;
+    lastDeskFocus = anahtar;
     if (odak && !drag && !pourCamera) frameWhenSettled();
   }
 

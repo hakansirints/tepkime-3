@@ -59,10 +59,17 @@
       (ic ? '<div class="' + ic.className + '">' + ic.innerHTML + '</div>' : '') + kalan + '</div>' + disHTML;
 
     /* Başlık araçlarından karışım ve üç boyutlu (3B) model düğmesi kendi başlıklarıyla yana geçer. */
+    var karisimEk = '';
     var araclarHTML = araclar.map(function (c) {
       Array.prototype.forEach.call(c.querySelectorAll('.model-3d-btn, [data-action="openParticleInspection"]'), function (b) { tasinan.push(b.outerHTML); b.remove(); });
-      return c.matches('.model-3d-btn, [data-action="openParticleInspection"]') ? (tasinan.push(c.outerHTML), '') : c.innerHTML.trim() ? bolum('Karışım', c.outerHTML) : '';
+      if (c.matches('.model-3d-btn, [data-action="openParticleInspection"]')) { tasinan.push(c.outerHTML); return ''; }
+      if (!c.innerHTML.trim()) return '';
+      if (p.karisimBaslikta) { karisimEk += c.outerHTML; return ''; }
+      return bolum('Karışım', c.outerHTML);
     }).join('');
+    /* p.araclarEylemde: üç boyutlu (3B) düğmesi yan panel yerine alt çubuğa (ikincil) geçer. */
+    var eylemOn = '';
+    if (p.araclarEylemde && tasinan.length) { eylemOn = tasinan.map(function (b) { var m = b.match(/data-action="([^"]+)"[^>]*?data-arg="([^"]*)"/); return m ? '<button type="button" class="mebi-btn mebi-btn-secondary masa-3b-dugme" data-action="' + m[1] + '" data-arg="' + m[2] + '" data-model-3d><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></svg><span>Üç boyutlu (3B) model</span></button>' : ''; }).join(''); tasinan = []; }
     var yan = (p.yanBas || '') + araclarHTML + yanParca.join('') + (tasinan.length ? bolum('Tanecik görünümü', tasinan.join('')) : '') + (p.yanSon || '');
 
     return window.MebiMasa.iskelet({
@@ -71,11 +78,12 @@
       baslik: {
         ust: p.ust || metin(ust),
         baslik: h1 ? '<span id="' + h1.id + '" tabindex="-1">' + h1.innerHTML + '</span>' : '',
-        aciklama: metin(giris)
+        aciklama: metin(giris),
+        ek: karisimEk || undefined
       },
       icerik: icerik,
       yan: yan ? { ad: p.yanAd || 'Yardımcılar', html: yan } : null,
-      eylem: { ilerleme: { metin: (p.ilerleme && p.ilerleme.metin || '') + ileti, oran: p.ilerleme ? p.ilerleme.oran : null }, dugmeler: dugmeler }
+      eylem: { ilerleme: { metin: (p.ilerleme && p.ilerleme.metin || '') + ileti, oran: p.ilerleme ? p.ilerleme.oran : null }, dugmeler: eylemOn + dugmeler }
     });
   }
 

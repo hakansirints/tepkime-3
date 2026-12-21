@@ -87,19 +87,16 @@
     if (S.tahminSayfa && window.MebiObservation && window.MebiObservation.reviewModalHTML) return tahminHTML(S);
     return K().masaHTML(window.MebiExplanation.render(S), {
       asama: 'acikla',
-      yanAd: 'Kanıt ve araçlar',
-      yanSecici: [
-        { secici: '.explanation-observation-record', baslik: '' },
-        { secici: '.explanation-decision-actions', baslik: 'Kanıtına yeniden bak' },
-        { secici: '.nrx-tools', baslik: '' }
-      ]
+      karisimBaslikta: true,
+      araclarEylemde: true
     });
   }
 
   function modelHTML(S) {
     return K().masaHTML(window.MebiModel.render(S), {
       asama: 'model',
-      yanAd: 'Araçlar'
+      karisimBaslikta: true,
+      araclarEylemde: true
     });
   }
 
