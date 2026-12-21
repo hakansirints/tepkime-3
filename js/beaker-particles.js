@@ -1,4 +1,4 @@
-import {buildModel,template,COLORS,CHARGES,symbol,unique,isLattice,ionSlices,NAMES,ionicEquation,complexInfo} from './particle-models.js?v=e1c729a1926a';
+import {buildModel,template,COLORS,CHARGES,symbol,unique,isLattice,ionSlices,NAMES,ionicEquation,complexInfo} from './particle-models.js?v=ebe6ac7d12bc';
 
 /* Particle card: the lab stays macroscopic (the real beakers replay the pour and show the real
    effects) while a light 2D canvas inside the side card draws the particles. Every count comes
@@ -83,7 +83,8 @@ export function createBeakerParticles({THREE,camera,main,secondary,secondaryHome
  }
 
  /* ---------- geometry (CSS px inside one pane) ---------- */
- function paneGeo(pane){const w=pane.w,h=pane.h,sc=clamp(Math.min(w,h*1.25)/230,.62,1.18),air=pane.air?Math.round(h*.15):0;return{w,h,sc,air,surf:air,top:pane.air?air+4:pane.dry?6:Math.round(h*.05),bottom:h-4,pad:10*sc}}
+ // A beaker holds 50 mL, so it is half full. Two solutions fill the mixture; with a solid the level stays at half.
+ function paneGeo(pane){const w=pane.w,h=pane.h,sc=clamp(Math.min(w,h*1.25)/230,.62,1.18),full=Math.round(h*.15),half=Math.round(full+(h-4-full)*.5),air=pane.air?(pane.half?half:full):0;return{w,h,sc,air,surf:air,top:pane.air?air+4:pane.dry?6:Math.round(h*.05),bottom:h-4,pad:10*sc}}
  // Slow drift plus a small jiggle (thermal collisions). The drift speed is fixed in px/s
  // (scaled with the particle size), so a wider pane does not make the particles faster.
  const DRIFT={ion:22,water:30};   // drift scale; the average speed is about 0.65 × this in px/s
@@ -117,7 +118,10 @@ export function createBeakerParticles({THREE,camera,main,secondary,secondaryHome
  // Returns [{kind,x,y,alpha,group,solid?,bubble?}] for one pane.
  function sceneBefore(pane,G){
    const out=[];
+   // The second beaker while it is poured: each particle stays here until the moment it leaves for the first beaker.
+   if(pane.pouring&&pane.leavesOf!==model){pane.leavesOf=model;pane.leaves=new Map(model.dissolved.filter(p=>p.source===1&&p.te!=null).map(p=>[p.parent,p.te]))}
    for(const p of model.initial.filter(x=>x.source===pane.source)){
+     if(pane.pouring&&time>=(pane.leaves.get(p.id)??0))continue;
      if(p.phase==='solid'){const L=slots(p.kind,G);L.ions.forEach((ion,i)=>{const s=L.at(p.unit,i);out.push({kind:ion,x:s.x+noise(p.seed+i,motion*3)*.8,y:s.y+noise(p.seed+i+9,motion*3)*.6,alpha:1,group:p.kind,lattice:p.kind,role:'reagent'})});continue}
      const s=free(p.seed,p.kind==='H2O',G,motion);out.push({kind:p.kind,x:s.x,y:s.y,alpha:1,group:p.kind,water:p.kind==='H2O'});
    }
@@ -161,8 +165,8 @@ export function createBeakerParticles({THREE,camera,main,secondary,secondaryHome
    }
    if(p.phase==='gas'){
      // Every bubble reaches the surface before the replay ends (late events rise faster).
-     const rise=clamp(15.7-(e.start+e.duration),.6,2.8),speed=Math.max(1,c.y-G.air+14)/rise,y=c.y-Math.max(0,age)*speed,x=c.x+Math.sin(Math.max(0,age)*2.6+p.seed)*4*G.sc,escaped=y<G.air;
-     const alpha=escaped?clamp(y/Math.max(1,G.air)):1;if(y<-12)return{ions:[],gone:true,escaped:true};
+     const rise=clamp(15.7-(e.start+e.duration),.6,2.8),run=Math.min(G.air,G.h*.15),speed=Math.max(1,c.y-G.air+run+14)/rise,y=c.y-Math.max(0,age)*speed,x=c.x+Math.sin(Math.max(0,age)*2.6+p.seed)*4*G.sc,escaped=y<G.air;
+     const alpha=escaped?clamp(1-(G.air-y)/Math.max(1,run)):1;if(y<G.air-run-12)return{ions:[],gone:true,escaped:true};
      return{ions:[{kind:p.kind,x,y}],bubble:escaped?0:Math.min(12,6+Math.max(0,age)*3)*G.sc,alpha,escaped};
    }
    const to=free(p.seed,p.kind==='H2O',G,motion),u=ease(age/1.2);
@@ -203,7 +207,8 @@ export function createBeakerParticles({THREE,camera,main,secondary,secondaryHome
    g.setTransform(d*z,0,0,d*z,-(pane.ox||0)*d*z,-(pane.oy||0)*d*z);
    const fraction=summary?.fraction??1;
    // A poured liquid raises the level: from half (two equal volumes) or from the bottom (onto a dry solid).
-   if(pane.mixture&&!model.solidPour){const dryFirst=model.initial.filter(p=>p.source===0).every(p=>p.phase==='solid'),base=dryFirst?G.bottom-2:G.air+(G.bottom-G.air)*.5;G.surf=mix(base,G.air,clamp(fraction));G.top=Math.min(G.surf+4,G.bottom-24)}
+   if(pane.pouring){G.surf=mix(G.air,G.bottom+6,clamp(fraction));G.top=Math.min(G.surf+4,G.bottom-24)}
+   if(pane.mixture&&!model.solidPour){const dryFirst=model.initial.filter(p=>p.source===0).every(p=>p.phase==='solid'),base=dryFirst?G.bottom-2:pane.half?G.air:G.air+(G.bottom-G.air)*.5;G.surf=mix(base,G.air,clamp(fraction));G.top=Math.min(G.surf+4,G.bottom-24)}
    const list=pane.mixture?sceneMixture(pane,G,fraction):sceneBefore(pane,G);
    const ink=pane.ink,mute=pane.mute;
    // liquid
@@ -215,8 +220,9 @@ export function createBeakerParticles({THREE,camera,main,secondary,secondaryHome
      if(f>0){const x=streamX(G),w=8*G.sc*f,gr=g.createLinearGradient(x-w,0,x+w,0);gr.addColorStop(0,'rgba(125,211,252,0)');gr.addColorStop(.5,'rgba(125,211,252,.6)');gr.addColorStop(1,'rgba(125,211,252,0)');g.fillStyle=gr;g.fillRect(x-w,0,w*2,G.surf+2);
        for(let i=0;i<3;i++){const ph=(motion*1.4+i/3)%1;g.strokeStyle='rgba(56,189,248,'+(.5*(1-ph)*f).toFixed(3)+')';g.lineWidth=1.2;g.beginPath();g.ellipse(x,G.surf+2,(7+ph*30)*G.sc,(2+ph*5)*G.sc,0,0,Math.PI*2);g.stroke()}
        if(pane.air){g.fillStyle=pane.accent;g.globalAlpha=f;g.font='600 '+Math.round(10*Math.min(G.sc,1.1))+'px "Segoe UI",system-ui,sans-serif';g.textAlign='right';g.textBaseline='middle';g.fillText('↓ 2. beherden',x-w-6,G.air/2);g.globalAlpha=1}}}
-   if(pane.air){g.fillStyle=mute;g.font='600 '+Math.round(10*Math.min(G.sc,1.1))+'px "Segoe UI",system-ui,sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText('hava',8,G.air/2);
+   if(pane.air&&!(pane.pouring&&!list.length)){g.fillStyle=mute;g.font='600 '+Math.round(10*Math.min(G.sc,1.1))+'px "Segoe UI",system-ui,sans-serif';g.textAlign='left';g.textBaseline='middle';g.fillText('hava',8,G.air/2);
      const gas=model.products.find(p=>p.phase==='gas');if(gas&&escapedNow){g.fillStyle=ink;g.textAlign='right';g.fillText('↑ '+symbol(gas.kind)+' havaya çıkıyor',G.w-8,G.air/2)}}
+   if(pane.pouring){const empty=!list.length&&time>model.pourEnd;pane.el.classList.toggle('is-bos',empty);if(empty){g.fillStyle=mute;g.font='600 '+(G.w<260?11:13)+'px "Segoe UI",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('Boşaldı: tanecikler 1. beherde',G.w/2,G.h/2)}}
    // solid backdrops (one per lattice group and role)
    const groups=new Map();for(const p of list){if(!p.lattice||p.alpha<.6)continue;if(p.role==='product'&&!p.settled)continue;const k=p.role+'|'+p.lattice;(groups.get(k)||groups.set(k,[]).get(k)).push(p)}
    labelBoxes=[];
@@ -248,8 +254,14 @@ export function createBeakerParticles({THREE,camera,main,secondary,secondaryHome
    const stage=host.querySelector('#particleStage');if(!stage)return;
    const mixture=view!=='before',a=model.pair[0],b=model.pair[1];
    const pane=(i,title,sub)=>'<section class="pc-pane'+(i===tab||mixture?' is-on':'')+'" data-pane="'+i+'"><header class="pc-pane-head"><b>'+title+'</b><span>'+sub+'</span></header><div class="pc-win" title="Yakınlaştırmak için fare tekerleği, iki parmak ya da çift tık"><canvas role="img" aria-label="'+title+' tanecik modeli"></canvas><div class="pc-zoom" role="group" aria-label="'+title+' yakınlaştırma"><button type="button" data-zoom="out" aria-label="Uzaklaştır" disabled>−</button><output aria-live="polite">1×</output><button type="button" data-zoom="in" aria-label="Yakınlaştır">+</button><button type="button" data-zoom="reset" aria-label="Yakınlaştırmayı sıfırla" hidden>⤢</button></div></div><div class="pc-chips" data-pane="'+i+'" role="group" aria-label="'+title+' tanecikleri"></div></section>';
-   stage.innerHTML=mixture?pane(0,'Karışım',reagentLine(a)+' + '+reagentLine(b)):pane(0,'1. beher',reagentLine(a))+pane(1,'2. beher',reagentLine(b));
-   panes=[...stage.querySelectorAll('.pc-pane')].map((el,i)=>({el,canvas:el.querySelector('canvas'),chips:el.querySelector('.pc-chips'),source:mixture?null:i,mixture,air:mixture,dry:!mixture&&isSolidReagent(model.pair[i])&&model.initial.filter(p=>p.source===i).every(p=>p.phase==='solid'),w:0,h:0,d:1,z:1,ox:0,oy:0}));
+   const line=host.querySelector('.pp-timeline');if(line&&stage.contains(line))stage.after(line);
+   stage.innerHTML=mixture?pane(0,'1. beher · karışım',reagentLine(a)+' + '+reagentLine(b))+pane(1,'2. beher',reagentLine(b)):pane(0,'1. beher',reagentLine(a))+pane(1,'2. beher',reagentLine(b));
+   // The play line sits right under the first beaker, between it and the particle names.
+   if(line)stage.querySelector('.pc-win').after(line);
+   panes=[...stage.querySelectorAll('.pc-pane')].map((el,i)=>{
+     const pouring=mixture&&i===1,mixed=mixture&&!pouring,dry=!mixed&&isSolidReagent(model.pair[i])&&model.initial.filter(p=>p.source===i).every(p=>p.phase==='solid');
+     return{el,canvas:el.querySelector('canvas'),chips:el.querySelector('.pc-chips'),source:mixed?null:i,mixture:mixed,pouring,air:!dry,half:!mixed||[a,b].some(isSolidReagent),dry,w:0,h:0,d:1,z:1,ox:0,oy:0};
+   });
    const tabs=host.querySelector('#particleTabs');if(tabs){tabs.hidden=mixture;tabs.querySelectorAll('button').forEach((btn,i)=>{btn.classList.toggle('is-on',i===tab);btn.setAttribute('aria-pressed',String(i===tab))})}
    chipStamp=[];summaryStamp='';
  }
@@ -265,7 +277,7 @@ export function createBeakerParticles({THREE,camera,main,secondary,secondaryHome
  function local(p,e){const r=p.canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
  const pointers=new Map();let gesture=null;
  function bindZoom(){
-   host.addEventListener('wheel',e=>{const c=e.target.closest('.pc-win');if(!c)return;const p=paneAt(c);if(!p)return;e.preventDefault();const at=local(p,e);setZoom(p,p.z*Math.exp(-e.deltaY*(e.deltaMode===1?.05:.0018)),at.x,at.y)},{passive:false});
+   host.addEventListener('wheel',e=>{const c=e.target.closest('.pc-win');if(!c)return;const p=paneAt(c);if(!p)return;/* nothing left to zoom out: the page scrolls */if(e.deltaY>0&&p.z<=1.001)return;e.preventDefault();const at=local(p,e);setZoom(p,p.z*Math.exp(-e.deltaY*(e.deltaMode===1?.05:.0018)),at.x,at.y)},{passive:false});
    host.addEventListener('dblclick',e=>{if(!e.target.closest('.pc-win canvas'))return;const p=paneAt(e.target);if(!p)return;const at=local(p,e);setZoom(p,p.z>1.001?1:2.2,at.x,at.y)});
    host.addEventListener('pointerdown',e=>{if(!e.target.closest('.pc-win canvas'))return;const p=paneAt(e.target);if(!p)return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});e.target.setPointerCapture?.(e.pointerId);gesture={p,moved:false}});
    host.addEventListener('pointermove',e=>{const prev=pointers.get(e.pointerId);if(!prev||!gesture)return;const p=gesture.p,pts=[...pointers.values()];
@@ -293,8 +305,8 @@ export function createBeakerParticles({THREE,camera,main,secondary,secondaryHome
  function syncToggles(){
    host.querySelectorAll('[data-particle-water]').forEach(b=>{const on=(b.dataset.particleWater==='1')===showWater;b.classList.toggle('is-on',on);b.setAttribute('aria-pressed',String(on))});
    host.querySelectorAll('[data-particle-labels]').forEach(b=>{b.classList.toggle('is-on',showLabels);b.setAttribute('aria-pressed',String(showLabels))});
-   host.querySelectorAll('[data-particle-pause]').forEach(b=>{b.classList.toggle('is-on',paused);b.setAttribute('aria-pressed',String(paused));b.innerHTML=paused?'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg><span>Sürdür</span>':'<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9" rx="1" fill="currentColor"/><rect x="7" y="1.5" width="3" height="9" rx="1" fill="currentColor"/></svg><span>Duraklat</span>'});
-   const note=host.querySelector('#particleScaleNote');if(note)note.innerHTML=(showWater?'':'<strong>Su molekülleri gizlendi.</strong> Gerçekte her iyon su molekülleriyle çevrilidir. ')+'Temsili model · tanecik sayıları ve boyutları gerçek ölçekte değildir.';
+   host.querySelectorAll('[data-particle-pause]').forEach(b=>{const name=paused?'Oynat':'Duraklat';b.setAttribute('aria-label',name);b.title=name;b.innerHTML='<svg viewBox="0 0 12 12" aria-hidden="true">'+(paused?'<path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/>':'<rect x="2" y="1.5" width="3" height="9" rx="1" fill="currentColor"/><rect x="7" y="1.5" width="3" height="9" rx="1" fill="currentColor"/>')+'</svg>'});
+   const note=host.querySelector('#particleScaleNote');if(note){note.classList.toggle('is-su',showWater);note.innerHTML=(showWater?'':'<strong>Su molekülleri gizlendi.</strong> Gerçekte her iyon su molekülleriyle çevrilidir. ')+'<span class="pcs-olcek">Temsili model · tanecik sayıları ve boyutları gerçek ölçekte değildir.</span>'}
  }
  function ensureHost(){
    const el=document.getElementById('benchDock');if(!el||!el.classList.contains('beaker-particle-panel'))return false;
@@ -415,7 +427,7 @@ export function createBeakerParticles({THREE,camera,main,secondary,secondaryHome
    const a=state.selectedSlot1,b=state.selectedSlot2,condition=window.MebiData.reactionCondition?window.MebiData.reactionCondition(a,b):null;
    const key=a+'|'+b+'|'+state.experiment.run+'|'+(condition||'');
    if(pairKey!==key){model=buildModel(a,b,[window.MebiExperiment.initialAmount(a,b),window.MebiExperiment.initialAmount(b,a)],condition);compile();pairKey=key;command=-1;motion=0;layoutKey='';tab=0}
-   const p=state.particleInspection;if(command!==p.revision||view!==p.view){view=p.view;time=p.time||0;command=p.revision;phaseText='';stepNow=''}
+   const p=state.particleInspection;if(command!==p.revision||view!==p.view){view=p.view;time=p.time||0;command=p.revision;phaseText='';stepNow='';/* play/pause exists only in Tepkime: a new step always moves */if(paused){paused=false;if(host)syncToggles()}}
  }
  function displayState(state){
    sync(state);if(!enabled)return state;

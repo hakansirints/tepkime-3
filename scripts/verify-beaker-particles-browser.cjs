@@ -30,8 +30,8 @@ const root=path.resolve(__dirname,'..'),output=path.join(root,'artifacts','beake
   await page.locator('.pc-chip[data-kind="NH3"]').click();await page.waitForFunction(()=>LabScene.getParticleState()?.focus==='NH3');assert.equal(await page.locator('.pc-chip.is-on').getAttribute('data-kind'),'NH3');await page.locator('.pc-chip[data-kind="NH3"]').click();await page.waitForFunction(()=>LabScene.getParticleState()?.focus===null);
   // Water toggle hides the solvent molecules.
   const withWater=(await summary()).drawnParticles;await page.locator('[data-particle-water="0"]').click();await page.waitForFunction(n=>{const s=LabScene.getParticleState();return s&&!s.showWater&&s.drawnParticles<n},withWater);await page.locator('[data-particle-water="1"]').click();await page.waitForFunction(()=>LabScene.getParticleState()?.showWater);
-  // Reaction: one mixture pane; the second beaker enters as the lab pours it; products appear.
-  await dispatch('openParticleInspection','reaction');await dispatch('seekParticleInspection',1.7);await waitTime(1.7);s=await summary();assert.equal(s.panes.length,1);assert(s.panes[0].mixture);assert.equal(s.step,'reaction');assert.equal(await page.locator('#particleSummary').isHidden(),true);
+  // Reaction: the mixture in the first beaker, the second one emptying beside it; the second beaker enters as the lab pours it; products appear.
+  await dispatch('openParticleInspection','reaction');await dispatch('seekParticleInspection',1.7);await waitTime(1.7);s=await summary();assert.equal(s.panes.length,2);assert(s.panes[0].mixture&&!s.panes[1].mixture&&s.panes[1].drawn>0);assert.equal(s.step,'reaction');assert.equal(await page.locator('#particleSummary').isHidden(),true);
   await dispatch('seekParticleInspection',16);await page.waitForFunction(()=>LabScene.getParticleState()?.step==='after');
   assert(await page.locator('#particleSummary').isVisible());assert.equal(await page.locator('.pc-eq p').textContent(),'H₃O⁺(suda) + NH₃(suda) → NH₄⁺(suda) + H₂O(s)');assert(await page.locator('.pc-chip[data-kind="NH4"]').isVisible());assert.equal(await page.locator('.pp-seg button.is-on').getAttribute('data-arg'),'after');
   // Roles stay the student's job until the model step is finished; afterwards the card names them.
@@ -42,18 +42,17 @@ const root=path.resolve(__dirname,'..'),output=path.join(root,'artifacts','beake
   await dispatch('openParticleInspection','after');await page.waitForFunction(()=>LabScene.getParticleState()?.step==='after');
   await dispatch('openParticleInspection','before');
   await dispatch('openParticleInspection','reaction');await dispatch('seekParticleInspection',16);await page.waitForFunction(()=>LabScene.getParticleState()?.step==='after');s=await summary();assert.deepEqual(s.initialInventory,s.finalInventory);assert.equal(await records(),original);
-  let layouts=0;
+  let layouts=0;const beakerSize={};
   for(const [width,height]of[[1440,1000],[1366,768],[1024,768],[844,390],[667,375]])for(const theme of ['light','dark'])for(const step of ['before','reaction','after']){
    await page.setViewportSize({width,height});await page.evaluate(t=>MebiUI.applyTheme(t),theme);await dispatch('openParticleInspection',step);if(step==='reaction')await dispatch('seekParticleInspection',9);
    await page.waitForTimeout(500);await page.waitForFunction(()=>{const pose=LabScene.getCameraState(),last=window.lastPose;window.lastPose=pose;return !!last&&['position','target'].every(key=>pose[key].every((n,i)=>Math.abs(n-last[key][i])<.000001));});
    const card=await page.locator('.pc-card').boundingBox(),m=await summary(),tag=JSON.stringify({width,height,theme,step});
-   assert(card.y>=0&&card.y+card.height<=height+1&&card.x+card.width<=width+1,tag);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),tag);
+   assert(card.y>=0&&card.x+card.width<=width+1,tag);
+   {const w=await page.locator('.pc-win').first().boundingBox(),k=width+theme,size=[w.height,w.width];beakerSize[k]||=size;assert(size.every((n,i)=>Math.abs(n-beakerSize[k][i])<=2),'the beaker keeps its size in every step '+tag)}assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),tag);
    // Card parts follow each other without overlapping; every visible canvas has room.
-   const parts=await page.evaluate(()=>[...document.querySelectorAll('.pc-card > *')].filter(el=>el.offsetParent&&getComputedStyle(el).position!=='absolute').map(el=>{const r=el.getBoundingClientRect();return{cls:el.className,top:r.top,bottom:r.bottom}}));
-   for(let i=1;i<parts.length;i++)assert(parts[i].top>=parts[i-1].bottom-1,'overlap '+tag+JSON.stringify(parts));
+   const parts=await page.evaluate(()=>[...document.querySelectorAll('.pc-card > *')].filter(el=>el.offsetParent&&getComputedStyle(el).position!=='absolute').map(el=>{const r=el.getBoundingClientRect();return{cls:el.className,top:r.top,bottom:r.bottom,left:r.left,right:r.right}}));
+   for(const a of parts)for(const b of parts)if(a!==b)assert(a.bottom<=b.top+1||b.bottom<=a.top+1||a.right<=b.left+1||b.right<=a.left+1,'overlap '+tag+JSON.stringify([a,b]));
    for(const pane of m.panes.filter(p=>!p.hidden)){assert(pane.height>=60,'canvas height '+tag+JSON.stringify(pane));for(const L of pane.labels)assert(L.x>=0&&L.y>=0&&L.x+L.w<=pane.width+1&&L.y+L.h<=pane.height+1,'label inside '+tag)}
-   const ret=await page.locator('.pc-card .pp-return').boundingBox();assert(ret.y+ret.height<=card.y+card.height+1,tag);
-   if(step==='before'&&height<650){assert.equal(m.panes.filter(p=>!p.hidden).length,1,'phone shows one beaker at a time');await page.locator('[data-particle-tab="1"]').click();await page.waitForFunction(()=>LabScene.getParticleState()?.tab===1);await page.waitForFunction(()=>LabScene.getParticleState()?.panes?.[1]?.drawn>0);await page.locator('[data-particle-tab="0"]').click()}
    if(step!=='reaction'||width===1366||width===667)await page.screenshot({path:path.join(output,step+'-'+width+'-'+theme+'.png')});layouts++;
   }
   // Hidden lab: the card fills the screen, no 3D frame is drawn, the particles keep moving; the choice is remembered.
@@ -63,13 +62,12 @@ const root=path.resolve(__dirname,'..'),output=path.join(root,'artifacts','beake
    await page.setViewportSize({width,height});await page.evaluate(t=>MebiUI.applyTheme(t),theme);await dispatch('openParticleInspection',step);if(step==='reaction')await dispatch('seekParticleInspection',9);await page.waitForTimeout(400);
    const tag=JSON.stringify({hidden:true,width,height,theme,step}),frames=await page.evaluate(()=>LabScene.getFrameCount()),m0=await summary();await page.waitForTimeout(500);const m=await summary();
    assert.equal(await page.evaluate(()=>LabScene.getFrameCount()),frames,'no 3D frames while the lab is hidden '+tag);assert(m.motion>m0.motion+.2,'particles keep moving '+tag);
-   const card=await page.locator('.pc-card').boundingBox();assert(card.width>=Math.min(1180,width-30)-1&&card.x>=0&&card.x+card.width<=width+1&&card.y+card.height<=height+1,'full-width card '+tag);
+   const card=await page.locator('.pc-card').boundingBox();assert(card.width>=Math.min(1180,width-64)-1&&card.x>=0&&card.x+card.width<=width+1,'full-width card '+tag);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),tag);assert.equal(await page.locator('#labWorld').evaluate(el=>getComputedStyle(el).visibility),'hidden');
    const visible=m.panes.filter(p=>!p.hidden);for(const pane of visible)assert(pane.height>=60&&pane.width>=120,'canvas size '+tag+JSON.stringify(pane));
    if(step==='before'){assert.equal(visible.length,2,'both beakers side by side '+tag);const [a,b]=await page.locator('.pc-pane').evaluateAll(els=>els.map(e=>e.getBoundingClientRect().toJSON()));assert(b.left>=a.right-1&&Math.abs(a.top-b.top)<2,'panes side by side '+tag)}
    if(step==='after'){const st=await page.locator('.pc-stage').boundingBox(),su=await page.locator('#particleSummary').boundingBox();assert(su.x>=st.x+st.width-1&&su.y<st.y+st.height,'summary beside the canvas '+tag)}
    assert.doesNotMatch(await page.locator('.pc-card').innerText(),/×\s*\d/,'no particle counts '+tag);
-   const ret=await page.locator('.pc-card .pp-return').boundingBox();assert(ret.y+ret.height<=card.y+card.height+1,tag);
    if(width===1366||width===667)await page.screenshot({path:path.join(output,'hidden-'+step+'-'+width+'-'+theme+'.png')});hiddenLayouts++;
   }
   // Zoom: buttons, wheel at the cursor, drag to pan, double-click and reset; the motion speed does not depend on the pane width.
@@ -82,13 +80,12 @@ const root=path.resolve(__dirname,'..'),output=path.join(root,'artifacts','beake
    const before=s.panes[1].view.x;await page.mouse.move(win.x+win.width/2,win.y+win.height/2);await page.mouse.down();await page.mouse.move(win.x+win.width/2+80,win.y+win.height/2,{steps:5});await page.mouse.up();await page.waitForTimeout(100);s=await summary();assert(s.panes[1].view.x<before,'drag pans the zoomed view');
    assert(s.panes[1].drawn>0);await page.locator('.pc-pane').nth(1).locator('[data-zoom="reset"]').click();await page.waitForFunction(()=>{const p=LabScene.getParticleState().panes[1];return p.zoom===1&&p.view.x===0&&p.view.y===0});
    await page.locator('.pc-pane').first().locator('canvas').dblclick();await page.waitForFunction(()=>LabScene.getParticleState().panes[0].zoom===1);await page.locator('.pc-pane').first().locator('canvas').dblclick();await page.waitForFunction(()=>LabScene.getParticleState().panes[0].zoom>2);
-   await dispatch('openParticleInspection','reaction');await page.waitForFunction(()=>LabScene.getParticleState()?.panes?.length===1&&LabScene.getParticleState().panes[0].zoom===1);
+   await dispatch('openParticleInspection','reaction');await page.waitForFunction(()=>LabScene.getParticleState()?.panes?.[0]?.mixture&&LabScene.getParticleState().panes[0].zoom===1);
    await page.screenshot({path:path.join(output,'zoom-check.png')});}
-  // Showing the lab again frames the beakers beside the card.
   await page.setViewportSize({width:1366,height:768});await page.evaluate(()=>MebiUI.applyTheme('light'));await dispatch('openParticleInspection','before');
   layouts+=hiddenLayouts;
   await page.setViewportSize({width:1366,height:768});await page.evaluate(()=>MebiUI.applyTheme('light'));await dispatch('closeParticleInspection');await page.waitForTimeout(100);assert.equal(await summary(),null);assert.equal(await records(),original);const restoredCamera=await page.evaluate(()=>LabScene.getCameraState());for(const key of ['position','target'])restoredCamera[key].forEach((n,i)=>assert(Math.abs(n-cameraBefore[key][i])<1e-9));for(const key of ['projection','fov','view','near','minDistance','zoomToCursor'])assert.deepEqual(restoredCamera[key],cameraBefore[key]);assert.equal(await page.locator('#explanationEditor').innerText(),'Taneciklerin yeniden düzenlendiğini düşünüyorum.');
-  await dispatch('toModel');await enterStudentInputs(page, 'model');const roles=await page.evaluate(()=>JSON.stringify(TepkimeArenasi.state.particleModel.assignments));await dispatch('openParticleInspection','reaction');await page.waitForFunction(()=>LabScene.getParticleState()?.renderer==='2d');await page.getByRole('button',{name:/model kartına dön/i}).first().click();assert.equal(await page.evaluate(()=>JSON.stringify(TepkimeArenasi.state.particleModel.assignments)),roles);assert(await page.locator('#modelCard').isVisible());assert.equal(await records(),original);
+  await dispatch('toModel');await enterStudentInputs(page, 'model');const roles=await page.evaluate(()=>JSON.stringify(TepkimeArenasi.state.particleModel.assignments));await dispatch('openParticleInspection','reaction');await page.waitForFunction(()=>LabScene.getParticleState()?.renderer==='2d');await page.locator('.masa-eylem [data-action="closeParticleInspection"]').click();assert.equal(await page.evaluate(()=>JSON.stringify(TepkimeArenasi.state.particleModel.assignments)),roles);assert(await page.locator('#modelCard').isVisible());assert.equal(await records(),original);
   // Excess NH₃: the hydroxide shows up first, then dissolves into the complex.
   await page.evaluate(()=>{const s=TepkimeArenasi.state;s.selectedSlot1='Cu(NO3)2';s.selectedSlot2='NH3';s.activeReaction=MebiData.getReaction('Cu(NO3)2','NH3');MebiData.setReactionCondition('Cu(NO3)2','NH3','excess');TepkimeArenasi.dispatch('openParticleInspection','reaction')});
   await page.waitForFunction(()=>LabScene.getParticleState()?.pair?.[0]==='Cu(NO3)2');const captions=new Set();let transientSolid=false;
@@ -106,6 +103,6 @@ const root=path.resolve(__dirname,'..'),output=path.join(root,'artifacts','beake
     if(m.solidProducts)assert(m.panes[0].labels.some(L=>/çökelti|metal katı/.test(L.text)),'solid product label: '+a+' / '+b);
     assert(await page.locator('#particleSummary .pc-eq').isVisible());pairs++;await dispatch('closeParticleInspection');}
   }
-  assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,pairs,layouts,output,checks:['particles drawn in the side card, not in the 3D scene','single WebGL canvas; lazy module','counts from the stoichiometry amounts','chips highlight a species; water toggle','Önce / Tepkime / Sonra with summary and net ionic equation','camera and immutable student records preserved','return to Explanation or Model','desktop and landscape mobile in both themes without overlaps','beakers framed beside the card','phone tabs for the two beakers','excess NH₃ transient precipitate, equilibrium and colour change','gas escapes, precipitate labelled for every pair']}));
+  assert.deepEqual(errors,[]);console.log(JSON.stringify({passed:true,pairs,layouts,output,checks:['particles drawn in the side card, not in the 3D scene','single WebGL canvas; lazy module','counts from the stoichiometry amounts','chips highlight a species; water toggle','Önce / Tepkime / Sonra with summary and net ionic equation','camera and immutable student records preserved','return to Explanation or Model','desktop and landscape mobile in both themes without overlaps','the beakers keep their size in every step','excess NH₃ transient precipitate, equilibrium and colour change','gas escapes, precipitate labelled for every pair']}));
  }finally{if(browser)await browser.close();server.closeAllConnections();await new Promise(resolve=>server.close(resolve))}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -106,28 +106,26 @@ async function run() {
     assert.equal(thermoState, false, 'Model aşamasına uğradıktan sonra da termometre gizlenmiş olmalı');
     passedChecks.push('Model aşamasına uğradıktan sonra açılan 3B görünümde termometre gizli');
 
-    // Tanecik görünümü card: the model note sits in a folded "i" note under the kicker
-    const note = page.locator('.beaker-particle-panel details.pp-head');
-    assert.equal(await note.evaluate(el => el.open), false, 'Model notu kapalı başlamalı');
-    const noteText = await note.locator('.pp-note').textContent();
-    assert(noteText.includes('Tanecik miktarları deneydeki oranlara göre temsilidir. Boyutlar ve süreler ölçekli değildir; hareketler yavaşlatılmıştır.'), 'Model notu katlanır "i" notunda yer almalı');
-    await note.locator('summary').click();
-    assert.equal(await note.locator('.pp-note').isVisible(), true, '"i" notuna dokununca model notu açılmalı');
-    await note.locator('summary').click();
+    // Tanecik görünümü card: on a desk the model note is open under the kicker (phones keep the folded "i")
+    const note = page.locator('.beaker-particle-panel .pcs-not-acik');
+    assert.equal(await note.isVisible(), true, 'Model notu masaüstünde açık durmalı');
+    assert.equal(await page.locator('.beaker-particle-panel details.pp-head').isVisible(), false, 'Masaüstünde "i" düğmesi olmamalı');
+    const noteText = await note.textContent();
+    assert(noteText.includes('Tanecik miktarları deneydeki oranlara göre temsilidir. Boyutlar ve süreler ölçekli değildir; hareketler yavaşlatılmıştır.'), 'Model notu başlığın altında yer almalı');
 
     const modelAboutCount = await page.locator('.beaker-particle-panel .beaker-particle-help').count();
     assert.equal(modelAboutCount, 0, '"Model hakkında" bağlantısı/bloğu kaldırılmış olmalı');
-    passedChecks.push('Model notu katlanır "i" notunda; eski "Model hakkında" bağlantısı yok');
+    passedChecks.push('Model notu masaüstünde açık; eski "Model hakkında" bağlantısı yok');
 
-    // Particle card: the two-line caption sits above the drawing, Önce / Tepkime / Sonra at the bottom
+    // Particle card: the two-line caption sits above the drawing, Önce / Tepkime / Sonra on top of both
     const order = await page.evaluate(() => {
       const panel = document.querySelector('.beaker-particle-panel');
       const phase = panel.querySelector('#particleInspectionPhase'), stage = panel.querySelector('#particleStage'), seg = panel.querySelector('.pp-seg');
       const after = (a, b) => !!(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
-      return after(phase, stage) && after(stage, seg);
+      return after(phase, stage) && after(seg, phase);
     });
-    assert.equal(order, true, 'Evre yazısı çizimin üstünde, Önce / Tepkime / Sonra seçicisi altta olmalı');
-    passedChecks.push('Evre yazısı çizimin üstünde; Önce / Tepkime / Sonra seçicisi kartın altında');
+    assert.equal(order, true, 'Önce / Tepkime / Sonra seçicisi en üstte, altında evre yazısı ve çizim olmalı');
+    passedChecks.push('Önce / Tepkime / Sonra seçicisi üstte, altında evre yazısı ve çizim');
 
     // The 3D view is for looking only: no draggable role dock over the beakers
     assert.equal(await page.locator('#particleInspectionModelDock').count(), 0, '3B görünümde rol belirleme kartı açılmamalı');

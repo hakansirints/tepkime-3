@@ -72,7 +72,29 @@ const server = http.createServer((req, res) => {
     // Tanecik sayfası: laboratuvar düğmesi yok, eski tercih yan yana görünümü geri getirmez.
     await page.locator('.masa[data-asama="acikla"] [data-action="openParticleInspection"]').click(); await page.waitForSelector('.masa[data-gorunum="tanecik"]');
     assert.equal(await page.locator('.pc-lab, .masa-sahne').count(), 0); assert.equal(await page.evaluate(() => document.body.dataset.particleLab), 'hidden');
-    await aligned('Tanecik sayfası'); await dispatch('closeParticleInspection');
+    await aligned('Tanecik sayfası');
+    // Beher boyu: Önce / Tepkime / Sonra, "Yalnız iyonlar" ve pencere ölçeği (telefon düzenleri dâhil) onu bozmaz.
+    const beaker = () => page.locator('.pc-win').first().evaluate(e => { const r = e.getBoundingClientRect(); return [r.width, r.height]; });
+    for (const [w, h] of [[1760, 860], [1173, 573], [1006, 491], [844, 390], [390, 844], [360, 640], [1760, 860]]) {
+      await page.setViewportSize({ width: w, height: h }); await dispatch('openParticleInspection', 'before'); await page.waitForTimeout(200);
+      const size = await beaker(); assert(size[1] >= 140 && size[0] >= 270, 'beher görünür ' + [w, h, size]);
+      for (const step of ['before', 'reaction', 'after']) for (const water of ['0', '1']) {
+        await dispatch('openParticleInspection', step); await page.locator('[data-particle-water="' + water + '"]').click(); await page.waitForTimeout(80);
+        const now = await beaker(); assert(now.every((n, i) => Math.abs(n - size[i]) <= 2), 'beher boyu sabit ' + [w, h, step, water, now, size]);
+      }
+      // Oynatma çizgisi yalnızca Tepkime'de, beherin en çok 7 piksel altında; oynat / duraklat çalışır ve ekrandadır.
+      assert.equal(await page.locator('.pp-timeline input').isVisible(), false);
+      await dispatch('openParticleInspection', 'reaction'); await page.waitForTimeout(80);
+      const gap = await page.evaluate(() => { const b = document.querySelector('.pc-win').getBoundingClientRect(), i = document.querySelector('.pp-timeline input').getBoundingClientRect(); return (i.top + i.bottom) / 2 - b.bottom; });
+      assert(gap > 0 && gap <= 7, 'çizgi beherin hemen altında ' + [w, h, gap]);
+      const pause = page.locator('[data-particle-pause]'), bar = await page.locator('.masa-eylem').boundingBox(), at = await pause.boundingBox();
+      // Kısa masaüstü penceresinde beher küçülmez, sayfa aşağı uzar.
+      if (h !== 573) assert(at.y + at.height <= bar.y + 1, 'oynat / duraklat kaydırmadan görünür ' + [w, h]);
+      await pause.click(); await page.waitForFunction(() => LabScene.getParticleState().paused === true); assert.equal(await pause.getAttribute('aria-label'), 'Oynat');
+      await dispatch('openParticleInspection', 'after'); await page.waitForFunction(() => LabScene.getParticleState().paused === false);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, 'yatay taşma yok ' + [w, h]);
+    }
+    await dispatch('closeParticleInspection');
 
     await dispatch('saveExplanation'); await dispatch('toModel');
     await page.evaluate(() => document.querySelector('.model-info-modal-overlay:not(.is-hidden) [data-action]')?.click());
