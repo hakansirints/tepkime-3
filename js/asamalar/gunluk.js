@@ -15,11 +15,20 @@
         ek: '<span class="gunluk-sayi">' + p.toplam + ' deney</span>' + p.bilgi
       },
       icerik: (p.toplam ? p.filtreler : '') + '<div class="collection-list">' + p.liste + '</div>',
-      yan: p.toplam ? { ad: 'Deney ayrıntısı', dugmesiz: true, html: p.ayrinti } : null,
-      ara: p.katman,
+      yan: null,
+      // Seçilen deneyin ayrıntısı yan panel yerine geniş bir pencerede açılır; dışına tıklayınca ya da Esc ile kapanır.
+      ara: (p.secili && p.ayrinti ? '<div class="gunluk-pencere"><div class="gunluk-pencere-zemin" data-action="selectCollectionEntry" data-arg="" aria-hidden="true"></div>' +
+        '<section class="gunluk-pencere-kutu" role="dialog" aria-modal="true" aria-labelledby="gpBaslik">' +
+        p.ayrinti + '</section></div>' : '') + (p.katman || ''),
       eylem: { dugmeler: p.dugmeler }
     });
   }
+
+  // Esc ayrıntı penceresini kapatır (açık bir "Modelimi gör" kartı önce kendisi kapanır).
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || !document.querySelector('.gunluk-pencere') || document.querySelector('.collection-model-dialog')) return;
+    window.TepkimeArenasi.dispatch('selectCollectionEntry', '');
+  });
 
   window.MebiGunluk = { ekranHTML: ekranHTML };
 })();

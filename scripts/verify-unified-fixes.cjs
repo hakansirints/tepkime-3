@@ -105,9 +105,9 @@ async function run() {
       };
     });
 
-    // E adımı: günlük bir çalışma masası; kartlar görev alanında, ayrıntı yan panelde, ekranın tamamını kullanır.
+    // E adımı: günlük bir çalışma masası; kartlar görev alanında, ayrıntı geniş pencerede, ekranın tamamını kullanır.
     assert.equal(collectionMetrics.cardWidth, collectionMetrics.topWidth, 'Günlük masası tam genişlikte');
-    assert.equal(await page.locator('.masa[data-asama="gunluk"] #masaYan').count(), 1, 'Ayrıntı yan panelde');
+    assert.equal(await page.locator('.masa[data-asama="gunluk"] #masaYan').count(), 0, 'Günlükte yan panel yok; ayrıntı geniş pencerede açılır');
 
     // 4. Cards open the detail panel (laboratory log) and the close button is still there.
     const cardCount = await page.locator('.collection-card').count();

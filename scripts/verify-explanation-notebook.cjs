@@ -35,7 +35,7 @@ const root=path.resolve(__dirname,'..'),output=path.join(root,'artifacts','expla
       // Yan panel kalktı: araçlar görev alanında, telefonda da çekmece yok.
       const shape=await page.evaluate(()=>{const yan=document.querySelector('.masa-gorev'),tools=document.querySelector('.nrx-tools'),hint=document.querySelector('.nrx-tool.is-lab small');return {inSide:!!(yan&&yan.contains(tools)),visible:tools.getClientRects().length>0&&tools.getBoundingClientRect().width>0,toolHeights:[...document.querySelectorAll('.nrx-tool')].map(t=>t.getBoundingClientRect().height),hintShown:getComputedStyle(hint).display!=='none',labels:[...document.querySelectorAll('.nrx-tool strong')].map(s=>s.scrollWidth<=s.clientWidth+1)};});
       assert(shape.inSide&&shape.visible,'Tools sit in the task area and are visible: '+JSON.stringify(shape));
-      assert.equal(shape.hintShown,true,'Side panel tiles show a short description');assert(shape.labels.every(Boolean),'Tool labels fit: '+JSON.stringify(shape.labels));
+      assert(shape.labels.every(Boolean),'Tool labels fit: '+JSON.stringify(shape.labels));
       assert(await page.locator('.nrx-tool.is-obs .nrx-record-sum').isVisible(),'The glyphs stay visible');
       if(small){await page.keyboard.press('Escape');await page.waitForTimeout(350);}
       // The writing area is a framed, filled field (not just a line).

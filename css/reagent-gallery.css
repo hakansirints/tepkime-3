@@ -7,31 +7,148 @@
   border-radius:20px !important; box-shadow:0 20px 45px -12px rgba(15,23,42,0.12),0 0 0 1px rgba(15,23,42,0.05) !important;
   overflow:hidden;
 }
+.reagent-gallery-toolbar {
+  display:flex; align-items:center; justify-content:space-between; gap:20px; flex:none;
+  margin:-14px -14px 10px -14px; padding:12px 18px !important;
+  background:#f8fafc !important; border-bottom:1px solid #f1f5f9 !important;
+  border-radius:19px 19px 0 0 !important; box-shadow:inset 0 -1px 0 #f1f5f9 !important;
+}
+.reagent-gallery-heading { display:flex; align-items:center; gap:10px; text-align:left; flex:none; }
 #app .mebi-step-label { text-transform:none; }
+.reagent-gallery-eyebrow { font-size:15px; font-weight:800; color:#0f172a !important; }
+.gallery-heading-icon {
+  display:inline-flex; position:relative; align-items:center; justify-content:center;
+  width:34px; height:34px; flex:none; color:#0279b8 !important;
+  background:rgba(2,132,199,0.1) !important; border:1px solid rgba(2,132,199,0.18) !important;
+  border-radius:10px !important;
+}
+.gallery-heading-icon > svg { width:22px; height:22px; }
+.gallery-heading-check { position:absolute; right:-2px; bottom:0; display:grid; place-items:center; width:13px; height:13px; color:white; background:#0279b8 !important; border-radius:50%; }
+.gallery-heading-check svg { width:10px; height:10px; }
+
+
+
+
+
+
+
+
+.reagent-gallery-grid { flex:0 1 auto; min-height:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-auto-rows:126px; align-content:start; gap:10px; overflow:auto; padding:2px 2px 4px; scrollbar-width:thin; scrollbar-color:var(--mebi-border-hover) transparent; }
+
+
+
+
+
+
+
+
+
 /* Selection order sits on the beaker tile; category and state read as colored tags. */
+
+
+
+
+
+
+
+
+
+
+
 .gallery-filters button[aria-pressed="true"] .gallery-filter-dot { box-shadow:0 0 0 1.5px #fff; }
+.reagent-gallery-footer {
+  display:flex; flex:none; align-items:center; gap:10px;
+  margin:10px -14px -14px -14px; padding:12px 18px !important;
+  background:#f8fafc !important; border-top:1px solid #f1f5f9 !important;
+  border-radius:0 0 19px 19px !important;
+}
+.gallery-selected-slots { display:flex; gap:7px; min-width:0; }
+.gallery-selected-slot {
+  display:flex; flex-direction:column; gap:2px; min-width:100px; padding:5px 10px;
+  color:#556275 !important; background:#ffffff !important; border:1px solid #e2e8f0 !important;
+  border-radius:10px !important; font-size:12px;
+}
+.gallery-selected-slot b { font-size:12px; font-weight:600; color:#475569 !important; }
 .gallery-selected-slot.is-filled { color:#0369a1 !important; background:#e0f2fe !important; border-color:#bae6fd !important; }
 .gallery-selected-slot.is-filled > span { font-weight:400; font-size:12px; color:#0369a1 !important; }
+
+.gallery-actions { display:flex; align-items:center; gap:8px; margin-left:auto; }
+.gallery-actions button {
+  min-height:36px; padding:8px 14px; border:0; border-radius:9px !important;
+  font:inherit; font-weight:800; font-size:12px; cursor:pointer; transition:all .18s;
+}
+.gallery-clear,.gallery-test {
+  background:#ffffff !important; color:#475569 !important; border:1.5px solid #cbd5e1 !important; box-shadow:none !important;
+}
 .gallery-clear:hover:not(:disabled), .gallery-test:hover:not(:disabled) {
   background:#f1f5f9 !important; color:#0f172a !important; border-color:#94a3b8 !important;
 }
+
+
 .gallery-actions button:disabled { opacity:.45; cursor:default; }
+.reagent-gallery :is(button,input):focus-visible { outline:3px solid #0279b8; outline-offset:2px; }
+.gallery-empty { grid-column:1/-1; align-self:center; text-align:center; color:#556275 !important; font-size:13px; }
+
+
 @media(max-width:1100px) {
   #app[data-screen="pool"] .reagent-gallery { width:calc(100% - 24px); padding:12px; }
+  .reagent-gallery-toolbar { gap:12px; }
+  .reagent-gallery-heading { gap:5px; }
+  
+  
+  
+  
+  
+  
+}
+@media(max-width:900px) {
+  .reagent-gallery-eyebrow { font-size:12px; }
+  
+  .reagent-gallery-grid { grid-auto-rows:116px; gap:8px; }
+  
+  
+  
+  
+  
+  .gallery-actions { gap:5px; }
+  .gallery-actions button { padding:7px 10px; font-size:12px; }
+  .gallery-selected-slot { min-width:75px; padding:5px 8px; }
 }
 @media(max-width:750px) {
+  .reagent-gallery-toolbar { flex-wrap:wrap; gap:6px; }
+  
+  
+  .reagent-gallery-grid { grid-auto-rows:174px; }
+  
+  
+  
+  
+  
+  .gallery-selected-slot { min-width:0; }
   .gallery-selected-slot:not(.is-filled) > span { display:none; }
 }
 @media(max-height:650px) and (orientation:landscape) {
   #app[data-screen="pool"] .reagent-gallery { max-height:calc(100dvh - 114px); margin-top:7px; gap:7px; padding:9px 12px; }
   body.mebi-mobile-landscape #app[data-screen="pool"] .reagent-gallery { margin-top:43px; max-height:calc(100dvh - 64px); }
+  .gallery-selected-slot { flex-direction:row; align-items:center; gap:5px; }
   .gallery-selected-slot.is-filled > span { font-size:12px; }
+  .reagent-gallery-footer { gap:6px; padding-top:7px; }
 }
 @media(max-width:520px) and (orientation:portrait) {
   #app[data-screen="pool"] .reagent-gallery { max-height:calc(100dvh - 152px); margin-top:10px; }
+  .reagent-gallery-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .reagent-gallery-footer { flex-wrap:wrap; }
+  .gallery-selected-slots { width:100%; }
+  .gallery-selected-slot { flex:1; }
+  .gallery-actions { width:100%; flex-wrap:wrap; }
+  
 }
+
+
 @media(min-width:1101px) {
  #app[data-screen="pool"] .reagent-gallery { width:min(1188px,calc((100% - 48px) * .9)); }
+ 
+ 
 }
 
 /* Previously saved pairs remain selectable, with an explicit repeat decision. */
@@ -43,30 +160,132 @@
   border-color:#b7791f !important;
   box-shadow:0 0 0 1px #b7791f !important;
 }
+#app .reagent-card-caption .reagent-card-history {
+  align-self:flex-start;
+  color:#85520c !important;
+  background:#ffedbf;
+  border-radius:5px;
+  padding:2px 5px;
+  font-size:12px;
+  line-height:1.35;
+  font-weight:600;
+}
 /* Cards with a hazard chip: the history badge sits beside the formula instead of on its own row. */
+#app .reagent-card-caption > .reagent-card-title-row { display:flex; align-items:center; gap:6px; min-width:0; line-height:1.35; }
+#app .reagent-card-title-row > strong { flex:none; }
+#app .reagent-card-title-row > .reagent-card-history { align-self:center; min-width:0; max-width:7.4em; padding:1px 5px; font-size:12px; line-height:1.15; white-space:normal; overflow-wrap:normal; }
+.gallery-repeat-dialog {
+  box-sizing:border-box;
+  width:min(460px,calc(100vw - 32px));
+  max-height:calc(100dvh - 24px);
+  margin:auto;
+  padding:24px;
+  border:1px solid var(--mebi-border);
+  border-radius:18px;
+  background:var(--mebi-bg-surface);
+  color:var(--mebi-text-main);
+  box-shadow:0 20px 60px #0f172a30;
+  overflow:auto;
+}
+.gallery-repeat-dialog::backdrop { background:rgba(15,23,42,.42); backdrop-filter:blur(3px); }
+.gallery-repeat-dialog h2 { margin:0 0 12px; font-size:19px; line-height:1.4; font-weight:700; }
+.gallery-repeat-dialog p { margin:0 0 18px; font-size:13px; line-height:1.65; }
+.gallery-repeat-dialog .gallery-repeat-formulas { font-size:20px; font-weight:400; color:var(--mebi-primary); }
+.gallery-repeat-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; }
+.gallery-repeat-actions .mebi-btn { min-height:38px; font-size:12px; }
+.gallery-repeat-actions .mebi-btn:focus-visible { outline:3px solid #0279b8; outline-offset:3px; }
 [data-theme="dark"] #app :is(.reagent-gallery,.masa[data-asama="sec"]) .reagent-gallery-card.is-previously-tested:not(.is-selected) { background:#3b3020 !important; border-color:#a77b37 !important; }
 [data-theme="dark"] #app .reagent-card-caption .reagent-card-history { background:#594321; color:#ffda92 !important; }
 [data-theme="dark"] .gallery-repeat-dialog { background:#26262c; border-color:#52525b; color:#f4f4f5; }
 [data-theme="dark"] .gallery-repeat-dialog .gallery-repeat-formulas { color:#7dd3fc; }
+@media(max-height:400px) and (orientation:landscape) {
+  .gallery-repeat-dialog { padding:16px 20px; }
+  .gallery-repeat-dialog h2 { font-size:17px; margin-bottom:8px; }
+  .gallery-repeat-dialog p { margin-bottom:12px; }
+}
 
 /* Hazard chip and pair-specific warning: icon + text, so colour is never the only cue. */
 
+
+
+
+
 /* Selection-bar chip that reopens the pair's safety card. */
+
+
+
 .gallery-safety-chip.is-chlorine { background:#fff1f2 !important; color:#9f1239 !important; border-color:#fda4af !important; }
 .gallery-safety-chip.is-chlorine:hover { background:#ffe4e6 !important; }
+
 [data-theme="dark"] .gallery-safety-chip.is-chlorine { background:#3b1620 !important; color:#fda4af !important; border-color:#be123c !important; }
 
 /* Safety card: centred card on wide screens, bottom sheet on phones; never needs scrolling. */
+
 .safety-sheet.is-chlorine { --safety-tone:#be123c; --safety-tint:#fff1f2; }
+
+
 @keyframes safety-sheet-in { from { opacity:0; transform:translateY(10px) scale(.98); } }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 [data-theme="dark"] .safety-sheet.is-chlorine { --safety-tint:#3b1620; }
+
 [data-theme="dark"] .safety-sheet.is-chlorine { --safety-tone:#fb7185; }
+
+
+
+
+
+
 
 /* Phones (portrait): bottom sheet, rules in a 2 × 2 grid (3 columns for chlorine). */
 @media (max-width:640px) {
+  
+  
   @keyframes safety-sheet-up { from { transform:translateY(100%); } }
+  
+  
+  
+  
+  
+  
+  
+  
 }
+
 /* Short landscape phones: a wide sheet, rules in one row. */
+
+
 /* Teacher review: the same sentence on the selection safety sheet. */
+
+
+
 /* Teacher review: condition and beaker order are fixed in the Seç step. */
+
+
+
+
+
+
+
+.gallery-setup-notice { flex-basis:100%; font-weight:700; color:#92400e; }
+
+
+
+
 [data-theme="dark"] .gallery-setup-notice { color:#fcd34d; }
+

@@ -70,18 +70,18 @@ async function runExperiment(page, condition) {
     const metas = await page.locator('.collection-card-meta').allInnerTexts();
     assert.deepEqual(metas.map(t => t.replace(/\s+/g, ' ')), ['0,10 M HCl', 'Derişik HCl', 'Derişik HCl · 2. deney · 1 önceki sürüm']);
     await d('selectCollectionEntry', '2'); await page.waitForTimeout(400);
-    const setup = await page.locator('#masaYan .collection-setup').innerText();
+    const setup = await page.locator('.gunluk-pencere .collection-setup').innerText();
     assert.match(setup, /Derişik HCl/); assert.match(setup, /HCl → Cu\(NO₃\)₂/); assert.match(setup, /1 önceki kayıt saklandı/);
     await page.screenshot({ path: path.join(output, 'ayrinti.png') });
 
     // Side by side: a card of the other condition opens next to this one.
-    await d('openCollectionCompare', '2'); await page.waitForTimeout(500);
-    const cols = await page.locator('.collection-model-dialog.is-compare .collection-model-col > h4:first-child').allInnerTexts();
+    await d('selectCollectionEntry', '2'); await d('setCollectionTab', 'compare'); await page.waitForTimeout(500);
+    const cols = await page.locator('.gp-iki .gp-sutun > h4:first-child').allInnerTexts();
     assert.equal(cols.length, 2, 'two columns');
     assert.match(cols[0], /#001/i); assert.match(cols[0], /0,10 M HCl/i); assert.match(cols[1], /#003/i);
     await page.screenshot({ path: path.join(output, 'karsilastir.png') });
-    await d('closeCollectionCompare');
-    assert.equal(await page.locator('.collection-model-dialog.is-compare').count(), 0, 'comparison closes');
+    await d('setCollectionTab', 'summary');
+    assert.equal(await page.locator('.gp-iki').count(), 0, 'comparison closes');
 
     assert.deepEqual(errors, [], 'page errors');
     console.log('verify-collection-records-browser: ok', JSON.stringify(list.map(c => c.key)));

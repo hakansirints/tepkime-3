@@ -1,13 +1,78 @@
 /* Live quantities share the right experiment dock; the laboratory stays visible. */
 .lab-3d-active #app[data-screen="lab"] .lab-unified-experiment-badge { white-space:normal; flex-wrap:wrap; text-align:center; }
+.experiment-live-heading { display:flex; gap:9px; align-items:center; margin-bottom:12px; }
+.experiment-live-heading > span:first-child { display:grid; place-items:center; width:32px; height:32px; flex-shrink:0; border-radius:10px; background:var(--mebi-primary-50,#eff6ff); color:var(--mebi-primary,#2563eb); }
+.experiment-live-heading svg { width:20px; height:20px; }
+.experiment-live-heading h2 { margin:0; font-size:13px; font-weight:800; line-height:1.35; }
+.experiment-live-heading small { display:block; color:var(--mebi-text-secondary); font-size:12px; margin-top:3px; }
+.experiment-live-dot { width:7px; height:7px; margin-left:auto; border-radius:50%; background:var(--mebi-primary,#2563eb); flex-shrink:0; }
 .experiment-live-data { flex:none; min-width:0; display:flex; flex-direction:column; }
+.experiment-live-heading { order:0; }
+
+.experiment-live-grid { order:2; }
+.experiment-model-inline { order:3; }
+.experiment-live-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+
 .experiment-amount-fill { display:block; height:100%; border-radius:inherit; background:#2563eb; transition:width .10s linear; }
+.experiment-meter-scale { display:block; color:var(--mebi-text-secondary); font-size:12px; margin-top:3px; font-variant-numeric:tabular-nums; }
+.experiment-live-grid .experiment-reading { align-items:flex-start; flex-wrap:wrap; }
+.experiment-live-grid .experiment-reading strong { color:var(--mebi-primary); }
+.experiment-live-grid .experiment-vessel-title strong { overflow-wrap:anywhere; }
+.experiment-vessel { min-width:0; padding:10px 0; border-top:1px solid var(--mebi-border); }
+.experiment-vessel-title { display:flex; align-items:center; gap:7px; margin-bottom:6px; font-size:12px; }
+.experiment-vessel-title b { display:grid; place-items:center; width:20px; height:20px; background:var(--mebi-bg-subtle); border-radius:50%; font-size:12px; }
+.experiment-reading { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:3px 0; font-size:12px; }
+.experiment-reading > span { color:var(--mebi-text-secondary); }
+.experiment-reading strong { font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .experiment-reading[data-main] strong { color:var(--mebi-primary,#2563eb); }
+
+.experiment-temperature-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.experiment-temperature-heading .experiment-reading { flex:1; }
+.experiment-temperature-heading > span { font-size:12px; color:var(--mebi-text-secondary); white-space:nowrap; }
+.experiment-temperature .experiment-amount-fill { background:var(--mebi-danger,#ef4444); }
+.experiment-temperature-change { display:flex; justify-content:space-between; gap:8px; color:var(--mebi-text-secondary); font-size:12px; margin-top:4px; font-variant-numeric:tabular-nums; }
+.experiment-thermometer { position:relative; height:76px; margin:2px 8px 0 0; color:var(--mebi-text-secondary); }
+.experiment-thermometer-body { position:absolute; left:24px; right:0; top:0; bottom:0; }
+.experiment-thermometer-track { position:absolute; top:33px; left:0; right:0; height:12px; border-radius:0 999px 999px 0; background:var(--mebi-bg-sunken); box-shadow:inset 0 0 0 2px var(--mebi-border); overflow:hidden; }
+.experiment-thermometer-track .experiment-amount-fill { position:absolute; top:3px; height:6px; border-radius:0 999px 999px 0; transition:left .1s linear,width .1s linear; }
+.experiment-thermometer-bulb { position:absolute; top:26px; left:0; width:26px; height:26px; border-radius:50%; background:var(--mebi-danger); box-shadow:inset 0 0 0 3px var(--mebi-bg-surface-solid),0 0 0 1px var(--mebi-border); z-index:1; }
+.experiment-thermometer-bulb::after { content:""; position:absolute; top:7px; left:7px; width:5px; height:5px; border-radius:50%; background:rgba(255,255,255,.65); }
+.experiment-thermometer-zero { position:absolute; top:59px; left:1px; font-size:12px; }
+.experiment-thermometer-start,.experiment-thermometer-current { position:absolute; top:0; bottom:0; width:0; }
+.experiment-thermometer-start { left:var(--temperature-start); }
+.experiment-thermometer-current { left:var(--temperature-current); }
+.experiment-thermometer-start i { position:absolute; top:27px; left:-1px; width:2px; height:23px; background:var(--mebi-text-secondary); opacity:.65; z-index:2; }
+.experiment-thermometer-current i { position:absolute; top:35px; left:-3px; width:7px; height:8px; border-radius:50%; background:var(--mebi-danger); z-index:2; }
+.experiment-thermometer-start > span,.experiment-thermometer-current > span { position:absolute; width:80px; left:-40px; text-align:center; font-size:12px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.experiment-thermometer-start > span { top:7px; }
+.experiment-thermometer-current > span { top:59px; color:var(--mebi-text-main); font-weight:700; }
+.experiment-model-inline { padding-top:8px; border-top:1px solid var(--mebi-border); }
+.experiment-concentration-caption { color:var(--mebi-text-secondary); font-size:12px; margin:0 0 4px; }
+
+.experiment-concentrations .experiment-reading { justify-content:flex-start; gap:5px; font-size:12px; padding:1px 0; }
+.experiment-concentrations .experiment-reading strong { font-size:12px; }
+.experiment-source-concentration .experiment-reading { gap:4px; font-size:12px; }
+.experiment-source-concentration .experiment-reading strong { font-size:12px; }
+.experiment-model-conditions { margin:6px 0 0; font-size:12px; line-height:1.5; color:var(--mebi-text-secondary); }
+.experiment-model-note { margin:4px 0 0; font-size:12px; line-height:1.5; color:var(--mebi-text-secondary); }
+.experiment-live-actions { display:flex; align-items:center; gap:8px; margin-top:4px; flex:none; }
+.experiment-live-actions .mebi-btn { flex:1; justify-content:center; gap:5px; min-height:34px; font-size:12px; }
+.experiment-live-actions svg { width:14px; height:14px; }
+.experiment-change { flex:1; display:flex; justify-content:center; align-items:center; gap:5px; border:0; background:none; color:var(--mebi-text-secondary); font:inherit; font-size:12px; min-height:28px; cursor:pointer; }
+.experiment-transfer-status { margin:7px 0 0; color:var(--mebi-primary,#2563eb); font-size:12px; line-height:1.4; min-height:30px; }
 /* ==========================================================================
    GÜVENLİ SANAL DENEY UYARISI — ANDROID FLAT MATERIAL DESIGN (YATAY GENİŞ KART)
    ========================================================================== */
 
+
+
+
+
+
 /* Header */
+
+
+
 
 .experiment-safety-header-main {
   display: flex;
@@ -16,6 +81,8 @@
   min-width: 0;
   flex: 1;
 }
+
+
 
 .experiment-safety-header-icon svg {
   width: 22px;
@@ -34,6 +101,8 @@
   min-width: 0;
 }
 
+
+
 .experiment-safety-badges .mebi-badge-sunken {
   font-size: 12px;
   padding: 2px 8px;
@@ -44,6 +113,8 @@
   box-shadow: none;
   border: 0;
 }
+
+
 
 .experiment-safety-badges .mebi-badge-sunken svg {
   width: 11px;
@@ -140,6 +211,7 @@
 
 /* 4 Güvenlik Kuralı — Yatay 2 Sütunlu Düz Materyal Grid */
 
+
 .experiment-safety-row {
   display: flex;
   align-items: center;
@@ -169,6 +241,8 @@
   border-color: #86efac;
 }
 
+
+
 [data-theme="dark"] .experiment-safety-row:hover {
   background: #2d3035;
   border-color: #454950;
@@ -181,10 +255,13 @@
 
 /* Uyarı İşareti İle Uyumlu Düz Materyal İkon Kutusu */
 
+
 .experiment-safety-icon-badge > svg {
   width: 20px;
   height: 20px;
 }
+
+
 
 .experiment-safety-warn-corner svg {
   width: 9.5px;
@@ -206,6 +283,8 @@
   flex: 1;
   min-width: 0;
 }
+
+
 
 .experiment-safety-row-title strong {
   font-size: 12.5px;
@@ -271,6 +350,8 @@
   color: #ffffff;
 }
 
+
+
 [data-theme="dark"] .experiment-safety-row.is-checked .experiment-safety-check-box {
   background: #10b981;
   border-color: #10b981;
@@ -278,6 +359,36 @@
 }
 
 /* Sanal Laboratuvar Hatırlatma Kutusu */
+.experiment-safety-note {
+  margin: 0 18px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fff8e1;
+  border: 1px solid #ffe082;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #92400e;
+}
+
+.experiment-safety-note-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #b45309;
+}
+
+.experiment-safety-note-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.experiment-safety-note p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.38;
+}
 
 [data-theme="dark"] .experiment-safety-note {
   background: rgba(245, 158, 11, 0.08);
@@ -290,6 +401,9 @@
 }
 
 /* Footer: Bir Daha Gösterme & Düz Materyal Onay Butonu */
+
+
+
 
 /* Android Material 3 Flat Filled Button */
 .experiment-safety-accept {
@@ -328,23 +442,70 @@
   cursor: not-allowed;
 }
 
+
+
+@media(max-width:1100px) {
+ .experiment-live-grid { gap:10px; }
+ .experiment-live-grid .experiment-reading { display:block; }
+ .experiment-live-grid .experiment-reading strong { display:block; }
+ .experiment-live-heading h2 { font-size:12px; }
+ .experiment-live-heading small { font-size:12px; }
+}
 @media(max-height:680px) and (orientation:landscape) {
+ .experiment-live-heading { gap:6px; margin-bottom:6px; }
+ .experiment-live-heading h2 { font-size:12px; }
+ .experiment-live-heading small { font-size:12px; }
+ .experiment-live-heading > span:first-child { width:24px; height:24px; }
+ .experiment-live-heading svg { width:16px; height:16px; }
+ .experiment-vessel { padding:6px 0; }
+ .experiment-vessel-title { margin-bottom:3px; font-size:12px; }
+ .experiment-reading { font-size:12px; padding:2px 0; }
+ .experiment-reading strong { font-size:12px; }
+ .experiment-concentration-caption,.experiment-model-note { font-size:12px; }
+ .experiment-live-actions { margin-top:7px; gap:4px; }
+ .experiment-live-actions .mebi-btn { font-size:12px; min-height:29px; padding:4px 6px; }
+ .experiment-meter-scale { font-size:12px; margin-top:2px; }
+ .experiment-transfer-status { min-height:0; margin-top:4px; font-size:12px; }
+ 
+ 
+ 
+ 
  .experiment-safety-header-icon svg { width:18px; height:18px; }
  .experiment-safety-card h2 { font-size:14px; }
+ 
+ 
+ 
  .experiment-safety-icon-badge > svg { width:16px; height:16px; }
  .experiment-safety-row-title strong { font-size:12px; }
  .experiment-safety-row p { font-size:12px; line-height:1.28; }
+ 
+ .experiment-safety-note { margin:0 14px; padding:5px 10px; }
+ .experiment-safety-note p { font-size:12px; line-height:1.28; }
+ 
  .experiment-safety-accept { min-height:34px; padding:6px 12px; font-size:12px; }
 }
 @media(prefers-reduced-motion:reduce) { .experiment-amount-fill { transition:none; } }
 @media(max-width:600px) and (orientation:portrait) {
+ 
+ 
  .experiment-safety-card h2 { font-size:15px; }
+ 
+ 
+ 
+ .experiment-safety-note { margin-inline:12px; padding:6px 10px; }
+ 
+ 
 }
 /* Keep the purpose and exit controls visible while long reminders scroll. */
+
+
+
 .experiment-safety-intro { margin:5px 0 0; max-width:560px; color:var(--mebi-text-secondary); font-size:12px; line-height:1.45; }
+
 .experiment-safety-footer > .mebi-btn { min-width:0; min-height:36px; white-space:normal; }
 @media(max-height:650px) and (orientation:landscape) {
   .experiment-safety-intro { font-size:12px; line-height:1.3; }
+  
 }
 
 /* Read safety reminders retain their symbols and adopt the completed state. */
@@ -355,26 +516,50 @@
 /* Pair-specific reminder (lead salts, chlorine gas): read first. Full width at the top of the list,
    in the selection card's tone, with its short rules; reads as an icon + words, never colour alone.
    !important beats the card-shell state colours (card-shell.css:488, :692) meant for the general rows. */
+
+
+
+
+
 .experiment-safety-specific-eyebrow svg { width:12px; height:12px; flex:none; }
 .experiment-safety-specific-title { display:block; font-size:17px; font-weight:800; line-height:1.25; color:var(--spec-ink); }
 #app .experiment-safety-row.is-specific .experiment-safety-specific-lead { margin:5px 0 0; font-size:13px; font-weight:600; line-height:1.5; color:var(--spec-ink); }
+
 .experiment-safety-specific-rules li { display:inline-flex; align-items:center; gap:6px; padding:3px 10px 3px 7px; border-radius:999px; background:#fff; border:1px solid var(--spec-line); font-size:12px; font-weight:700; color:var(--spec-ink); }
 .experiment-safety-specific-rules svg { flex:none; color:var(--spec-tone); }
+
+
+
 /* Read: the same green as the other reminders, the words stay. */
 #app .experiment-safety-row.is-specific.is-checked { --spec-tone:#0f766e; --spec-tint:#ecfdf5; --spec-ink:#134e4a; --spec-line:#99f6e4; }
+
+
 [data-theme="dark"] #app .experiment-safety-row.is-specific.is-checked { --spec-tone:#5eead4; --spec-tint:#10302d; --spec-ink:#ccfbf1; --spec-line:#115e59; }
 [data-theme="dark"] .experiment-safety-specific-icon { color:#1c1917; }
 [data-theme="dark"] .experiment-safety-specific-rules li,
 [data-theme="dark"] #app .experiment-safety-row.is-specific:not(.is-checked) :is(.experiment-safety-status-tag,.experiment-safety-check-box) { background:rgba(0,0,0,.25) !important; }
 @media(max-height:680px) and (orientation:landscape) {
+  
+  
   .experiment-safety-specific-icon svg { width:20px; height:20px; }
   .experiment-safety-specific-title { font-size:13px; }
   #app .experiment-safety-row.is-specific .experiment-safety-specific-lead { font-size:12px; line-height:1.35; margin-top:2px; }
+  
   .experiment-safety-specific-rules li { font-size:12px; padding:2px 8px 2px 5px; }
 }
+
 /* The safety card hangs from the stage bar at its width (js/experiment.js dockSafety), square on top like
    the other cards under the bar; the bar stays above the dimmed lab. */
+
+
+
+
+
+
+
 /* Teacher review: "Sanal gösterim; gerçek deney yönergesi değildir." stays visible on the safety card. */
 #app .experiment-safety-virtual { display:inline-flex; align-items:center; gap:6px; margin:6px 0 0; padding:4px 10px; border-radius:8px; background:#fff; border:1px solid #f59e0b; color:#92400e; font-size:12.5px; font-weight:700; line-height:1.3; }
 #app .experiment-safety-virtual svg { width:13px; height:13px; flex:none; }
+
 /* Başlık barına yapışık kartta üst bölüm de köşesiz: eski kart modelinden kalan yuvarlak üst köşeler görünmesin. */
+

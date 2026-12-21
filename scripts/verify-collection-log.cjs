@@ -59,30 +59,30 @@ async function run() {
     // Desktop: grid + side panel.
     const d = await openLog(browser, port, { width: 1320, height: 746 }, false);
     assert.equal(await d.page.locator('.collection-card').count(), 2, 'both entries listed');
-    assert.ok(await visible(d.page, '.collection-detail-empty'), 'empty detail prompt before a selection');
+    assert.equal(await d.page.locator('.gunluk-pencere').count(), 0, 'no detail window before a selection');
     await d.page.locator('.collection-card').first().click();
     assert.ok(await visible(d.page, '.collection-list'), 'desktop keeps the grid beside the detail');
     assert.ok(await visible(d.page, '.collection-detail-formula'), 'detail panel shows the formula');
     assert.equal(await visible(d.page, '.collection-back'), false, 'no back button on desktop');
     assert.match(await d.page.locator('.collection-detail-body').innerText(), /Net iyon denklemi/, 'summary shows the net ionic equation');
     assert.equal(await d.page.locator('.collection-card.is-selected').count(), 1, 'selected card marked');
-    await d.page.click('#masaYan [data-action="toggleCollectionModel"]');
-    const model = await d.page.locator('.collection-model-col.is-mine').innerText();
+    await d.page.click('.gunluk-pencere [data-action="setCollectionTab"][data-arg="model"]');
+    const model = await d.page.locator('.gp-ana').innerText();
     // Job 5 · A: a wide card a little narrower than the log card, summary beside the model.
     // The wide card opens over the whole desk, under the header bar.
-    const widths = await d.page.evaluate(() => [document.querySelector('.collection-model-dialog').getBoundingClientRect().width, innerWidth]);
+    const widths = await d.page.evaluate(() => [document.querySelector('.gunluk-pencere-kutu').getBoundingClientRect().width, innerWidth]);
     assert(widths[0] > 700 && widths[0] <= 1080, 'wide card: ' + widths);
-    assert.match(await d.page.locator('.collection-model-col').first().innerText(), /Net iyon denklemi/, 'summary beside the model');
+    assert.equal(await d.page.locator('.gp-sekme').count(), 2, 'Özet and Modelim tabs (no sibling: no Karşılaştır)');
     assert.match(model, /Katyon/, 'model view lists the saved roles');
     assert.match(model, /A⁺ \+ B⁻ → AB/, 'model view shows the saved equation');
-    await d.page.keyboard.press('Escape'); assert.equal(await d.page.locator('.collection-model-dialog').count(), 0, 'Escape closes the wide card');
+    await d.page.keyboard.press('Escape'); assert.equal(await d.page.locator('.gunluk-pencere').count(), 0, 'Escape closes the detail window');
     // Older entry: equation rebuilt from terms.
     await d.page.locator('.collection-card').nth(1).click();
-    await d.page.click('#masaYan [data-action="toggleCollectionModel"]');
-    assert.match(await d.page.locator('.collection-model-eq').innerText(), /→/, 'older entries get a readable equation'); await d.page.click('.collection-model-foot [data-action="toggleCollectionModel"]');
+    await d.page.click('.gunluk-pencere [data-action="setCollectionTab"][data-arg="model"]');
+    assert.match(await d.page.locator('.collection-model-eq').innerText(), /→/, 'older entries get a readable equation'); await d.page.click('.gp-kapat');
     // Replay the first experiment.
     await d.page.locator('.collection-card').first().click();
-    await d.page.click('#masaYan [data-action="replayCollectionEntry"]');
+    await d.page.click('.gunluk-pencere [data-action="replayCollectionEntry"]');
     const after = await d.page.evaluate(() => ({ screen: TepkimeArenasi.state.screen, s1: TepkimeArenasi.state.selectedSlot1, s2: TepkimeArenasi.state.selectedSlot2 }));
     assert.notEqual(after.screen, 'collection', 'replay leaves the log');
     assert.deepEqual([after.s1, after.s2], d.ids.react, 'replay restores the pair in the order it was poured');
@@ -92,14 +92,14 @@ async function run() {
     // Phone landscape: the detail replaces the grid; "← Günlük" goes back.
     const m = await openLog(browser, port, { width: 667, height: 375 }, true);
     assert.ok(await visible(m.page, '.collection-list'), 'phone shows the grid first');
-    const drawer = () => m.page.evaluate(() => document.documentElement.getAttribute('data-cekmece'));
-    assert.equal(await drawer(), null, 'phone keeps the detail drawer closed until a card is chosen');
+    const pencere = () => m.page.locator('.gunluk-pencere').count();
+    assert.equal(await pencere(), 0, 'phone keeps the detail window closed until a card is chosen');
     await m.page.locator('.collection-card').first().click();
-    assert.equal(await drawer(), 'acik', 'choosing a card opens the detail drawer');
-    assert.ok(await visible(m.page, '.collection-back'), 'phone shows "← Günlük"');
-    assert.ok(await visible(m.page, '#masaYan [data-action="replayCollectionEntry"]'), 'actions visible on the phone');
-    await m.page.click('.collection-back');
-    assert.equal(await drawer(), null, 'back closes the drawer');
+    assert.equal(await pencere(), 1, 'choosing a card opens the detail window');
+    assert.ok(await visible(m.page, '.gp-kapat'), 'phone shows the close button');
+    assert.ok(await visible(m.page, '.gunluk-pencere [data-action="replayCollectionEntry"]'), 'actions visible on the phone');
+    await m.page.click('.gp-kapat');
+    assert.equal(await pencere(), 0, 'close button closes the window');
     assert.equal(await m.page.evaluate(() => TepkimeArenasi.state.collectionSelected), null);
     assert.deepEqual(m.errors, [], 'no page errors on the phone');
     await m.page.close();

@@ -2,11 +2,14 @@
    quiet rows and notebook-line reasons. Loaded last so it wins over the older tick-box rules. */
 /* "Evet / Gözledim" (--sign-ok) is a neutral dark grey, not green: an answer, not a verdict. */
 #app :is(.prediction-card,.masa-form) :is(.prediction-matrix,.observation-matrix) { --sign-line:#e8edf3; --sign-mute:#556275; --sign-ok:#475569; --sign-ink:#0f172a; --sign-q:#d97706; --sign-hot:#e11d48; --sign-cold:#2563eb; }
+
 #app :is(.prediction-card,.masa-form) :is(.prediction-matrix,.observation-matrix) thead th { font-size:12px; font-weight:600 !important; letter-spacing:.02em; text-transform:uppercase; color:var(--sign-mute) !important; border-bottom:0 !important; padding-bottom:4px; }
+
 #app :is(.prediction-card,.masa-form) :is(.prediction-matrix,.observation-matrix) tbody :is(th,td) { border-bottom:0 !important; border-top:1px solid var(--sign-line) !important; padding-top:6px; padding-bottom:6px; }
 #app :is(.prediction-card,.masa-form) :is(.prediction-matrix,.observation-matrix) tbody th { font-weight:600; font-size:13px; }
 #app :is(.prediction-card,.masa-form) :is(.prediction-matrix,.observation-matrix) .prediction-label strong { font-weight:600; font-size:13px; }
 #app :is(.prediction-card,.masa-form) :is(.prediction-matrix,.observation-matrix) .prediction-label small { font-size:12px; color:var(--sign-mute) !important; }
+
 
 /* Choice cells and round buttons */
 #app :is(.prediction-card,.masa-form) .sign-cell { text-align:center; vertical-align:middle; padding-left:0 !important; padding-right:0 !important; }
@@ -22,6 +25,7 @@
 #app :is(.prediction-card,.masa-form) .sign-choice:focus-visible { outline:2px solid #0279b8; outline-offset:2px; }
 #app :is(.prediction-card,.masa-form) .sign-choice[aria-pressed="true"] { color:#fff; }
 #app :is(.prediction-card,.masa-form) .sign-choice[aria-pressed="true"][data-v="yes"] { background:var(--sign-ok) !important; border-color:var(--sign-ok) !important; }
+
 #app :is(.prediction-card,.masa-form) .sign-choice[aria-pressed="true"][data-v="unsure"] { background:var(--sign-q) !important; border-color:var(--sign-q) !important; }
 #app :is(.prediction-card,.masa-form) .sign-choice[aria-pressed="true"][data-v="up"] { background:var(--sign-hot) !important; border-color:var(--sign-hot) !important; }
 #app :is(.prediction-card,.masa-form) .sign-choice[aria-pressed="true"][data-v="down"] { background:var(--sign-cold) !important; border-color:var(--sign-cold) !important; }
@@ -61,6 +65,7 @@
 
 /* Keep the reason column clear of the choice columns */
 
+
 /* Observation evidence: thermometer as a quiet line, the note as an open notebook area */
 #app .prediction-card.observation-card:not(.is-comparing) .observation-notes { border-left:0 !important; padding-left:8px; }
 #app .prediction-card.observation-card:not(.is-comparing) .observation-temperature { background:transparent !important; border:0 !important; border-bottom:1px solid #e8edf3 !important; border-radius:0 !important; padding:4px 0 10px !important; }
@@ -69,7 +74,10 @@
 
 /* "Hiçbiri" stays a checkbox, in the quieter row style */
 
+
+
 /* Reagent chips in the card header: round icon, formula, amount — no outer frame */
+
 #app .prediction-pair.is-chips > span { color:#556275 !important; font-size:12px; }
 #app .prediction-pair.is-chips .prediction-material { flex:0 1 auto; flex-direction:row; align-items:center; min-width:0; gap:8px; padding:4px 12px 4px 4px; border-radius:999px; background:#f1f5f9; }
 /* Explanation and model headers stretched the old picture cards; chips keep their own width */
@@ -83,7 +91,10 @@
 #app .prediction-pair.is-chips .prediction-material small { display:inline; font-size:12px; line-height:1.2; color:#556275 !important; }
 
 /* Observation note starters (A-style hint chips) */
+
+
 #app :is(.prediction-card,.masa-form) .observation-hint:hover { border-style:solid; border-color:#0279b8; color:#0279b8; }
+
 
 /* Dark theme */
 [data-theme="dark"] #app .prediction-pair.is-chips .prediction-material { background:#2b3140; }
@@ -93,6 +104,8 @@
 [data-theme="dark"] #app :is(.prediction-card,.masa-form) :is(.prediction-matrix,.observation-matrix) { --sign-line:#343947; --sign-ink:#e2e8f0; --sign-ok:#64748b; }
 [data-theme="dark"] #app :is(.prediction-card,.masa-form) .sign-choice { background:#262c38 !important; border-color:#55657f !important; }
 [data-theme="dark"] #app :is(.prediction-card,.masa-form) .sign-choice:hover { border-color:#94a3b8 !important; color:#64748b; }
+
+
 
 /* Short landscape tablets and phones: slightly smaller buttons, still ≥ 32 px plus a 5 px hit margin */
 @media (max-width:1024px) and (max-height:650px) and (orientation:landscape) {
@@ -104,15 +117,27 @@
 }
 
 /* "Renk nerede değişti?" — follow-up chips under the colour row; opens only after "Gözledim". */
+
+
+
 #app :is(.prediction-card,.masa-form) .observation-where-q small { font-weight:400; color:var(--sign-mute); margin-left:2px; }
+
+
 #app :is(.prediction-card,.masa-form) .observation-where-chip:hover { border-color:#94a3b8; }
+
 #app :is(.prediction-card,.masa-form) .observation-where-chip.is-on { border-color:var(--sign-ok); background:#f1f5f9; color:#1e293b; font-weight:600; }
 #app :is(.prediction-card,.masa-form) .observation-where-chip[data-where="unsure"].is-on { border-color:var(--sign-q); background:#fffbeb; color:#92400e; }
+
+
 #app :is(.prediction-card,.masa-form) .observation-where-row.has-error .observation-where { background:#fef2f2; outline:1.5px solid #fca5a5; }
 #app .observation-compare-layout .cmp-where { display:block; margin-top:2px; font-size:12px; color:#556275; white-space:nowrap; }
 /* A new solid that is not a precipitate (metallic Ag): one full-width note under its row. */
+#app .observation-compare-layout .cmp-solid-note-row td { padding:0 0 6px !important; border-top:0 !important; }
+#app .observation-compare-layout .cmp-solid-note { margin:0; padding:5px 10px; border-radius:0 8px 8px 0; background:#f1f5f9; border-left:3px solid #64748b; font-size:12px; line-height:1.4; color:#334155; text-align:left; white-space:normal; }
 [data-theme="dark"] #app .observation-compare-layout .cmp-solid-note { background:#1e293b; border-left-color:#94a3b8; color:#e2e8f0; }
 @keyframes obs-where-in { from { opacity:0; transform:translateY(-3px); } to { opacity:1; transform:none; } }
+
+
 [data-theme="dark"] #app :is(.prediction-card,.masa-form) .observation-where-q { color:#e2e8f0; }
 [data-theme="dark"] #app :is(.prediction-card,.masa-form) .observation-where-chip { background:#0f1b2b; border-color:#334155; color:#e2e8f0; }
 [data-theme="dark"] #app :is(.prediction-card,.masa-form) .observation-where-chip.is-on { background:#334155; border-color:#94a3b8; color:#f1f5f9; }

@@ -1,6 +1,7 @@
 html body #app#app .is-header-attached { margin-top:0 !important; border-top-left-radius:0 !important; border-top-right-radius:0 !important; border-top-width:0 !important; }
 html body #app#app .is-header-attached > :first-child { border-top-left-radius:0 !important; border-top-right-radius:0 !important; }
 body #app { --lab-top:var(--lab-card-top,86px) !important; }
+body #app .beaker-particle-pair-badge { top:var(--lab-card-top,86px); }
 body #app > :is(.reagent-gallery,section.prediction-card:not(.is-collapsed)) {
   max-height:calc(100dvh - var(--lab-card-top,86px) - 8px) !important;
 }
@@ -50,7 +51,20 @@ html body #app#app #observationCard.is-collapsed.is-header-attached { top:var(--
 }
 /* One button, one size: "Deneyi gözle" (open card) and "Gözlem kartını aç" (strip) share the same
    width, height and padding; only the icon and the label change, with a short fade. */
+html body #app#app #observationCard > .observation-peek-toggle {
+  box-sizing:border-box; width:158px !important; height:34px !important; min-height:34px !important;
+  padding:0 12px !important; gap:6px !important; font-size:12px !important; line-height:1 !important;
+  justify-content:center; white-space:nowrap;
+}
+html body #app#app #observationCard > .observation-peek-toggle span {
+  position:static !important; width:auto !important; height:auto !important; overflow:visible !important; clip-path:none !important;
+}
+@media (pointer:coarse) {
+  html body #app#app #observationCard > .observation-peek-toggle { height:36px !important; min-height:36px !important; }
+}
+html body #app#app #observationCard > .observation-peek-toggle span { animation:peek-label-in .18s ease-out; }
 @keyframes peek-label-in { from { opacity:0; } }
+@media (prefers-reduced-motion: reduce) { html body #app#app #observationCard > .observation-peek-toggle span { animation:none; } }
 /* The open card's header keeps the toggle's room (158px + 16px offset + a gap), so the pair's
    formulas never slide under it. */
 html body #app#app #observationCard:not(.is-collapsed) > .learning-card-header { padding-right:186px !important; }

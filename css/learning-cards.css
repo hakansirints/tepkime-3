@@ -1,50 +1,94 @@
 /* Shared compact learning forms. Card layout never reframes the laboratory. */
+
 .learning-header-copy { min-width:0; }
 .learning-card-header .prediction-pair { min-width:0; width:max-content; max-width:100%; justify-self:end; gap:8px; padding:5px 8px; margin:0; }
 .learning-card-header .prediction-material { flex:0 1 auto; gap:6px; }
+
+.learning-card-header .prediction-material-image { width:44px; height:32px; }
 .learning-card-header .prediction-material strong { font-size:13px; line-height:1.2; }
 .learning-card-header .prediction-material small { font-size:12px; line-height:1.3; }
 .learning-matrix { border-collapse:collapse; table-layout:fixed; width:100%; text-align:left; font-size:12px; }
+
+
+.observation-matrix .learning-choice-col { width:74px; }
 .learning-matrix thead th { padding:5px 4px 7px; color:#556275 !important; font-size:12px; font-weight:700 !important; line-height:1.25; vertical-align:middle; border-bottom:1px solid #f1f5f9 !important; }
+
 .learning-matrix .learning-choice-heading { text-align:center; }
 .learning-matrix .prediction-row,.learning-matrix .observation-row { margin:0; padding:0; border:0; }
+
 .learning-matrix tbody th,.learning-matrix tbody td { padding:4px; vertical-align:middle; border-bottom:1px solid #f1f5f9 !important; }
 .learning-matrix tbody th { font-size:12px; font-weight:800; color:#0f172a !important; line-height:1.25; }
+.learning-matrix .prediction-choices,.learning-matrix .observation-options { display:table-cell; text-align:center; }
+.learning-matrix .learning-mark { display:inline-grid; place-items:center; width:36px; height:36px; min-height:36px; min-width:0; padding:4px; margin:0; border:0; border-radius:8px; background:transparent; box-shadow:none; color:var(--mebi-text-main); cursor:pointer; }
+.learning-matrix .learning-mark:hover { background:#f1f5f9; }
 .learning-matrix .learning-mark[aria-pressed="true"] { background:transparent; box-shadow:none; }
+.learning-tick { display:grid; place-items:center; width:21px; height:21px; border:1.5px solid #cbd5e1 !important; border-radius:6px; background:#ffffff !important; transition:all 0.15s ease; }
+.learning-tick svg { width:15px; height:15px; opacity:0; }
 .learning-mark[aria-pressed="true"] .learning-tick { background:#0279b8 !important; border-color:#0279b8 !important; color:white !important; box-shadow:0 2px 5px rgba(2, 132, 199, 0.3); }
 .learning-mark[aria-pressed="true"] .learning-tick svg { opacity:1; }
 .learning-mark:disabled { cursor:default; opacity:1; }
 .learning-matrix .prediction-label { gap:7px; }
 .learning-matrix .prediction-label small { font-size:12px; line-height:1.25; font-weight:400; color:#556275 !important; }
+
+
 #app :is(.prediction-card,.masa-form) .prediction-reason,#app :is(.observation-card,.masa-form) .observation-textarea { font-size:12px; line-height:1.35; padding:5px 8px 0; height:calc(2.7em + 5px); min-height:0; max-height:calc(2.7em + 5px); resize:none; overflow:auto; scrollbar-width:thin; }
 .observation-form-layout,.observation-compare-layout { gap:12px; }
 .observation-comparison-row { padding:5px 0; }
 .observation-comparison-table th:first-child { width:32%; }
 .observation-comparison-table td { font-size:12px; line-height:1.3; overflow-wrap:anywhere; }
+.observation-comparison-table .observation-reason { font-weight:400; }
+.observation-comparison-table .observation-reason div { white-space:pre-wrap; }
+.observation-comparison-row p { margin:2px 0 0; font-size:12px; }
 .observation-saved-note { margin:6px 0; }
+
+:is(.observation-card,.masa-form) .observation-tabs { padding:3px; }
+.observation-tabs button { min-height:30px; padding:5px 14px; font-size:12px; }
 #app .observation-card.is-collapsed > .learning-card-header { display:block; }
 .observation-card.is-collapsed .learning-card-header .prediction-pair { display:none; }
+
 @media(max-height:650px) and (orientation:landscape) {
+ 
+ 
+ #app .observation-card.floating-card-enabled > .learning-card-header { padding-right:84px; }
  .learning-header-copy .arena-stage-heading,.learning-header-copy .arena-stage-heading h1 { font-size:12px; line-height:1.25; }
  .learning-header-copy .prediction-intro { font-size:12px; line-height:1.25; }
  .learning-card-header .prediction-pair { padding:4px 6px; gap:5px; }
  .learning-card-header .prediction-material { gap:4px; }
+ .learning-card-header .prediction-material-image { width:32px; height:25px; }
  .learning-card-header .prediction-material strong { font-size:12px; }
  .learning-card-header .prediction-material small { font-size:12px; line-height:1.2; }
+ 
+ 
+ .observation-matrix .learning-choice-col { width:58px; }
  .learning-matrix thead th { font-size:12px; padding:3px 2px 5px; }
+ 
  .learning-matrix tbody th,.learning-matrix tbody td { padding:3px 2px; font-size:12px; }
  .learning-matrix .prediction-label strong { font-size:12px; }
  .learning-matrix .prediction-label small,.learning-matrix .prediction-icon { display:none; }
  /* Teacher review: the bubble row keeps its question ("Kabarcık gözledin mi?") on small screens too. */
  .learning-matrix .prediction-label.is-question small { display:block; font-size:11px; line-height:1.2; }
+ .learning-matrix .learning-mark { width:32px; height:32px; min-height:32px; }
+ .learning-tick { width:19px; height:19px; border-radius:5px; }
  #app :is(.prediction-card,.masa-form) .prediction-reason,#app :is(.observation-card,.masa-form) .observation-textarea { font-size:12px !important; line-height:1.3 !important; padding:4px 6px 0 !important; height:calc(2.6em + 4px) !important; max-height:calc(2.6em + 4px) !important; }
+ 
+ 
+ .prediction-none > span { font-size:12px; }
+ 
  .observation-form-layout:not(.masa-yan *),.observation-compare-layout { grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:10px; }
  .observation-notes:not(.masa-yan *) { border-left:1px solid var(--mebi-border); padding-left:10px; }
  .observation-temperature,.observation-label { font-size:12px; }
+ 
  .observation-comparison-table td,.observation-comparison-table .observation-reason { font-size:12px; }
+ .observation-tabs button { min-height:30px; font-size:12px; padding:4px 12px; }
+ .observation-peek-toggle { width:32px; height:32px; min-height:32px; padding:6px; right:44px; }
+ .observation-peek-toggle span { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 }
 @media(max-width:520px) and (orientation:portrait) {
+ 
+ 
+ 
  .learning-card-header .prediction-material { flex-direction:row; align-items:center; }
+ .observation-matrix .learning-choice-col { width:64px; }
 }
 /* Compare saved evidence side by side; progression remains an explicit action. */
 .observation-compare-layout > * { min-width:0; }
@@ -62,27 +106,55 @@
 .comparison-evidence .observation-saved-note strong,.comparison-reflection > .observation-label { display:flex; align-items:center; gap:6px; font-size:12px; font-weight:750; margin:0 0 6px; }
 .comparison-evidence .observation-saved-note strong svg,.comparison-reflection > .observation-label svg { flex:none; width:17px; height:17px; color:#0f766e; }
 .comparison-evidence .observation-saved-note blockquote { border:0; padding:0; margin:0; color:var(--mebi-text-main); font-size:12px; line-height:1.45; }
+
+
 .comparison-reflection > .observation-label svg { color:#2563eb; }
 .comparison-reflection > .observation-label span { font-size:12px; color:var(--mebi-text-secondary); }
+.comparison-reflection .observation-reflect { margin-bottom:0; }
 [data-theme="dark"] .comparison-result.is-match { --result-color:#86efac; }
 [data-theme="dark"] .comparison-result.is-different { --result-color:#fda4af; }
 [data-theme="dark"] .comparison-result.is-uncertain { --result-color:#fcd34d; }
 [data-theme="dark"] .comparison-evidence .observation-saved-note strong svg { color:#5eead4; }
 [data-theme="dark"] .comparison-reflection > .observation-label svg { color:#93c5fd; }
+
+.comparison-evidence-actions { display:flex; gap:6px; margin-top:7px; }
+.comparison-evidence-actions .mebi-btn { flex:1; min-width:0; white-space:normal; font-size:12px; padding:6px 8px; }
+
+
 :is(.observation-card,.masa-form) .observation-footer .prediction-actions .mebi-btn:disabled { cursor:default; }
 @media(max-height:650px) and (orientation:landscape) {
+ #app .observation-card.floating-card-enabled > .learning-card-header { padding-right:110px; }
  #app .observation-card.is-collapsed > .learning-card-header { padding-right:38px; }
+ .observation-peek-toggle { width:auto; height:auto; right:6px; padding:5px 8px; font-size:12px; }
+ .observation-peek-toggle span { position:static; width:auto; height:auto; overflow:visible; clip-path:none; white-space:nowrap; }
  .comparison-section-title { font-size:12px; margin-bottom:5px; }
  .comparison-result { font-size:12px; padding:4px 5px; gap:3px; }
  .comparison-result svg { width:14px; height:14px; }
  .comparison-evidence .observation-saved-note,.comparison-reflection { padding:7px 8px; }
  .comparison-evidence .observation-saved-note strong,.comparison-reflection > .observation-label,.comparison-evidence .observation-saved-note blockquote { font-size:12px; }
+ .comparison-evidence-actions { flex-wrap:wrap; gap:5px; }
+ .comparison-evidence-actions .mebi-btn { font-size:12px; min-height:30px; padding:5px 7px; }
+ 
+ 
+ :is(.observation-card,.masa-form) .observation-footer #compareObservationButton { max-width:145px; }
 }
+
 
 /* Neutral save note: grey ring, no success colour, no icon; the line under it says where the
    answer will be tested. The same look for every answer. */
+.mebi-saving-indicator { display:inline-flex; align-items:center; gap:9px; margin-right:12px; vertical-align:middle; text-align:left; animation:mebiFadeIn .2s ease-out; }
+.mebi-saving-ring { position:relative; flex:none; width:26px; height:26px; display:flex; align-items:center; justify-content:center; }
+.mebi-saving-ring svg { width:26px; height:26px; transform:rotate(-90deg); }
+.mebi-saving-ring .ring-bg { stroke:#e2e8f0; stroke-width:3.2; fill:none; }
+.mebi-saving-ring .ring-bar { stroke:#94a3b8; stroke-width:3.2; fill:none; stroke-linecap:round; stroke-dasharray:75.4; stroke-dashoffset:75.4; animation:mebiRingFill 650ms cubic-bezier(.4,0,.2,1) forwards; }
 @keyframes mebiRingFill { from { stroke-dashoffset:75.4; } to { stroke-dashoffset:0; } }
+.mebi-saving-indicator .ring-copy { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.mebi-saving-indicator .ring-text { font-size:13px; font-weight:700; line-height:1.2; color:#475569; letter-spacing:-.01em; }
+.mebi-saving-indicator .ring-sub { font-size:12px; font-weight:600; line-height:1.2; color:#556275; }
 [data-theme="dark"] .mebi-saving-ring .ring-bg { stroke:#3f3f46; }
 [data-theme="dark"] .mebi-saving-ring .ring-bar { stroke:#a1a1aa; }
 [data-theme="dark"] .mebi-saving-indicator .ring-text { color:#e4e4e7; }
 [data-theme="dark"] .mebi-saving-indicator .ring-sub { color:#a1a1aa; }
+.prediction-actions > .mebi-saving-indicator,.nr-notice-actions > .mebi-saving-indicator {flex:none;margin-right:0;white-space:nowrap;}
+@media(max-height:520px) { .mebi-saving-indicator {gap:4px;} .mebi-saving-indicator .ring-text {font-size:12px;} .mebi-saving-indicator .ring-sub {font-size:12px;} }
+@media(prefers-reduced-motion:reduce) { .mebi-saving-indicator,.mebi-saving-ring .ring-bar {animation:none;} .mebi-saving-ring .ring-bar {stroke-dashoffset:0;} }

@@ -17,6 +17,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   padding-right: var(--activity-page-inset);
 }
 
+
 /* Ayarlar paneli - açıldığında diğer kartların üstünde kalır ve Laboratuvar Rehberi stiliyle uyumludur */
 #app .lab-settings-wrap {
   position: relative;
@@ -59,6 +60,13 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   background: #f1f5f9 !important;
   color: #0f172a;
 }
+#app .lab-settings-panel .lab-settings-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #556275;
+  margin-bottom: 6px;
+  display: block;
+}
 #app .lab-settings-panel button:not([data-action="closeLabSettings"]) {
   min-height: 32px;
   border: 1px solid #e2e8f0 !important;
@@ -92,11 +100,14 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   border-radius: 20px !important;
 }
 
+
 #app .explanation-card:not(.is-collapsed) { --card-pad-x:22px; --card-pad-y:18px; --card-gap:12px; }
 
 /* Reuse the card's existing padding and gap; header styled like Laboratuvar Rehberi */
 
+
 /* Footer styled like Laboratuvar Rehberi */
+
 
 /* Common Footer Action Buttons matching Laboratuvar Rehberi */
 #app :is(.prediction-footer,.observation-footer,.explanation-footer) .mebi-btn-primary {
@@ -104,6 +115,15 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
  border:1.5px solid #0369a1 !important;
  color:#ffffff !important;
  box-shadow:0 2px 6px rgba(2, 132, 199, 0.3) !important;
+ border-radius:9px !important;
+ font-weight:800 !important;
+}
+
+#app :is(.prediction-footer,.observation-footer,.explanation-footer) .mebi-btn-secondary {
+ background:#ffffff !important;
+ border:1.5px solid #cbd5e1 !important;
+ color:#475569 !important;
+ box-shadow:none !important;
  border-radius:9px !important;
  font-weight:800 !important;
 }
@@ -131,15 +151,77 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 
 /* Dock panels and side inspection cards matching Laboratuvar Rehberi */
+#app :is(#benchDock,.beaker-particle-panel):not(.masa-tanecik) {
+  background:#ffffff !important;
+  border:1px solid #e2e8f0 !important;
+  box-shadow:0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.04) !important;
+  border-radius:16px !important;
+}
+#app :is(#benchDock,.beaker-particle-panel) .dock-badge {
+  background:rgba(2, 132, 199, 0.1) !important;
+  border:1px solid rgba(2, 132, 199, 0.18) !important;
+  color:#0279b8 !important;
+  border-radius:6px !important;
+}
+#app :is(#benchDock,.beaker-particle-panel) .dock-title {
+  color:#0f172a !important;
+  font-weight:800 !important;
+}
+#app :is(#benchDock,.beaker-particle-panel) .dock-subtext {
+  color:#556275 !important;
+}
+#app :is(#benchDock,.beaker-particle-panel) .dock-btn-full {
+  background:#0279b8 !important;
+  border:1.5px solid #0369a1 !important;
+  color:#ffffff !important;
+  box-shadow:0 2px 6px rgba(2, 132, 199, 0.3) !important;
+  border-radius:9px !important;
+  font-weight:800 !important;
+}
+#app :is(#benchDock,.beaker-particle-panel) .dock-btn-full:hover {
+  background:#0369a1 !important;
+}
+
+
+#explanationCard .explanation-step-heading { justify-content:flex-end; }
 
 @media(max-width:1100px) { #app { --activity-card-width:calc(100% - 24px); } }
-@media(max-width:1050px) { #app { --activity-page-inset:12px; }}
+@media(max-width:1050px) { #app { --activity-page-inset:12px; }  }
+
 @media(max-height:650px) and (orientation:landscape) {
+ 
  #app .explanation-card:not(.is-collapsed) { --card-pad-x:12px; --card-pad-y:9px; --card-gap:7px; }
+ 
  body.mebi-mobile-landscape #app { --activity-page-inset:8px; }
 }
 
 /* Kaydedilen Deney Modelleri (Koleksiyon Kartı) - Laboratuvar Rehberi stili, genişlik ve kaydırma */
+#app .collection-shell {
+  width: var(--activity-card-width) !important;
+  max-width: 100% !important;
+  margin: 0 auto 20px auto !important;
+  box-sizing: border-box !important;
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 20px !important;
+  box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.05) !important;
+  max-height: min(720px, calc(100dvh - 150px)) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+
+
+
+
+
+
+
+
+
+
 
 /* Kalan Eski Sarı/Bej Bilgi, Not ve Uyarı Kartlarının Laboratuvar Rehberi Diline Uyarlanması */
 #app .comparison-evidence .observation-saved-note {
@@ -154,17 +236,40 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   color: #0279b8 !important;
   font-weight: 800 !important;
 }
+#app .comparison-evidence .observation-saved-note strong svg {
+  color: #0279b8 !important;
+}
 #app .comparison-evidence .observation-saved-note blockquote {
   color: #334155 !important;
   font-size: 12px !important;
   line-height: 1.45 !important;
 }
+
 #app .comparison-reflection > .observation-label {
   color: #0279b8 !important;
   font-weight: 750 !important;
 }
 #app .comparison-reflection > .observation-label svg {
   color: #0279b8 !important;
+}
+#app .comparison-reflection .observation-reflect {
+  background: #0279b8 !important;
+  color: #ffffff !important;
+  border: 1px solid #0279b8 !important;
+  font-weight: 700 !important;
+}
+#app .comparison-reflection .observation-reflect:hover {
+  background: #0369a1 !important;
+}
+#app .observation-reason summary {
+  color: #0279b8 !important;
+}
+#app .observation-reason div {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px !important;
+  padding: 6px 10px !important;
+  color: #334155 !important;
 }
 #app .comparison-result.is-match {
   background: #ecfdf5 !important;
@@ -187,7 +292,9 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 
 /* Yumuşak Geçiş Animasyonları */
 
+
 /* Erişilebilirlik ve Focus Stilleri */
+
 #app .experiment-safety-row.is-checked:focus-visible,
 #app .experiment-safety-card.is-all-approved .experiment-safety-row:focus-visible {
   outline: 2px solid #10b981 !important;
@@ -200,6 +307,15 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 
 /* 1. AYDINLIK MOD — SEÇİMLER YAPILMADAN ÖNCE (0/4..3/4: DİKKAT VE İNCELEME KEHRİBARI) */
 
+
+
+
+
+
+
+
+
+
 :root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-check-all {
   background: #ffffff !important;
   border: 1px solid #fed7aa !important;
@@ -207,7 +323,16 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   font-weight: 700 !important;
 }
 
+
 /* General reminders only: the pair's own warning (.is-specific) keeps its tone (experiment.css). */
+
+
+
+
+
+
+
+
 
 :root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-note {
   background: #ffffff !important;
@@ -221,6 +346,8 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 :root:not([data-theme="dark"]) #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-note-icon {
   color: #b45309 !important;
 }
+
+
 
 /* 2. AYDINLIK MOD — SEÇİMLERDEN SONRA (4/4 TAMAMLANDI: GÜVENLİ VE HAZIR ZÜMRÜT YEŞİLİ) */
 :root:not([data-theme="dark"]) #app .experiment-safety-card.is-all-approved {
@@ -335,16 +462,33 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 
 /* 3. KARANLIK MOD — SEÇİMLER YAPILMADAN ÖNCE (0/4..3/4: SICAK KOYU KEHRİBAR) */
 
+
+
+
+
+
+
+
+
+
 [data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-check-all {
   background: #231b14 !important;
   border: 1px solid rgba(245, 158, 11, 0.3) !important;
   color: #fbbf24 !important;
 }
 
+
 [data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-row:not(.is-checked):not(.is-specific) {
   background: #1f1914 !important;
   border: 1px solid rgba(245, 158, 11, 0.18) !important;
 }
+
+
+
+
+
+
+
 
 [data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-note {
   background: #1f1914 !important;
@@ -357,6 +501,8 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 [data-theme="dark"] #app .experiment-safety-card:not(.is-all-approved) .experiment-safety-note-icon {
   color: #fbbf24 !important;
 }
+
+
 
 /* 4. KARANLIK MOD — SEÇİMLERDEN SONRA (4/4 TAMAMLANDI: DERİN KOYU ZÜMRÜT) */
 [data-theme="dark"] #app .experiment-safety-card.is-all-approved {
@@ -463,6 +609,24 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   background: #10b981 !important;
 }
 
+#app .hand-guide-pill {
+  background: #ffffff !important;
+  border: 1.5px solid #0279b8 !important;
+  color: #0279b8 !important;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.2) !important;
+}
+#app .obs-result-over {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #475569 !important;
+}
+#app .welcome-johnstone-pill.pill-sembolik {
+  background: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+  color: #0279b8 !important;
+}
+
+
 /* Collapsed observation card top-right anchoring */
 #app .observation-card.is-collapsed {
   position: fixed !important;
@@ -475,6 +639,14 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 
 /* Observation Footer layout matching item 6 */
+
+#app .observation-footer .prediction-footer-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-wrap: wrap !important;
+}
+
 
 /* Clean comparison evidence layout */
 #app .observation-notes.comparison-evidence {
@@ -509,7 +681,57 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   line-height: 1.5 !important;
 }
 
+
 /* Model Card styling enhancements */
+#app .model-card .explanation-help {
+  margin: 0 0 14px 0 !important;
+  padding: 10px 14px !important;
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-left: 3px solid #0279b8 !important;
+  border-radius: 12px !important;
+}
+#app .model-card .explanation-help summary {
+  color: #0279b8 !important;
+  font-weight: 750 !important;
+  font-size: 12px !important;
+  cursor: pointer !important;
+  outline: none !important;
+}
+#app .model-card .explanation-help p {
+  margin: 6px 0 0 !important;
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+  color: #475569 !important;
+}
+#app .model-card .explanation-model-caption {
+  margin: 12px 0 6px !important;
+  font-size: 13px !important;
+  font-weight: 750 !important;
+  color: #0f172a !important;
+}
+#app .model-card .explanation-footer {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+}
+#app .model-card .explanation-footer .explanation-feedback {
+  max-width: none !important;
+  flex: 1 1 200px !important;
+}
+#app .model-card .explanation-footer .prediction-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  flex: 2 1 auto !important;
+}
+#app .model-card .explanation-footer .mebi-btn {
+  white-space: nowrap !important;
+}
 [data-theme="dark"] #app .model-card .explanation-help {
   background: #0f172a !important;
   border-color: #334155 !important;
@@ -562,6 +784,10 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 
 /* Laboratuvar Günlüğü Başlık Rozeti ve Tıklanamaz Kartlar (Item 6) */
 
+
+
+
+
 #app :is(.observation-card,.masa-form) #observationNote,
 #app :is(.observation-card,.masa-form) .observation-textarea {
   min-height: 100px !important;
@@ -580,11 +806,15 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   margin-bottom: 12px !important;
 }
 
+
 [data-theme="dark"] #app .explanation-species-card {
   background: #1e293b !important;
   border-color: #334155 !important;
 }
 /* Rollerimi Gözden Geçir - Doğru / Yanlış Kart Durumları */
+#app .explanation-species-card {
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
 
 #app .explanation-species-card.is-correct {
   background: #f0fdf4 !important;
@@ -638,6 +868,11 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   letter-spacing: normal !important;
 }
 
+.beaker-particle-key {
+  border-radius: 8px !important;
+  padding: 3px 5px !important;
+}
+
 /* Buton etiketleri tamamen büyük yerine kelimelerin ilk harfleri büyük, diğerleri küçük */
 #app button,
 #app .mebi-btn,
@@ -651,6 +886,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   text-transform: none !important;
   letter-spacing: normal !important;
 }
+
 
 /* ==========================================================================
    KARANLIK MOD (DARK THEME) TAM KAPSAMLI DÜZELTME (image7.png FIX)
@@ -764,6 +1000,10 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.65) !important;
 }
 
+
+
+
+
 [data-theme="dark"] #app :is(#predictionTitle,#observationTitle,#explanationTitle,#predictionReviewTitle,#modelTitle) {
   color: #f4f4f5 !important;
 }
@@ -800,6 +1040,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 
 /* Tahmin Tablosu / Seçenekler */
+
 [data-theme="dark"] #app .prediction-label strong {
   color: #f4f4f5 !important;
 }
@@ -849,6 +1090,8 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 
 /* Hiçbiri Kontrolü */
 
+
+
 /* Gözlem Seçenekleri ve Notları */
 [data-theme="dark"] #app .observation-options button {
   background: #26262c !important;
@@ -859,6 +1102,8 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   background: #0284c7 !important;
   color: #ffffff !important;
 }
+
+
 [data-theme="dark"] #app .observation-saved-note {
   background: #26262c !important;
   border-color: #38383e !important;
@@ -881,6 +1126,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   border-color: #3f3f46 !important;
   color: #f4f4f5 !important;
 }
+
 [data-theme="dark"] #app .explanation-observation {
   background: #26262c !important;
   border-color: #38383e !important;
@@ -898,6 +1144,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   background: rgba(2, 132, 199, 0.18) !important;
   border-color: #0284c7 !important;
 }
+
 
 /* Masa Yan Dock Paneli */
 [data-theme="dark"] #app :is(#benchDock,.beaker-particle-panel):not(.masa-tanecik) {
@@ -917,6 +1164,7 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   border-color: rgba(2, 132, 199, 0.35) !important;
   color: #38bdf8 !important;
 }
+
 
 /* ==========================================================================
    AŞAMALARA ÖZEL SOFT PEDAGOJİK RENK KODLAMASI VE GEÇİŞ HİSSİYATI
@@ -971,11 +1219,14 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 }
 
 /* 3. Aşama 3 (Karşılaştırma Modu - Tahminim ve Gözlemim - Soft Berrak Turkuaz) */
+
 :root:not([data-theme="dark"]) #app :is(.observation-card, #observationCard).is-comparing:not(.is-collapsed) > .learning-card-header {
   background: #e2f5f1 !important;
   border-bottom: 1px solid #ccede5 !important;
   box-shadow: inset 0 -1px 0 #ccede5 !important;
 }
+
+
 
 /* 4. Aşama 4: AÇIKLA KARTI (Sentez & Neden-Sonuç Modu - Soft Adaçayı / Nane Yeşili) */
 :root:not([data-theme="dark"]) #app :is(.explanation-unified, #explanationCard):not(.model-card):not(.is-collapsed):not(.masa-kart) {
@@ -1042,17 +1293,20 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
   border-color: rgba(56, 189, 248, 0.3) !important;
 }
 
+
 [data-theme="dark"] #app :is(.observation-card, #observationCard).is-comparing .prediction-eyebrow {
   background: rgba(45, 212, 191, 0.16) !important;
   color: #2dd4bf !important;
   border-color: rgba(45, 212, 191, 0.3) !important;
 }
 
+
 [data-theme="dark"] #app :is(.explanation-unified, #explanationCard):not(.model-card) .prediction-eyebrow {
   background: rgba(52, 211, 153, 0.16) !important;
   color: #34d399 !important;
   border-color: rgba(52, 211, 153, 0.3) !important;
 }
+
 
 [data-theme="dark"] #app :is(.model-card, #modelCard) .prediction-eyebrow {
   background: rgba(167, 139, 250, 0.16) !important;
@@ -1062,9 +1316,40 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 
 /* --- İSTEM GÜNCELLEMELERİ (Item 5: Laboratuvar Günlüğü Soft Renkler ve Filtre) --- */
 
+
+
+
+
+
+
+
 /* Soft colors by reaction category */
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 /* Dark mode soft tints */
+
+
+
+
+
 
 /* Dark settings target the controls actually rendered by the toolbar. */
 [data-theme="dark"] #app .lab-settings-panel button {color:#e2e8f0!important;background:#30323d!important;border-color:#505362!important;box-shadow:none!important;}
@@ -1077,12 +1362,29 @@ body.lab-3d-active #app:is([data-screen="pool"],[data-screen="lab"],[data-screen
 [data-theme="dark"] #app .reagent-gallery :is(.reagent-gallery-toolbar,.reagent-gallery-footer) {background:#26262c!important;border-color:#454550!important;box-shadow:none!important;}
 [data-theme="dark"] #app :is(.reagent-gallery,.masa[data-asama="sec"]) .reagent-gallery-eyebrow {color:#f1f5f9!important;}
 [data-theme="dark"] #app :is(.reagent-gallery,.masa[data-asama="sec"]) .gallery-heading-icon {color:#7dd3fc!important;background:#16435b!important;border-color:#326783!important;}
+
+
+
+
+
+
+
+
+
+
+
 [data-theme="dark"] #app .reagent-gallery :is(.gallery-search input,.gallery-selected-slot,.gallery-clear,.gallery-test) {background:#30323d!important;color:#e2e8f0!important;border-color:#505362!important;}
+
 [data-theme="dark"] #app .reagent-gallery :is(.gallery-selected-slot b,.gallery-selection-status,.gallery-empty) {color:#c4c8d4!important;}
 [data-theme="dark"] #app :is(.reagent-gallery,.masa[data-asama="sec"]) .gallery-selected-slot.is-filled {background:#16435b!important;border-color:#326783!important;}
 [data-theme="dark"] #app :is(.reagent-gallery,.masa[data-asama="sec"]) .gallery-selected-slot.is-filled > span {color:#bae6fd!important;}
 
+
+
+
 /* Longer Turkish filter label (Yükseltgenme–indirgenme): keep the close button on the heading row; the filters wrap under the title badge. */
 
+
 /* Classification criterion line in the laboratory log. */
+
 

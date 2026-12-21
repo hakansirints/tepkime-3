@@ -473,7 +473,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=c254574bd613)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=388e5fd87e0a)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -682,7 +682,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=c254574bd613" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=388e5fd87e0a" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -1105,29 +1105,54 @@
           }).join('') + '</span>' + (self[r.key] != null ? '<small class="collection-self-text">' + esc(r.levels[self[r.key]]) + '</small>' : '') + '</div>';
       }).join('') + '<small class="collection-self-note">Toplam puan gösterilmez. Öz değerlendirmen öğretmen raporunda görünür.</small></section>';
   }
+  // Günlük: bir deneyin tek penceresi. Üstte deney ve tek kapatma düğmesi, altında Özet · Modelim · Karşılaştır
+  // sekmeleri; sağda her sekmede öz değerlendirme; altta rapor bağlantısı ve "Deneyi tekrar aç".
   function collectionDetailHTML(c, index) {
     var rx = collectionReaction(c), cats = collectionCategories(c, rx), none = cats[0] === 'none';
-    var num = String(index + 1).padStart(3, '0'), view = S.collectionView === 'model' ? 'model' : 'summary';
-    var head = '<div class="collection-detail-head">' +
-      '<button type="button" class="collection-back" data-action="selectCollectionEntry" data-arg="" aria-label="Günlüğe dön">← Günlük</button>' +
-      '<span class="collection-detail-num">DENEY #' + num + '</span>' +
-      '<h3 class="collection-detail-formula">' + esc(c.r1) + ' + ' + esc(c.r2) + '</h3>' +
-      '<span class="collection-type-pill">' + collectionDots(cats) + esc(collectionTypeLabel(c, rx)) + '</span>' +
-    '</div>';
-    // The detail panel always shows the summary; "Modelimi gör" opens the wide card (collectionModelHTML).
-    // The setup box opens the summary (same column, same layout as before on phones).
-    var body = collectionSummaryHTML(rx, none).replace('<div class="collection-detail-body">', '<div class="collection-detail-body">' + collectionSetupHTML(c)).replace(/<\/div>$/, collectionSelfHTML(c, index) + '</div>');
-    // Job 8 · G-B: this experiment's page of the teacher report.
+    var num = String(index + 1).padStart(3, '0'), sibs = collectionSiblings(c);
+    var tab = S.collectionView === 'model' || (S.collectionView === 'compare' && sibs.length) ? S.collectionView : 'summary';
+    var head = '<header class="gp-bas"><div class="gp-kimlik"><span class="collection-detail-num">DENEY #' + num + '</span>' +
+      '<h3 class="collection-detail-formula" id="gpBaslik" tabindex="-1">' + esc(c.r1) + ' + ' + esc(c.r2) + '</h3>' +
+      '<span class="collection-type-pill">' + collectionDots(cats) + esc(collectionTypeLabel(c, rx)) + '</span></div>' +
+      '<button type="button" class="gp-kapat" data-action="selectCollectionEntry" data-arg="" aria-label="Pencereyi kapat">×</button></header>';
+    var sekmeler = [['summary', 'Özet'], ['model', 'Modelim']].concat(sibs.length ? [['compare', 'Karşılaştır']] : []);
+    var tabs = '<div class="gp-sekmeler" role="tablist" aria-label="Deney ayrıntısı">' + sekmeler.map(function(t) {
+      return '<button type="button" role="tab" class="gp-sekme' + (t[0] === tab ? ' is-on' : '') + '" aria-selected="' + (t[0] === tab) + '" data-action="setCollectionTab" data-arg="' + t[0] + '">' + t[1] + '</button>';
+    }).join('') + '</div>';
+    var nonreaction = c.model && c.model.type === 'nonreaction-inventory';
+    var roles = (c.model && c.model.type === 'particle-relationships' && c.eq ? c.eq.split(' · ') : []).map(function(part) {
+      var cut = part.indexOf(': ');
+      return cut > 0 ? '<dt>' + esc(part.slice(0, cut)) + '</dt><dd>' + esc(part.slice(cut + 2)) + '</dd>' : '';
+    }).join('');
+    var equation = c.model && (c.model.equationText || (c.model.equation && window.MebiModel.equationText(null, c.model.equation)));
+    function karsilastirSutun(x, i) {
+      var r = collectionReaction(x), k = collectionCategories(x, r), eq = x.model && (x.model.equationText || (x.model.equation && window.MebiModel.equationText(null, x.model.equation)));
+      return '<section class="gp-sutun"><h4>DENEY #' + String(i + 1).padStart(3, '0') + (collectionConditionLabel(x) ? ' · ' + esc(collectionConditionLabel(x)) : '') + '</h4>' +
+        '<span class="collection-type-pill">' + collectionDots(k) + esc(collectionTypeLabel(x, r)) + '</span>' + collectionSetupHTML(x) + collectionSummaryHTML(r, k[0] === 'none') +
+        (eq ? '<h4>Kurduğum denklem</h4><p class="collection-model-eq">' + esc(eq) + '</p>' : '') + '</section>';
+    }
+    var ana;
+    if (tab === 'model') {
+      ana = '<h4 class="gp-ara-baslik">' + (nonreaction ? 'Kaydettiğin gerekçe' : 'Benim modelim') + '</h4>' +
+        (roles ? '<dl class="collection-model-roles">' + roles + '</dl>' : '<p class="collection-detail-text">' + esc(c.eq || 'Bu kayıtta tanecik modeli saklanmamış.') + '</p>') +
+        (equation ? '<h4 class="gp-ara-baslik">Kurduğum denklem</h4><p class="collection-model-eq">' + esc(equation) + '</p>' : '') +
+        '<p class="collection-detail-note">Kaydettiğin anki modelin; deneyi tekrar açarsan yenisi ayrı bir kart olur.</p>';
+    } else if (tab === 'compare') {
+      var pick = sibs.filter(function(x) { return (x.o.condition || null) !== (c.condition || null); })[0] || sibs[sibs.length - 1];
+      var sira = [[c, index], [pick.o, pick.i]].sort(function(x, y) { return x[1] - y[1]; });
+      ana = '<div class="gp-iki">' + karsilastirSutun(sira[0][0], sira[0][1]) + karsilastirSutun(sira[1][0], sira[1][1]) + '</div>';
+    } else {
+      ana = collectionSetupHTML(c) + collectionSummaryHTML(rx, none);
+    }
     var printable = window.MebiTeacherReport && window.MebiTeacherReport.available(S.collection)[index].ok;
-    return head + body +
-      (printable ? '<button type="button" class="collection-print" data-action="printCollectionEntry" data-arg="' + index + '">' + reportIcon() + '<span>Bu deneyin raporunu yazdır</span></button>' : '') +
-      '<div class="collection-detail-actions">' +
-        '<button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="replayCollectionEntry" data-arg="' + index + '"' + (collectionReagentIds(c) ? '' : ' disabled') + '>↻ Deneyi tekrar aç</button>' +
-        '<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="toggleCollectionModel" aria-haspopup="dialog" aria-expanded="' + (view === 'model') + '">Modelimi gör</button>' +
-        (collectionSiblings(c).length ? '<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="openCollectionCompare" data-arg="' + index + '" aria-haspopup="dialog">Yan yana karşılaştır</button>' : '') +
-      '</div>';
+    return head + tabs +
+      '<div class="gp-govde' + (tab === 'compare' ? ' is-genis' : '') + '"><div class="gp-ana" role="tabpanel">' + ana + '</div>' +
+      (tab === 'compare' ? '' : '<aside class="gp-yan">' + collectionSelfHTML(c, index) + '</aside>') + '</div>' +
+      '<footer class="gp-alt">' +
+        (printable ? '<button type="button" class="collection-print" data-action="printCollectionEntry" data-arg="' + index + '">' + reportIcon() + '<span>Bu deneyin raporunu yazdır</span></button>' : '<span></span>') +
+        '<button type="button" class="mebi-btn mebi-btn-primary" data-action="replayCollectionEntry" data-arg="' + index + '"' + (collectionReagentIds(c) ? '' : ' disabled') + '>↻ Deneyi tekrar aç</button>' +
+      '</footer>';
   }
-
   function reportIcon() {
     return '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>';
   }
@@ -1238,7 +1263,7 @@
         liste: gridHTML,
         ayrinti: selected !== null ? collectionDetailHTML(S.collection[selected], selected)
           : '<p class="collection-detail-empty">Ayrıntısını görmek için bir deney seç.</p>',
-        katman: (selected !== null && S.collectionView === 'model' ? collectionModelHTML(S.collection[selected], selected) : '') + collectionCompareHTML(),
+        katman: '',
         dugmeler: (total ? '<div class="collection-footer-actions">' + reportPickerHTML() +
             '<button type="button" class="collection-reset" data-action="clearCollection">' + window.MebiSVG.icon('reset') + '<span>Koleksiyonu sıfırla</span></button></div>' : '') +
           back + yeni
@@ -2353,6 +2378,12 @@
       }
       var focus = document.querySelector(S.collectionSelected !== null ? '.collection-detail-formula' : '.collection-card[data-arg="' + value + '"], .collection-card');
       if (focus) { if (focus.tagName === 'H3') focus.setAttribute('tabindex', '-1'); focus.focus({ preventScroll: true }); }
+    },
+    setCollectionTab: function(value) {
+      if (S.screen !== 'collection' || S.collectionSelected == null) return;
+      S.collectionView = value === 'model' || value === 'compare' ? value : 'summary';
+      render(false);
+      var on = document.querySelector('.gp-sekme.is-on'); if (on) on.focus({ preventScroll: true });
     },
     toggleCollectionModel: function() {
       if (S.screen !== 'collection' || S.collectionSelected == null) return;

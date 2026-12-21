@@ -382,7 +382,8 @@
       var next=Array.from(document.querySelectorAll('['+attribute+']')).find(function(el){return el.getAttribute(attribute)===value&&(!choice||el.value===choice);});
       if(next)next.focus({preventScroll:true});
     }
-    host.querySelectorAll('[data-nr-action]').forEach(function(b){b.addEventListener('click',function(){action(state,b.dataset.nrAction,b.dataset.nrValue);refresh('data-nr-value',b.dataset.nrValue||'');});});
+    // Çalışma masasında kartın düğmeleri alt çubuğa taşınır: masanın tamamında aranır.
+    ((host.closest&&host.closest('.masa'))||host).querySelectorAll('[data-nr-action]').forEach(function(b){b.addEventListener('click',function(){action(state,b.dataset.nrAction,b.dataset.nrValue);refresh('data-nr-value',b.dataset.nrValue||'');});});
     host.querySelectorAll('[data-nr-choice]').forEach(function(input){input.addEventListener('change',function(){if(input.checked){action(state,input.dataset.nrChoice,input.value);refresh('data-nr-choice',input.dataset.nrChoice,input.value);}});});
     host.querySelectorAll('[data-nr-count]').forEach(function(input){
       function updateCount(normalize){

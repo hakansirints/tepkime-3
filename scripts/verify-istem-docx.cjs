@@ -246,9 +246,10 @@ async function run() {
     const firstColCard = page.locator('.collection-card').first();
     assert.equal(await firstColCard.getAttribute('data-action'), 'selectCollectionEntry', 'Deney kartı ayrıntıyı açmalı');
     await firstColCard.click();
-    await page.waitForSelector('#masaYan [data-action="replayCollectionEntry"]');
+    await page.waitForSelector('.gunluk-pencere [data-action="replayCollectionEntry"]');
 
     // 5. Koleksiyonu sıfırla bilgi penceresi standart stil ve renk tonlarında
+    if (await page.locator('.gunluk-pencere').count()) await page.click('.gp-kapat');
     await page.click('[data-action="clearCollection"]');
     await page.waitForSelector('#resetModalOverlay.is-active');
 
