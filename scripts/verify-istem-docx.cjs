@@ -187,14 +187,14 @@ async function run() {
 
     // İstem 4 Kontrol: Dialog iki bölümlü (1. Bölüm: Tahmin ve Gerekçeler, 2. Bölüm: Kaydettiğim Gözlemlerim)
     await page.click('.explanation-prediction-trigger');
-    await page.waitForSelector('.masa[data-gorunum="tahmin"]');
+    await page.waitForSelector('.acikla-kart-kutu');
 
     // Since 4a9b924 the dialog reuses the observation comparison view (MebiObservation.reviewModalHTML) instead of two sections.
-    assert.equal((await page.locator('.masa[data-gorunum="tahmin"] #predictionReviewTitle').innerText()).trim(), 'Tahminim ve Gözlemim', 'Dialog tahmin ve gözlemi birlikte göstermeli');
-    assert((await page.locator('.masa[data-gorunum="tahmin"] #observationPanelModal').innerText()).trim().length > 0, 'Karşılaştırma içeriği bulunmalı');
+    assert.equal((await page.locator('.acikla-kart-kutu #predictionReviewTitle').innerText()).trim(), 'Tahminim ve Gözlemim', 'Dialog tahmin ve gözlemi birlikte göstermeli');
+    assert((await page.locator('.acikla-kart-kutu #observationPanelModal').innerText()).trim().length > 0, 'Karşılaştırma içeriği bulunmalı');
 
     // Dialog boyutu Açıkla kartının %20 küçük boyutunda ve en-boy oranında
-    const dialogMetrics = await page.locator('.masa[data-gorunum="tahmin"] .masa-gorev').evaluate(el => {
+    const dialogMetrics = await page.locator('.acikla-kart-kutu').evaluate(el => {
       const r = el.getBoundingClientRect();
       return { width: r.width, height: r.height, ratio: r.width / r.height };
     });
@@ -205,7 +205,7 @@ async function run() {
     passedChecks.push('İstem 4: Tahmin ve gözlem penceresi karşılaştırma görünümüyle, kart genişliğinde ve yatay oranda açılıyor');
 
     // Dialogu kapat
-    await page.click('.masa-eylem [data-action="closePredictionDialog"]');
+    await page.click('.acikla-kart-kapat');
     await page.waitForTimeout(100);
 
     // ==========================================

@@ -8,8 +8,31 @@
   'use strict';
   function K() { return window.MebiKartMasa; }
 
-  /* Dönüt (Açıklaman kaydedildi): pencere ya da kart değil, görev alanında düz bir sayfa. Tablo
-     js/explanation-feedback.js'ten gelir; düğmeleri eylem çubuğuna geçer. */
+  /* Açıkla'nın üstünde açılan kart (dönüt, tahmin ve gerekçelerim, gözlemlerin nedenleri). Arkada soluk
+     Açıkla sayfası görünür; böylece yeni bir aşama gibi algılanmaz. "Kapat", Esc ya da kartın dışı kapatır. */
+  function kartliHTML(S, k) {
+    var arka = document.createElement('template');
+    arka.innerHTML = aciklaSayfasi(S);
+    var masa = arka.content.querySelector('.masa');
+    Array.prototype.forEach.call(arka.content.querySelectorAll('[data-exp-fb-backdrop], dialog'), function (e) { e.remove(); });
+    Array.prototype.forEach.call(masa.children, function (c) { c.setAttribute('inert', ''); });
+    masa.setAttribute('data-kart', k.ad);
+    masa.insertAdjacentHTML('beforeend', '<div class="acikla-kart"><div class="acikla-kart-zemin" data-action="' + k.kapat + '"></div>' +
+      '<section class="acikla-kart-kutu" role="dialog" aria-labelledby="' + k.id + '">' +
+        '<header class="acikla-kart-bas"><div><h2 id="' + k.id + '" tabindex="-1">' + k.baslik + '</h2>' + (k.aciklama ? '<p>' + k.aciklama + '</p>' : '') + '</div>' +
+          '<button type="button" class="acikla-kart-kapat" data-action="' + k.kapat + '">Kapat</button></header>' +
+        '<div class="acikla-kart-govde">' + k.icerik + '</div>' +
+        (k.dugmeler ? '<footer class="acikla-kart-alt">' + k.dugmeler + '</footer>' : '') +
+      '</section></div>');
+    return arka.innerHTML;
+  }
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Escape' || ev.defaultPrevented) return;
+    var kapat = document.querySelector('#app .acikla-kart-kapat');
+    if (kapat) { ev.preventDefault(); kapat.click(); }
+  });
+
+  /* Dönüt (Açıklaman kaydedildi). Tablo js/explanation-feedback.js'ten gelir. */
   function donutAcik(S) {
     var X = window.MebiExplanation;
     return !!(window.MebiExplanationFeedback && S.explanationFeedback && X && X.get(S) && S.explanationFeedback === X.get(S).observationId);
@@ -19,15 +42,12 @@
     t.innerHTML = window.MebiExplanationFeedback.html(S);
     var govde = t.content.querySelector('.exp-fb-body'), alt = t.content.querySelector('.exp-fb-foot'), cift = t.content.querySelector('.exp-fb-pair');
     var dugmeler = alt ? Array.prototype.map.call(alt.querySelectorAll('button'), function (b) { return b.outerHTML.replace(/\s?mebi-btn-sm\b/g, ''); }).join('') : '';
-    return window.MebiMasa.iskelet({
-      asama: 'acikla',
-      nitelik: { gorunum: 'donut' },
-      baslik: {
-        baslik: '<span id="expFbTitle" tabindex="-1">Açıklaman kaydedildi</span>',
-        aciklama: 'Bilimsel açıklama ve dönüt' + (cift ? ' · ' + cift.textContent : '')
-      },
-      icerik: '<section class="exp-fb exp-fb--masa" aria-labelledby="expFbTitle">' + (govde ? govde.outerHTML : '') + '</section>',
-      eylem: { dugmeler: dugmeler }
+    return kartliHTML(S, {
+      ad: 'donut', id: 'expFbTitle', kapat: 'closeExplanationFeedback',
+      baslik: 'Açıklaman kaydedildi',
+      aciklama: 'Bilimsel açıklama ve dönüt' + (cift ? ' · ' + cift.textContent : ''),
+      icerik: '<div class="exp-fb exp-fb--masa">' + (govde ? govde.outerHTML : '') + '</div>',
+      dugmeler: dugmeler
     });
   }
 
@@ -39,8 +59,8 @@
     }).join('') : '';
   }
 
-  /* Tahmin ve gerekçelerim (ya da kayıttan sonra Gözlemlerin nedenleri): pencere değil, görev alanında
-     düz bir sayfa. İçeriği js/observation.js reviewModalHTML üretir; burada yalnız sayfaya yerleşir. */
+  /* Tahmin ve gerekçelerim (ya da kayıttan sonra Gözlemlerin nedenleri). İçeriği js/observation.js
+     reviewModalHTML üretir; burada yalnız karta yerleşir. */
   function tahminHTML(S) {
     var t = document.createElement('template');
     t.innerHTML = window.MebiObservation.reviewModalHTML(S);
@@ -48,17 +68,13 @@
       giris = t.content.querySelector('.prediction-intro'), ic = t.content.querySelector('#observationPanelModal'),
       alt = t.content.querySelector('.prediction-actions');
     var sinif = dlg ? dlg.className.replace(/\b(explanation-prediction-dialog|mebi-comparison-dialog|is-modal-view|prediction-card)\b/g, '').trim() + ' masa-form' : '';
-    return window.MebiMasa.iskelet({
-      asama: 'acikla',
-      nitelik: { gorunum: 'tahmin' },
-      baslik: {
-        baslik: '<span id="predictionReviewTitle" tabindex="-1">' + (baslik ? baslik.innerHTML : 'Tahminim ve Gözlemim') + '</span>',
-        aciklama: giris ? giris.innerHTML : ''
-      },
-      icerik: '<section class="tahmin-sayfa ' + sinif + '" aria-labelledby="predictionReviewTitle">' + (ic ? ic.outerHTML : '') + '</section>',
-      eylem: { dugmeler: dugmeler(alt, function (b) {
-        if (b.getAttribute('data-action') === 'closePredictionDialog') b.textContent = '← Açıklamaya dön';
-      }) }
+    /* Tahminde alt düğme "Kapat" ile aynı işi yapar; yalnız nedenlerde Model'e geçiş için alt satır kalır. */
+    return kartliHTML(S, {
+      ad: 'tahmin', id: 'predictionReviewTitle', kapat: 'closePredictionDialog',
+      baslik: S.reasonsReview ? 'Gözlemlerin nedenleri' : baslik ? baslik.innerHTML : 'Tahminim ve Gözlemim',
+      aciklama: giris ? giris.innerHTML : '',
+      icerik: '<div class="tahmin-sayfa ' + sinif + '">' + (ic ? ic.outerHTML : '') + '</div>',
+      dugmeler: S.reasonsReview ? dugmeler(alt) : ''
     });
   }
 
@@ -80,6 +96,9 @@
   function aciklaHTML(S) {
     if (donutAcik(S)) return donutHTML(S);
     if (S.tahminSayfa && window.MebiObservation && window.MebiObservation.reviewModalHTML) return tahminHTML(S);
+    return aciklaSayfasi(S);
+  }
+  function aciklaSayfasi(S) {
     return K().masaHTML(window.MebiExplanation.render(S), {
       asama: 'acikla',
       karisimBaslikta: true,

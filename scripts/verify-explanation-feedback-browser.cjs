@@ -51,15 +51,25 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       if (mistake) assert(/I⁻ iyonuna yeniden bak/.test(info.text), name + ': the differing particle is named');
       assert(info.box.right <= vp.width + 1 && info.box.left >= -1, name + ': the feedback page fits the width (it scrolls with the task area)');
       await page.screenshot({ path: path.join(output, name + '.png') });
+      // The card lies over the dimmed, inactive Açıkla page: not a new stage.
+      const card = await page.evaluate(() => { const q = s => document.querySelector(s), r = q('.acikla-kart-kutu').getBoundingClientRect(); return { copies: document.querySelectorAll('.exp-fb').length, page: !!q('.masa-gorev #explanationCard'), inert: q('.masa-gorev').hasAttribute('inert'), fits: r.left >= -1 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1, band: Math.abs(q('.acikla-kart').getBoundingClientRect().top - q('.masa').getBoundingClientRect().top) < 1, stage: TepkimeArenasi.state.screen }; });
+      assert.deepEqual(card, { copies: 1, page: true, inert: true, fits: true, band: true, stage: 'card' }, name + ': card over the explanation page');
       if (name === 'agi-masaustu') {
-        await page.click('.masa-eylem [data-action="closeExplanationFeedback"]'); await page.waitForTimeout(200);
+        await page.click('.acikla-kart-alt [data-action="closeExplanationFeedback"]'); await page.waitForTimeout(200);
         assert.equal(await page.locator('.exp-fb').count(), 0, 'Açıklamamı Düzenle closes the feedback page');
         assert.equal(await page.evaluate(() => document.activeElement.id), 'toModelButton', 'focus returns to the save button');
+        for (const close of [() => page.click('.acikla-kart-kapat'), () => page.keyboard.press('Escape'), () => page.locator('.acikla-kart').click({ position: { x: 4, y: 4 } })]) {
+          for (const open of ['#toModelButton', '.explanation-prediction-trigger']) {
+            await page.click(open); await page.waitForSelector('.acikla-kart-kutu'); await close(); await page.waitForTimeout(150);
+            assert.equal(await page.locator('.acikla-kart').count(), 0, 'Kapat, Esc and the area around the card close it');
+            assert.equal(await page.locator('.masa-gorev[inert]').count(), 0, 'the explanation page is active again');
+          }
+        }
         await page.click('#toModelButton'); await page.waitForSelector('.exp-fb');
-        await page.click('.masa-eylem [data-action="feedbackToReasons"]'); await page.waitForSelector('.masa[data-gorunum="tahmin"]');
+        await page.click('.acikla-kart-alt [data-action="feedbackToReasons"]'); await page.waitForSelector('.acikla-kart-kutu');
         await d('closePredictionDialog'); await page.waitForTimeout(700);
         await page.click('#toModelButton'); await page.waitForSelector('.exp-fb');
-        await page.click('.masa-eylem [data-action="toModel"]'); await page.waitForFunction(() => TepkimeArenasi.state.screen === 'model', null, { timeout: 8000 });
+        await page.click('.acikla-kart-alt [data-action="toModel"]'); await page.waitForFunction(() => TepkimeArenasi.state.screen === 'model', null, { timeout: 8000 });
       }
       assert.deepEqual(errors, [], name + ': page errors');
       await page.close();

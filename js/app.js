@@ -473,7 +473,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=91aaad6c18fd)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=7823b1edceda)"></span>';
   }
 
   // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
@@ -682,7 +682,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=91aaad6c18fd" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=7823b1edceda" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -2712,7 +2712,7 @@
     var observationScroll = oldObservationPanel ? oldObservationPanel.scrollTop : 0;
     // Work desk: the side panel and task area keep their scroll when the same view is redrawn.
     var masaKey = function(masa) { var yan = masa && masa.querySelector('.masa-yan'); return masa ? masa.getAttribute('data-asama') + '|' + (masa.getAttribute('data-gorunum') || '') + '|' + (yan ? yan.getAttribute('aria-label') : '') : null; };
-    var MASA_KAYAN = ['.masa-yan-ic', '.masa-gorev-ic', '.masa-sol'];
+    var MASA_KAYAN = ['.masa-yan-ic', '.masa-gorev-ic', '.masa-sol', '.acikla-kart-govde'];
     var oldMasa = app.querySelector('.masa'), oldMasaKey = masaKey(oldMasa);
     var masaScroll = oldMasa ? MASA_KAYAN.map(function(sel) { var el = oldMasa.querySelector(sel); return el ? el.scrollTop : 0; }) : null;
     if (S.screen !== 'pool') S.safetyNoticeOpen = false;
@@ -2730,7 +2730,11 @@
     var newObservationPanel = app.querySelector('#observationPanel');
     if (newObservationPanel) newObservationPanel.scrollTop = observationScroll;
     var newMasa = app.querySelector('.masa');
-    if (newMasa && masaScroll && oldMasaKey === masaKey(newMasa)) MASA_KAYAN.forEach(function(sel, i) { var el = newMasa.querySelector(sel); if (el) el.scrollTop = masaScroll[i]; });
+    if (newMasa && masaScroll && oldMasaKey === masaKey(newMasa)) MASA_KAYAN.forEach(function(sel, i) {
+      // Açıkla'nın üstündeki kart yalnız aynı kart yeniden çizilince kaydığı yerde kalır.
+      if (sel === '.acikla-kart-govde' && oldMasa.getAttribute('data-kart') !== newMasa.getAttribute('data-kart')) return;
+      var el = newMasa.querySelector(sel); if (el) el.scrollTop = masaScroll[i];
+    });
     app.dataset.screen = S.stageReview === 'pool' ? 'pool' : S.stageReview ? 'lab' : S.screen;
     if (window.MebiMasa) window.MebiMasa.bagla();
     // Portrait only: a screen moved to the work desk lifts the "rotate" shield (js/ui.js). In landscape the

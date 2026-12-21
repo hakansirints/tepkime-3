@@ -81,8 +81,8 @@ const root=path.resolve(__dirname,'..'),output=path.join(root,'artifacts','expla
       await page.screenshot({path:path.join(output,name+'-review.png')});
       await bar.locator('[data-action="closeExplanationExperiment"]').click();await page.waitForSelector('#explanationCard');
       // "Gözlem Kaydım" opens the comparison table: one row per question, round signs, a score.
-      await page.locator('.nrx-tool.is-obs').evaluate(b=>b.click());await page.waitForSelector('.masa[data-gorunum="tahmin"]');
-      const dlg=page.locator('.masa[data-gorunum="tahmin"]');
+      await page.locator('.nrx-tool.is-obs').evaluate(b=>b.click());await page.waitForSelector('.acikla-kart-kutu');
+      const dlg=page.locator('.acikla-kart-kutu');
       assert.equal(await dlg.locator('.observation-comparison-row').count(),4);assert.equal(await dlg.locator('.cmp-glyph').count(),8);
       /* No score: two wrong answers that agree are not a success; statuses are same / different / undecided. */assert.equal(await dlg.locator('.comparison-score').count(),0);for(const s of await dlg.locator('.comparison-result > span').allInnerTexts())assert(['Aynı','Farklı','Kararsız'].includes(s.trim()),s);assert.equal(await dlg.locator('.cmp-look').count(),0,'The review dialog has no reflection field to point to');
       assert.match(await dlg.locator('.cmp-delta').innerText(),/^ΔT -?\d+,\d °C$/);
