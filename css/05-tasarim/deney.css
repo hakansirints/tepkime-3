@@ -271,4 +271,23 @@
 
 /* Model notu etiketleri: tek çerçeve */
 #app .masa-yan .observation-note-chip { border: 0 !important; padding: 0 !important; background: transparent !important; box-shadow: none !important; }
+
+/* Ölçüm alanını genişlet / daralt: panel simgesi; ok yönü duruma göre döner */
+#app .masa-sol .olcum-ac { width: 34px !important; min-width: 34px !important; height: 32px !important; margin: 0 0 0 auto !important; padding: 0 !important; border: 0 !important; border-radius: 8px !important; background: var(--alan) !important; color: var(--vurgu) !important; box-shadow: none !important; }
+#app .masa-sol .olcum-ac svg { width: 20px !important; height: 20px !important; flex: none !important; }
+#app .masa-sol .olcum-ac:hover { background: var(--cizgi) !important; }
+#app .masa-sol .olcum-ac .olcum-ok { transform-box: fill-box !important; transform-origin: center !important; transition: transform .18s ease !important; }
+#app .masa-sol .olcum-ac[aria-expanded="true"] .olcum-ok { transform: rotate(180deg) !important; }
+/* Yatay telefonda dar ray: başlık ve düğme tek satırda, uzun yazı alta geçer */
+:root[data-ekran="yatay"]:not([data-sol-acik]) #app .masa[data-asama="deney"]:not(:has(.has-open-reading)) .masa-sol .experiment-card-heading { flex-wrap: nowrap !important; align-items: center !important; gap: 2px !important; }
+:root[data-ekran="yatay"]:not([data-sol-acik]) #app .masa[data-asama="deney"]:not(:has(.has-open-reading)) .masa-sol .experiment-card-heading strong { font-size: 12.5px !important; letter-spacing: -.02em !important; white-space: nowrap !important; }
+:root[data-ekran="yatay"]:not([data-sol-acik]) #app .masa[data-asama="deney"]:not(:has(.has-open-reading)) .masa-sol .experiment-temperature * { white-space: normal !important; }
+/* Sıcaklık yazılırken alan zaten açık kalır; düğmenin yapacağı iş yok */
+:root[data-ekran="yatay"] #app .masa[data-asama="deney"]:has(.has-open-reading) .masa-sol .olcum-ac { display: none !important; }
+
+/* Yatay telefon: sağdaki şerit dokunmayı alır (yoksa alttaki 3B sahneye geçer) */
+#app .masa > .deney-yan-serit { pointer-events: auto !important; }
+#app .deney-yan-serit-ok svg { display: block !important; width: 20px !important; height: 20px !important; transition: transform .18s ease !important; }
+#app .deney-yan-serit[aria-expanded="true"] .deney-yan-serit-ok svg { transform: rotate(180deg) !important; }
+@media (prefers-reduced-motion: reduce) { #app :is(.olcum-ok, .deney-yan-serit-ok svg) { transition: none !important; } }
 }

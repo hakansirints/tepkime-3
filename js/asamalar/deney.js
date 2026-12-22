@@ -159,7 +159,7 @@
   function seritHTML(S, panelAd) {
     var acik = yanAcik(S), bekliyor = S.labStep === 'observed' && !sonOkumaGerek(S) && !acik;
     return '<button type="button" class="deney-yan-serit" data-action="toggleDeneyYan" aria-controls="masaYan" aria-expanded="' + acik + '">' +
-      '<span class="deney-yan-serit-ok" aria-hidden="true">' + (acik ? '›' : '‹') + '</span><span class="deney-yan-serit-ad">' + kac(panelAd) + '</span>' +
+      '<span class="deney-yan-serit-ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 6-6 6 6 6"/></svg></span><span class="deney-yan-serit-ad">' + kac(panelAd) + '</span>' +
       (bekliyor ? '<i class="deney-sekme-nokta" aria-label="bekleyen iş"></i>' : '') + '</button>';
   }
   function sekmelerHTML(S, panelAd) {
@@ -214,7 +214,7 @@
       nitelik: { sekme: sekme(S), 'son-okuma': gozlem && sonOkumaGerek(S) ? 'true' : null, 'yan-durum': yanAcik(S) ? 'acik' : 'kapali', sayfa: sayfaAcik(S) ? 'acik' : 'kapali',
         /* Gözlem adımında son sıcaklık kaydedildi: ölçüm işi bitti (masaüstünde Ölçüm alanı raya iner, gözlem paneli genişler). */
         'olcum-bitti': S.labStep === 'observed' && !S.explanationReview && !!E().reading(S).final ? 'true' : null },
-      ara: sekmelerHTML(S, panelAd) + seritHTML(S, panelAd),
+      ara: sekmelerHTML(S, panelAd) + seritHTML(S, gozlem ? panelAd : S.labStep === 'ready' ? 'Neye bakacaksın?' : 'Neye bakıyorsun?'),
       sahne: true,
       sol: '<div class="lab-experiment-heading" id="deneyOlcum">' + E().cardHTML(S) + '</div>',
       icerik: maddeKartiHTML(S) + tezgah,

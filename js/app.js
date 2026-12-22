@@ -473,7 +473,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=622c29c24a79)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=9bf927ed9e95)"></span>';
   }
 
 
@@ -674,7 +674,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=622c29c24a79" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=9bf927ed9e95" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -1341,7 +1341,7 @@
       S.olcumAcik = !S.olcumAcik;
       document.body.dataset.olcumAcik = String(S.olcumAcik);
       document.documentElement.toggleAttribute('data-sol-acik', !!S.olcumAcik);
-      document.querySelectorAll('.olcum-ac').forEach(function(b) { b.setAttribute('aria-expanded', String(S.olcumAcik)); b.setAttribute('aria-label', S.olcumAcik ? 'Ölçüm alanını daralt' : 'Ölçüm alanını genişlet'); b.textContent = S.olcumAcik ? '‹' : '›'; });
+      document.querySelectorAll('.olcum-ac').forEach(function(b) { b.setAttribute('aria-expanded', String(S.olcumAcik)); b.setAttribute('aria-label', S.olcumAcik ? 'Ölçüm alanını daralt' : 'Ölçüm alanını genişlet'); });
       // Masaüstünde alan sahnenin üstüne kısa süreliğine açılır: beherler yerinden oynamaz.
       if (document.documentElement.getAttribute('data-ekran') !== 'masa' && window.LabScene && window.LabScene.refreshLayout) window.LabScene.refreshLayout();
     },

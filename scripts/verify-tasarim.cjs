@@ -47,6 +47,15 @@ const server = http.createServer((req, res) => {
     await look('tahmin'); await enterStudentInputs(page, 'prediction'); await page.waitForTimeout(150);
     assert.match(await page.locator('.yol [data-durum="simdi"]').textContent(), /3\s*Kaydet/, tag + ' adım ilerler');
     await look('tahmin dolu'); await page.locator('#beginExperimentButton').click(); await page.waitForFunction(() => TepkimeArenasi.state.labStep === 'ready'); await page.waitForTimeout(900); await look('deney');
+    if (phoneWide) { // sağdaki şerit gerçekten dokunmayı alır; Ölçüm düğmesi yalnız işe yaradığında görünür
+      const strip = page.locator('.deney-yan-serit'), panel = page.locator('.masa-yan'), toggle = page.locator('.olcum-ac');
+      await strip.tap(); assert(await panel.isVisible(), 'şerit paneli açar'); await strip.tap(); assert.equal(await panel.isVisible(), false, 'şerit paneli kapatır');
+      assert.equal(await toggle.isVisible(), false, 'okuma beklerken düğme yok');
+      await page.evaluate(() => { const s = TepkimeArenasi.state; MebiExperiment.reading(s).initial = { value: s.activeReaction.tempInit, tries: 1 }; TepkimeArenasi.render(false); });
+      const width = () => page.locator('.masa-sol').evaluate(e => e.getBoundingClientRect().width), narrow = await width();
+      assert.equal(await page.locator('.masa-sol .experiment-live-data').evaluate(e => e.scrollWidth > e.clientWidth + 1), false, 'dar alanda taşma yok');
+      await toggle.tap(); assert(await width() > narrow + 80, 'alan genişler'); await toggle.tap(); assert.equal(await width(), narrow, 'alan daralır');
+    }
     await page.evaluate(() => { const s = TepkimeArenasi.state; s.labStep = 'observed'; s.poured = true; s.experiment.transfer = 1; s.currentTemp = s.activeReaction.tempFinal; MebiObservation.reset(s); const r = MebiExperiment.reading(s); r.initial = { value: s.activeReaction.tempInit, tries: 1 }; r.final = { value: s.currentTemp, tries: 1 }; TepkimeArenasi.render(false); });
     await page.waitForTimeout(900);
     assert.deepEqual(await page.locator('.observation-matrix thead .learning-choice-heading').evaluateAll(h => h.map(x => x.textContent.trim())), ['Gözledim', 'Gözlemedim', 'Emin değilim']);
