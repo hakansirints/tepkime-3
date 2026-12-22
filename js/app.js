@@ -246,6 +246,44 @@
     S.collection = [];
   }
 
+  // "Basit laboratuvar" reloads the page (the renderer is chosen while it loads): the experiment under way
+  // travels through the reload in sessionStorage and is put back once, at the same step.
+  var RESUME_KEY = 'mebi-simple-lab-resume';
+  function pourUnderWay(state) {
+    var e = state.experiment;
+    return /^(pouring|reacting)$/.test(state.labStep) || !!(e && state.labStep === 'ready' && (e.mode !== 'idle' || e.transfer > 0));
+  }
+  function keepExperimentForReload() {
+    var skip = { collection:1, headerCollapsed:1, labSettingsOpen:1, simpleLabAsk:1, isFilling:1, modelHelpTimeout:1, saveTransition:1, stageReview:1 };
+    var copy = JSON.parse(JSON.stringify(S, function(key, value) { return this === S && skip[key] ? undefined : value; }));
+    if (copy.explanationReview) { if (copy.explanationReview.from !== 'observation') copy.screen = 'card'; copy.explanationReview = null; }
+    if (copy.particleInspection) { if (/^(card|model)$/.test(copy.particleInspection.returnScreen)) copy.screen = copy.particleInspection.returnScreen; copy.particleInspection = null; }
+    // A pour cannot be frozen half-way: it is done again. The first temperature stays read.
+    if (pourUnderWay(copy)) {
+      copy.pourAgain = true; copy.labStep = 'ready'; copy.poured = false;
+      if (copy.resumeLabStep) copy.resumeLabStep = 'ready';
+    }
+    copy.condition = window.MebiData.reactionCondition(S.selectedSlot1, S.selectedSlot2);
+    sessionStorage.setItem(RESUME_KEY, JSON.stringify({ at:Date.now(), state:copy }));
+  }
+  function restoreExperimentAfterReload() {
+    var kept = null;
+    try { kept = JSON.parse(sessionStorage.getItem(RESUME_KEY)); sessionStorage.removeItem(RESUME_KEY); } catch (e) {}
+    var old = kept && kept.state, D = window.MebiData;
+    if (!old || !(Date.now() - kept.at < 120000)) return;
+    if ((old.selectedSlot1 && !D.getReagent(old.selectedSlot1)) || (old.selectedSlot2 && !D.getReagent(old.selectedSlot2))) return;
+    var fresh = S.experiment;
+    if (old.condition) D.setReactionCondition(old.selectedSlot1, old.selectedSlot2, old.condition);
+    if (old.activeReaction) old.activeReaction = D.getReaction(old.selectedSlot1, old.selectedSlot2);
+    if (old.pourAgain) {
+      fresh.reading = old.experiment.reading; fresh.safetyAccepted = !!old.experiment.safetyAccepted; old.experiment = fresh;
+      old.currentTemp = old.activeReaction.tempInit;
+    } else if (old.experiment) old.experiment.run = fresh.run;
+    delete old.pourAgain; delete old.condition;
+    Object.assign(S, old);
+  }
+  restoreExperimentAfterReload();
+
   // Teacher review: a record's identity is pair + condition + pouring order + experiment id.
   // A new experiment is a new card (earlier evidence is never replaced); saving the same
   // experiment again keeps the earlier version in `revisions`.
@@ -367,7 +405,7 @@
           '</div>' +
           settingsSwitchRow('toggleSimpleLab', 'Basit laboratuvar', simpleLabOn(), '<path d="M5 3.5h13M6.5 3.5V18a2.5 2.5 0 0 0 2.5 2.5h6a2.5 2.5 0 0 0 2.5-2.5V3.5M6.5 11h11M10 14.5h4"/>', 'Yavaş cihazlar için iki boyutlu') +
           (S.simpleLabAsk ? '<div class="lab-settings-ask" role="group" aria-label="Laboratuvar görünümünü değiştir">' +
-            '<p>Sayfa yenilenecek. Yarım kalan deneyin baştan başlar, günlüğün silinmez.</p>' +
+            '<p>' + (pourUnderWay(S) ? 'Sayfa yenilenecek. Deneyin sürecek, yalnızca beheri yeniden dökeceksin.' : 'Sayfa yenilenecek, deneyin kaldığı yerden sürecek.') + '</p>' +
             '<button type="button" data-action="cancelSimpleLab">Vazgeç</button><button type="button" class="is-main" data-action="applySimpleLab">Yenile</button></div>' : '') +
           '<button type="button" class="lab-settings-row" data-action="openGuideDrawer">' +
             settingsIcon('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 8h6M9 12h4"/>') +
@@ -479,7 +517,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=14cea0c3aeb0)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=d99efce3a5bf)"></span>';
   }
 
 
@@ -680,7 +718,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=14cea0c3aeb0" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=d99efce3a5bf" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -1607,7 +1645,11 @@
     },
     cancelSimpleLab: function() { S.simpleLabAsk = false; render(false); },
     applySimpleLab: function() {
-      try { localStorage.setItem('mebi-simple-lab', simpleLabSaved() ? 'false' : 'true'); } catch (e) {
+      try {
+        if (S.selectedSlot1 || S.selectedSlot2 || S.activeReaction) keepExperimentForReload();
+        localStorage.setItem('mebi-simple-lab', simpleLabSaved() ? 'false' : 'true');
+      } catch (e) {
+        try { sessionStorage.removeItem(RESUME_KEY); } catch (e2) {}
         window.showMebiToast('warning', 'Ayar kaydedilemedi', 'Tarayıcın bu sitede kayıt tutmaya izin vermiyor.'); return;
       }
       window.location.reload();

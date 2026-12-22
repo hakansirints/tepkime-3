@@ -1,5 +1,5 @@
 /* Settings > "Basit laboratuvar": the switch reloads into the flat laboratory, stays on after a reload,
-   asks first while an experiment is under way, and switches back to 3D. SIMPLE_SHOTS=<folder> keeps screenshots. */
+   asks first while an experiment is under way, brings that experiment back at the same step, and switches back to 3D. SIMPLE_SHOTS=<folder> keeps screenshots. */
 const path = require('node:path'), os = require('node:os'), fs = require('node:fs'), assert = require('node:assert/strict');
 let pw; try { pw = require('playwright'); } catch { pw = require(path.join(os.homedir(), '.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')); }
 const root = path.resolve(__dirname, '..'), shots = process.env.SIMPLE_SHOTS;
@@ -41,8 +41,58 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     await page.locator('[data-action="applySimpleLab"]').click(); await ready(false);
     assert.deepEqual(errors, []); await context.close();
   }));
+  // Each step is left through the switch and must come back as it was; the journal stays.
+  const steps = ['secim', 'tahmin', 'ilk', 'dokme', 'tepkime', 'son', 'gozlem', 'karsilastir', 'acikla', 'tekrar', 'tanecik', 'model', 'denklem', 'degisimYok', 'girişten'];
+  const chunks = [0, 1, 2].map(n => steps.filter((_, i) => i % 3 === n));
+  results.push(...await Promise.allSettled(chunks.map(async list => {
+    const context = await browser.newContext({ viewport: { width: 1366, height: 768 } }), page = await context.newPage(), errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript({ path: path.join(__dirname, 'test-fill.js') });
+    await page.addInitScript(() => localStorage.setItem('mebi_hide_welcome_modal', 'true'));
+    const ready = async flat => { await page.waitForFunction(f => window.TepkimeArenasi && window.LabScene && window.LabScene.available && window.LabScene.flat === f && window.MebiExplanationModel, flat, { timeout: 40000 }); await page.waitForTimeout(400); };
+    let flat = false; await page.goto(url); await ready(flat);
+    await page.evaluate(() => { TepkimeArenasi.state.collection.push({ pair: 'deneme', formulas: 'deneme' }); localStorage.setItem('tepkime_arenasi_collection', JSON.stringify(TepkimeArenasi.state.collection)); });
+    for (const step of list) {
+      await page.evaluate(async step => {
+        const A = TepkimeArenasi, d = (a, v) => A.dispatch(a, v), S = () => A.state, w = n => new Promise(r => setTimeout(r, n)), num = n => n.toFixed(1).replace('.', ',');
+        const pair = step === 'degisimYok' ? ['KI', 'CaCl2'] : ['NH3', 'AgNO3'];
+        d('goPool'); d('resetPool'); d('clickReagent', pair[0]); d('clickReagent', pair[1]); d('closeSafetyNotice'); while (S().isFilling) await w(40);
+        const list = MebiData.reactionConditions(...pair); if (list) d('setSelectionCondition', list[1].id);
+        if (step === 'secim') return;
+        d('startExperiment'); MebiTestFill.fill(); if (step === 'tahmin') return;
+        d('savePrediction'); d('beginExperiment'); await w(100); d('submitTemperatureReading', 'initial:' + num(S().activeReaction.tempInit)); if (step === 'ilk') return;
+        if (step === 'dokme' || step === 'tepkime') { d('triggerPour'); d('toggleAllSafetyChecks'); d('acceptExperimentSafety'); const end = Date.now() + 25000; while (Date.now() < end && !(step === 'dokme' ? S().experiment.transfer > .1 : S().labStep === 'reacting')) await w(20); return; }
+        const s = S(); s.labStep = 'observed'; s.poured = true; s.experiment.transfer = 1; s.currentTemp = s.activeReaction.tempFinal; MebiObservation.reset(s); A.render(false); await w(100); if (step === 'son') return;
+        d('submitTemperatureReading', 'final:' + num(s.currentTemp)); MebiTestFill.fill(); if (step === 'gozlem') return;
+        d('saveObservation'); d('setObservationTab', 'compare'); if (step === 'karsilastir') return;
+        MebiTestFill.fill(); d('toCard'); await w(900); MebiTestFill.fill(); if (step === 'acikla') return;
+        if (step === 'tekrar') { d('reviewExplanationExperiment'); await w(600); return; }
+        if (step === 'tanecik') { d('openParticleInspection', 'after'); await w(400); return; }
+        MebiExplanation.save(S()); d('toModel'); MebiTestFill.fill(); if (step === 'model' || step === 'degisimYok') return;
+        if (step === 'girişten') { d('goHome'); return; }
+        MebiModel.check(S()); MebiModel.setSubView(S(), 'equation'); MebiTestFill.fill();
+      }, step);
+      const look = () => page.evaluate(() => { const s = TepkimeArenasi.state, o = s.observation; return JSON.parse(JSON.stringify({ screen: s.screen, resume: s.resumeScreen, labStep: s.labStep, poured: s.poured, temp: s.currentTemp, slots: [s.selectedSlot1, s.selectedSlot2], condition: MebiData.reactionCondition(s.selectedSlot1, s.selectedSlot2),
+        reaction: s.activeReaction, prediction: s.predictionAnswers, record: s.predictionRecord, reading: s.experiment.reading, transfer: s.experiment.transfer, answers: o.answers, note: o.note, observed: o.record, tab: o.tab, explanation: s.explanation, model: s.particleModel, plain: s.nonReaction, journal: s.collection.length })); });
+      const before = await look(), again = step === 'dokme' || step === 'tepkime';
+      if (again) Object.assign(before, { labStep: 'ready', poured: false, transfer: 0, temp: before.reaction.tempInit });
+      if (step === 'tekrar' || step === 'tanecik') before.screen = 'card';
+      await page.evaluate(() => { if (TepkimeArenasi.state.screen !== 'menu') TepkimeArenasi.dispatch('toggleSimpleLab'); });
+      const ask = await page.evaluate(() => { const p = document.querySelector('.lab-settings-ask p'); return p ? p.textContent : ''; });
+      if (step !== 'girişten') assert(again ? /yeniden dökeceksin/.test(ask) : /kaldığı yerden/.test(ask), step + ': uyarı yazısı "' + ask + '"');
+      flat = !flat; await page.evaluate(() => { TepkimeArenasi.dispatch('applySimpleLab'); }); await ready(flat);
+      assert.deepEqual(await look(), before, step + ': deney aynı dönmedi');
+      if (shots) await page.screenshot({ path: path.join(shots, 'devam-' + step + '.png') });
+      if (step === 'girişten') { await page.evaluate(() => TepkimeArenasi.dispatch('resumeExperiment')); assert.equal(await page.evaluate(() => TepkimeArenasi.state.screen), 'model'); }
+      if (step === 'dokme') { await page.evaluate(() => TepkimeArenasi.dispatch('triggerPour')); await page.waitForFunction(() => TepkimeArenasi.state.labStep === 'observed', null, { timeout: 40000 }); }
+      // An ordinary reload starts clean: the kept experiment is used once.
+      assert.equal(await page.evaluate(() => sessionStorage.getItem('mebi-simple-lab-resume')), null);
+    }
+    assert.deepEqual(errors, []); await context.close();
+  })));
+  chunks.forEach((c, i) => sizes.push(['devam ' + (i + 1)]));
   await browser.close(); server.close();
-  const failed = results.map((r, i) => r.status === 'rejected' ? sizes[i][0] + ': ' + (r.reason.stack || r.reason).slice(0, 600) : null).filter(Boolean);
+  const failed = results.map((r, i) => r.status === 'rejected' ? sizes[i][0] + ': ' + (r.reason.stack || r.reason).slice(0, 1500) : null).filter(Boolean);
   if (failed.length) { console.error(failed.join('\n')); console.error('verify-basit-laboratuvar: FAIL'); process.exit(1); }
   console.log('verify-basit-laboratuvar: PASS');
 })().catch(e => { console.error(e); process.exit(1); });
