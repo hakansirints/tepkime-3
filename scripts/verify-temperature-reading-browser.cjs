@@ -23,6 +23,7 @@ const num = v => v.toFixed(1).replace('.', ',');
       ['mobil-dikey-390x844', 390, 844, 'light', true, ['AgNO3', 'KI']],
     ]) {
       const page = await browser.newPage({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: mobile ? 2 : 1 });
+      await page.addInitScript({ path: require('node:path').join(__dirname, 'test-fill.js') });
       const errors = []; page.on('pageerror', e => errors.push(e.message));
       await page.addInitScript(() => { localStorage.clear(); localStorage.setItem('mebi_hide_welcome_modal', 'true'); });
       await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'networkidle' });

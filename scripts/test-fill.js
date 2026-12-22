@@ -1,9 +1,6 @@
-/* DEVELOPMENT ONLY: remove this file and its <script> line in index.html before the site goes
-   to teachers or is published (`node scripts/release-check.cjs` fails while it is still loaded).
-   T (outside a text field) or Alt+T (anywhere) fills the open learning card with short, correct
-   answers written the way a student would, specific to the chosen reaction. On a phone (no keyboard)
-   a long press (0,7 s) on the stage bar does the same: the "Adım n/5" strip, or the stepper.
-   It never saves or moves to the next stage; the card's own buttons do that. No button is drawn. */
+/* Test helper, not part of the site: verify scripts add it with page.addInitScript.
+   MebiTestFill.fill() fills the open learning card with short, correct answers written the way a
+   student would, specific to the chosen reaction. It never saves or moves to the next stage. */
 (function(window, document) {
   'use strict';
 
@@ -231,67 +228,6 @@
     A.render(false);
     return LABEL[name];
   }
-
-  // A short note in the corner, since nothing on screen shows the shortcut.
-  var toast = null, toastTimer = 0;
-  function notify(text) {
-    if (!toast) {
-      toast = document.createElement('div');
-      toast.setAttribute('role', 'status');
-      toast.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:2147483000;padding:8px 14px;border-radius:999px;border:2px dashed #d97706;background:#fffbeb;color:#92400e;font:700 12.5px/1.2 system-ui,sans-serif;box-shadow:0 6px 18px -8px rgba(146,64,14,.5);pointer-events:none;transition:opacity .25s';
-      document.body.appendChild(toast);
-    }
-    toast.textContent = text; toast.style.opacity = '1';
-    window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(function() { toast.style.opacity = '0'; }, 1600);
-  }
-  function typing(el) { return !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)); }
-  window.addEventListener('keydown', function(e) {
-    if (e.code !== 'KeyT' || e.repeat || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    if (!e.altKey && typing(document.activeElement)) return;
-    var name = fill();
-    if (!name && !e.altKey) return;
-    e.preventDefault();
-    notify(name ? 'Test: ' + name + ' dolduruldu' : 'Test: doldurulacak kart yok');
-  }, true);
-
-  // Phones: a long press on the stage bar fills the card. The press does not open the menu or
-  // change the step: the click that follows it is swallowed, and the long-press menu is held back.
-  var PRESS = '#mebiHeaderRecall, #mebiStageHeader .mebi-stepper', HOLD = 700, press = null, swallow = false;
-  var hold = document.createElement('style');
-  hold.textContent = '#mebiHeaderRecall, #mebiStageHeader .mebi-stepper { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }';
-  (document.head || document.documentElement).appendChild(hold);
-  function endPress() { if (press) { window.clearTimeout(press.timer); press = null; } }
-  window.addEventListener('pointerdown', function(e) {
-    var bar = e.target.closest && e.target.closest(PRESS);
-    if (!bar || e.button > 0) return;
-    endPress();
-    press = { x: e.clientX, y: e.clientY, timer: window.setTimeout(pressed, HOLD) };
-  }, true);
-  function pressed() {
-    endPress(); swallow = true;
-    var name = fill();
-    if (navigator.vibrate) navigator.vibrate(30);
-    notify(name ? 'Test: ' + name + ' dolduruldu' : 'Test: doldurulacak kart yok');
-  }
-  window.addEventListener('pointermove', function(e) { if (press && Math.abs(e.clientX - press.x) + Math.abs(e.clientY - press.y) > 12) endPress(); }, true);
-  ['pointerup', 'pointercancel'].forEach(function(t) { window.addEventListener(t, function() {
-    endPress();
-    // A touch long press may end without a click: then the next ordinary tap must still work.
-    if (swallow) window.setTimeout(function() { swallow = false; }, 400);
-  }, true); });
-  window.addEventListener('click', function(e) {
-    if (!swallow) return;
-    swallow = false;
-    if (e.target.closest && e.target.closest(PRESS)) { e.preventDefault(); e.stopPropagation(); }
-  }, true);
-  // Android opens its long-press menu (about 0,5 s) before the timer and then cancels the press:
-  // that menu is the long press itself.
-  window.addEventListener('contextmenu', function(e) {
-    if (!(e.target.closest && e.target.closest(PRESS))) return;
-    if (press || swallow) e.preventDefault();
-    if (press) pressed();
-  }, true);
 
   window.MebiTestFill = { fill: fill, target: target, predictionReasons: predictionReasons, explanationText: explanationText };
 })(window, document);

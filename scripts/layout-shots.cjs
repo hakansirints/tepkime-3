@@ -27,6 +27,7 @@ const only = (process.env.SIZES || '').split(',').filter(Boolean);
   for (const [size, opts] of SIZES) {
     if (only.length && !only.includes(size)) continue;
     const ctx = await browser.newContext(opts), page = await ctx.newPage();
+    await page.addInitScript({ path: require('node:path').join(__dirname, 'test-fill.js') });
     page.on('pageerror', e => log.push(size + ' pageerror ' + e.message));
     let n = 0;
     const shot = async (stage) => {

@@ -48,7 +48,7 @@ const PAIRS = [['NH3', 'Cu(NO3)2', 'copper', 'CuNH3'], ['NH3', 'AgNO3', 'silver'
       if (complex) {
         if (!(after.panes[0].counts[complex] > 0)) problems.push(tag + ': complex ion not drawn');
         if (!rows.length) problems.push(tag + ': complex row missing');
-        if (tag === 'copper' && !(rows.join(' ').includes('kısaltma') && rows.join(' ').includes('[Cu(NH₃)₄(H₂O)₂]²⁺') && rows.join(' ').includes('eksenel H₂O'))) problems.push('copper: abbreviation or geometry note missing');
+        if (tag === 'copper' && !(rows.join(' ').includes('Kısaltma') && rows.join(' ').includes('[Cu(NH₃)₄(H₂O)₂]²⁺') && rows.join(' ').includes('eksenel H₂O'))) problems.push('copper: abbreviation or geometry note missing');
         if (tag === 'silver' && !/doğrusal/.test(rows.join(' '))) problems.push('silver: linear geometry note missing');
         if (!/⇌/.test(await page.locator('.pc-eq p').textContent())) problems.push(tag + ': equilibrium arrow missing');
       } else if (rows.length) problems.push(tag + ': complex row on a precipitate pair');

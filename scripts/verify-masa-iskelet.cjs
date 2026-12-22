@@ -1,5 +1,5 @@
 // Yeni düzen (B sistemi) çalışma masası iskeleti: js/arayuz/masa.js + css/10-yerlesim/{ekranlar,masa,eylem-cubugu,cekmece}.css.
-// masa-onizleme.html üzerinde üç ekran türünde denetler:
+// scripts/masa-onizleme.html üzerinde (test sunucusu onu kök adresten verir) üç ekran türünde denetler:
 //  - ekran türü tek yerden belirlenir (html[data-ekran]) ve pencere dönünce değişir;
 //  - masa: görev solda, yan panel sağda 380 px, eylem çubuğu görev alanının altında; Deney'de sol panel 300 px;
 //  - yatay: yan panel çekmecede (kapalıyken görünmez), düğmeyle açılır, Esc ve perde kapatır, odak geri döner;
@@ -30,7 +30,8 @@ const near = (a, b, msg, tol = 1.5) => assert(Math.abs(a - b) <= tol, msg + ' ' 
 
 (async () => {
   const server = require('node:http').createServer((req, res) => {
-    const file = path.resolve(root, '.' + decodeURIComponent(new URL(req.url, 'http://localhost').pathname));
+    const url = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    const file = path.resolve(root, '.' + (url === '/masa-onizleme.html' ? '/scripts' + url : url));
     if (!file.startsWith(root + path.sep)) { res.writeHead(403); return res.end(); }
     fs.readFile(file, (err, body) => { res.writeHead(err ? 404 : 200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' }); res.end(err ? 'not found' : body); });
   });

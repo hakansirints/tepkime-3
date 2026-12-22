@@ -41,6 +41,7 @@ async function runExperiment(page, condition) {
   const browser = await pw.chromium.launch({ headless: true, executablePath: process.env.EDGE_BINARY || 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', args: ['--enable-webgl', '--ignore-gpu-blocklist'] });
   try {
     const page = await browser.newPage({ viewport: { width: 1366, height: 768 } }), errors = []; page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript({ path: require('node:path').join(__dirname, 'test-fill.js') });
     await page.addInitScript(() => { if (!sessionStorage.getItem('init')) { localStorage.clear(); sessionStorage.setItem('init', '1'); } localStorage.setItem('mebi_hide_welcome_modal', 'true'); });
     await page.goto(base, { waitUntil: 'networkidle' }); await page.waitForFunction(() => window.TepkimeArenasi && window.LabScene?.available && window.MebiTestFill);
     const d = (x, arg) => page.evaluate(([x, arg]) => TepkimeArenasi.dispatch(x, arg), [x, arg]);

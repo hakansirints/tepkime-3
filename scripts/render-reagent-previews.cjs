@@ -29,7 +29,7 @@ const server=http.createServer((req,res)=>{
       fs.writeFileSync(path.join(output,type+'.webp'),bytes);assets.push({file:type+'.webp',bytes:bytes.length});
     }
     if(errors.length)throw new Error(errors.join('\n'));
-    const modelHash=crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'js/beaker-model.js'),'utf8').replace(/\r\n/g,'\n')).digest('hex');
+    const modelHash=crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'js/beaker-model.js'),'utf8').replace(/\r\n/g,'\n').replace(/\?v=[0-9a-f]+/g,'').replace('three.module.min.js','three.module.js')).digest('hex');
     const solutionMl=await page.evaluate(()=>window.MebiExperiment.defaults.solutionMl);
     fs.writeFileSync(path.join(output,'manifest.json'),JSON.stringify({model:'js/beaker-model.js',modelSha256:modelHash,solutionMl,width:640,height:440,assets},null,2)+'\n');
     console.log(JSON.stringify({passed:true,output,assets,errors}));

@@ -1,188 +1,147 @@
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
-const assert = require('node:assert/strict');
-const { pathToFileURL } = require('node:url');
+/* Seçim ekranı ve bütün madde çiftleri (66 çift, iki sırayla): seçimden açıklamaya kadar durum geçişleri.
+ * Gerçek tarayıcıda, 3B sahne olmadan ve testin ilerlettiği bir saatle çalışır; dökme beklenmez. */
+const fs = require('node:fs'), path = require('node:path'), os = require('node:os'), assert = require('node:assert/strict'), crypto = require('node:crypto');
+let pw; try { pw = require('playwright'); } catch { pw = require(path.join(os.homedir(), '.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright')); }
 const root = path.resolve(__dirname, '..');
-let now = 0;
-let timers = [];
-let frameCallback;
-let renderedScene;
-let renderedCamera;
-let sceneControls;
-const storage = new Map();
-const appElement = { innerHTML: '', dataset: {}, querySelector: () => null, insertAdjacentHTML(position,html){this.innerHTML+=html;} };
-function element() {
-  return { style: {}, dataset: {}, classList: {add(){},remove(){},toggle(){},contains(){return false}},
-    addEventListener(){},removeEventListener(){},appendChild(){},replaceChildren(){},querySelector(){return null}, querySelectorAll(){return []},
-    setAttribute(){},getAttribute(){return null},getBoundingClientRect(){return {top:160,left:0,width:360,height:190}},
-    getContext(){return new Proxy({}, {get:(o,k)=> k in o ? o[k] : (()=>{}),set:(o,k,v)=>(o[k]=v,true)})}};
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
+
+// Sayfa betiklerinden önce: elle ilerleyen saat ve boş 3B sahne.
+function hazirla() {
+  localStorage.clear(); localStorage.setItem('mebi_hide_welcome_modal', 'true');
+  let now = 0, id = 0, timers = [], frames = [];
+  window.performance.now = () => now;
+  window.setTimeout = (fn, ms) => { timers.push({ id: ++id, fn, at: now + Math.max(1, ms || 0) }); return id; };
+  window.setInterval = (fn, ms) => { timers.push({ id: ++id, fn, at: now + (ms || 1), every: ms || 1 }); return id; };
+  window.clearTimeout = window.clearInterval = k => { timers = timers.filter(t => t.id !== k); };
+  window.requestAnimationFrame = fn => { frames.push({ id: ++id, fn }); return id; };
+  window.cancelAnimationFrame = k => { frames = frames.filter(f => f.id !== k); };
+  window.__advance = ms => {
+    const end = now + ms;
+    for (;;) {
+      timers.sort((a, b) => a.at - b.at);
+      const t = timers[0]; if (!t || t.at > end) break;
+      now = Math.max(now, t.at);
+      if (t.every) t.at = now + t.every; else timers.shift();
+      if (typeof t.fn === 'function') t.fn();
+    }
+    now = end;
+    const q = frames; frames = []; q.forEach(f => f.fn(now));
+  };
+  window.LabScene = { available: true, sync() {}, setTemperature() {} };
 }
-const host = element();
-const document = { hidden:false, documentElement:{dataset:{theme:'light'},getAttribute(){return 'light'}},
-  body:element(), getElementById(id){return id==='app'?appElement:id==='labWorld'?host:null},
-  querySelector(selector){return selector === '.bench-stage' ? host : null}, querySelectorAll(){return []}, createElement:element, addEventListener(){} };
-const context = vm.createContext({ console, document, innerWidth:1440, innerHeight:900,
-  devicePixelRatio:1, performance:{now:()=>now},
-  localStorage:{getItem(key){return storage.get(key)||null},setItem(key,value){storage.set(key,String(value))}},
-  confirm(){return true},
-  matchMedia:()=>({matches:false}), addEventListener(){}, scrollTo(){},
-  setTimeout(fn,ms){timers.push({fn,at:now+ms});return timers.length},
-  setInterval(fn,ms){const timer={fn,at:now+ms,interval:ms};timers.push(timer);return timer},
-  clearInterval(timer){timer.cancelled=true},
-  requestAnimationFrame(fn){frameCallback=fn;return 1}, cancelAnimationFrame(){},
-  MutationObserver:class{observe(){}},
-  ResizeObserver:class{constructor(fn){this.fn=fn}observe(){this.fn()}disconnect(){}},
-});
-context.window=context;
-const load = name => vm.runInContext(fs.readFileSync(path.join(root,'js',name),'utf8'),context,{filename:name});
-function advance(ms) {
-  const target=now+ms;
-  for (;;) {
-    timers.sort((a,b)=>a.at-b.at);
-    const timer=timers.find(t=>!t.cancelled && t.at<=target);
-    if(!timer)break;
-    timers.splice(timers.indexOf(timer),1); now=timer.at; timer.fn();
-    if(timer.interval && !timer.cancelled){timer.at=now+timer.interval;timers.push(timer)}
+
+function dene([parca, kac]) {
+  const app = window.TepkimeArenasi, data = window.MebiData, prediction = window.MebiPrediction, el = document.getElementById('app');
+  const advance = window.__advance, hata = [];
+  let yer = '';
+  const ok = (v, m) => { if (!v && hata.length < 40) hata.push(yer + m); };
+  const eq = (a, b, m) => ok(a === b, m + ' (' + JSON.stringify(a) + ' ≠ ' + JSON.stringify(b) + ')');
+  const d = (x, a) => app.dispatch(x, a), S = () => app.state, say = q => el.querySelectorAll(q).length, var_ = t => el.innerHTML.includes(t);
+  const adim = i => {
+    const a = [...el.querySelectorAll('.mebi-step-item')];
+    eq(a.length, 5, 'beş aşama');
+    eq(a.findIndex(x => x.getAttribute('aria-current') === 'step'), i, 'etkin aşama');
+    a.forEach((x, k) => eq(x.classList.contains('is-done'), k < i, 'biten aşama ' + (k + 1)));
+  };
+  const kart = () => say('.reagent-gallery-card');
+  const kapali = () => { const b = [...el.querySelectorAll('[data-action="startExperiment"]')]; ok(b.length, 'Tahmin düğmesi yok'); return b.every(x => x.disabled); };
+  const guvenlik = () => !!document.getElementById('safetyNoticeDialog');
+
+  eq(S().screen, 'menu', 'Giriş ekranı korunur');
+  d('goPool'); adim(0);
+  eq([...el.querySelectorAll('.mebi-step-label')].map(x => x.textContent.trim()).join(), 'Seç,Tahmin,Deney,Açıkla,Model', 'aşama adları');
+  d('goCollection'); d('resumeExperiment'); adim(0);
+  eq(kart(), 12, 'on iki madde'); ok(kapali(), 'seçim yokken ilerlenmez');
+  [['powder', 3], ['blue', 1], ['clear', 8]].forEach(([ad, n]) => eq(say('.reagent-gallery-card img[src*="image/reagents/' + ad + '.webp"]'), n, ad + ' görünümü'));
+  d('startExperiment'); eq(S().screen, 'pool', 'seçim yokken Tahmin açılmaz');
+  d('clickReagent', 'NaHCO3'); advance(810); eq(S().selectedSlot1, 'NaHCO3', '1. madde'); ok(kapali(), 'tek maddeyle ilerlenmez');
+  d('clickReagent', 'HCl'); advance(810); ok(!kapali(), 'iki maddeyle ilerlenir'); eq(S().screen, 'pool', 'kendiliğinden ilerlemez'); adim(0);
+  eq(kart(), 12, 'bütün kartlar görünür kalır');
+  eq([...el.querySelectorAll('.reagent-card-slot')].map(x => x.textContent).sort().join(), '1,2', 'beher numaraları');
+  ok(var_('1. beher seçildi') && var_('2. beher seçildi'), 'ekran okuyucu beher bilgisi');
+  ok(say('.reagent-chip.is-acid') && say('.reagent-chip.is-state'), 'madde etiketleri');
+  d('clickReagent', 'HCl'); advance(810); eq(S().selectedSlot2, null, 'seçim geri alınır'); ok(kapali(), 'geri alınca ilerlenmez');
+  d('clickReagent', 'KI'); advance(810); d('clickReagent', 'H2O2'); advance(810); eq(S().selectedSlot2, 'H2O2', 'üçüncü madde 2. beherin yerine geçer');
+  d('resetPool'); advance(810); ok(S().selectedSlot1 === null && S().selectedSlot2 === null, 'Temizle');
+
+  // Çifte özel güvenlik kartı: çift başına bir kez kendiliğinden açılır, düğmeden yeniden açılır.
+  d('clickReagent', 'KI'); d('clickReagent', 'Pb(NO3)2'); ok(guvenlik() && var_('safety-sheet is-lead') && var_('Kurşun bileşiği: toksik'), 'kurşun güvenlik kartı');
+  ok(say('.gallery-safety-chip.is-lead'), 'güvenlik notu düğmesi');
+  d('closeSafetyNotice'); ok(!guvenlik(), 'güvenlik kartı kapanır');
+  d('clickReagent', 'Pb(NO3)2'); d('clickReagent', 'Pb(NO3)2'); ok(!guvenlik(), 'görülen kart kendiliğinden açılmaz');
+  d('openSafetyNotice'); ok(guvenlik(), 'düğme kartı yeniden açar'); d('closeSafetyNotice');
+  d('resetPool'); d('clickReagent', 'KI'); d('clickReagent', 'CaCl2'); ok(!guvenlik() && !say('.gallery-safety-chip'), 'sade çiftte uyarı yok');
+  d('resetPool'); d('clickReagent', 'HCl'); d('clickReagent', 'H2O2'); ok(guvenlik() && var_('safety-sheet is-chlorine'), 'klor güvenlik kartı'); d('closeSafetyNotice');
+  d('resetPool'); advance(810);
+
+  d('setFilter', 'acid'); eq(kart(), 2, 'asit süzgeci'); d('setFilter', 'all');
+  [['bakır', 1], ['H2O2', 1], ['eşleşmeyen-madde', 0], ['', 12]].forEach(([q, n]) => {
+    S().searchQuery = q; app.render(false); eq(kart(), n, 'arama: ' + q); if (!n) ok(var_('Bu aramada madde bulunamadı.'), 'boş arama yazısı'); });
+  ok(!var_('randomReactivePairForTesting') && !var_('Test İçin Rastgele Seç'), 'rastgele test düğmesi yok');
+  d('clickReagent', 'HCl'); d('setFilter', 'base'); d('clickReagent', 'NaOH'); advance(810); d('startExperiment');
+  d('changeReactants'); eq(kart(), 12, 'dönünce bütün kartlar'); eq(S().categoryFilter, 'all', 'süzgeç sıfırlanır'); eq(S().searchQuery, '', 'arama sıfırlanır');
+
+  let cift = 0, sira = 0; const R = data.REAGENTS;
+  for (let i = 0; i < R.length; i++) for (let j = i + 1; j < R.length; j++) for (const [a, b] of [[R[i], R[j]], [R[j], R[i]]]) {
+    if (sira++ % kac !== parca) continue;
+    yer = a.id + ' + ' + b.id + ': ';
+    d('goPool'); d('clickReagent', a.id); d('clickReagent', b.id); advance(810); eq(S().screen, 'pool', 'kendiliğinden ilerlemez');
+    if (guvenlik()) d('closeSafetyNotice');
+    d('startExperiment'); eq(S().screen, 'lab', 'Tahmin ekranı'); eq(S().labStep, 'predict', 'tahmin adımı'); adim(1);
+    eq(S().selectedSlot1, a.id, '1. madde'); eq(S().selectedSlot2, b.id, '2. madde');
+    eq(S().activeReaction.canonical, data.getReaction(a.id, b.id).canonical, 'tepkime');
+    eq(prediction.complete(S()), 0, 'tahmin boş başlar');
+    d('savePrediction'); eq(S().labStep, 'predict', 'boş tahmin kaydedilmez'); d('beginExperiment'); eq(S().labStep, 'predict', 'boş tahminle deney başlamaz');
+    const gercek = prediction.outcomes(S().activeReaction);
+    prediction.questions.forEach(q => { d('setPredictionChoice', q.key + ':' + (q.key === 'temp' ? gercek.temp : gercek[q.key] ? 'yes' : 'no')); prediction.setReason(S(), q.key, 'Bu belirtiyi önceki bilgilerime göre değerlendiriyorum.'); });
+    app.render(false);
+    d('clickReagent', 'invalid'); eq(S().selectedSlot2, b.id, 'geçersiz madde yok sayılır');
+    d('savePrediction'); eq(S().labStep, 'predictionSaved', 'tahmin kaydı'); adim(1); eq(S().poured, false, 'dökülmedi'); ok(prediction.matches(S()), 'kayıt eşleşir');
+    const kayit = S().predictionRecord.id; d('redoPrediction'); d('savePrediction'); eq(S().predictionRecord.id, kayit, 'aynı kayıt güncellenir');
+    d('beginExperiment'); adim(2); const kilit = JSON.stringify(S().predictionRecord);
+    d('redoPrediction'); eq(S().labStep, 'ready', 'deney başlayınca tahmin kilitli'); d('setPredictionChoice', 'gas:no'); eq(JSON.stringify(S().predictionRecord), kilit, 'kayıt değişmez');
+    d('triggerPour'); eq(S().experiment.safetyOpen, false, 'ilk sıcaklık yazılmadan dökülmez');
+    window.MebiExperiment.reading(S()).initial = { value: S().activeReaction.tempInit, tries: 1 };
+    d('triggerPour'); eq(S().labStep, 'ready', 'önce güvenlik'); eq(S().experiment.safetyOpen, true, 'güvenlik protokolü');
+    d('toggleAllSafetyChecks'); d('acceptExperimentSafety'); eq(S().labStep, 'pouring', 'dökme'); advance(5100); adim(2); advance(4400);
+    eq(S().labStep, 'observed', 'değişim durdu'); eq(S().currentTemp, S().activeReaction.tempFinal, 'son sıcaklık'); adim(2); eq(JSON.stringify(S().predictionRecord), kilit, 'kayıt deneyden sonra da aynı');
+    ok(document.getElementById('tempRead-final'), 'son sıcaklık kutusu');
+    window.MebiExperiment.reading(S()).final = { value: S().currentTemp, tries: 1 }; d('openObservationCard');
+    ok(say('[data-action^="saveObservation"]'), 'gözlem kaydet düğmesi'); ok(!var_('observation-comparison-head'), 'karşılaştırma henüz kapalı');
+    d('toCard'); adim(2);
+    prediction.items.forEach(q => d('setObservationChoice', q.key + ':unsure')); window.MebiObservation.setNote(S(), 'Bu denemede gözlediğim bulguları kaydettim.');
+    d('saveObservation'); adim(2); ok(S().observation.record, 'gözlem kaydı'); d('setObservationTab', 'compare'); ok(say('[data-action="toCard"]'), 'Açıkla düğmesi');
+    d('toCard'); adim(3); cift++;
   }
-  now=target;
-  if(frameCallback)frameCallback();
+  yer = ''; d('changeReactants'); eq(S().screen, 'pool', 'Seç ekranına dönüş'); adim(0);
+  return { hata, cift, kayit: JSON.parse(localStorage.getItem('tepkime_arenasi_predictions_v1')).filter(r => r.startedAt).length, ml: window.MebiExperiment.defaults.solutionMl };
 }
-load('data.js'); load('stoichiometry.js'); load('chemistry-visuals.js'); load('svg-models.js'); load('prediction.js'); load('experiment.js'); load('observation.js'); load('explanation.js'); load('model.js');
-context.LabScene={available:true,sync(){},setTemperature(){}};
-load('app.js');
-const app=context.TepkimeArenasi,data=context.MebiData;
-const prediction=context.MebiPrediction;
-function fillPrediction(choices) {
-  prediction.questions.forEach(item=>{app.dispatch('setPredictionChoice',item.key+':'+(choices ? choices[item.key] : 'unsure'));prediction.setReason(app.state,item.key,'Bu belirtiyi önceki bilgilerime göre değerlendiriyorum.');});
-  app.render(false);
-}
-const progressLabels=['Seç','Tahmin','Deney','Açıkla','Model'];
-function assertProgress(index) {
-  assert.deepEqual(Array.from(appElement.innerHTML.matchAll(/class="mebi-step-label">([^<]+)</g),m=>m[1]),progressLabels);
-  const items=Array.from(appElement.innerHTML.matchAll(/class="mebi-step-item ([^"]*)"([^>]*)>/g));
-  assert.equal(items.length,5);
-  items.forEach((item,i)=>{
-    assert.equal(item[1],i<index?'is-done':i===index?'is-active':'');
-    assert.equal(item[2].includes('aria-current="step"'),i===index);
+
+(async () => {
+  const server = require('node:http').createServer((req, res) => {
+    const file = path.resolve(root, '.' + decodeURIComponent(new URL(req.url, 'http://localhost').pathname));
+    if (!file.startsWith(root + path.sep)) { res.writeHead(403); return res.end(); }
+    fs.readFile(file, (err, body) => { res.writeHead(err ? 404 : 200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream' }); res.end(err ? '' : body); });
   });
-  assert(appElement.innerHTML.includes('class="mebi-step-line-fill" style="width:'+(index/4*100)+'%;"'));
-}
-assert.equal(app.state.screen,'menu','Existing opening menu is preserved');
-app.dispatch('goPool');
-assertProgress(0);
-app.dispatch('goCollection');assertProgress(0);app.dispatch('resumeExperiment');assertProgress(0);
-const galleryCount=()=> (appElement.innerHTML.match(/class="reagent-gallery-card/g)||[]).length;
-const continuationDisabled=()=> /class="gallery-continue"[^>]*disabled/.test(appElement.innerHTML);
-assert.equal(galleryCount(),12);
-assert(continuationDisabled());
-assert(!appElement.innerHTML.includes('class="lab-reagent-panel'));
-assert(!appElement.innerHTML.includes('Maddelerin Gerçek Görünümü'));
-assert(!appElement.innerHTML.includes('Sulu çözeltilerin çoğu renksizdir'));
-assert(appElement.innerHTML.includes('id="reagentGalleryTitle"'));
-assert.equal((appElement.innerHTML.match(/src="image\/reagents\/powder\.webp/g)||[]).length,3);
-assert.equal((appElement.innerHTML.match(/src="image\/reagents\/blue\.webp/g)||[]).length,1);
-assert.equal((appElement.innerHTML.match(/src="image\/reagents\/clear\.webp/g)||[]).length,8);
-app.dispatch('startExperiment');assert.equal(app.state.screen,'pool');
-app.dispatch('clickReagent','NaHCO3');advance(810);
-assert.equal(app.state.selectedSlot1,'NaHCO3');assert(continuationDisabled());
-app.dispatch('clickReagent','HCl');
-assert(!continuationDisabled(),'Two selections enable continuation immediately');
-advance(810);
-assert.equal(app.state.screen,'pool','Two selections do not auto-advance');
-assertProgress(0);
-assert.equal(galleryCount(),12,'All cards stay visible until explicit continuation');
-assert.equal(app.state.reagentPanelCollapsed,false);
-assert(!continuationDisabled());
-assert(appElement.innerHTML.includes('<span class="reagent-card-slot" aria-hidden="true">1</span>')&&appElement.innerHTML.includes('<span class="reagent-card-slot" aria-hidden="true">2</span>'));
-assert(appElement.innerHTML.includes('1. beher seçildi')&&appElement.innerHTML.includes('2. beher seçildi'));
-assert(appElement.innerHTML.includes('<span class="reagent-chip is-acid">Asit</span>')&&appElement.innerHTML.includes('<span class="reagent-chip is-state">'));
-app.dispatch('clickReagent','HCl');advance(810);assert.equal(app.state.selectedSlot2,null);assert(continuationDisabled());
-app.dispatch('clickReagent','KI');advance(810);assert.equal(app.state.selectedSlot2,'KI');
-app.dispatch('clickReagent','H2O2');advance(810);assert.equal(app.state.selectedSlot2,'H2O2','Third distinct card replaces slot 2');
-app.dispatch('resetPool');advance(810);assert.equal(app.state.selectedSlot1,null);assert.equal(app.state.selectedSlot2,null);
-// Pair-specific safety: a card instead of an inline strip, opened once per pair and reopened from the chip.
-const safetyOpen=()=>appElement.innerHTML.includes('id="safetyNoticeDialog"');
-assert(!appElement.innerHTML.includes('gallery-safety-notice'),'No inline warning strip');
-app.dispatch('clickReagent','KI');app.dispatch('clickReagent','Pb(NO3)2');
-assert(safetyOpen(),'Lead pair opens the safety card');assert(appElement.innerHTML.includes('safety-sheet is-lead'));
-assert(appElement.innerHTML.includes('Kurşun bileşiği: toksik')&&appElement.innerHTML.includes('data-action="closeSafetyNotice"'));
-assert(appElement.innerHTML.includes('class="gallery-safety-chip is-lead"'),'Chip in the selection bar');
-app.dispatch('closeSafetyNotice');assert(!safetyOpen());assert(appElement.innerHTML.includes('gallery-safety-chip'));
-app.dispatch('clickReagent','Pb(NO3)2');app.dispatch('clickReagent','Pb(NO3)2');assert(!safetyOpen(),'Seen pair does not reopen by itself');
-app.dispatch('openSafetyNotice');assert(safetyOpen(),'Chip reopens the card');app.dispatch('closeSafetyNotice');
-app.dispatch('resetPool');app.dispatch('clickReagent','KI');app.dispatch('clickReagent','CaCl2');assert(!safetyOpen()&&!appElement.innerHTML.includes('gallery-safety-chip'),'Plain pair: no card, no chip');
-app.dispatch('resetPool');app.dispatch('clickReagent','HCl');app.dispatch('clickReagent','H2O2');
-assert(safetyOpen()&&appElement.innerHTML.includes('safety-sheet is-chlorine'),'Chlorine pair opens its own card');app.dispatch('closeSafetyNotice');
-app.dispatch('resetPool');advance(810);
-app.dispatch('setFilter','acid');assert.equal(galleryCount(),2);
-app.dispatch('setFilter','all');app.state.searchQuery='bakır';app.render(false);assert.equal(galleryCount(),1);
-app.state.searchQuery='H2O2';app.render(false);assert.equal(galleryCount(),1);assert(appElement.innerHTML.includes('Hidrojen peroksit'));
-app.state.searchQuery='eşleşmeyen-madde';app.render(false);assert.equal(galleryCount(),0);assert(appElement.innerHTML.includes('Bu aramada madde bulunamadı.'));
-app.state.searchQuery='';app.render(false);assert.equal(galleryCount(),12);
-// The random test-pair action and its gallery button were removed (4a9b924); make sure neither comes back.
-assert(!appElement.innerHTML.includes('randomReactivePairForTesting'));assert(!appElement.innerHTML.includes('Test İçin Rastgele Seç'));
-app.dispatch('resetPool');advance(810);
-app.dispatch('clickReagent','HCl');app.dispatch('setFilter','base');app.dispatch('clickReagent','NaOH');advance(810);app.dispatch('startExperiment');
-assert.equal((appElement.innerHTML.match(/class="prediction-material"/g)||[]).length,2,'Both selected materials are present in the main prediction card');
-app.dispatch('changeReactants');assert.equal(galleryCount(),12);assert.equal(app.state.categoryFilter,'all');assert.equal(app.state.searchQuery,'');
-let pairs=0;
-for(let i=0;i<data.REAGENTS.length;i++)for(let j=i+1;j<data.REAGENTS.length;j++){
-  for(const [a,b] of [[data.REAGENTS[i],data.REAGENTS[j]],[data.REAGENTS[j],data.REAGENTS[i]]]){
-    app.dispatch('goPool');app.dispatch('clickReagent',a.id);app.dispatch('clickReagent',b.id);advance(810);
-    assert.equal(app.state.screen,'pool');app.dispatch('startExperiment');
-    assert.equal(app.state.screen,'lab');assert.equal(app.state.labStep,'predict');
-    assertProgress(1);
-    assert.equal(app.state.selectedSlot1,a.id);assert.equal(app.state.selectedSlot2,b.id);
-    assert.equal(app.state.activeReaction.canonical,data.getReaction(a.id,b.id).canonical);
-    assert.equal(app.state.reagentPanelCollapsed,true);
-    assert.equal((appElement.innerHTML.match(/class="prediction-material"/g)||[]).length,2);
-    assert(!appElement.innerHTML.includes('class="bench-dock'));
-    assert.equal(prediction.complete(app.state),0);
-    app.dispatch('savePrediction');assert.equal(app.state.labStep,'predict','Unanswered predictions cannot be saved');
-    app.dispatch('beginExperiment');assert.equal(app.state.labStep,'predict');
-    const actual=prediction.outcomes(app.state.activeReaction);
-    fillPrediction(Object.fromEntries(prediction.questions.map(item=>[item.key,item.key==='temp'?actual.temp:actual[item.key]?'yes':'no'])));
-    app.dispatch('clickReagent','invalid');assert.equal(app.state.selectedSlot2,b.id);
-    app.dispatch('savePrediction');assertProgress(1);assert.equal(app.state.labStep,'predictionSaved');
-    assert.equal(app.state.poured,false);assert(prediction.matches(app.state));
-    const recordId=app.state.predictionRecord.id;
-    app.dispatch('redoPrediction');assertProgress(1);app.dispatch('savePrediction');assert.equal(app.state.predictionRecord.id,recordId);
-    app.dispatch('beginExperiment');assertProgress(2);
-    const snapshot=JSON.stringify(app.state.predictionRecord);
-    app.dispatch('redoPrediction');assert.equal(app.state.labStep,'ready','Original prediction is locked once the experiment starts');
-    app.dispatch('setPredictionChoice','gas:no');assert.equal(JSON.stringify(app.state.predictionRecord),snapshot);
-    assert(!appElement.innerHTML.includes('class="lab-reagent-panel'));
-    assert(!appElement.innerHTML.includes('class="lab-live-card"'));assert(/class="experiment-live-data[ "]/.test(appElement.innerHTML));assert(!appElement.innerHTML.includes('class="dock-obs-grid"'));
-    // Job 4: the initial thermometer reading comes first.
-    app.dispatch('triggerPour');assert.equal(app.state.experiment.safetyOpen,false,'No pour before the initial reading');
-    context.MebiExperiment.reading(app.state).initial={value:app.state.activeReaction.tempInit,tries:1};
-    app.dispatch('triggerPour');assert.equal(app.state.labStep,'ready');assert.equal(app.state.experiment.safetyOpen,true);
-    assert(appElement.innerHTML.includes('Deneyden Önce Güvenlik') || app.state.experiment.safetyOpen);
-    app.dispatch('toggleAllSafetyChecks');app.dispatch('acceptExperimentSafety');assert.equal(app.state.labStep,'pouring');assertProgress(2);advance(5100);assertProgress(2);advance(4400);
-    assert.equal(app.state.labStep,'observed');assert.equal(app.state.currentTemp,app.state.activeReaction.tempFinal);
-    assertProgress(2);
-    assert.equal(JSON.stringify(app.state.predictionRecord),snapshot);
-    // The final reading is taken at the bench before the observation card opens.
-    assert(appElement.innerHTML.includes('id="tempRead-final"'),'Final reading step at the bench');
-    context.MebiExperiment.reading(app.state).final={value:app.state.currentTemp,tries:1};app.dispatch('openObservationCard');
-    assert(appElement.innerHTML.includes('Gözlemini Kaydet'));
-    assert(!appElement.innerHTML.includes('observation-comparison-head'));
-    app.dispatch('toCard');assertProgress(2);
-    prediction.items.forEach(item=>app.dispatch('setObservationChoice',item.key+':unsure'));
-    context.MebiObservation.setNote(app.state,'Bu denemede gözlediğim bulguları kaydettim.');
-    app.dispatch('saveObservation');assertProgress(2);
-    assert(app.state.observation.record,'Observation record saved');app.dispatch('setObservationTab','compare');assert(appElement.innerHTML.includes('Tahminim ve Gözlemim'));assert(appElement.innerHTML.includes('data-action="toCard"'));
-    app.dispatch('toCard');assertProgress(3);
-    pairs++;
-  }
-}
-app.dispatch('changeReactants');assert.equal(app.state.screen,'pool');assert.equal(galleryCount(),12);
-assertProgress(0);
-const crypto=require('node:crypto');
-const manifest=JSON.parse(fs.readFileSync(path.join(root,'image/reagents/manifest.json'),'utf8'));
-assert.equal(manifest.solutionMl,context.MebiExperiment.defaults.solutionMl,'Gallery and experiment use the same starting solution volume');
-assert.equal(manifest.modelSha256,crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'js/beaker-model.js'),'utf8').replace(/\r\n/g,'\n').replace(/\?v=[0-9a-f]+/g,'')).digest('hex'),'Preview images correspond to the shared laboratory model');
-for(const asset of manifest.assets)assert.equal(fs.statSync(path.join(root,'image/reagents',asset.file)).size,asset.bytes);
-assert.equal(JSON.parse(storage.get('tepkime_arenasi_predictions_v1')).filter(record=>record.startedAt).length,132);
-console.log(JSON.stringify({passed:true,pairs,checks:'Opening preserved; 12 cards in 3 appearance groups; selection/deselection/reset/search/filter; explicit continuation; five decisions and reasons; saved summary stays in step 2; explicit step 3; locked local records; all 66 pairs in both orders through prediction/pour/result/explanation; shared model asset hash'},null,2));
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const browser = await pw.chromium.launch({ headless: true, executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' });
+  try {
+    const errors = [], KAC = 3;
+    const parcalar = await Promise.all([...Array(KAC).keys()].map(async i => {
+      const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+      page.on('pageerror', e => errors.push(e.message));
+      await page.route(/\/js\/lab-scene\.js/, r => r.fulfill({ contentType: 'text/javascript', body: '' }));
+      await page.addInitScript(hazirla);
+      await page.goto('http://127.0.0.1:' + server.address().port + '/index.html', { waitUntil: 'load' });
+      return page.evaluate(dene, [i, KAC]);
+    }));
+    const s = { hata: parcalar.flatMap(p => p.hata), cift: parcalar.reduce((n, p) => n + p.cift, 0), kayit: parcalar.reduce((n, p) => n + p.kayit, 0), ml: parcalar[0].ml };
+    assert.deepEqual(s.hata, []); assert.deepEqual(errors, []);
+    assert.equal(s.cift, 132); assert.equal(s.kayit, 132);
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, 'image/reagents/manifest.json'), 'utf8'));
+    assert.equal(manifest.solutionMl, s.ml, 'Gallery and experiment use the same starting solution volume');
+    assert.equal(manifest.modelSha256, crypto.createHash('sha256').update(fs.readFileSync(path.join(root, 'js/beaker-model.js'), 'utf8').replace(/\r\n/g, '\n').replace(/\?v=[0-9a-f]+/g, '').replace('three.module.min.js', 'three.module.js')).digest('hex'), 'Preview images correspond to the shared laboratory model');
+    for (const asset of manifest.assets) assert.equal(fs.statSync(path.join(root, 'image/reagents', asset.file)).size, asset.bytes);
+    console.log('verify-selection: PASS · ' + s.cift + ' deney (66 çift, iki sıra)');
+  } finally { await browser.close(); server.close(); }
+})().catch(e => { console.error(e); process.exit(1); });

@@ -34,6 +34,7 @@ async function runExperiment(page, a, b) {
   try {
     const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
     const page = await context.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
+    await page.addInitScript({ path: require('node:path').join(__dirname, 'test-fill.js') });
     await page.addInitScript(() => { if (!sessionStorage.getItem('init')) { localStorage.clear(); sessionStorage.setItem('init', '1'); } localStorage.setItem('mebi_hide_welcome_modal', 'true'); });
     await page.goto(base, { waitUntil: 'networkidle' }); await page.waitForFunction(() => window.TepkimeArenasi && window.LabScene && window.MebiTeacherReport);
 
