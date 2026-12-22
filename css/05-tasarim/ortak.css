@@ -341,4 +341,19 @@
 
 /* Yazılan metin 16 piksel: iPhone daha küçüğünde sayfayı yakınlaştırır */
 #app .gallery-search input { font-size: 16px !important; }
+
+/* Simgeler: kapatma, yön ve ayar işaretleri tek çizgi kalınlığında */
+.ikn { display: block !important; width: 20px !important; height: 20px !important; flex: none !important; }
+.lab-settings-heading strong { display: flex !important; align-items: center !important; }
+.lab-settings-heading strong svg { width: 20px !important; height: 20px !important; stroke-width: 1.8 !important; !important; margin-right: 8px !important; color: var(--vurgu) !important; }
+html body :is(.safety-sheet-close, .masa-yan-kapat, .welcome-modal-close-btn, .reset-modal-close-btn, .equation-modal-close, .collection-model-close, .modal-close-btn-topright, [data-action="closeLabSettings"], .eqa-close, .mebi-toast-close, [id="btnCloseDrawer"]) { display: grid !important; place-items: center !important; width: 34px !important; min-width: 34px !important; height: 34px !important; min-height: 34px !important; padding: 0 !important; border: 0 !important; border-radius: 8px !important; background: var(--alan) !important; color: var(--m) !important; box-shadow: none !important; transform: none; }
+html body :is(.safety-sheet-close, .masa-yan-kapat, .welcome-modal-close-btn, .reset-modal-close-btn, .equation-modal-close, .collection-model-close, .modal-close-btn-topright, [data-action="closeLabSettings"], .eqa-close, .mebi-toast-close, [id="btnCloseDrawer"]):hover { background: var(--cizgi) !important; }
+html body :is(.eqa-close, .mebi-toast-close) { width: 28px !important; min-width: 28px !important; height: 28px !important; min-height: 28px !important; background: transparent !important; }
+html body :is(.eqa-close, .mebi-toast-close) .ikn { width: 17px !important; height: 17px !important; }
+html body :is(.mebi-toast-close) .ikn { width: 15px !important; height: 15px !important; stroke-width: 2.2 !important; }
+html body :is(.mebi-toast-close) { inset: 0 !important; margin: auto !important; border-radius: 50% !important; color: inherit !important; }
+html body :is(.mebi-toast-close):hover { background: color-mix(in srgb, currentColor 14%, transparent) !important; }
+#app #modelCard .coeff-arrow { display: grid !important; place-items: center !important; width: 28px !important; height: 18px !important; border-radius: 6px !important; }
+#app #modelCard .coeff-arrow .ikn { width: 15px !important; height: 15px !important; stroke-width: 2.4 !important; }
+#app :is(.lab-settings-chevron, .collection-card-chev) .ikn { width: 18px !important; height: 18px !important; color: var(--m2) !important; }
 }

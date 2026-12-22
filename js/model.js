@@ -1012,7 +1012,7 @@
     if (state && state.showCompletionModal) {
       completionModalHTML = '<div class="equation-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="equationCompletionTitle">' +
         '<div class="equation-modal-card is-completion">' +
-          '<button type="button" class="equation-modal-close" data-action="dismissCompletionModal" aria-label="Kapat" title="Kapat">✕</button>' +
+          '<button type="button" class="equation-modal-close" data-action="dismissCompletionModal" aria-label="Kapat" title="Kapat"><svg class="ikn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>' +
           '<div class="equation-modal-badge is-saved" aria-hidden="true">' + window.MebiSVG.icon('check') + '</div>' +
           '<h3 id="equationCompletionTitle" class="equation-modal-title">Denklem Koleksiyonunuza Kaydedildi</h3>' +
           '<p class="equation-modal-question">Şimdi ne yapmak istersiniz?</p>' +
@@ -1107,8 +1107,8 @@
           '<div class="equation-coeff-spinner">' +
             '<input type="number" class="coeff-input" min="1" max="99" value="' + (term.coeff || 1) + '" data-side="' + side + '" data-index="' + idx + '" aria-label="' + formatFormula(sym) + ' katsayısı">' +
             '<div class="coeff-arrows">' +
-              '<button type="button" class="coeff-arrow coeff-up" data-action="stepEquationCoeff" data-side="' + side + '" data-index="' + idx + '" data-delta="1" aria-label="Katsayıyı arttır">▲</button>' +
-              '<button type="button" class="coeff-arrow coeff-down" data-action="stepEquationCoeff" data-side="' + side + '" data-index="' + idx + '" data-delta="-1" aria-label="Katsayıyı azalt">▼</button>' +
+              '<button type="button" class="coeff-arrow coeff-up" data-action="stepEquationCoeff" data-side="' + side + '" data-index="' + idx + '" data-delta="1" aria-label="Katsayıyı arttır"><svg class="ikn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14.5 6-6 6 6"/></svg></button>' +
+              '<button type="button" class="coeff-arrow coeff-down" data-action="stepEquationCoeff" data-side="' + side + '" data-index="' + idx + '" data-delta="-1" aria-label="Katsayıyı azalt"><svg class="ikn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg></button>' +
             '</div>' +
           '</div>' +
           '<span class="equation-term-formula">' + formatFormula(sym) + phaseHTML + '</span>' +
@@ -1216,7 +1216,7 @@
     var focusRow = focus && cons.atomRows.filter(function(row){ return row.element === focus; })[0];
     var countHTML = focusRow
       ? '<div class="eqa-count" style="--atom:' + (ATOM_COLORS[focus] || '#a78bfa') + '" role="region" aria-label="' + esc(focus) + ' atomlarını say">' +
-          '<div class="eqa-count-head"><strong>' + esc(focus) + ' atomlarını say</strong><span>katsayı × tanecikteki atom</span><button type="button" class="eqa-close" data-eqa-el="' + esc(focus) + '" aria-label="Kapat">✕</button></div>' +
+          '<div class="eqa-count-head"><strong>' + esc(focus) + ' atomlarını say</strong><span>katsayı × tanecikteki atom</span><button type="button" class="eqa-close" data-eqa-el="' + esc(focus) + '" aria-label="Kapat"><svg class="ikn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>' +
           countSideHTML('reactants', eq.reactants) + countSideHTML('products', eq.products) +
           '<p class="eqa-count-note ' + (focusRow.isEqual ? 'is-equal' : 'is-unequal') + '">' + (focusRow.isEqual ? '✓ İki tarafta da ' + focusRow.left + ' ' + esc(focus) + ' atomu var.' : (focusRow.left < focusRow.right ? 'Solda ' : 'Sağda ') + Math.abs(focusRow.left - focusRow.right) + ' ' + esc(focus) + ' atomu eksik. Hangi türün katsayısı bunu değiştirir?') + '</p>' +
         '</div>'

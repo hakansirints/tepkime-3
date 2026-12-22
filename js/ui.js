@@ -79,7 +79,7 @@
           '<circle class="mebi-toast-circle-bg" cx="16" cy="16" r="13"></circle>' +
           '<circle class="mebi-toast-circle-meter" cx="16" cy="16" r="13" style="animation-duration:' + duration + 'ms;"></circle>' +
         '</svg>' +
-        '<button type="button" class="mebi-toast-close" title="Kapat">✕</button>' +
+        '<button type="button" class="mebi-toast-close" title="Kapat"><svg class="ikn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>' +
       '</div>';
 
     function dismissToast() {

@@ -159,7 +159,7 @@
   function seritHTML(S, panelAd) {
     var acik = yanAcik(S), bekliyor = S.labStep === 'observed' && !sonOkumaGerek(S) && !acik;
     return '<button type="button" class="deney-yan-serit" data-action="toggleDeneyYan" aria-controls="masaYan" aria-expanded="' + acik + '">' +
-      '<span class="deney-yan-serit-ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 6-6 6 6 6"/></svg></span><span class="deney-yan-serit-ad">' + kac(panelAd) + '</span>' +
+      '<span class="deney-yan-serit-ok" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><path d="M15 4.5v15"/><path class="serit-ok" d="m10.5 9.5-2.5 2.5 2.5 2.5"/></svg></span><span class="deney-yan-serit-ad">' + kac(panelAd) + '</span>' +
       (bekliyor ? '<i class="deney-sekme-nokta" aria-label="bekleyen iş"></i>' : '') + '</button>';
   }
   function sekmelerHTML(S, panelAd) {

@@ -569,7 +569,7 @@
       '<button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="closePredictionDialog">Açıklama Aşamasına Devam Et</button>';
     return '<dialog id="explanationPredictionDialog" class="explanation-prediction-dialog mebi-comparison-dialog prediction-card observation-card is-comparing is-modal-view' + (reasons ? ' is-reasons' : '') + '" aria-labelledby="predictionReviewTitle">' +
         '<header class="learning-card-header">' +
-          '<button type="button" class="modal-close-btn-topright" data-action="closePredictionDialog" aria-label="Kapat" title="Kapat">✕</button>' +
+          '<button type="button" class="modal-close-btn-topright" data-action="closePredictionDialog" aria-label="Kapat" title="Kapat"><svg class="ikn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>' +
           '<div class="learning-header-copy">' +
             '<div class="prediction-heading arena-stage-heading">' +
               '<span class="prediction-eyebrow">' + window.MebiSVG.icon('beakerIc') + eyebrow + '</span>' +

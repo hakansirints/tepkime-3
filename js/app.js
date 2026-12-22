@@ -350,7 +350,7 @@
         gearIcon +
       '</button>' +
       '<section id="labSettingsPanel" class="lab-settings-panel" aria-label="Ayarlar"' + (S.labSettingsOpen ? '' : ' hidden') + '>' +
-        '<div class="lab-settings-heading"><strong>⚙️ Ayarlar</strong><button type="button" data-action="closeLabSettings" aria-label="Ayarları kapat">×</button></div>' +
+        '<div class="lab-settings-heading"><strong>' + gearIcon + 'Ayarlar</strong><button type="button" data-action="closeLabSettings" aria-label="Ayarları kapat"><svg class="ikn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>' +
 
         '<div class="lab-settings-rows">' +
           settingsSwitchRow('toggleAudio', 'Ses', isAudio, '<path d="M11 5 6 9H3v6h3l5 4z"/>' + (isAudio ? '<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>' : '<path d="m16 9 5 6M21 9l-5 6"/>')) +
@@ -365,7 +365,7 @@
           '</div>' +
           '<button type="button" class="lab-settings-row" data-action="openGuideDrawer">' +
             settingsIcon('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 8h6M9 12h4"/>') +
-            '<span class="lab-settings-row-label">Laboratuvar Rehberi</span><span class="lab-settings-chevron" aria-hidden="true">›</span>' +
+            '<span class="lab-settings-row-label">Laboratuvar Rehberi</span><span class="lab-settings-chevron" aria-hidden="true"><svg class="ikn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></span>' +
           '</button>' +
         '</div>' +
       '</section></div>' : '';
@@ -473,7 +473,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=9bf927ed9e95)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=e6fd875d6f0f)"></span>';
   }
 
 
@@ -648,7 +648,7 @@
     }).join('');
     return '<dialog id="safetyNoticeDialog" class="safety-sheet is-' + notice.kind + '" aria-labelledby="safetyNoticeTitle" aria-describedby="safetyNoticeLead">' +
       '<span class="safety-sheet-grab" aria-hidden="true"></span>' +
-      '<button type="button" class="safety-sheet-close" data-action="closeSafetyNotice" aria-label="Kapat"><span aria-hidden="true">×</span></button>' +
+      '<button type="button" class="safety-sheet-close" data-action="closeSafetyNotice" aria-label="Kapat"><svg class="ikn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>' +
       '<div class="safety-sheet-head"><span class="safety-sheet-icon" aria-hidden="true">' + WARN_ICON + '</span>' +
       '<div><p class="safety-sheet-eyebrow">' + esc(notice.eyebrow || 'Bu deneye özel güvenlik') + '</p>' +
       '<h2 id="safetyNoticeTitle">' + esc(notice.heading || notice.title) + '</h2></div></div>' +
@@ -674,7 +674,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=9bf927ed9e95" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=e6fd875d6f0f" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -1036,7 +1036,7 @@
           '<div><span class="collection-detail-num">DENEY #' + String(index + 1).padStart(3, '0') + (date ? ' · ' + date : '') + '</span>' +
           '<h3 class="collection-model-formula" id="collectionModelTitle" tabindex="-1">' + esc(c.r1) + ' + ' + esc(c.r2) + '</h3>' +
           '<span class="collection-type-pill">' + collectionDots(cats) + esc(collectionTypeLabel(c, rx)) + '</span></div>' +
-          '<button type="button" class="collection-model-close" data-action="toggleCollectionModel" aria-label="Kartı kapat">✕</button>' +
+          '<button type="button" class="collection-model-close" data-action="toggleCollectionModel" aria-label="Kartı kapat"><svg class="ikn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>' +
         '</header>' +
         '<div class="collection-model-body">' +
           '<section class="collection-model-col"><h4>Deneyin özeti</h4>' + collectionSummaryHTML(rx, none) + '</section>' +
@@ -1078,7 +1078,7 @@
       '<section class="collection-model-dialog is-compare" role="dialog" aria-modal="true" aria-labelledby="collectionCompareTitle">' +
         '<header class="collection-model-head"><div><span class="collection-detail-num">İKİ DENEYİ KARŞILAŞTIR</span>' +
         '<h3 class="collection-model-formula" id="collectionCompareTitle" tabindex="-1">' + esc(a.r1) + ' + ' + esc(a.r2) + '</h3></div>' +
-        '<button type="button" class="collection-model-close" data-action="closeCollectionCompare" aria-label="Karşılaştırmayı kapat">✕</button></header>' +
+        '<button type="button" class="collection-model-close" data-action="closeCollectionCompare" aria-label="Karşılaştırmayı kapat"><svg class="ikn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></header>' +
         '<div class="collection-model-body">' + col(a, pair[0]) + col(b, pair[1]) + '</div>' +
         '<footer class="collection-model-foot"><button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="closeCollectionCompare">Kapat</button></footer>' +
       '</section></div>';
@@ -1230,7 +1230,7 @@
         '<span class="collection-card-num">' + collectionDots(cats) + '#' + String(index + 1).padStart(3, '0') + '</span>' +
         '<span class="collection-card-formula">' + esc(c.r1) + ' + ' + esc(c.r2) + '</span>' +
         (collectionMetaText(c) ? '<span class="collection-card-meta">' + esc(collectionMetaText(c)) + '</span>' : '') +
-        '<span class="collection-card-chev" aria-hidden="true">›</span>' +
+        '<span class="collection-card-chev" aria-hidden="true"><svg class="ikn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></span>' +
       '</button>';
     }).join('') + '</div>';
 

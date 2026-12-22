@@ -82,7 +82,7 @@
       (e.ilerleme.oran != null ? '<span class="masa-ilerleme-cubuk" aria-hidden="true"></span>' : '') + '<span class="masa-ilerleme-metin">' + e.ilerleme.metin + '</span></p>' : '';
     var eylem = (ilerleme || e.dugmeler) ? '<footer class="masa-eylem">' + ilerleme + '<div class="masa-eylem-dugmeler">' + (e.dugmeler || '') + '</div></footer>' : '';
     var yanHTML = yan ? '<aside class="masa-yan" id="masaYan" aria-label="' + kac(yanAd) + '"' + (yan.kalici ? ' data-kalici="true"' : '') + '>' +
-      '<div class="masa-yan-bas"><strong>' + kac(yanAd) + '</strong><button type="button" class="masa-yan-kapat" data-masa="cekmece-kapat" aria-label="' + kac(yanAd) + ' panelini kapat">✕</button></div>' +
+      '<div class="masa-yan-bas"><strong>' + kac(yanAd) + '</strong><button type="button" class="masa-yan-kapat" data-masa="cekmece-kapat" aria-label="' + kac(yanAd) + ' panelini kapat"><svg class="ikn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></div>' +
       '<div class="masa-yan-ic">' + (yan.html || '') + '</div></aside>' : '';
     var nit = Object.keys(p.nitelik || {}).map(function (k) { return ' data-' + kac(k) + '="' + kac(p.nitelik[k]) + '"'; }).join('');
     return '<div class="masa" data-asama="' + kac(p.asama || '') + '"' + nit + (p.sol ? ' data-sol="true"' : '') + (yan ? ' data-yan="true"' : '') + (p.sahne ? ' data-sahne="true"' : '') + '>' +

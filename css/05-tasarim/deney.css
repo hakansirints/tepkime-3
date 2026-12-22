@@ -287,7 +287,8 @@
 
 /* Yatay telefon: sağdaki şerit dokunmayı alır (yoksa alttaki 3B sahneye geçer) */
 #app .masa > .deney-yan-serit { pointer-events: auto !important; }
-#app .deney-yan-serit-ok svg { display: block !important; width: 20px !important; height: 20px !important; transition: transform .18s ease !important; }
-#app .deney-yan-serit[aria-expanded="true"] .deney-yan-serit-ok svg { transform: rotate(180deg) !important; }
-@media (prefers-reduced-motion: reduce) { #app :is(.olcum-ok, .deney-yan-serit-ok svg) { transition: none !important; } }
+#app .deney-yan-serit-ok svg { display: block !important; width: 20px !important; height: 20px !important; }
+#app .deney-yan-serit .serit-ok { transform-box: fill-box !important; transform-origin: center !important; transition: transform .18s ease !important; }
+#app .deney-yan-serit[aria-expanded="true"] .serit-ok { transform: rotate(180deg) !important; }
+@media (prefers-reduced-motion: reduce) { #app :is(.olcum-ok, .serit-ok) { transition: none !important; } }
 }
