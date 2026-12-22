@@ -114,3 +114,76 @@
 #app :is(.prediction-card,.masa-form) .prediction-none { border-top:1px solid #e8edf3 !important; }
 #app :is(.prediction-card,.masa-form) .prediction-none label { font-weight:500; color:#475569 !important; }
 [data-theme="dark"] #app :is(.prediction-card,.masa-form) .prediction-none label { color:#cbd5e1 !important; }
+
+/* ---- Tahmin · yeni tasarım yönü (model) ---- */
+.mebi-drawer:not(.is-open):not(.active) { box-shadow: none !important; }
+#app .masa[data-asama="tahmin"][data-yon] { --m: #10233f; --m2: #4a5a70; --cizgi: #d5dde7; --alan: #f2f5f9; --alan-c: #7f90a6; --zemin: #fff; --vurgu: #1e40af; --secili: #10233f; --secili-yazi: #fff; background: var(--zemin); color: var(--m); }
+[data-theme="dark"] #app .masa[data-asama="tahmin"][data-yon] { --m: #eef2f8; --m2: #aab7c9; --cizgi: #333d4d; --alan: #1f2733; --alan-c: #7587a0; --zemin: #141a23; --vurgu: #8fb4ff; --secili: #dfe8f7; --secili-yazi: #10233f; }
+#app .masa[data-asama="tahmin"][data-yon] .ts :is(h1, h2, p) { margin: 0; }
+#app .masa[data-asama="tahmin"][data-yon] .ts :is(h1#predictionTitle, h1#predictionReviewTitle) { color: inherit !important; outline: none; text-wrap: balance; }
+#app .masa[data-asama="tahmin"][data-yon] .ts sub { font-size: .58em; line-height: 0; vertical-align: baseline; position: relative; top: .24em; letter-spacing: 0; margin-left: .04em; }
+#app .masa[data-asama="tahmin"][data-yon] .ts-ad h2 { font-weight: 700; letter-spacing: -.01em; }
+#app .masa[data-asama="tahmin"][data-yon] .ts-ad p { color: var(--m2); font-size: 14px; line-height: 1.4; }
+#app .masa[data-asama="tahmin"][data-yon] .ts-sec { appearance: none; min-width: 0; margin: 0; padding: 0 4px; font: 600 14px/1.1 'Plus Jakarta Sans', system-ui, sans-serif; color: var(--m); background: transparent; cursor: pointer; touch-action: manipulation; transition: background-color .12s, color .12s; }
+#app .masa[data-asama="tahmin"][data-yon] .ts-sec:hover { background: var(--alan); }
+#app .masa[data-asama="tahmin"][data-yon] .ts-sec[aria-pressed="true"] { background: var(--secili); color: var(--secili-yazi); }
+#app .masa[data-asama="tahmin"][data-yon] .ts-sec:focus-visible { outline: 3px solid #4f86f7; outline-offset: 2px; z-index: 1; position: relative; }
+#app .masa[data-asama="tahmin"][data-yon] .ts .ts-yazi.prediction-reason { box-sizing: border-box; display: block; width: 100%; height: auto; min-height: 48px; max-height: 120px; padding: 12px 14px !important; border: 0 !important; border-bottom: 1.5px solid var(--alan-c) !important; border-radius: 8px 8px 0 0 !important; background: var(--alan) !important; color: var(--m) !important; box-shadow: none !important; font: 400 16px/1.5 'Plus Jakarta Sans', system-ui, sans-serif; resize: none; field-sizing: content; }
+#app .masa[data-asama="tahmin"][data-yon] .ts .ts-yazi.prediction-reason:focus { outline: none !important; border-bottom-color: var(--vurgu) !important; box-shadow: inset 0 -1.5px 0 var(--vurgu) !important; }
+#app .masa[data-asama="tahmin"][data-yon] .ts .ts-yazi::placeholder { color: var(--m2) !important; opacity: 1; }
+#app .masa[data-asama="tahmin"][data-yon] .ts-hic label { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; color: var(--m); font-size: 15px; font-weight: 500; cursor: pointer; }
+#app .masa[data-asama="tahmin"][data-yon] .ts-hic input { width: 20px; height: 20px; margin: 0; accent-color: var(--vurgu); }
+#app .masa[data-asama="tahmin"][data-yon] .masa-eylem { background: var(--zemin); border-top-color: var(--cizgi); }
+#app .masa[data-asama="tahmin"][data-yon] .masa-eylem .mebi-btn-primary:disabled { border-radius: 10px !important; box-shadow: none !important; }
+#app .masa[data-asama="tahmin"][data-yon] .masa-eylem .mebi-btn-primary:not(:disabled) { padding-inline: 24px; border: 0 !important; border-radius: 10px !important; background: #1e40af !important; color: #fff !important; box-shadow: none !important; font-size: 15px; letter-spacing: 0; }
+#app .masa[data-asama="tahmin"][data-yon] .masa-eylem .mebi-btn-primary:not(:disabled):hover { background: #17338c !important; }
+#app > #mebiStageHeader { box-shadow: none !important; }
+:root[data-ekran="yatay"] #app .masa[data-asama="tahmin"][data-yon] .ts .ts-yazi.prediction-reason { min-height: 42px; padding: 8px 12px !important; line-height: 1.4; }
+
+#app .masa[data-asama="tahmin"][data-yon] { --kol: 268px 388px minmax(0, 1fr); --ara: 40px; }
+#app .masa[data-asama="tahmin"][data-yon] .ts-bas { display: grid; grid-template-columns: var(--kol); column-gap: var(--ara); align-items: start; padding: 30px 0 34px; }
+#app .masa[data-asama="tahmin"][data-yon] .ts :is(h1#predictionTitle, h1#predictionReviewTitle) { font-size: 24px !important; font-weight: 700 !important; line-height: 1.22; letter-spacing: -.02em; }
+#app .masa[data-asama="tahmin"][data-yon] .ts-giris p { margin-top: 10px; color: var(--m2); font-size: 15px; line-height: 1.5; }
+#app .masa[data-asama="tahmin"][data-yon] .ts-denklem { grid-column: 2 / -1; display: flex; align-items: flex-start; gap: 26px; margin-top: -8px; }
+#app .masa[data-asama="tahmin"][data-yon] .ts-terim strong { display: block; font-size: clamp(40px, 3.6vw, 58px); font-weight: 600; line-height: 1.15; letter-spacing: -.035em; white-space: nowrap; }
+#app .masa[data-asama="tahmin"][data-yon] .ts-terim span { display: block; margin-top: 12px; padding-left: 3px; color: var(--m2); font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+#app .masa[data-asama="tahmin"][data-yon] .ts-denklem i { color: var(--m2); font-style: normal; font-size: clamp(28px, 2.4vw, 38px); font-weight: 300; line-height: 1.75; }
+#app .masa[data-asama="tahmin"][data-yon] .ts-soru strong { color: var(--vurgu); }
+#app .masa[data-asama="tahmin"][data-yon] :is(.ts-ust, .ts-satir) { display: grid; grid-template-columns: var(--kol); column-gap: var(--ara); align-items: center; }
+#app .masa[data-asama="tahmin"][data-yon] .ts-ust { padding-bottom: 10px; color: var(--m2); font-size: 14px; font-weight: 600; }
+#app .masa[data-asama="tahmin"][data-yon] .ts-ust small { margin-left: 8px; font-size: 13px; font-weight: 400; }
+#app .masa[data-asama="tahmin"][data-yon] .ts-satir { padding: 14px 0; border-top: 1px solid var(--cizgi); }
+#app .masa[data-asama="tahmin"][data-yon] .ts-ad h2 { font-size: 17px; line-height: 1.35; }
+#app .masa[data-asama="tahmin"][data-yon] .ts-secenek { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; height: 48px; border: 1.5px solid var(--alan-c); border-radius: 8px; }
+#app .masa[data-asama="tahmin"][data-yon] .ts-sec { border: 0; border-radius: 0; }
+#app .masa[data-asama="tahmin"][data-yon] .ts-sec + .ts-sec { border-left: 1px solid var(--cizgi); }
+#app .masa[data-asama="tahmin"][data-yon] .ts-sec:first-child { border-radius: 6px 0 0 6px; } #app .masa[data-asama="tahmin"][data-yon] .ts-sec:last-child { border-radius: 0 6px 6px 0; }
+#app .masa[data-asama="tahmin"][data-yon] .ts-hic { padding-top: 10px; border-top: 1px solid var(--cizgi); }
+@media (max-width: 1180px) { #app .masa[data-asama="tahmin"][data-yon] { --kol: 200px 340px minmax(0, 1fr); --ara: 24px; } #app .masa[data-asama="tahmin"][data-yon] .ts-sec { font-size: 13px; } }
+@media (max-width: 900px) and (min-height: 501px) { #app .masa[data-asama="tahmin"][data-yon] { --kol: 230px minmax(0, 1fr); --ara: 28px; } #app .masa[data-asama="tahmin"][data-yon] .ts-ust { display: none; } #app .masa[data-asama="tahmin"][data-yon] .ts-satir { row-gap: 10px; padding: 18px 0 20px; } #app .masa[data-asama="tahmin"][data-yon] .ts-gerekce { grid-column: 2; } #app .masa[data-asama="tahmin"][data-yon] .ts-sec { font-size: 14px; } }
+@media (max-height: 800px) { #app .masa[data-asama="tahmin"][data-yon] .ts-bas { padding: 20px 0 24px; } #app .masa[data-asama="tahmin"][data-yon] .ts-satir { padding: 10px 0; } }
+:root[data-ekran="yatay"] #app .masa[data-asama="tahmin"][data-yon] { --kol: 150px 300px minmax(0, 1fr); --ara: 16px; }
+:root[data-ekran="yatay"] #app .masa[data-asama="tahmin"][data-yon] .ts-bas { grid-template-columns: minmax(0, 1fr) auto; padding: 10px 0 12px; }
+:root[data-ekran="yatay"] #app .masa[data-asama="tahmin"][data-yon] .ts-denklem { grid-column: 2; gap: 12px; margin: 0; }
+:root[data-ekran="yatay"] #app .masa[data-asama="tahmin"][data-yon] .ts :is(h1#predictionTitle, h1#predictionReviewTitle) { font-size: 18px !important; }
+:root[data-ekran="yatay"] #app .masa[data-asama="tahmin"][data-yon] .ts-giris p { margin-top: 4px; font-size: 13px; }
+:root[data-ekran="yatay"] #app .masa[data-asama="tahmin"][data-yon] .ts-terim strong { font-size: 26px; } :root[data-ekran="yatay"] #app .masa[data-asama="tahmin"][data-yon] .ts-denklem i { font-size: 20px; line-height: 1.5; }
+:root[data-ekran="yatay"] #app .masa[data-asama="tahmin"][data-yon] .ts-terim span { margin-top: 2px; font-size: 12px; max-width: 124px; line-height: 1.35; }
+:root[data-ekran="yatay"] #app .masa[data-asama="tahmin"][data-yon] .ts-satir { padding: 7px 0; } :root[data-ekran="yatay"] #app .masa[data-asama="tahmin"][data-yon] .ts-secenek { height: 44px; } :root[data-ekran="yatay"] #app .masa[data-asama="tahmin"][data-yon] .ts-sec { padding: 0 1px; font-size: 12.5px; }
+:root[data-ekran="yatay"] #app .masa[data-asama="tahmin"][data-yon] .ts-ad h2 { font-size: 14px; } :root[data-ekran="yatay"] #app .masa[data-asama="tahmin"][data-yon] .ts-ad p { font-size: 12px; }
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"][data-yon] .ts-bas { display: block; padding: 14px 0 20px; }
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"][data-yon] .ts :is(h1#predictionTitle, h1#predictionReviewTitle) { font-size: 20px !important; }
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"][data-yon] .ts-giris p { margin-top: 6px; font-size: 14px; }
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"][data-yon] .ts-denklem { gap: 10px; margin-top: 18px; }
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"][data-yon] .ts-terim strong { font-size: 30px; } :root[data-ekran="dikey"] #app .masa[data-asama="tahmin"][data-yon] .ts-denklem i { font-size: 22px; line-height: 1.55; }
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"][data-yon] .ts-terim span { margin-top: 6px; font-size: 13px; padding-left: 1px; }
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"][data-yon] .ts-ust { display: none; }
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"][data-yon] .ts-satir { display: block; padding: 16px 0 18px; }
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"][data-yon] .ts-secenek { margin: 10px 0; }
+/* SIKI */
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"][data-yon] .ts-ad { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; } :root[data-ekran="dikey"] #app .masa[data-asama="tahmin"][data-yon] .ts-ad h2 { font-size: 16px; } :root[data-ekran="dikey"] #app .masa[data-asama="tahmin"][data-yon] .ts-ad p { font-size: 13px; }
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"][data-yon] .ts .ts-yazi.prediction-reason { min-height: 44px; padding: 9px 12px !important; line-height: 1.45; }
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"][data-yon] .ts-giris p { font-size: 13.5px; line-height: 1.4; }
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"][data-yon] .ts-hic { padding-top: 4px; } :root[data-ekran="dikey"] #app .masa[data-asama="tahmin"][data-yon] .ts-hic label { font-size: 14px; }
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"][data-yon] .ts-bas { padding: 10px 0 12px; } :root[data-ekran="dikey"] #app .masa[data-asama="tahmin"][data-yon] .ts-terim:first-child { flex: none; } :root[data-ekran="dikey"] #app .masa[data-asama="tahmin"][data-yon] .ts-denklem { margin-top: 10px; } :root[data-ekran="dikey"] #app .masa[data-asama="tahmin"][data-yon] .ts-terim strong { font-size: 27px; } :root[data-ekran="dikey"] #app .masa[data-asama="tahmin"][data-yon] .ts-terim span { margin-top: 2px; } :root[data-ekran="dikey"] #app .masa[data-asama="tahmin"][data-yon] .ts-denklem i { font-size: 20px; }
+:root[data-ekran="dikey"] #app .masa[data-asama="tahmin"][data-yon] .ts-satir { padding: 10px 0 12px; } :root[data-ekran="dikey"] #app .masa[data-asama="tahmin"][data-yon] .ts-secenek { height: 44px; margin: 6px 0; }

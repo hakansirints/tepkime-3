@@ -21,6 +21,8 @@
 
   function ekranBul() {
     if (!window.matchMedia) return 'masa';
+    var yazi = document.activeElement; if (html.getAttribute('data-ekran') === 'dikey' && window.innerWidth === ekranBul.en && yazi && /^(INPUT|TEXTAREA)$/.test(yazi.tagName)) return 'dikey';
+    ekranBul.en = window.innerWidth;
     if (window.matchMedia(SINIRLAR.yatay).matches) return 'yatay';
     if (window.matchMedia(SINIRLAR.dikey).matches) return 'dikey';
     return 'masa';

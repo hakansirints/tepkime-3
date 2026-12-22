@@ -167,8 +167,8 @@ async function shot(page, name) { await page.screenshot({ path: path.join(out, n
       await dispatch(p, 'toggleLabSettings');
       await shot(p, 'gallery-settings-dark');
       const colors = await p.locator('.reagent-gallery-card').first().evaluate(el => ({ background: getComputedStyle(el).backgroundColor, color: getComputedStyle(el.querySelector('strong')).color }));
-      assert.equal(colors.background, 'rgb(41, 43, 53)');
-      assert.equal(colors.color, 'rgb(241, 245, 249)');
+      assert.equal(colors.background, 'rgb(20, 26, 35)');
+      assert.equal(colors.color, 'rgb(238, 242, 248)');
       const settings = await p.locator('.lab-settings-row').first().evaluate(el => ({ panel: getComputedStyle(el.closest('#labSettingsPanel')).backgroundColor, color: getComputedStyle(el).color }));
       assert.notEqual(settings.panel, 'rgb(255, 255, 255)');
       assert.equal(settings.color, 'rgb(244, 244, 245)');

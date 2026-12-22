@@ -473,17 +473,9 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=7823b1edceda)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=d1b5358c79e8)"></span>';
   }
 
-  // GELİŞTİRME: öğretmen inceleme sayfasına giriş. Yayından önce ogretmen.html ile birlikte kaldırılır.
-  function teacherReviewLinkHTML() {
-    return '<a class="entrance-teacher" href="ogretmen.html">' +
-      '<span class="entrance-teacher-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></span>' +
-      '<span class="entrance-teacher-copy"><b>Öğretmen incelemesi <small>Geliştirme</small></b>' +
-      '<span>Gerekçeleri incele, öneri yaz, Word belgesi olarak indir</span></span>' +
-      '<span class="entrance-teacher-go" aria-hidden="true">İncele →</span></a>';
-  }
 
   // "Kaldığın yer": which pair, which of the five stages, and one button back into it.
   function resumeCardHTML() {
@@ -528,7 +520,7 @@
           '<span class="entrance-step-number" aria-hidden="true">' + (index + 1) + '</span>' +
           '<span class="entrance-step-icon" aria-hidden="true">' + entranceIcon(step[1]) + '</span>' +
           '<span class="entrance-step-label">' + step[0] + '</span></li>';
-      }).join('') + '</ol>' + teacherReviewLinkHTML() + '</div>' +
+      }).join('') + '</ol></div>' +
       '<nav class="entrance-menu" aria-label="Giriş menüsü">' + (canResume ? resumeCardHTML() : '') + actions.map(function(action) {
         return '<button type="button" class="arena-mint-pill-btn ' + action[3] + '" data-action="' + action[0] + '"' +
           (action[0] === 'goPool' ? ' data-arg="fromMenu"' : '') + '>' +
@@ -682,7 +674,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=7823b1edceda" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=d1b5358c79e8" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -1573,11 +1565,6 @@
         '<div><b>4. Taneciklerle Açıkla:</b> Gözlem kanıtlarını seç, taneciklerin rollerini ilişkilendir ve açıklamanı yaz. üç boyutlu (3B) beherleri inceleyip aynı karta dönerek açıklamanı geliştir.</div>' +
       '</div>';
       window.MebiUI.openDrawer('Uygulama ve Laboratuvar Rehberi', guideContent);
-    },
-    testOrientation: function() {
-      if (window.MebiUI && window.MebiUI.openOrientation) {
-        window.MebiUI.openOrientation();
-      }
     },
     toggleFullscreen: function() {
       if (window.MebiAudio) window.MebiAudio.playClick();
@@ -2737,9 +2724,6 @@
     });
     app.dataset.screen = S.stageReview === 'pool' ? 'pool' : S.stageReview ? 'lab' : S.screen;
     if (window.MebiMasa) window.MebiMasa.bagla();
-    // Portrait only: a screen moved to the work desk lifts the "rotate" shield (js/ui.js). In landscape the
-    // check would also schedule the welcome guide, so it is not re-run on every render there.
-    if (window.innerHeight > window.innerWidth && window.MebiUI && window.MebiUI.checkOrientation) window.MebiUI.checkOrientation();
     syncStageHeader();
     playCardSwap(app, swapGhost);
     if (window.MebiExperiment && window.MebiExperiment.dockSafety) window.MebiExperiment.dockSafety();

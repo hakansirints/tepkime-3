@@ -49,7 +49,8 @@ Object.entries(D.REACTION_PAIRS).forEach(([k, r]) => { if ((r.obs || []).include
     await page.waitForFunction(() => window.LabScene?.available);
     const pairs = await page.evaluate(() => Object.keys(MebiData.REACTION_PAIRS));
     const d = (a, arg) => page.evaluate(({ a, arg }) => TepkimeArenasi.dispatch(a, arg), { a, arg });
-    const text = () => page.evaluate(() => [document.getElementById('app')?.innerText || ''].concat([...document.querySelectorAll('dialog[open]')].map(x => x.innerText)).join('\n'));
+    // <sub>2</sub> okunurken ₂ sayılır.
+    const text = () => page.evaluate(() => { const alt = [...document.querySelectorAll('#app sub, dialog[open] sub')].map(e => [e, e.textContent]); alt.forEach(([e, t]) => { e.textContent = t.replace(/\d/g, n => '₀₁₂₃₄₅₆₇₈₉'[n]); }); const oku = [document.getElementById('app')?.innerText || ''].concat([...document.querySelectorAll('dialog[open]')].map(x => x.innerText)).join('\n'); alt.forEach(([e, t]) => { e.textContent = t; }); return oku; });
     const hits = [];
     const check = (pair, stage, t) => { for (const [rule, re] of Object.entries(RULES)) for (const m of t.matchAll(re)) hits.push(rule + ' · ' + pair + '@' + stage + ' · ' + t.slice(Math.max(0, m.index - 30), m.index + 40).replace(/\s+/g, ' ')); };
     for (const key of pairs) {

@@ -41,22 +41,13 @@ function checkDocx(file, expect) {
   const browser = await pw.chromium.launch({ headless: true, executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' });
   const errors = [];
   try {
-    // 1 · homepage card: visible beside the steps, inside the viewport, on desktop and landscape phones.
-    for (const [name, width, height, mobile] of [['masaustu', 1366, 768, false], ['mobil-yatay-667x375', 667, 375, true], ['mobil-yatay-844x390', 844, 390, true]]) {
+    // 1 · the homepage no longer links to the review page; the page itself opens by its address.
+    for (const [width, height, mobile] of [[1366, 768, false], [844, 390, true], [390, 844, true]]) {
       const page = await browser.newPage({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile });
-      page.on('pageerror', e => errors.push(name + ': ' + e.message));
       await page.addInitScript(() => { localStorage.setItem('mebi_hide_welcome_modal', 'true'); });
       await page.goto(base + 'index.html', { waitUntil: 'networkidle' });
-      await page.waitForSelector('.entrance-teacher');
-      const box = await page.evaluate(() => {
-        const a = document.querySelector('.entrance-teacher').getBoundingClientRect(), s = document.querySelector('.entrance-journey').getBoundingClientRect();
-        return { top: a.top, bottom: a.bottom, left: a.left, right: a.right, stepsBottom: s.bottom, stepsLeft: s.left, stepsRight: s.right, vh: innerHeight, href: document.querySelector('.entrance-teacher').getAttribute('href') };
-      });
-      assert.equal(box.href, 'ogretmen.html', name + ': card links to the review page');
-      assert(box.top >= box.stepsBottom - 1, name + ': card sits under the steps');
-      assert(box.bottom <= box.vh, name + ': card fits in the viewport');
-      assert(Math.abs(box.left - box.stepsLeft) < 2 && box.right <= box.stepsRight + 2, name + ': card is as wide as the steps');
-      await page.screenshot({ path: path.join(output, 'ana-sayfa-' + name + '.png') });
+      await page.waitForSelector('.entrance-journey');
+      assert.equal(await page.locator('.entrance-teacher, a[href*="ogretmen"]').count(), 0, width + ': no teacher link');
       await page.close();
     }
 
@@ -65,8 +56,7 @@ function checkDocx(file, expect) {
     const page = await context.newPage();
     page.on('pageerror', e => errors.push('review: ' + e.message));
     await page.addInitScript(() => { localStorage.setItem('mebi_hide_welcome_modal', 'true'); });
-    await page.goto(base + 'index.html', { waitUntil: 'networkidle' });
-    await page.click('.entrance-teacher');
+    await page.goto(base + 'ogretmen.html', { waitUntil: 'networkidle' });
     await page.waitForURL(/ogretmen\.html$/);
     await page.waitForSelector('.tr-pair');
 

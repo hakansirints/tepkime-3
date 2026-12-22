@@ -183,86 +183,20 @@
     }
   }
 
-  /* ----------------- 6. CİHAZI YATAY ÇEVİRİN (ORIENTATION LOCK) YÖNETİMİ ----------------- */
-  var isOrientationDismissed = false;
-
-  function openOrientationOverlay() {
-    var overlay = document.getElementById('mebiOrientationOverlay');
-    if (overlay) {
-      isOrientationDismissed = false;
-      document.body.classList.add('mebi-landscape-required');
-      overlay.classList.add('is-active');
-      document.body.style.overflow = 'hidden';
-      if (window.MebiAudio) window.MebiAudio.playClick();
-    }
-  }
-
-  function closeOrientationOverlay() {
-    var overlay = document.getElementById('mebiOrientationOverlay');
-    var isPortrait = (window.innerHeight > window.innerWidth) || (window.matchMedia && window.matchMedia('(orientation: portrait)').matches);
-    var isMobileOrTablet = (window.innerWidth <= 900) || (window.innerHeight <= 600 && window.innerWidth <= 1024);
-    if (isPortrait && isMobileOrTablet) {
-      checkOrientation();
-      return;
-    }
-    if (overlay) {
-      overlay.classList.remove('is-active');
-      overlay.classList.remove('is-forced');
-      isOrientationDismissed = true;
-      document.body.classList.remove('mebi-landscape-required');
-      document.body.style.overflow = '';
-      if (window.MebiAudio) window.MebiAudio.playClick();
-
-      // Cihaz yataya çevrildiğinde rehber henüz açılmadıysa popup kartı aç
-      var hideWelcome = false;
-      try {
-        hideWelcome = (localStorage.getItem('mebi_hide_welcome_modal') === 'true');
-      } catch (e) {}
-      if (!isWelcomeOpened && !hideWelcome) {
-        setTimeout(function() {
-          openWelcomeModal();
-        }, 220);
-      }
-    }
-  }
-
+  /* ----------------- 6. EKRAN YÖNÜ ----------------- */
   function checkOrientation() {
-    var overlay = document.getElementById('mebiOrientationOverlay');
-    if (!overlay) return;
-
     var isPortrait = (window.innerHeight > window.innerWidth) || (window.matchMedia && window.matchMedia('(orientation: portrait)').matches);
     var isMobileOrTablet = (window.innerWidth <= 900) || (window.innerHeight <= 600 && window.innerWidth <= 1024);
-    var isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-
     document.body.classList.toggle('mebi-mobile-landscape', !isPortrait && isMobileOrTablet);
-
-    // Yeni düzene (B sistemi, js/arayuz/masa.js) taşınmış ekranların dikey telefon karşılığı var:
-    // onlarda "yatay çevir" kalkanı açılmaz. Eski ekranlar taşınana kadar kalkan sürer.
-    var hasPortraitLayout = !!document.querySelector('#app .masa');
-    if (isPortrait && isMobileOrTablet && isTouchDevice && !isOrientationDismissed && !hasPortraitLayout) {
-      document.body.classList.add('mebi-landscape-required');
-      overlay.classList.add('is-forced');
-      overlay.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
-    } else if (!isPortrait || !isMobileOrTablet || isOrientationDismissed || hasPortraitLayout) {
-      overlay.classList.remove('is-forced');
-      overlay.classList.remove('is-active');
-      overlay.setAttribute('aria-hidden', 'true');
-      document.body.classList.remove('mebi-landscape-required');
-      document.body.style.overflow = '';
-      if (!isPortrait) {
-        isOrientationDismissed = false;
-
-        var hideWelcome = false;
-        try {
-          hideWelcome = (localStorage.getItem('mebi_hide_welcome_modal') === 'true');
-        } catch (e) {}
-        if (!isWelcomeOpened && !hideWelcome) {
-          setTimeout(function() {
-            openWelcomeModal();
-          }, 300);
-        }
-      }
+    if (isPortrait) return;
+    var hideWelcome = false;
+    try {
+      hideWelcome = (localStorage.getItem('mebi_hide_welcome_modal') === 'true');
+    } catch (e) {}
+    if (!isWelcomeOpened && !hideWelcome) {
+      setTimeout(function() {
+        openWelcomeModal();
+      }, 300);
     }
   }
 
@@ -419,73 +353,6 @@
     }
 
 
-    // Yatay ekran kalkanı butonları
-    var closeOriBtn = document.getElementById('btnCloseOrientation');
-    var dismissOriBtn = document.getElementById('btnDismissOrientation');
-    var fsRotateBtn = document.getElementById('btnFullscreenAndRotate');
-    var oriOverlay = document.getElementById('mebiOrientationOverlay');
-
-    if (closeOriBtn) closeOriBtn.addEventListener('click', closeOrientationOverlay);
-    if (dismissOriBtn) dismissOriBtn.addEventListener('click', closeOrientationOverlay);
-
-    if (fsRotateBtn) {
-      fsRotateBtn.addEventListener('click', function() {
-        if (window.MebiAudio) window.MebiAudio.playClick();
-
-        // 1. Tam ekrana geç
-        var docEl = document.documentElement;
-        var rfs = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.mozRequestFullScreen || docEl.msRequestFullscreen;
-        var fsPromise = null;
-        if (rfs && !document.fullscreenElement && !document.webkitFullscreenElement) {
-          try {
-            fsPromise = rfs.call(docEl);
-          } catch (err) {
-            console.warn('Tam ekran hatası:', err);
-          }
-        }
-
-        // 2. Ekranı yataya çevirmeyi dene
-        function tryRotate() {
-          try {
-            if (screen.orientation && screen.orientation.lock) {
-              screen.orientation.lock('landscape').catch(function(err) {
-                console.warn('Yatay ekran kilidi desteklenmiyor veya reddedildi:', err);
-              });
-            } else if (screen.lockOrientation) {
-              screen.lockOrientation('landscape');
-            } else if (screen.webkitLockOrientation) {
-              screen.webkitLockOrientation('landscape');
-            } else if (screen.mozLockOrientation) {
-              screen.mozLockOrientation('landscape');
-            }
-          } catch (e) {
-            console.warn('Ekran çevirme hatası:', e);
-          }
-
-          var isPortrait = (window.innerHeight > window.innerWidth) || (window.matchMedia && window.matchMedia('(orientation: portrait)').matches);
-          if (!isPortrait) {
-            closeOrientationOverlay();
-          }
-        }
-
-        if (fsPromise && typeof fsPromise.then === 'function') {
-          fsPromise.then(function() {
-            setTimeout(tryRotate, 60);
-          }).catch(tryRotate);
-        } else {
-          tryRotate();
-        }
-      });
-    }
-
-    if (oriOverlay) {
-      oriOverlay.addEventListener('click', function(e) {
-        if (e.target === oriOverlay) {
-          closeOrientationOverlay();
-        }
-      });
-    }
-
     // Sıfırlama Onay Modalı butonları
     var closeResetBtn = document.getElementById('btnCloseResetModal');
     var cancelResetBtn = document.getElementById('btnCancelResetModal');
@@ -513,9 +380,6 @@
           return;
         }
 
-        if (oriOverlay && (oriOverlay.classList.contains('is-active') || oriOverlay.classList.contains('is-forced'))) {
-          closeOrientationOverlay();
-        }
         closeDrawer();
       }
     });
@@ -638,10 +502,7 @@
     openWelcomeModal: openWelcomeModal,
     closeWelcomeModal: closeWelcomeModal,
     openResetModal: openResetModal,
-    closeResetModal: closeResetModal,
-    openOrientation: openOrientationOverlay,
-    closeOrientation: closeOrientationOverlay,
-    checkOrientation: checkOrientation
+    closeResetModal: closeResetModal
   };
 
   window.MebiConfetti = { fire: fireConfetti };
