@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 window.THREE = THREE;
 globalThis.THREE = THREE;
-import { OrbitControls } from './vendor/three/OrbitControls.js?v=d1b5358c79e8';
-import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=d1b5358c79e8';
-import { createPowderMotion } from './powder-motion.js?v=d1b5358c79e8';
-import { createLiquidSurface } from './liquid-surface.js?v=d1b5358c79e8';
-import { createPourStream } from './pour-stream.js?v=d1b5358c79e8';
-import { createPowderPour } from './powder-pour.js?v=d1b5358c79e8';
-import { createGasEmitter } from './gas-emitter.js?v=d1b5358c79e8';
-import { createPrecipitate } from './precipitate.js?v=d1b5358c79e8';
-import { createColorField } from './color-field.js?v=d1b5358c79e8';
+import { OrbitControls } from './vendor/three/OrbitControls.js?v=2b477c3405a3';
+import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=2b477c3405a3';
+import { createPowderMotion } from './powder-motion.js?v=2b477c3405a3';
+import { createLiquidSurface } from './liquid-surface.js?v=2b477c3405a3';
+import { createPourStream } from './pour-stream.js?v=2b477c3405a3';
+import { createPowderPour } from './powder-pour.js?v=2b477c3405a3';
+import { createGasEmitter } from './gas-emitter.js?v=2b477c3405a3';
+import { createPrecipitate } from './precipitate.js?v=2b477c3405a3';
+import { createColorField } from './color-field.js?v=2b477c3405a3';
 
 // Real load stages move the loading screen's progress (see the controller in index.html).
 function loaderProgress(value) { if (window.MebiLoader) window.MebiLoader.set(value); }
@@ -26,6 +26,7 @@ function dismissLabLoader() {
 }
 
 const host = document.getElementById('labWorld');
+  function ekranBoy() { return (host && host.clientHeight) || window.innerHeight; }
 let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
@@ -38,7 +39,7 @@ if (renderer) initialize();
 else dismissLabLoader();
 
 function initialize() {
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerHeight < 650 ? 1.25 : 1.75));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, ekranBoy() < 650 ? 1.25 : 1.75));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -421,7 +422,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   let particleLoadError = false;
   function ensureParticleLayer() {
     if (particleLayer || particleLoading || particleLoadError) return;
-    particleLoading = import('./beaker-particles.js?v=d1b5358c79e8').then(module => {
+    particleLoading = import('./beaker-particles.js?v=2b477c3405a3').then(module => {
       particleLayer = module.createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature});
       particleLayer.sync(state);resize();if (labHidden()) renderParticlesOnly(); else renderFrame();
     }).catch(error => {
@@ -504,18 +505,18 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   function visibleRect(node) {
     if (!node || !node.getClientRects().length || getComputedStyle(node).visibility === 'hidden') return null;
     const r = node.getBoundingClientRect();
-    return r.width && r.height ? {left:Math.max(0,r.left),right:Math.min(innerWidth,r.right),top:Math.max(0,r.top),bottom:Math.min(innerHeight,r.bottom)} : null;
+    return r.width && r.height ? {left:Math.max(0,r.left),right:Math.min(innerWidth,r.right),top:Math.max(0,r.top),bottom:Math.min(ekranBoy(),r.bottom)} : null;
   }
 
   function freeCameraRect() {
     // Explicit centering reserves room for the visible control cards.
-    const gap = innerHeight < 650 ? 8 : 14;
+    const gap = ekranBoy() < 650 ? 8 : 14;
     const top = Math.max(...['.mebi-top-shell','.mebi-stepper'].map(s => visibleRect(document.querySelector(s))?.bottom || 0)) + gap;
     // The zoom tools are a small column at the bench's bottom-left (not a full-width bar): they are
     // one obstacle among the others, so they no longer cut the whole bottom of the free area.
     // Work-desk layout (js/arayuz/masa.js): the beakers go into the scene box between the panels.
     const sahne = visibleRect(document.querySelector('.masa[data-sahne="true"] .masa-sahne'));
-    const base = sahne ? {left:sahne.left+gap,right:sahne.right-gap,top:sahne.top+gap,bottom:sahne.bottom-gap} : {left:gap,right:innerWidth-gap,top,bottom:innerHeight-gap};
+    const base = sahne ? {left:sahne.left+gap,right:sahne.right-gap,top:sahne.top+gap,bottom:sahne.bottom-gap} : {left:gap,right:innerWidth-gap,top,bottom:ekranBoy()-gap};
     // Telefonda sahnenin üstüne açılan Ölçüm alanı ve adım paneli de beherleri örtmesin (css/30-asamalar/deney.css).
     const selectors = '#labCameraTools,.masa[data-asama="deney"] > .masa-sol,.masa[data-asama="deney"] > .masa-yan[data-kalici="true"],.lab-experiment-heading,.observation-live-dock>.experiment-live-data,#benchDock:not(.observation-live-dock),.observation-live-dock>.beaker-particle-entry,.prediction-card.is-minimized:not(.observation-card),.observation-card.is-collapsed,.observation-card.is-side';
     const obstacles = [...document.querySelectorAll(selectors)].filter(n => !n.closest('[data-floating-ghost]') && !n.hidden).map(visibleRect).filter(r => r && r.right>base.left && r.left<base.right && r.bottom>base.top && r.top<base.bottom);
@@ -545,10 +546,71 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
 
   function projectedBounds(points, viewCamera = camera) {
     const p = points.map(point => point.clone().project(viewCamera));
-    return {left:(Math.min(...p.map(v=>v.x))+1)*innerWidth/2,right:(Math.max(...p.map(v=>v.x))+1)*innerWidth/2,top:(1-Math.max(...p.map(v=>v.y)))*innerHeight/2,bottom:(1-Math.min(...p.map(v=>v.y)))*innerHeight/2};
+    return {left:(Math.min(...p.map(v=>v.x))+1)*innerWidth/2,right:(Math.max(...p.map(v=>v.x))+1)*innerWidth/2,top:(1-Math.max(...p.map(v=>v.y)))*ekranBoy()/2,bottom:(1-Math.min(...p.map(v=>v.y)))*ekranBoy()/2};
   }
 
+  // hepsi: termometre ve iki beher (son okumaya kadar); karisimTermometre: termometre ve 1. beher.
+  let dkSimdi = null, dkGecis = null;
+  function dikeyEkran() { return /^(dikey|yatay)$/.test(document.documentElement.dataset.ekran) || ekranBoy() > innerWidth || !!state?.explanationReview; }
+  function dikeyDeney() { return dikeyEkran() && !!deskFocus(); }
+  function dikeyUygula(v) { dkSimdi = v; camera.setViewOffset(innerWidth, ekranBoy(), v.x, v.y, innerWidth / v.o, ekranBoy() / v.o); camera.updateProjectionMatrix(); }
+  function dikeyBirak() { if (!dkSimdi) return; dkSimdi = dkGecis = null; camera.clearViewOffset(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); }
+  function dikeyKadraj() {
+    const rect = freeCameraRect(), pad = 6, sk = visibleRect(document.querySelector('.masa[data-sahne="true"] .masa-sahne')), once = dkSimdi;
+    // "×12 hızlı" etiketi beherin altına sığsın (dikey telefonda dökerken sahne zaten uzar).
+    const kl = document.documentElement.dataset.klavye === 'acik', yat = document.documentElement.dataset.ekran === 'yatay';
+    // Yatayda iPhone'un klavye üstündeki ✓ çubuğu görüntünün altını örter: 40 piksel boş bırakılır.
+    if (sk && kl && yat) { if (sk.bottom - sk.top > 140) rect.bottom = Math.min(rect.bottom, sk.bottom - 40); }
+    else if (sk && (document.documentElement.dataset.ekran !== 'dikey' || state.explanationReview || (kl && state.labStep === 'observed'))) rect.bottom = Math.min(rect.bottom, sk.bottom - 36);
+    moveCamera(home, focus, 1, viewFov.desk);
+    camera.clearViewOffset(); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    const points = vesselCorners(main);
+    if (state.labStep !== 'observed' || state.explanationReview) {
+      // Dökülürken 2. beher yerinden kalkar; kadraj hep masadaki yerine göre kurulur.
+      const p = secondary.group.position.clone(), q = secondary.group.quaternion.clone();
+      secondary.group.position.copy(secondaryHome); secondary.group.rotation.set(0, 0, 0);
+      points.push(...vesselCorners(secondary));
+      secondary.group.position.copy(p); secondary.group.quaternion.copy(q); secondary.group.updateWorldMatrix(true, true);
+    }
+    const kutu = new THREE.Box3().setFromObject(thermometer);
+    for (const x of [kutu.min.x,kutu.max.x]) for (const y of [kutu.min.y,kutu.max.y]) for (const z of [kutu.min.z,kutu.max.z]) points.push(new THREE.Vector3(x,y,z));
+    const b = projectedBounds(points);
+    // Dökerken 2. beher 1. beherin üstüne kalkar; ona baştan yer ayrılır ki kamera oynamasın.
+    const sahne = sk, kalkis = (state.labStep !== 'observed' || state.explanationReview) && !kl ? (document.documentElement.dataset.ekran === 'masa' ? 1.62 : 1.32) : 1;
+    const gen = rect.right - rect.left - 2 * pad, yuk = rect.bottom - rect.top - 2 * pad;
+    const h = b.bottom - b.top, tam = rect.bottom - (sahne ? sahne.top : rect.top) - pad;
+    const o = Math.min(gen / (b.right - b.left), yuk / h, tam / (h * kalkis)), bosluk = Math.max(0, Math.min(yuk - h * o, tam - h * kalkis * o));
+    // Artan yükseklik üstte kalır: dökülen beher oraya kalkar.
+    const altY = rect.bottom - pad - bosluk * .3;
+    const hedef = { x: (b.left + b.right) / 2 - (rect.left + rect.right) / 2 / o, y: b.bottom - altY / o, o };
+    activeView = 'desk'; closeView = false; state.labView = 'desk';
+    if (once && !reducedMotion.matches) { dkGecis = { bas: once, son: hedef, an: performance.now() }; dikeyUygula(once); } else { dkGecis = null; dikeyUygula(hedef); }
+    cameraFraming = {safeRect:rect,frameRect:rect};
+    requestFrame();
+  }
+  // Panel açılıp kapandıkça boş alan değişir: kadraj, ölçü durulunca yeniden kurulur. Dökülürken yerinden oynamaz.
+  let dkAnahtar = '', dkBekle = 0;
+  const dkGozcu = new ResizeObserver(() => dikeyIzle());
+  function dikeyIzle() {
+    if (!dikeyDeney()) return;
+    document.querySelectorAll('.masa[data-asama="deney"] :is(.masa-sahne, .masa-sol, .masa-yan)').forEach(n => dkGozcu.observe(n));
+    clearTimeout(dkBekle);
+    dkBekle = setTimeout(() => {
+      const deney = state && window.MebiExperiment.get(state);
+      const itik = document.querySelector('#app .masa');
+      if (itik && itik.style.translate && document.documentElement.dataset.klavye !== 'acik') return;
+      if (!dikeyDeney() || deney.safetyOpen || drag) return;
+      // Yeniden izlemede (Açıkla) panel yerleşir yerleşmez kadraj kurulur; dökme o sırada başlamış olabilir.
+      if (!state.explanationReview && ((dkSimdi && deney.mode !== 'idle') || pourCamera || (dkSimdi && !/^(ready|observed)$/.test(state.labStep)))) return;
+      const r = freeCameraRect(), a = [deskFocus(), innerWidth, ekranBoy(), ...[r.left, r.right, r.top, r.bottom].map(v => Math.round(v / 4))].join('|');
+      if (dkSimdi && a === dkAnahtar) return;
+      dkAnahtar = a; dikeyKadraj();
+    }, 90);
+  }
+  document.addEventListener('transitionend', dikeyIzle); document.addEventListener('animationend', dikeyIzle);
   function centerBeakers() {
+    if (dikeyDeney()) { dikeyKadraj(); return; }
+    dikeyBirak();
     const safeRect = freeCameraRect(), rect = {...safeRect};
     const padding = Math.min(24,Math.max(6,(rect.right-rect.left)*.035));
     rect.left+=padding;rect.right-=padding;rect.top+=padding;rect.bottom-=padding;
@@ -569,10 +631,10 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     const direction = home.clone().sub(focus).normalize();
     const right = new THREE.Vector3().crossVectors(camera.up,direction).normalize(), up = new THREE.Vector3().crossVectors(direction,right);
     // Layout can run before the renderer's resize callback; fit the new viewport.
-    const aspect=innerWidth/innerHeight;
+    const aspect=innerWidth/ekranBoy();
     const fitCamera = new THREE.PerspectiveCamera(viewFov.desk,aspect,camera.near,camera.far);
     const tangent = Math.tan(THREE.MathUtils.degToRad(fitCamera.fov/2));
-    const ndcX = (rect.left+rect.right)/innerWidth-1, ndcY = 1-(rect.top+rect.bottom)/innerHeight;
+    const ndcX = (rect.left+rect.right)/innerWidth-1, ndcY = 1-(rect.top+rect.bottom)/ekranBoy();
     function pose(distance) {
       const shift = right.clone().multiplyScalar(-ndcX*distance*tangent*aspect).addScaledVector(up,-ndcY*distance*tangent);
       const target = center.clone().add(shift), position = target.clone().addScaledVector(direction,distance);
@@ -592,7 +654,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
       const bosAlt = rect.bottom - fit.bounds.bottom, bosUst = fit.bounds.top - rect.top;
       const kay = Math.min(bosAlt - (rect.bottom - rect.top) * 0.06, bosUst);
       if (kay > 4) {
-        const dy = 2 * kay / innerHeight * high * tangent;
+        const dy = 2 * kay / ekranBoy() * high * tangent;
         fit.target.addScaledVector(up, dy); fit.position.addScaledVector(up, dy);
       }
     }
@@ -612,15 +674,16 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
      Old layouts (no work desk) keep their own framing: null. */
   var okumaOdak = false;
   function deskFocus() {
-    if (!state || state.screen !== 'lab' || state.particleInspection || state.explanationReview) return null;
+    if (!state || state.screen !== 'lab' || state.particleInspection || (state.explanationReview && !dikeyEkran())) return null;
     if (!document.querySelector('.masa[data-asama="deney"][data-sahne="true"]')) return null;
     // Geniş masaüstü: sahnede yer var; termometre ve iki beher hep birlikte görünür, okumada yakınlaşma olmaz
     // (değer Ölçüm alanındaki canlı ekran kopyasında da okunur).
+    if (dikeyEkran()) return state.labStep === 'observed' && !state.explanationReview ? 'karisimTermometre' : 'hepsi';
     if (genisMasa()) return state.labStep === 'observed' ? 'karisimTermometre' : 'genel';
     const E = window.MebiExperiment, r = E && E.reading ? E.reading(state) : {};
     // Termometreye yalnız öğrenci sıcaklık kutusuna dokununca yaklaşılır; kaydedince adımın olağan görünümüne dönülür.
-    if (state.labStep === 'ready') return !r.initial && okumaOdak ? 'termometre' : 'beherler';
-    if (state.labStep === 'observed') return !r.final && okumaOdak ? 'termometre' : 'karisim';
+    if (state.labStep === 'ready') return 'genel';
+    if (state.labStep === 'observed') return 'karisimTermometre';
     return 'beherler';
   }
   function genisMasa() {
@@ -640,6 +703,8 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   function followDeskFocus() {
     copyLcd();
     const odak = deskFocus();
+    if (dkSimdi && !dikeyDeney()) dikeyBirak();
+    if (odak && dikeyEkran()) { dikeyIzle(); return; }
     // Son okumadan sonra gözlem paneli genişler, sahne daralır: odak aynı kalsa da kadraj yeniden kurulur.
     const sahne = odak && document.querySelector('.masa[data-sahne="true"] .masa-sahne');
     const anahtar = odak ? odak + '|' + (sahne ? Math.round(sahne.clientWidth / 8) + 'x' + Math.round(sahne.clientHeight / 8) : '') : null;
@@ -710,7 +775,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
 
   function resize() {
     const w = window.innerWidth;
-    const h = window.innerHeight;
+    const h = ekranBoy();
     // Only a real viewport resize changes projection.
     if (w !== viewportWidth || h !== viewportHeight) {
       viewportWidth = w; viewportHeight = h;
@@ -719,6 +784,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
       camera.aspect = w / h;
       camera.clearViewOffset();
       camera.updateProjectionMatrix();
+      if (dkSimdi) { dkSimdi = dkGecis = null; if (dikeyDeney()) { dikeyKadraj(); dikeyIzle(); } }
     }
     refreshLayout();
   }
@@ -728,8 +794,22 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   // height allows, below the menu card. Leaving the entrance restores the plain projection.
   let menuShifted = false;
   function applyMenuShift() {
+    const ad = state && state.screen === 'menu' && !state.stageReview && innerWidth <= 700 && ekranBoy() > innerWidth ? document.querySelector('#app[data-screen="menu"] .entrance-brand') : null;
+    const dg = ad && document.querySelector('#app[data-screen="menu"] .entrance-menu');
+    if (dg) {
+      const kay = ad.closest('.entrance-card').scrollTop || 0, ust = ad.getBoundingClientRect().bottom + kay, alt = dg.getBoundingClientRect().top + kay;
+      if (alt - ust > 60) {
+        camera.clearViewOffset(); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+        const kn = [...vesselCorners(main), ...vesselCorners(secondary)], tk = new THREE.Box3().setFromObject(thermometer);
+        for (const x of [tk.min.x,tk.max.x]) for (const yy of [tk.min.y,tk.max.y]) for (const z of [tk.min.z,tk.max.z]) kn.push(new THREE.Vector3(x,yy,z));
+        const k = projectedBounds(kn);
+        const o = Math.min((innerWidth - 32) / (k.right - k.left), (alt - ust - 28) / (k.bottom - k.top));
+        camera.setViewOffset(innerWidth, ekranBoy(), (k.left + k.right) / 2 - innerWidth / 2 / o, (k.top + k.bottom) / 2 - (ust + alt) / 2 / o, innerWidth / o, ekranBoy() / o);
+        camera.updateProjectionMatrix(); menuShifted = true; return;
+      }
+    }
     const panel = state && state.screen === 'menu' && !state.stageReview ? visibleRect(document.querySelector('#app[data-screen="menu"] .entrance-overview')) : null;
-    const W = innerWidth, H = innerHeight;
+    const W = innerWidth, H = ekranBoy();
     const side = panel && panel.left <= 1 && panel.right < W * .8 && panel.bottom >= H - 2;
     if (!side && !menuShifted) return;
     camera.clearViewOffset(); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
@@ -740,6 +820,12 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     for (const x of [box.min.x,box.max.x]) for (const y of [box.min.y,box.max.y]) for (const z of [box.min.z,box.max.z]) points.push(new THREE.Vector3(x,y,z));
     const b = projectedBounds(points), menu = visibleRect(document.querySelector('#app[data-screen="menu"] .entrance-menu'));
     const dx = (panel.right + W) / 2 - (b.left + b.right) / 2;
+    const bosW = W - panel.right, dar = (bosW - 36) / (b.right - b.left);
+    if (dar < 1) {
+      const ustY = menu ? menu.bottom + 16 : 0, yy = (b.bottom - b.top) * dar / 2, ortaY = Math.min(H - 10 - yy, Math.max(ustY + yy, ustY + (H - ustY) * .42));
+      camera.setViewOffset(W, H, (b.left + b.right) / 2 - (panel.right + W) / 2 / dar, (b.top + b.bottom) / 2 - ortaY / dar, W / dar, H / dar);
+      camera.updateProjectionMatrix(); menuShifted = true; return;
+    }
     const dy = menu ? Math.max(0, Math.min(menu.bottom + 16 - b.top, H - 10 - b.bottom)) : 0;
     camera.setViewOffset(W, H, -dx, -dy, W, H); camera.updateProjectionMatrix();
     menuShifted = true;
@@ -747,7 +833,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   let particleFramingSnapshot = null, particleFramingSize = "", sideFramingSnapshot = null, sideFramingSize = '';
   function refreshLayout() {
     applyMenuShift();
-    const h = window.innerHeight;
+    const h = ekranBoy();
     const dock = document.getElementById('benchDock');
     const left = document.querySelector('.lab-live-card, .lab-reagent-panel');
     const app = document.getElementById('app');
@@ -783,7 +869,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     const inspection = !!state?.particleInspection && state.screen === 'lab' && document.querySelector('.beaker-particle-panel');
     if (inspection) {
       if (!particleFramingSnapshot) particleFramingSnapshot = {position:camera.position.clone(),target:controls.target.clone(),fov:camera.fov,view:activeView,close:closeView};
-      const size = innerWidth + 'x' + innerHeight + (state?.particleInspection ? '-' + state.particleInspection.returnScreen + (state.particleInspection.lab ? '-lab' : '-card') : '');
+      const size = innerWidth + 'x' + ekranBoy() + (state?.particleInspection ? '-' + state.particleInspection.returnScreen + (state.particleInspection.lab ? '-lab' : '-card') : '');
       if (particleFramingSize !== size) { particleFramingSize = size; centerBeakers(); }
     } else if (particleFramingSnapshot) {
       const previous = particleFramingSnapshot; particleFramingSnapshot = null; particleFramingSize = '';
@@ -796,7 +882,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     const sideCard = !inspection && state?.screen === 'lab' && document.querySelector('#app .observation-card.is-side');
     if (sideCard) {
       if (!sideFramingSnapshot) sideFramingSnapshot = {position:camera.position.clone(),target:controls.target.clone(),fov:camera.fov,view:activeView,close:closeView};
-      const size = innerWidth + 'x' + innerHeight + '-' + Math.round(sideCard.getBoundingClientRect().width);
+      const size = innerWidth + 'x' + ekranBoy() + '-' + Math.round(sideCard.getBoundingClientRect().width);
       if (sideFramingSize !== size) { sideFramingSize = size; centerBeakers(); }
     } else if (sideFramingSnapshot) {
       const previous = sideFramingSnapshot; sideFramingSnapshot = null; sideFramingSize = '';
@@ -922,7 +1008,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
       }
       // The experiment starts in the "Beherleri Merkeze Al" framing, so the thermometer's display
       // can be read for the first temperature (on phones the desk view leaves it small and far).
-      if (state.labStep === 'ready' && state.screen === 'lab' && !state.particleInspection && !state.explanationReview) frameWhenSettled();
+      if (state.labStep === 'ready' && state.screen === 'lab' && !state.particleInspection && !state.explanationReview && !dikeyDeney()) frameWhenSettled();
       lastStep = state.labStep;
     }
     followDeskFocus();
@@ -934,7 +1020,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   }
 
   function pointerRay(event) {
-    pointer.set((event.clientX / window.innerWidth) * 2 - 1, -(event.clientY / window.innerHeight) * 2 + 1);
+    pointer.set((event.clientX / window.innerWidth) * 2 - 1, -(event.clientY / ekranBoy()) * 2 + 1);
     // View offsets are included by the projection matrix used by Raycaster.
     raycaster.setFromCamera(pointer, camera);
   }
@@ -979,7 +1065,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
 
   function screenPoint(point) {
     projection.copy(point).project(camera);
-    return { x: (projection.x + 1) * window.innerWidth / 2, y: (1 - projection.y) * window.innerHeight / 2 };
+    return { x: (projection.x + 1) * window.innerWidth / 2, y: (1 - projection.y) * ekranBoy() / 2 };
   }
 
   // Labels and drag targets live in .bench-stage; in the work-desk layout that box starts beside the panels,
@@ -1130,11 +1216,11 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     const inspecting = !!state?.particleInspection, reviewing = !!state?.explanationReview;
     if (pouring && !pourCamera) {
       pourCamera = true;
-      if (!inspecting) { setView('desk'); state.labView = 'desk'; }
+      if (!inspecting) { if (dikeyDeney()) { if (!dkSimdi) dikeyKadraj(); } else { setView('desk'); state.labView = 'desk'; } }
     } else if (!pouring && pourCamera) {
       pourCamera = false;
       // Partial pours keep the desk view; a finished transfer frames both beakers.
-      if (!inspecting && state.screen === 'lab' && experiment && (reviewing || experiment.transfer >= 1)) centerBeakers();
+      if (!inspecting && state.screen === 'lab' && experiment && (reviewing || experiment.transfer >= 1)) { if (dikeyDeney()) dikeyIzle(); else centerBeakers(); }
     }
     const progress = pouring ? experiment.path : 0;
     const reactionProgress = state?.particleInspection && state.particleReplayProgress != null ? state.particleReplayProgress : state?.explanationReview ? state.explanationReplayProgress || 0 : reacting ? (step === 'pouring' ? THREE.MathUtils.clamp((transfer - 0.03) / 0.82, 0, 1) : THREE.MathUtils.clamp((performance.now() - reactionStarted) / 1200, 0, 1)) : 0;
@@ -1391,6 +1477,10 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   }
   function renderFrame() {
     const time = clock.getElapsedTime();
+    if (dkGecis) {
+      const t = Math.min(1, (performance.now() - dkGecis.an) / 600), e = t * t * (3 - 2 * t), a = dkGecis.bas, s = dkGecis.son;
+      dikeyUygula({ x: a.x + (s.x - a.x) * e, y: a.y + (s.y - a.y) * e, o: 1 / (1 / a.o + (1 / s.o - 1 / a.o) * e) }); if (t === 1) dkGecis = null;
+    }
     if (cameraTransition) {
       const t = reducedMotion.matches ? 1 : Math.min(1, (performance.now() - cameraTransition.started) / cameraTransition.duration);
       const eased = t * t * (3 - 2 * t);
@@ -1454,7 +1544,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     if (experiment.safetyOpen) return 'frozen';
     if (state.particleInspection || state.explanationReview) return 'live';
     if (state.screen !== 'lab' && state.screen !== 'pool') return 'frozen';
-    if (cameraTransition || zoomMotion || drag || state.isFilling || experiment.mode !== 'idle') return 'live';
+    if (dkGecis || cameraTransition || zoomMotion || drag || state.isFilling || experiment.mode !== 'idle') return 'live';
     if (state.screen === 'pool') return 'idle';
     if (/^(pouring|reacting)$/.test(state.labStep) || (state.labStep === 'observed' && !reactionStatus().settled)) return 'live';
     return coveringCard() ? 'idle' : 'live';
@@ -1509,6 +1599,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     available: true,
     // js/experiment.js: sıcaklık kutusu odakta mı (termometre yakın planı).
     okumaOdagi: (acik) => { okumaOdak = !!acik; followDeskFocus(); },
+    kadrajYenile: () => { if (state) dikeyIzle(); },
     handlesTransfer: true,
     // Read-only scene values also allow the shared trajectory to be verified.
     getTransferPose: () => ({ path:state && state.experiment ? state.experiment.path : 0, angle:secondary.group.rotation.z, position:secondary.group.position.toArray(), home:secondaryHome.toArray(), screen:screenPoint(secondary.group.position.clone().add(new THREE.Vector3(0,.20,0))), powder:secondary.powderMotion.summary, powderFlow:powderPour.summary().flowing, powderGrains:powderPour.summary(), liquids:[main,secondary].map(v=>({visible:v.liquid.visible,opacity:v.liquid.material.opacity,surface:v.surface.visible,surfaceOpacity:v.surface.material.opacity,surfaceVertices:v.liquidSurface?.summary?.vertices||0})), stream:liquidPour.summary(), effects:effectSummary(), spout:secondary.group.localToWorld(secondary.spoutPoint.clone()).toArray() }),

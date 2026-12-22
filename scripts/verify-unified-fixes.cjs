@@ -175,9 +175,9 @@ async function run() {
     });
 
     // Comparison option A (comparison-table.css): the note is a soft grey box, the reflection a dashed frame.
-    assert.equal(obsStyles.noteBg, 'rgb(246, 248, 251)', 'Observation saved note has a soft #f6f8fb background');
+    assert.equal(obsStyles.noteBg, 'rgba(0, 0, 0, 0)', 'Observation saved note is plain text');
     assert.equal(obsStyles.noteBorderLeft, '0px', 'Observation saved note has no accent border');
-    assert.equal(obsStyles.refBg, 'rgba(0, 0, 0, 0)', 'Reflection box is an open dashed frame');assert.equal(obsStyles.refBorder, 'dashed');
+    assert.equal(obsStyles.refBg, 'rgba(0, 0, 0, 0)', 'Reflection box has no fill');assert.equal(obsStyles.refBorder, 'solid');
 
     console.log(JSON.stringify({
       passed: true,

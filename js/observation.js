@@ -7,7 +7,7 @@
   // Temperature is one question, as in the prediction card: the student reads the thermometer once.
   // The record still stores tempRise / tempFall (derived) for the explanation and older records.
   var tempChoices = [{ value:'up', label:'Arttı', short:'Arttı', glyph:'↑' }, { value:'down', label:'Azaldı', short:'Azaldı', glyph:'↓' },
-    { value:'flat', label:'Belirgin değişmedi', short:'Değişmedi', glyph:'≈' }, { value:'unsure', label:'Emin Değilim', short:'Emin değil', glyph:'?' }];
+    { value:'flat', label:'Belirgin değişmedi', short:'Değişmedi', glyph:'≈' }, { value:'unsure', label:'Emin Değilim', short:'Emin değilim', glyph:'?' }];
   var CHOICE = /^(yes|no|unsure)$/, TEMP_CHOICE = /^(up|down|flat|unsure)$/;
   // Follow-up to a seen colour change: where it was seen. Solution and precipitate may both be chosen;
   // "Emin değilim" stands alone. Asked only when the colour row is "Gözledim".
@@ -517,7 +517,7 @@
     }).join('') + '</tbody></table></div><div class="observation-notes">' + reviseHTML(o) + (opt.yan ? '' : readingsHTML(state)) + noteChipsHTML(state) + '<label class="observation-label" for="observationNote">Gözlem Notum</label><textarea class="observation-textarea' + (errNote ? ' has-error' : '') + '" id="observationNote" data-observation-control="note" rows="4" maxlength="400" placeholder="' + esc(notePlaceholder) + '" aria-describedby="observationNoteHint">' + esc(o.note) + '</textarea>' +
       '<div class="observation-note-meta"><span id="observationNoteHint" class="' + (interpretationWarning(o.note) ? 'is-warning' : '') + '" role="status" aria-live="polite">' + esc(interpretationWarning(o.note) || noteHelp) + '</span><span id="observationNoteCount">' + o.note.length + ' / 400</span></div>' + hintChipsHTML() + '</div></div>';
   }
-  var SHORT_HEAD = { yes:'Evet', no:'Hayır', unsure:'Emin değil' };
+  var SHORT_HEAD = { yes:'Gözledim', no:'Gözlemedim', unsure:'Emin değilim' };
   // Teacher review: after the scientific observation has been seen, a change to the saved record is a
   // reasoned correction; the first record stays.
   function reviseHTML(o) {
