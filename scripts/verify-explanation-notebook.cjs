@@ -24,7 +24,8 @@ const root=path.resolve(__dirname,'..'),output=path.join(root,'artifacts','expla
       assert.deepEqual(await page.locator('.nrx-tool').evaluateAll(b=>b.map(x=>x.getAttribute('aria-label'))),['Gözlem Kaydım','Deneyi Tekrar Gözle','Üç Boyutlu (3B) Tanecik Modelini İncele']);
       assert.equal(await page.locator('.nrx-tool[data-action="openParticleInspection"][data-arg="before"]').count(),1);
       const colours=await page.locator('.nrx-tool').evaluateAll(b=>b.map(x=>getComputedStyle(x).backgroundColor));
-      assert.equal(new Set(colours).size,3,'Blue, amber and violet tools: '+colours.join(' | '));
+      // Tasarım yenilemesi: araçlar aynı sade biçimde, renk yalnız simgede.
+      assert.equal(new Set(colours).size,1,'Tools share one calm style: '+colours.join(' | '));
       // The separate record section is gone: the "Gözlem Kaydım" tool carries four glyphs (temperature once) and reads them out.
       assert.equal(await page.locator('.nrx-record,.nrx-record-chip,.nrx-quote').count(),0);
       assert.equal(await page.locator('.nrx-tool.is-obs .nrx-record-sum .nrx-glyph').count(),4);
@@ -39,7 +40,7 @@ const root=path.resolve(__dirname,'..'),output=path.join(root,'artifacts','expla
       assert(await page.locator('.nrx-tool.is-obs .nrx-record-sum').isVisible(),'The glyphs stay visible');
       if(small){await page.keyboard.press('Escape');await page.waitForTimeout(350);}
       // The writing area is a framed, filled field (not just a line).
-      const field=await page.locator('#explanationEditor').evaluate(e=>{const s=getComputedStyle(e);return {border:s.borderTopWidth,bg:s.backgroundColor}});
+      const field=await page.locator('#explanationEditor').evaluate(e=>{const s=getComputedStyle(e);return {border:s.borderBottomWidth,bg:s.backgroundColor}});
       assert(parseFloat(field.border)>=1,'Framed field: '+field.border);assert.notEqual(field.bg,'rgba(0, 0, 0, 0)');
       assert(shape.toolHeights.every(h=>h>=44),'Tools stay at least 44 px tall: '+shape.toolHeights);
       await page.screenshot({path:path.join(output,name+'.png')});

@@ -473,7 +473,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=2b477c3405a3)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=622c29c24a79)"></span>';
   }
 
 
@@ -674,7 +674,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=2b477c3405a3" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=622c29c24a79" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -1179,12 +1179,12 @@
     if (!pop || !btn) return;
     // Out of the notebook card (it scrolls and clips), still inside #app where the clicks are handled.
     var app = document.getElementById('app'); if (pop.parentNode !== app) app.appendChild(pop);
-    var m = 8, vw = window.innerWidth, vh = window.innerHeight, bar = document.querySelector('#mebiStageHeader');
+    var m = 8, vw = window.innerWidth, vh = window.innerHeight, bar = document.querySelector('.mebi-top-shell') || document.querySelector('#mebiStageHeader');
     var minTop = Math.max(m, bar ? bar.getBoundingClientRect().bottom + m : m);
     pop.style.maxHeight = (vh - minTop - m) + 'px';
     var r = btn.getBoundingClientRect(), h = pop.offsetHeight, w = pop.offsetWidth;
     var top = r.bottom + 10 + h <= vh - m ? r.bottom + 10 : r.top - 10 - h >= minTop ? r.top - 10 - h : Math.max(minTop, vh - m - h);
-    var left = Math.max(m, Math.min(r.right - w, vw - m - w));
+    var left = Math.max(m, Math.min(r.left, vw - m - w));
     pop.style.top = top + 'px'; pop.style.left = left + 'px';
   }
   if (window.addEventListener) window.addEventListener('resize', placeReportPicker);

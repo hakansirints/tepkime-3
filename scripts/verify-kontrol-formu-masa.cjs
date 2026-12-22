@@ -33,9 +33,9 @@ const server = http.createServer((req, res) => {
       assert(Math.abs(m.content - m.button) < 1.5, name + ': son düğme içeriğin sağ kenarında ' + JSON.stringify(m));
     };
     const table = () => page.evaluate(() => {
-      const box = s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round); };
-      return { title: document.querySelector('.masa-baslik').textContent, titleBox: box('.masa-baslik'), box: box('.prediction-matrix'),
-        picked: [...document.querySelectorAll('.prediction-matrix [aria-pressed="true"]')].map(b => b.dataset.arg), reasons: [...document.querySelectorAll('.prediction-reason')].map(t => t.value) };
+      const box = s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left, r.width].map(Math.round); };
+      return { title: document.querySelector('.ts h1').textContent, box: box('.ts-tablo'),
+        picked: [...document.querySelectorAll('.ts-satir')].map(r => r.querySelector('[aria-pressed="true"], [data-secili]').lastElementChild.textContent), reasons: [...document.querySelectorAll('.prediction-reason, .ts-kayit')].map(t => t.value ?? t.lastChild.textContent) };
     });
 
     await dispatch('goPool'); await dispatch('clickReagent', 'KI'); await dispatch('clickReagent', 'Cu(NO3)2');
@@ -81,8 +81,9 @@ const server = http.createServer((req, res) => {
     const record = await page.evaluate(() => JSON.stringify(TepkimeArenasi.state.predictionRecord));
     await dispatch('navigateStage', 1); await page.waitForTimeout(600);
     assert.deepEqual(await table(), first, 'geri dönülen tahmin ilk ekranla aynı');
-    assert.equal(await page.locator('.tahmin-form .sign-choice:not([disabled]), .tahmin-form textarea:not([readonly]), .tahmin-form input:not([disabled]), .tahmin-form [data-action]').count(), 0, 'seçim ve yazı kilitli');
-    await page.locator('.prediction-reason').first().click(); await page.keyboard.type('xyz');
+    assert.equal(await page.locator('.ts-kilitli').locator('button, textarea, input, [data-action], [contenteditable]').count(), 0, 'seçim ve yazı kilitli');
+    assert.equal(await page.locator('.ts-kilitli .ts-kayit').count(), 4);
+    await page.locator('.ts-kayit').first().click(); await page.keyboard.type('xyz');
     assert.equal(await page.evaluate(() => JSON.stringify(TepkimeArenasi.state.predictionRecord)), record);
     assert.deepEqual((await table()).reasons, first.reasons);
     await aligned('Kilitli tahmin'); await dispatch('closeStageReview');

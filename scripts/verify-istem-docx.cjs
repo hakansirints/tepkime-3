@@ -80,7 +80,7 @@ async function run() {
     });
     // #dcfce7 = rgb(220, 252, 231), #10b981 = rgb(16, 185, 129)
     assert.equal(safetyColors.headerIconBg, 'rgb(220, 252, 231)', 'Header ikonu açık yeşil olmalı');
-    assert.equal(safetyColors.badgeBg, 'rgb(220, 252, 231)', 'Protokol rozeti açık yeşil olmalı');
+    assert.equal(safetyColors.badgeBg, 'rgba(0, 0, 0, 0)', 'Protokol etiketi çerçevesiz düz yazı');
     // The separate virtual-lab note was folded into the intro line (teacher review).
     assert.equal(safetyColors.hasNote, false, 'Ayrı sanal laboratuvar notu kaldırılmış olmalı');
     passedChecks.push('İstem 2: Güvenlik protokolü onaylandığında tüm sarı uyarı renkleri açık yeşile dönüştü');
@@ -265,7 +265,7 @@ async function run() {
       };
     });
     assert.equal(resetColors.cardBg, 'rgb(255, 255, 255)', 'Sıfırla penceresi standart beyaz arka plana sahip olmalı');
-    assert.equal(resetColors.headerBg, 'rgb(248, 250, 252)', 'Sıfırla penceresi başlığı standart açık gri (#f8fafc) olmalı');
+    assert.equal(resetColors.headerBg, 'rgba(0, 0, 0, 0)', 'Sıfırla penceresi başlığı pencereyle aynı zeminde olmalı');
 
     await page.click('#btnCancelResetModal');
     passedChecks.push('İstem 6: Laboratuvar günlüğü başlığı birleştirildi, menü/devam et/yeniden başlat bağlantıları kaldırıldı, kapatma eklendi, kart tıklanabilirliği kaldırıldı, sıfırlama penceresi standart tonlara dönüştürüldü');
