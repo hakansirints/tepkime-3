@@ -1,4 +1,4 @@
-import * as THREE from './vendor/three/three.module.min.js?v=36286956f960';
+import * as THREE from './vendor/three/three.module.min.js?v=14cea0c3aeb0';
 
 // One glassware model for the laboratory and the rendered reagent cards.
 export const BEAKER_HEIGHT = 1.1;
@@ -51,9 +51,13 @@ export function createBeakerFactory(renderer, scene) {
     card.lookAt(0, targetY, 0);
     glassStudio.add(card);
   }
-  const glassPMREM = new THREE.PMREMGenerator(renderer);
-  const glassEnvironment = glassPMREM.fromScene(glassStudio, 0.025);
-  glassPMREM.dispose();
+  // The flat renderer (js/flat-renderer.js) draws the glass from a picture: no reflections to prepare.
+  let glassEnvironment = { texture: null };
+  if (!renderer.isFlat) {
+    const glassPMREM = new THREE.PMREMGenerator(renderer);
+    glassEnvironment = glassPMREM.fromScene(glassStudio, 0.025);
+    glassPMREM.dispose();
+  }
   glassStudio.traverse(object => {
     if (object.isMesh) { object.geometry.dispose(); object.material.dispose(); }
   });

@@ -299,6 +299,8 @@
   }
 
   // The reset confirmation promises that every saved experiment record is gone; theme, sound and guide choices stay.
+  function simpleLabSaved() { try { return localStorage.getItem('mebi-simple-lab') === 'true'; } catch (e) { return false; } }
+  function simpleLabOn() { return simpleLabSaved() || !!(window.LabScene && window.LabScene.flat); }
   var RECORD_KEYS = ['tepkime_arenasi_predictions_v1', 'tepkime_arenasi_observations_v1', 'tepkime_arenasi_explanations_v1', 'tepkime_arenasi_particle_models_v1', 'tepkime_arenasi_nonreaction_v1'];
   function clearSavedRecords() {
     RECORD_KEYS.forEach(function(key) { try { localStorage.removeItem(key); } catch (e) {} });
@@ -339,9 +341,9 @@
     function settingsIcon(paths) {
       return '<svg class="lab-settings-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
     }
-    function settingsSwitchRow(action, label, on, paths) {
+    function settingsSwitchRow(action, label, on, paths, hint) {
       return '<button type="button" class="lab-settings-row" role="switch" data-action="' + action + '" aria-checked="' + on + '">' +
-        settingsIcon(paths) + '<span class="lab-settings-row-label">' + label + '</span><i class="lab-settings-switch" aria-hidden="true"></i></button>';
+        settingsIcon(paths) + '<span class="lab-settings-row-label">' + label + (hint ? '<small class="lab-settings-row-hint">' + hint + '</small>' : '') + '</span><i class="lab-settings-switch" aria-hidden="true"></i></button>';
     }
     var isDark = curTheme === 'dark';
     var showLabSettings = true;
@@ -363,6 +365,10 @@
               '<button type="button"' + (isDark ? '' : ' data-action="toggleTheme"') + ' aria-pressed="' + isDark + '">Karanlık</button>' +
             '</span>' +
           '</div>' +
+          settingsSwitchRow('toggleSimpleLab', 'Basit laboratuvar', simpleLabOn(), '<path d="M5 3.5h13M6.5 3.5V18a2.5 2.5 0 0 0 2.5 2.5h6a2.5 2.5 0 0 0 2.5-2.5V3.5M6.5 11h11M10 14.5h4"/>', 'Yavaş cihazlar için iki boyutlu') +
+          (S.simpleLabAsk ? '<div class="lab-settings-ask" role="group" aria-label="Laboratuvar görünümünü değiştir">' +
+            '<p>Sayfa yenilenecek. Yarım kalan deneyin baştan başlar, günlüğün silinmez.</p>' +
+            '<button type="button" data-action="cancelSimpleLab">Vazgeç</button><button type="button" class="is-main" data-action="applySimpleLab">Yenile</button></div>' : '') +
           '<button type="button" class="lab-settings-row" data-action="openGuideDrawer">' +
             settingsIcon('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M9 8h6M9 12h4"/>') +
             '<span class="lab-settings-row-label">Laboratuvar Rehberi</span><span class="lab-settings-chevron" aria-hidden="true"><svg class="ikn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></span>' +
@@ -473,7 +479,7 @@
 
   // EKRAN 1: AÇILIŞ MENÜSÜ (Görseldeki Mint Kimya Temalı 16:9 Yatay Kart)
   function entranceIcon(name) {
-    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=36286956f960)"></span>';
+    return '<span class="entrance-icon" style="--entrance-icon:url(../assets/icons/phosphor/' + name + '.svg?v=14cea0c3aeb0)"></span>';
   }
 
 
@@ -674,7 +680,7 @@
         '" data-action="clickReagent" data-arg="' + esc(r.id) + '" aria-pressed="' + !!slot +
         '" aria-label="' + esc(r.f + ', ' + r.name + ', ' + description + (r.hazard ? ', uyarı: ' + r.hazard.toLocaleLowerCase('tr') : '') + (slot ? ', ' + slot + '. beher seçildi' : '') + (completed ? ', bu madde çifti daha önce denendi ve koleksiyona kaydedildi' : '')) + '">' +
         '<span class="reagent-card-visual is-' + appearance + '">' +
-          '<img src="image/reagents/' + appearance + '.webp?v=36286956f960" width="640" height="440" alt="" decoding="async" draggable="false">' +
+          '<img src="image/reagents/' + appearance + '.webp?v=14cea0c3aeb0" width="640" height="440" alt="" decoding="async" draggable="false">' +
           (slot ? '<span class="reagent-card-slot" aria-hidden="true">' + slot + '</span>' : '') +
         '</span><span class="reagent-card-caption">' +
           // A hazard chip takes a second tag row, so the history badge moves beside the formula to keep the card's height.
@@ -1590,13 +1596,31 @@
       window.MebiUI.toggleTheme();
       render(false);
     },
+    // The renderer is chosen while the page loads (js/lab-scene.js), so the change needs a reload.
+    toggleSimpleLab: function() {
+      if (window.MebiAudio) window.MebiAudio.playClick();
+      if (window.LabScene && window.LabScene.flat && !simpleLabSaved()) {
+        window.showMebiToast('info', 'Bu cihazda 3B açılamıyor', 'Laboratuvar bu yüzden zaten iki boyutlu gösteriliyor.'); return;
+      }
+      if (S.selectedSlot1 || S.selectedSlot2 || S.activeReaction) { S.simpleLabAsk = !S.simpleLabAsk; render(false); return; }
+      actions.applySimpleLab();
+    },
+    cancelSimpleLab: function() { S.simpleLabAsk = false; render(false); },
+    applySimpleLab: function() {
+      try { localStorage.setItem('mebi-simple-lab', simpleLabSaved() ? 'false' : 'true'); } catch (e) {
+        window.showMebiToast('warning', 'Ayar kaydedilemedi', 'Tarayıcın bu sitede kayıt tutmaya izin vermiyor.'); return;
+      }
+      window.location.reload();
+    },
     toggleLabSettings: function() {
+      S.simpleLabAsk = false;
       var triggers = document.querySelectorAll('.lab-settings-trigger');
       triggers.forEach(function(btn) { btn.classList.remove('gear-attention-highlight'); });
       S.labSettingsOpen = !S.labSettingsOpen;
       render(false);
     },
     closeLabSettings: function() {
+      S.simpleLabAsk = false;
       S.labSettingsOpen = false;
       render(false);
     },

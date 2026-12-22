@@ -1,15 +1,16 @@
 import * as THREE from 'three';
 window.THREE = THREE;
 globalThis.THREE = THREE;
-import { OrbitControls } from './vendor/three/OrbitControls.js?v=36286956f960';
-import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=36286956f960';
-import { createPowderMotion } from './powder-motion.js?v=36286956f960';
-import { createLiquidSurface } from './liquid-surface.js?v=36286956f960';
-import { createPourStream } from './pour-stream.js?v=36286956f960';
-import { createPowderPour } from './powder-pour.js?v=36286956f960';
-import { createGasEmitter } from './gas-emitter.js?v=36286956f960';
-import { createPrecipitate } from './precipitate.js?v=36286956f960';
-import { createColorField } from './color-field.js?v=36286956f960';
+import { OrbitControls } from './vendor/three/OrbitControls.js?v=14cea0c3aeb0';
+import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=14cea0c3aeb0';
+import { createPowderMotion } from './powder-motion.js?v=14cea0c3aeb0';
+import { createLiquidSurface } from './liquid-surface.js?v=14cea0c3aeb0';
+import { createPourStream } from './pour-stream.js?v=14cea0c3aeb0';
+import { createPowderPour } from './powder-pour.js?v=14cea0c3aeb0';
+import { createGasEmitter } from './gas-emitter.js?v=14cea0c3aeb0';
+import { createPrecipitate } from './precipitate.js?v=14cea0c3aeb0';
+import { createFlatRenderer } from './flat-renderer.js?v=14cea0c3aeb0';
+import { createColorField } from './color-field.js?v=14cea0c3aeb0';
 
 // Real load stages move the loading screen's progress (see the controller in index.html).
 function loaderProgress(value) { if (window.MebiLoader) window.MebiLoader.set(value); }
@@ -28,12 +29,18 @@ function dismissLabLoader() {
 const host = document.getElementById('labWorld');
   function ekranBoy() { return (host && host.clientHeight) || window.innerHeight; }
 let renderer;
-try {
+// Settings > "Basit laboratuvar": slow computers choose the flat drawing themselves (js/app.js, toggleSimpleLab).
+let simpleLab = false;
+try { simpleLab = localStorage.getItem('mebi-simple-lab') === 'true'; } catch (e) {}
+if (simpleLab) try { renderer = createFlatRenderer(); } catch (flatError) { console.warn(flatError); }
+if (!renderer) try {
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
 } catch (error) {
-  console.warn('Laboratuvar WebGL görünümü başlatılamadı.', error);
-  dismissLabLoader();
+  console.warn('Laboratuvar WebGL görünümü başlatılamadı; düz çizim kullanılıyor.', error);
+  try { renderer = createFlatRenderer(); } catch (flatError) { console.warn(flatError); }
 }
+// Without WebGL the same laboratory is drawn from pictures (js/flat-renderer.js): one camera pose, crop and zoom only.
+const FLAT = !!(renderer && renderer.isFlat);
 
 if (renderer) initialize();
 else dismissLabLoader();
@@ -72,6 +79,7 @@ function initialize() {
   controls.minAzimuthAngle = -1.1;
   controls.maxAzimuthAngle = 1.1;
   controls.rotateSpeed = 0.45;
+  if (FLAT) controls.enableRotate = controls.enableZoom = controls.enablePan = false;
   const home = new THREE.Vector3(0, 2.40, 2.90);
   const focus = new THREE.Vector3(0, 1.84, 0.25);
   const closeViewPosition = new THREE.Vector3(-0.03, 2.07, 1.85);
@@ -117,11 +125,13 @@ function initialize() {
   const environmentTexture = new THREE.CanvasTexture(environmentCanvas);
   environmentTexture.mapping = THREE.EquirectangularReflectionMapping;
   environmentTexture.colorSpace = THREE.SRGBColorSpace;
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const environment = pmrem.fromEquirectangular(environmentTexture);
-  scene.environment = environment.texture;
+  if (!FLAT) {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const environment = pmrem.fromEquirectangular(environmentTexture);
+    scene.environment = environment.texture;
+    pmrem.dispose();
+  }
   environmentTexture.dispose();
-  pmrem.dispose();
 
   const materials = {
     wall: standard('#efe1c8', 0.92),
@@ -363,7 +373,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   displayTexture.colorSpace = THREE.SRGBColorSpace;
   displayTexture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const lcdY = mh / 2 + faceH / 2 - 0.0035 - 0.0128;
-  mesh(new THREE.PlaneGeometry(0.0385, 0.0212), new THREE.MeshBasicMaterial({ map: displayTexture }), thermoHead, 0, lcdY, faceZ + 0.0003);
+  const lcdPlane = mesh(new THREE.PlaneGeometry(0.0385, 0.0212), new THREE.MeshBasicMaterial({ map: displayTexture }), thermoHead, 0, lcdY, faceZ + 0.0003);
   [[-0.013, '#b23a32'], [0, '#6d757d'], [0.013, '#6d757d']].forEach(([bx, color]) => {
     const button = tCyl(0.0037, 0.0041, 0.0022, standard(color, 0.45), thermoHead, bx, mh / 2 + faceH / 2 - 0.048, faceZ + 0.0011);
     button.rotation.x = Math.PI / 2;
@@ -407,6 +417,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   const gasEmitter = createGasEmitter(main.group, { mobile: mobileEffects });
   const precipitate = createPrecipitate(main.group, main, { mobile: mobileEffects });
   const colorField = createColorField(main.group, { mobile: mobileEffects });
+  if (FLAT) renderer.attach(scene, camera, { main, secondary, thermometer, lcd: lcdPlane, lcdCanvas: displayCanvas, tableY });
   let reactionTracker = null, trackerKey = '', trackerTransfer = 0, trackerSettled = false, lastSnapshot = null;
   let lastExtent = 0, hazeLevel = 0;
   const shownLiquidColor = new THREE.Color('#ffffff');
@@ -422,7 +433,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   let particleLoadError = false;
   function ensureParticleLayer() {
     if (particleLayer || particleLoading || particleLoadError) return;
-    particleLoading = import('./beaker-particles.js?v=36286956f960').then(module => {
+    particleLoading = import('./beaker-particles.js?v=14cea0c3aeb0').then(module => {
       particleLayer = module.createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature});
       particleLayer.sync(state);resize();if (labHidden()) renderParticlesOnly(); else renderFrame();
     }).catch(error => {
@@ -481,7 +492,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   function updateCameraTools() {
     const card = document.querySelector('#app .prediction-card:not([data-floating-ghost])');
     const focused = state && state.screen === 'lab' && !state.stageReview && !window.MebiExperiment.get(state).safetyOpen && (!card || card.classList.contains('is-minimized') || card.classList.contains('is-collapsed'));
-    cameraTools.hidden = !focused;
+    cameraTools.hidden = FLAT || !focused;
   }
 
   function zoomCamera(nearer) {
@@ -551,7 +562,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
 
   // hepsi: termometre ve iki beher (son okumaya kadar); karisimTermometre: termometre ve 1. beher.
   let dkSimdi = null, dkGecis = null;
-  function dikeyEkran() { return /^(dikey|yatay)$/.test(document.documentElement.dataset.ekran) || ekranBoy() > innerWidth || !!state?.explanationReview; }
+  function dikeyEkran() { return FLAT || /^(dikey|yatay)$/.test(document.documentElement.dataset.ekran) || ekranBoy() > innerWidth || !!state?.explanationReview; }
   function dikeyDeney() { return dikeyEkran() && !!deskFocus(); }
   function dikeyUygula(v) { dkSimdi = v; camera.setViewOffset(innerWidth, ekranBoy(), v.x, v.y, innerWidth / v.o, ekranBoy() / v.o); camera.updateProjectionMatrix(); }
   function dikeyBirak() { if (!dkSimdi) return; dkSimdi = dkGecis = null; camera.clearViewOffset(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); }
@@ -611,6 +622,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   function centerBeakers() {
     if (dikeyDeney()) { dikeyKadraj(); return; }
     dikeyBirak();
+    if (FLAT) { setView('desk'); return; }
     const safeRect = freeCameraRect(), rect = {...safeRect};
     const padding = Math.min(24,Math.max(6,(rect.right-rect.left)*.035));
     rect.left+=padding;rect.right-=padding;rect.top+=padding;rect.bottom-=padding;
@@ -905,6 +917,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   }
 
   function moveCamera(position, target = focus, duration = 650, fov = 40) {
+    if (FLAT) { position = home; target = focus; duration = 1; fov = viewFov.desk; }
     stopCameraInertia();
     zoomMotion = null;
     if (duration <= 1 || (typeof reducedMotion !== 'undefined' && reducedMotion.matches)) {
@@ -924,7 +937,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   }
 
   function setView(view, duration = 650) {
-    activeView = Object.prototype.hasOwnProperty.call(viewFov, view) ? view : 'desk';
+    activeView = !FLAT && Object.prototype.hasOwnProperty.call(viewFov, view) ? view : 'desk';
     closeView = activeView === 'closeup';
     const position = activeView === 'wide' ? roomView : activeView === 'closeup' ? closeViewPosition : home;
     const target = activeView === 'wide' ? roomFocus : activeView === 'closeup' ? closeViewFocus : focus;
@@ -1547,7 +1560,8 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     if (dkGecis || cameraTransition || zoomMotion || drag || state.isFilling || experiment.mode !== 'idle') return 'live';
     if (state.screen === 'pool') return 'idle';
     if (/^(pouring|reacting)$/.test(state.labStep) || (state.labStep === 'observed' && !reactionStatus().settled)) return 'live';
-    return coveringCard() ? 'idle' : 'live';
+    // The flat camera has no inertia: a resting experiment needs no new frames.
+    return FLAT || coveringCard() ? 'idle' : 'live';
   }
 
   // Hidden lab: the particle card covers the screen, so only its 2D canvases are drawn.
@@ -1595,8 +1609,10 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   // Damped orbiting keeps reporting changes until the camera comes to rest.
   controls.addEventListener('change', () => wake());
   document.addEventListener('visibilitychange', resume);
+  if (FLAT) renderer.onready = requestFrame;
   window.LabScene = {
     available: true,
+    flat: FLAT,
     // js/experiment.js: sıcaklık kutusu odakta mı (termometre yakın planı).
     okumaOdagi: (acik) => { okumaOdak = !!acik; followDeskFocus(); },
     kadrajYenile: () => { if (state) dikeyIzle(); },
