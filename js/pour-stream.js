@@ -163,7 +163,6 @@ export function createPourStream(scene) {
             const a = Math.random() * 6.28;
             addDrop(d.x, env.surfaceY + .002, d.z, Math.cos(a) * .25, .45 + Math.random() * .3, Math.sin(a) * .25, d.radius * .35, 'splash');
           }
-          addBubble(d.x, d.z, d.radius * .5);
         }
         dropList.splice(i, 1);
       }
@@ -250,11 +249,7 @@ export function createPourStream(scene) {
               addDrop(impact.x, options.surfaceY + .003, impact.z, Math.cos(a) * out, .45 + Math.random() * .65, Math.sin(a) * out, .0011 + Math.random() * .0016, 'splash');
               splashAccumulator--;
             }
-            bubbleAccumulator += dt * 34 * options.flow;
-            while (bubbleAccumulator >= 1) {
-              addBubble(impact.x + (Math.random() - .5) * .022, impact.z + (Math.random() - .5) * .022, .0012 + Math.random() * .0024);
-              bubbleAccumulator--;
-            }
+            // Teacher review: no entrained-air bubbles; every bubble in the scene is a gas formed in the reaction.
           }
         }
       }

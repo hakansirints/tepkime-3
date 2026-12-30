@@ -99,7 +99,7 @@
         // Derişik HCl: karışımda [Cl⁻] ≈ 3 M; dengede Cu²⁺'nin yaklaşık %60'ı klorokompleks (öğretim modeli).
         { id: 'concentrated', short: 'Derişik HCl', label: 'Derişik HCl · 50 mL × 6,0 M (sanal)', molarity: { HCl: 6 }, complexFraction: 0.6 }] }),
     'HCl|Na2CO3': P({ nu: { HCl: 2, Na2CO3: 1 }, gas: { species: 'CO2', coef: 1, source: 'mixing-zone' }, special: 'carbonate',
-      note: 'Na₂CO₃ fazla olduğunda H₃O⁺ önce HCO₃⁻ oluşturur; dökme sırası gaz miktarını değiştirir.' }),
+      note: 'Na₂CO₃ fazla olduğunda H₃O⁺ önce HCO₃⁻ oluşturur; aktarım sırası gaz miktarını değiştirir.' }),
     'CaCl2|NaOH': P({ nu: { CaCl2: 1, NaOH: 2 }, ppt: { species: 'Ca(OH)₂', coef: 1, type: 'milky',
       ksp: { value: 5.5e-6, cation: 'CaCl2', anion: 'NaOH', anionPer: 1, m: 1, a: 2 } } }),
     'AgNO3|CaCl2': P({ nu: { AgNO3: 2, CaCl2: 1 }, ppt: { species: 'AgCl', coef: 2, type: 'curdy' } }),
@@ -175,7 +175,7 @@
   };
   var PPT_DEFAULT_COLOR = { curdy: '#f8fafc', flake: '#f5c318', needle: '#ffffff', gel: '#e2e8f0', milky: '#ffffff',
     dark: '#3f2a1a', redox: '#ede6d6', coating: '#fef08a' };
-  var STOICH_COLORS = { 'Cu(OH)2': '#8fcdea', Ag2O: '#5b3a1e' };
+  var STOICH_COLORS = { 'Cu(OH)2': '#4fa9e3', Ag2O: '#5b3a1e' };
 
   function data() { return root.MebiData; }
   function keyOf(a, b) { var p = [a, b].sort(); return p[0] + '|' + p[1]; }

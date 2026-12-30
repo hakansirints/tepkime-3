@@ -144,7 +144,7 @@ async function run() {
 
     // Otomatik doldur ve Karşılaştır aşamasına geç
     await page.evaluate(() => {
-      MebiPrediction.items.forEach(i=>MebiObservation.setChoice(TepkimeArenasi.state,i.key+':no'));MebiObservation.setNote(TepkimeArenasi.state,'Karışımın görünüşünü ve termometreyi gözlemledim.');TepkimeArenasi.render(false);
+      [...MebiPrediction.items,{key:'solidEnd'}].forEach(i=>MebiObservation.setChoice(TepkimeArenasi.state,i.key+':no'));MebiObservation.setNote(TepkimeArenasi.state,'Karışımın görünüşünü ve termometreyi gözlemledim.');TepkimeArenasi.render(false);
       TepkimeArenasi.dispatch('setObservationTab', 'compare');
     });
     await page.waitForTimeout(200);

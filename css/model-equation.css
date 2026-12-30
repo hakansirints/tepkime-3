@@ -6,9 +6,10 @@
 
 /* Species tray */
 #app #modelCard.eqa .eqa-label { margin:0 0 7px; font-size:12px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:#556275; }
-#app #modelCard.eqa .eqa-tray-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+#app #modelCard.eqa .eqa-tray-row { display:flex; align-items:center; gap:8px 20px; flex-wrap:wrap; }
+/* A group label never stays behind on the line above its own chips. */
+#app #modelCard.eqa .eqa-tray-group { display:flex; align-items:center; gap:8px; min-width:0; }
 #app #modelCard.eqa .eqa-group-label { font-size:12px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; color:#556275; }
-#app #modelCard.eqa .eqa-group-label + .equation-source-chips + .eqa-group-label { margin-left:12px; }
 #app #modelCard.eqa .equation-source-chips { display:flex; gap:6px; flex-wrap:wrap; margin:0; padding:0; border:0; background:none; }
 #app #modelCard.eqa .equation-source-chip { height:32px; padding:0 11px; border-radius:10px; background:#fff; border:1px solid #e2e8f0; font-size:13.5px; gap:5px; box-shadow:none; }
 #app #modelCard.eqa [data-source-group="reactants"] .equation-source-chip { box-shadow:inset 3px 0 0 #0279b8; }
@@ -184,3 +185,9 @@
 [data-theme="dark"] #app #modelCard.eqa { --eqa-no:#fdba74; --eqa-no-bg:rgba(180,83,9,.18); }
 [data-theme="dark"] #app #modelCard.eqa .equation-status-text b { color:#fdba74; }
 @media (max-height:500px) and (orientation:landscape) { #app #modelCard.eqa .eqa-excess-note { display:block; font-size:12px; } }
+
+/* Intermediate steps: explanation, then one numbered equation per line (phones too). */
+#app #modelCard.eqa .eqa-step-note { margin:0; font-size:14px; line-height:1.5; color:#475569; }
+#app #modelCard.eqa .eqa-step-note p { margin:0; }
+#app #modelCard.eqa .eqa-step-note ol { margin:4px 0 0; padding-left:20px; list-style:decimal; color:#334155; font-weight:600; }
+[data-theme="dark"] #app #modelCard.eqa .eqa-step-note, [data-theme="dark"] #app #modelCard.eqa .eqa-step-note ol { color:#cbd5e1; }

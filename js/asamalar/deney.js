@@ -25,22 +25,23 @@
     var r = E().reading(S);
     return !r.initial;
   }
-  function terim(r) { return '<span class="deney-terim"><strong>' + kac(r.f) + '</strong><sub>' + (r.solid ? '(k)' : '(suda)') + '</sub></span>'; }
+  function terim(r, miktar) { return '<span class="deney-terim"><strong>' + kac(r.f) + '</strong><sub>' + (r.solid ? '(k)' : '(suda)') + '</sub>' + (miktar ? ' <small>' + kac(miktar) + '</small>' : '') + '</span>'; }
 
   /* Laboratuvarın üstündeki madde kartı: bütün Deney adımlarında hangi maddelerle çalışıldığını gösterir.
      Yarı saydam durur; üzerine gelince ya da dokununca netleşir ve maddelerin adları açılır. */
   function maddeKartiHTML(S) {
     var a = window.MebiData.getReagent(S.selectedSlot1), b = window.MebiData.getReagent(S.selectedSlot2);
+    var k = O().identity(S), derisim = function (i) { return k.items[i].amount.replace(/^.*× /, '').replace(' katı', ''); };
     var satir = function (r, no) { return '<span class="deney-madde-satir"><i>' + no + '. beher</i>' + kac(r.name) + '</span>'; };
-    return '<button type="button" class="deney-madde" aria-label="Deneydeki maddeler: 1. beher ' + kac(a.name) + ', 2. beher ' + kac(b.name) + '">' +
-      '<span class="deney-denklem">' + terim(a) + '<span aria-hidden="true">+</span>' + terim(b) + '</span>' +
+    return '<button type="button" class="deney-madde" aria-label="Deneydeki maddeler: 1. beher ' + kac(a.name) + ', 2. beher ' + kac(b.name) + '. ' + kac(k.no) + (k.condition ? ', ' + kac(k.condition) : '') + '">' +
+      '<span class="deney-denklem">' + terim(a, derisim(0)) + '<span aria-hidden="true">+</span>' + terim(b, derisim(1)) + '</span>' + O().identityHTML(S) +
       '<span class="deney-madde-ayrinti">' + satir(a, 1) + satir(b, 2) + '</span></button>';
   }
 
   /* Öğrencinin kilitli tahmini, "neye bakacağım" listesi. Sonucu asla göstermez. */
-  var BELIRTILER = [['gas', 'Gaz çıkışı', 'gas'], ['precipitate', 'Çökelti', 'precipitate'], ['color', 'Renk', 'color'], ['temp', 'Sıcaklık', 'temp']];
+  var BELIRTILER = [['gas', 'Kabarcık', 'gas'], ['precipitate', 'Yeni katı', 'precipitate'], ['color', 'Renk', 'color'], ['temp', 'Sıcaklık', 'temp']];
   function tahminYazi(key, secim) {
-    if (key === 'temp') return { up: 'artar', down: 'düşer', flat: 'değişmez', unsure: 'kararsızım' }[secim] || '—';
+    if (key === 'temp') return { up: 'artar', down: 'düşer', flat: 'belirgin değişmez', unsure: 'kararsızım' }[secim] || '—';
     return { yes: 'evet', no: 'hayır', unsure: 'kararsızım' }[secim] || '—';
   }
   function belirtilerHTML(S, baslik) {
@@ -56,9 +57,9 @@
   function yanHTML(S) {
     var e = E().get(S);
     if (S.labStep === 'ready') {
-      var durum = ilkOkumaGerek(S) ? 'Önce soldaki Ölçüm alanında ilk sıcaklığı kaydet.' : e.safetyAccepted ? '' : 'Dökmeden önce kısa bir güvenlik kontrolü açılır.';
-      return '<header class="deney-panel-bas"><h2 class="deney-panel-baslik">' + ikon('flaskIc') + '<span>Dökmeye hazır</span></h2><span class="deney-panel-not">dökerken izle</span></header>' +
-        belirtilerHTML(S, 'Dökerken neye bakacaksın?') +
+      var durum = ilkOkumaGerek(S) ? 'Önce soldaki Ölçüm alanında ilk sıcaklığı kaydet.' : e.safetyAccepted ? '' : 'Aktarmadan önce kısa bir güvenlik kontrolü açılır.';
+      return '<header class="deney-panel-bas"><h2 class="deney-panel-baslik">' + ikon('flaskIc') + '<span>Aktarıma hazır</span></h2><span class="deney-panel-not">aktarırken izle</span></header>' +
+        belirtilerHTML(S, 'Aktarırken neye bakacaksın?') +
         '<section class="deney-bolum">' +
         '<p class="deney-durum" id="experimentTransferStatus" role="status" aria-live="polite">' + kac(durum) + '</p></section>' +
         '<section class="deney-bolum"><p class="deney-kutu deney-kutu--uyari"><b>Sanal gösterim;</b> gerçek deney yönergesi değildir.</p></section>';
@@ -128,7 +129,7 @@
     }
     var p = window.MebiExperiment.liveProgress ? window.MebiExperiment.liveProgress(S) : { label: 'Değişimleri izle', percent: 0 };
     return {
-      ilerleme: { metin: S.labStep === 'pouring' ? 'Adım 3 / 3 · dökülüyor' : 'Adım 3 / 3 · değişimleri izle', oran: Math.max(0, Math.min(1, p.percent / 100)) },
+      ilerleme: { metin: S.labStep === 'pouring' ? 'Adım 3 / 3 · aktarılıyor' : 'Adım 3 / 3 · değişimleri izle', oran: Math.max(0, Math.min(1, p.percent / 100)) },
       dugmeler: '<button type="button" class="mebi-btn mebi-btn-secondary" data-action="restartExperiment">' + ikon('reset') + '<span>Yeniden başlat</span></button>'
     };
   }
@@ -173,17 +174,25 @@
 
   /* D · Laboratuvara dönüş: deney yeniden oynatılır, öğrencinin kaydı değişmez. Yan panel tekrarın durumunu
      ve öğrencinin gözlem kaydını gösterir; js/experiment.js updateReviewCard bu paneli (.deney-tekrar) günceller. */
+  /* Başlangıç → ara görünüm → son görünüm: tekrar izlenirken sahneden alınan üç kare (js/lab-scene.js kareAl). */
+  var KARELER = [['start', 'Başlangıç'], ['mid', 'Ara görünüm'], ['end', 'Son görünüm']];
+  function karelerHTML(r) {
+    var k = r.kare || {};
+    return '<section class="deney-bolum"><h3 class="deney-bolum-baslik">Başlangıç, ara ve son görünüm</h3><div class="deney-kareler">' + KARELER.map(function (x) {
+      return '<figure class="deney-kare' + (k[x[0]] ? ' is-dolu' : '') + '" data-kare="' + x[0] + '"><img alt="' + x[1] + '"' + (k[x[0]] ? ' src="' + k[x[0]] + '"' : ' hidden') + '><figcaption>' + x[1] + '</figcaption></figure>';
+    }).join('') + '</div></section>';
+  }
   function tekrarYanHTML(S) {
     var X = E(), r = S.explanationReview || {}, bitti = r.elapsed >= X.REPLAY_SECONDS;
     var satir = O().answerSummary ? O().answerSummary(S.observation.record, S) : [];
     var sure = function (s) { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); };
     return '<div class="deney-tekrar review-card' + (bitti ? ' is-done' : '') + '">' +
       '<header class="deney-panel-bas"><h2 class="deney-panel-baslik">' + ikon('eye') + '<span data-review-badge-text>' + (bitti ? 'İzleme tamamlandı' : 'Tekrar izleniyor') + '</span></h2><span class="deney-panel-not" data-review-elapsed aria-label="Geçen süre">' + sure(r.elapsed) + '</span></header>' +
-      '<div class="deney-tekrar-ilerleme"><div class="deney-tekrar-cubuk" aria-hidden="true"><i data-review-bar style="width:' + Math.min(100, (r.elapsed || 0) / X.REPLAY_SECONDS * 100).toFixed(1) + '%"></i></div><p class="deney-durum" id="explanationReplayStatus" role="status">' + (bitti ? 'Tekrar tamamlandı' : 'Maddeler karıştırılıyor…') + '</p></div>' +
+      '<div class="deney-tekrar-ilerleme"><div class="deney-tekrar-cubuk" aria-hidden="true"><i data-review-bar style="width:' + Math.min(100, (r.elapsed || 0) / X.REPLAY_SECONDS * 100).toFixed(1) + '%"></i></div><p class="deney-durum" id="explanationReplayStatus" role="status">' + (bitti ? 'Tekrar tamamlandı' : 'Maddeler karıştırılıyor…') + '</p></div>' + karelerHTML(r) +
       (satir.length ? '<section class="deney-bolum"><h3 class="deney-bolum-baslik">Gözlem kaydım</h3><ul class="deney-belirtiler">' + satir.map(function (s) {
         return '<li class="deney-belirti' + (/^(yes|up|down)$/.test(s.value) ? ' is-bekleniyor' : '') + '"><span class="deney-belirti-ikon review-glyph" data-v="' + kac(s.value) + '" aria-hidden="true">' + s.glyph + '</span><span class="deney-belirti-ad">' + kac(s.short) + '</span><span class="deney-belirti-tahmin">' + kac(s.brief) + '</span></li>';
       }).join('') + '</ul></section>' : '') +
-      '<section class="deney-bolum"><p class="deney-kutu"><b>Neye bak?</b> Kabarcık, bulanıklık ya da renk değişimi görüyor musun? Kaydınla karşılaştır.</p></section></div>';
+      '<section class="deney-bolum"><p class="deney-kutu"><b>Neye bak?</b> Üç görünümü karşılaştır: karıştırma sırasında oluşup sonra kaybolan bir katı var mı? Kaydınla karşılaştır.</p></section></div>';
   }
   function tekrarHTML(S, tezgah) {
     var r = S.explanationReview, X = E(), bitti = r.elapsed >= X.REPLAY_SECONDS, gozlemden = r.from === 'observation';
@@ -208,7 +217,7 @@
     if (S.explanationReview) return tekrarHTML(S, tezgah);
     if (karsilastiriyor(S)) return karsilastirHTML(S);
     var gozlem = S.labStep === 'observed';
-    var panelAd = S.labStep === 'ready' ? 'Dökmeye hazır' : gozlem ? 'Gözlem alanı' : 'Tepkime sürüyor';
+    var panelAd = S.labStep === 'ready' ? 'Aktarıma hazır' : gozlem ? 'Gözlem alanı' : 'Tepkime sürüyor';
     return window.MebiMasa.iskelet({
       asama: 'deney',
       nitelik: { sekme: sekme(S), 'son-okuma': gozlem && sonOkumaGerek(S) ? 'true' : null, 'yan-durum': yanAcik(S) ? 'acik' : 'kapali', sayfa: sayfaAcik(S) ? 'acik' : 'kapali',

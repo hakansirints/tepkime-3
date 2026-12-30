@@ -18,7 +18,11 @@ for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
       detail: name === 'kabarcık' ? 'çıkan gaz ' + m.vented.toFixed(3) + ' mmol' : name === 'çökelti' ? 'görünen katı ' + m.maxPpt.toFixed(3) + ' mmol' : '' }); };
     check('kabarcık', m.bubbles, key.includes('gas'));
     check('çökelti', m.precipitate, key.includes('precipitate'));
-    if (S.PROFILES[[ids[i], ids[j]].sort().join('|')]?.colorProduct) check('ürün rengi', m.colorProduct, key.includes('color'));
+    if (S.PROFILES[[ids[i], ids[j]].sort().join('|')]?.colorProduct) {
+      // Where the key says the colour is the solid's own (Cu(OH)₂, Ag₂O), the solid must be the thing that shows it.
+      const where = D.colorWhere(rx), solidOnly = where.length === 1 && where[0] === 'precipitate';
+      check('ürün rengi', solidOnly ? m.precipitate && !!rx.precipColor : m.colorProduct, key.includes('color'));
+    }
   }
 }
 const out = { checkedPairs: ids.length * (ids.length - 1) / 2, mismatches: rows };

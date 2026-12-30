@@ -3,11 +3,11 @@
   'use strict';
   var KEY='tepkime_arenasi_particle_models_v1';
   var roles=[
-    ['reactant','Tepkimeye katılan (bir bölümü artabilir)'],
+    ['reactant','Tepken (bir bölümü kalabilir)'],
     ['solid','Oluşan çökelti / katı'],
     ['gas','Oluşan gaz'],
     ['water','Oluşan su'],
-    ['other','Diğer ürün / kompleks'],
+    ['other','Suda çözünmüş ürün'],
     ['spectator','Seyirci iyon'],
     ['solvent','Çözücü'],
     ['catalyst','Katalizör (korunan tür)'],
@@ -17,10 +17,13 @@
   // Board zones of the relationship view. A species dropped on "Ürünler" (or on "Korunan" when two
   // kept roles exist) waits as a pending value until the learner picks its kind.
   var PENDING = ['product', 'kept'];
-  var PRODUCT_SUBS = [['gas','gaz'],['solid','katı'],['water','su'],['other','diğer']];
+  var PRODUCT_SUBS = [['gas','gaz'],['solid','katı'],['water','su'],['other','suda çözünmüş iyon']];
+  // A dissolved product without a charge (I₂) is a molecule, not an ion.
+  function productSubLabel(p, s){ return s[0] === 'other' && !/[⁺⁻]$/.test(p.label) ? 'suda çözünmüş molekül' : s[1]; }
   var KEPT_SUBS = [['catalyst','katalizör'],['unchanged','değişmeyen']];
-  // Job 7 · B: a reactant in the reactant box is also marked as used up or left over (amounts from stoichiometry.js).
-  var AMOUNT_SUBS = [['used','tükendi'],['left','arttı']], AMOUNT_VALUES = ['used','left'];
+  // Job 7 · B: a reactant is also marked as limiting ('used') or in excess ('left'), assuming full conversion
+  // (amounts from stoichiometry.js): at equilibrium no reactant is used up completely.
+  var AMOUNT_SUBS = [['used','sınırlayıcı'],['left','fazla olan']], AMOUNT_VALUES = ['used','left'];
   function isRoleValue(v){ return roles.some(function(r){ return r[0] === v; }) || PENDING.indexOf(v) >= 0; }
   function zoneOf(v){
     return v === 'reactant' ? 'reactant' : ['product','solid','gas','water','other'].indexOf(v) >= 0 ? 'product' :
@@ -102,6 +105,7 @@
       if (source && source.equationFeedback) draft.equationFeedback = source.equationFeedback;
       if (source && source.equationSaved) draft.equationSaved = source.equationSaved;
       if (source && source.inspected3D) draft.inspected3D = true;
+      if (source && source.firstModel && source.firstModel.assignments) draft.firstModel = source.firstModel;
       state.particleModel = draft;
     }
     return state.particleModel;
@@ -121,6 +125,7 @@
         assignments: draft.assignments,
         amounts: draft.amounts || {},
         revisions: draft.revisions,
+        firstModel: draft.firstModel || null,
         equationDraft: draft.equationDraft || { reactants: [], products: [] },
         equationFeedback: draft.equationFeedback || { message: '', error: false },
         equationSaved: !!draft.equationSaved
@@ -187,7 +192,7 @@
 
   function roleHint(p, chosen){
     return (function(){
-      if (p.role === 'reactant' && chosen === 'spectator') return speciesName(p) + ' net tepkimeye girdi' + (p.partial ? '; bir bölümünün artması onu seyirci yapmaz' : '') + '.';
+      if (p.role === 'reactant' && chosen === 'spectator') return speciesName(p) + ' net tepkimeye girdi' + (p.partial ? '; fazla olması onu seyirci yapmaz' : '') + '.';
       if (p.role === 'catalyst' && chosen === 'spectator') return speciesName(p) + ' tepkimeyi hızlandırıp sonunda korunur; bu katalizördür, seyirci iyon değil.';
       if (p.role === 'spectator' && chosen === 'reactant') return speciesName(p) + ' seçilen net tepkimede yer almaz; değişmeden çözeltide kalır.';
       if (p.key === 'H2O_solvent') return 'Çözücü su ile net tepkimedeki suyu ayrı düşün: ' + speciesName(p) + ' ortamı oluşturur.';
@@ -240,20 +245,26 @@
     return '<p class="mra-amounts" data-mra-amounts>' +
       '<span>Başta:</span>' + info.map(function(i){ return '<span><b>' + esc(i.label) + ' ' + mmol(i.mmol) + ' mmol</b>' + (i.how ? ' (' + esc(i.how) + ')' : '') + '</span>'; }).join('') +
       (info.length > 1 ? '<span>Net tepkimede <b>' + info.map(function(i){ return i.ratio + ' ' + esc(i.label); }).join(' : ') + '</b> oranında harcanır.</span>' : '') +
-      '<span class="mra-amounts-q">' + (allLeft ? 'Bu tepkime, tepkenlerden biri bitmeden dengede durur; iki tepkenden de bir bölümü artar.' : info.length > 1 ? 'Hangisi önce biter?' : 'Deney sonunda kalır mı?') + '</span>' +
+      '<span class="mra-amounts-q">' + (allLeft ? '' : info.length > 1 ? 'Tam dönüşüm varsayılırsa hangisi sınırlayıcı, hangisi fazla olur?' : 'Tam dönüşüm varsayılırsa sınırlayıcı mı, fazla olan mı?') + '</span>' +
+      equilibriumNote(model, info) +
     '</p>';
+  }
+  // Reversible reactions: the limiting/excess choice is a full-conversion assumption, not what is left at equilibrium.
+  function equilibriumNote(model, info){
+    if (!model.model.recipe || !model.model.recipe.equilibrium) return '';
+    return '<span class="mra-amounts-eq">Bu bir denge tepkimesidir (⇌): dengede çözeltide ürünle birlikte serbest ' + info.map(function(i){ return esc(i.label); }).join(' ve ') + ' da bulunabilir.</span>';
   }
   // Guiding hint for a differing choice: never "yanlış", always back to the amounts.
   function amountHint(state, model, p){
     var name = speciesName(p), info = amountInfo(state) || [], key = p.key || p.kind;
     var own = info.filter(function(i){ return i.key === key; })[0], others = info.filter(function(i){ return i.key !== key; });
     var lead = name + ' için miktarlara yeniden bak: ';
-    if (!own || !others.length) return lead + 'deney sonunda ' + name + ' kalıyor mu?';
+    if (!own || !others.length) return lead + 'tam dönüşüm varsayılırsa ' + name + ' sınırlayıcı mı, fazla olan mı?';
     if (info.every(function(i){ return i.partial; })) return name + ' için yeniden bak: bu tepkime tepkenlerden biri bitmeden dengede durur; ' + name + ' tamamen harcanıyor mu?';
     var o = others[0], canUse = o.mmol * own.ratio / o.ratio;
     if (amountTruth(p) === 'left') return lead + mmol(o.mmol) + ' mmol ' + o.label + ' ile en çok ' + mmol(canUse) + ' mmol ' + own.label + ' tepkimeye girebilir; başta ' + mmol(own.mmol) + ' mmol ' + own.label + ' vardı.';
     if (canUse > own.mmol + 1e-9) return lead + mmol(o.mmol) + ' mmol ' + o.label + ', ' + mmol(canUse) + ' mmol ' + own.label + ' ile tepkimeye girebilir; başta yalnızca ' + mmol(own.mmol) + ' mmol ' + own.label + ' vardı.';
-    return lead + 'başta ' + mmol(own.mmol) + ' mmol ' + own.label + ' ve ' + mmol(o.mmol) + ' mmol ' + o.label + ' vardı; net tepkimede oran ' + own.ratio + ' : ' + o.ratio + '. Biri artar mı?';
+    return lead + 'başta ' + mmol(own.mmol) + ' mmol ' + own.label + ' ve ' + mmol(o.mmol) + ' mmol ' + o.label + ' vardı; net tepkimede oran ' + own.ratio + ' : ' + o.ratio + '. Miktarlar tam bu orandaysa fazla olan yoktur; ikisi de sınırlayıcı sayılır.';
   }
   function setAmount(state, key, value){
     if (AMOUNT_VALUES.indexOf(value) < 0) return false;
@@ -263,23 +274,37 @@
     var asked = model.species.filter(function(p){ return p.role === 'reactant' && amountAsked(p, model); });
     var used = asked.filter(function(p){ return draft.amounts[p.key||p.kind] === 'used'; }).map(function(p){ return p.label; });
     var left = asked.filter(function(p){ return draft.amounts[p.key||p.kind] === 'left'; }).map(function(p){ return p.label; });
-    return (used.length ? ' ' + used.join(', ') + ' tükendi' + (left.length ? ';' : '.') : '') +
-      (left.length ? ' ' + left.join(', ') + ' tepkimeye girdi ama bir bölümü arttı.' : '');
+    if (!used.length && !left.length) return '';
+    return ' Tam dönüşüm varsayılırsa ' + (used.length ? 'sınırlayıcı: ' + used.join(', ') : '') + (used.length && left.length ? '; ' : '') + (left.length ? 'fazla olan: ' + left.join(', ') : '') + '.';
   }
 
+  function choiceOf(draft, p){ var k = p.key||p.kind; return (draft.assignments[k] || '') + '|' + (draft.amounts[k] || ''); }
   function check(state){
     var result = validate(state), draft = get(state), model = data(state);
     draft.error = !result.ready || !!(result.missing.length || result.different.length || result.amountMissing.length || result.amountDifferent.length);
+    // Teacher review: the student's own first complete model is kept, to be compared with the corrected one.
+    if (result.ready && !result.missing.length && !draft.firstModel) {
+      draft.firstModel = { assignments: JSON.parse(JSON.stringify(draft.assignments)), amounts: JSON.parse(JSON.stringify(draft.amounts || {})), createdAt: new Date().toISOString() };
+      persist(state);
+    } else if (result.ready && draft.firstModel) {
+      // The amounts may be asked only after the roles: their first choice belongs to the first model too.
+      var firstAmounts = draft.firstModel.amounts, added = Object.keys(draft.amounts || {}).filter(function(k){ return !firstAmounts[k]; });
+      added.forEach(function(k){ firstAmounts[k] = draft.amounts[k]; });
+      if (added.length) persist(state);
+    }
+    // The marks show the result of this check; a card changed afterwards loses its mark.
+    draft.checked = {};
+    if (model) model.species.forEach(function(p){ draft.checked[p.key||p.kind] = choiceOf(draft, p); });
     draft.message = !result.ready
       ? 'Tanecik modeli hazırlanıyor…'
       : result.pending.length && result.pending.length === result.missing.length
-        ? result.pending.map(speciesName).join(', ') + ' için türü de seç (ürünse gaz / katı / su / diğer).'
+        ? result.pending.map(speciesName).join(', ') + ' için türü de seç (ürünse gaz / katı / su / suda çözünmüş).'
       : result.missing.length
         ? 'Henüz rol vermediğin ' + result.missing.length + ' tanecik var.'
         : result.different.length
           ? differenceMessage(model, draft, result.different)
           : result.amountMissing.length
-            ? result.amountMissing.map(speciesName).join(', ') + ' için tükendi mi, arttı mı seç: başlangıç miktarları kutunun altında.'
+            ? result.amountMissing.map(speciesName).join(', ') + ' için sınırlayıcı mı, fazla olan mı seç: tam dönüşüm varsay; başlangıç miktarları kutunun altında.'
             : result.amountDifferent.length
               ? result.amountDifferent.map(function(p){ return amountHint(state, model, p); }).join(' ')
               : 'Tanecik rollerin bu öğretim modeliyle uyumlu.' + amountMessage(model, draft) + ' Modelini kaydedebilirsin.';
@@ -542,19 +567,8 @@
     return { atoms: parseSegment(clean), charge: charge };
   }
 
+  // The counter reads the formula shown on screen, never the 3D template (state symbols are not part of it).
   function getSpeciesAtoms(kind) {
-    if (window.MebiExplanationModel && window.MebiExplanationModel.template) {
-      try {
-        var t = window.MebiExplanationModel.template(kind);
-        if (t && t.atoms && Array.isArray(t.atoms)) {
-          var counts = {};
-          t.atoms.forEach(function(a){
-            counts[a.element] = (counts[a.element] || 0) + 1;
-          });
-          return counts;
-        }
-      } catch(e) {}
-    }
     var label = (window.MebiExplanationModel && window.MebiExplanationModel.symbol && window.MebiExplanationModel.symbol(kind)) || kind;
     return parseFormulaFallback(label).atoms;
   }
@@ -636,7 +650,7 @@
   function gcd(a, b){ a = Math.abs(a); b = Math.abs(b); while (b) { var t = b; b = a % b; a = t; } return a; }
 
   var VERDICT = {
-    incomplete: 'Denklem henüz tamamlanmadı. Katılanlar ve ürünler tarafına türleri ekle.',
+    incomplete: 'Denklem henüz tamamlanmadı. Tepkenler ve ürünler tarafına türleri ekle.',
     atoms: 'Toplam elektriksel yük korunuyor (+ / -); ancak atom sayıları henüz eşit değil. Katsayıları düzenleyin.',
     charge: 'Atom sayıları eşit; ancak toplam elektriksel yük korunmuyor. İyon yüklerini kontrol edin.',
     both: 'Denklemde atom sayıları veya elektriksel yükler henüz eşit değil. Katsayıları düzenleyin.',
@@ -678,7 +692,7 @@
     if (hit < 0) return verdict(results.indexOf('reversed') >= 0 ? 'reversed' : 'mismatch');
     var common = left.concat(right).reduce(function(g, t){ return gcd(g, coeff(t)); }, 0);
     if (common > 1) return verdict('simplify');
-    return hit === 0 ? verdict('ok') : verdict('ok', VERDICT.ok + ' Bu denklem karbonatın proton alma basamaklarından birini gösteriyor; bu dökme sırasında baskın olan: ' + model.equation.equation + '.');
+    return hit === 0 ? verdict('ok') : verdict('ok', VERDICT.ok + ' Bu denklem karbonatın proton alma basamaklarından birini gösteriyor; bu aktarım sırasında baskın olan: ' + model.equation.equation + '.');
   }
   // Net change of every species (right − left) as a positive multiple of one reaction step.
   function stepMatch(drawn, step) {
@@ -908,12 +922,12 @@
     if (placed && value === 'reactant' && amountAsked(p, model)) {
       var amount = draft.amounts[key];
       return '<span class="mra-chip-wrap is-placed" data-species-card="' + esc(key) + '">' + chipButton(state, p, placed, selected, key) +
-        '<span class="mra-subs mra-amount" role="group" aria-label="' + esc(speciesName(p)) + ' tükendi mi, arttı mı">' + AMOUNT_SUBS.map(function(s){
+        '<span class="mra-subs mra-amount" role="group" aria-label="' + esc(speciesName(p)) + ' tam dönüşüm varsayılırsa sınırlayıcı mı, fazla olan mı">' + AMOUNT_SUBS.map(function(s){
           return '<button type="button" class="mra-sub is-' + s[0] + (amount === s[0] ? ' is-on' : '') + '" data-mra-amount="' + esc(key) + '|' + s[0] + '" aria-pressed="' + (amount === s[0]) + '">' + s[1] + '</button>';
         }).join('') + '</span></span>';
     }
     var subHTML = subs ? '<span class="mra-subs" role="group" aria-label="' + esc(speciesName(p)) + ' türü">' + subs.map(function(s){
-      return '<button type="button" class="mra-sub' + (value === s[0] ? ' is-on' : '') + '" data-mra-sub="' + esc(key) + '|' + s[0] + '" aria-pressed="' + (value === s[0]) + '">' + s[1] + '</button>';
+      return '<button type="button" class="mra-sub' + (value === s[0] ? ' is-on' : '') + '" data-mra-sub="' + esc(key) + '|' + s[0] + '" aria-pressed="' + (value === s[0]) + '">' + productSubLabel(p, s) + '</button>';
     }).join('') + '</span>' : '';
     return '<span class="mra-chip-wrap' + (placed ? ' is-placed' : '') + '" data-species-card="' + esc(key) + '">' + chipButton(state, p, placed, selected, key) + subHTML + '</span>';
   }
@@ -926,13 +940,14 @@
   }
   function relationsHTML(state, model){
     var draft = get(state);
-    var zones = [['reactant','Tepkimeye katılanlar','Buraya yerleştir'],['product','Oluşan ürünler','Buraya yerleştir · sonra gaz / katı / su / diğer'],
+    var zones = [['reactant','Tepkenler','Buraya yerleştir'],['product','Oluşan ürünler','Buraya yerleştir · sonra gaz / katı / su / suda çözünmüş'],
       ['spectator','Seyirci iyonlar','—'],['solvent','Çözücü','—'],['kept', roleOptions(model).some(function(r){ return r[0] === 'unchanged'; }) ? 'Katalizör / değişmeden kalan' : 'Katalizör (korunan)','—']];
     function zoneHTML(z){
       var items = model.species.filter(function(p){ return zoneOf(draft.assignments[p.key||p.kind]) === z[0]; });
+      var asks = z[0] === 'reactant' && items.some(function(p){ return amountAsked(p, model); });
       return '<div class="mra-zone is-' + z[0] + '" data-mra-zone="' + z[0] + '" role="group" aria-label="' + z[1] + '">' +
         '<button type="button" class="mra-zone-target" data-mra-zone-target="' + z[0] + '"' + (draft.selected ? '' : ' tabindex="-1"') + '><span class="mra-dot" aria-hidden="true"></span>' + z[1] + '</button>' +
-        '<div class="mra-zone-items">' + (items.length ? items.map(function(p){ return chipHTML(state, model, p, true); }).join('') : '<span class="mra-zone-empty">' + z[2] + '</span>') + '</div>' +
+        '<div class="mra-zone-items">' + (asks ? '<span class="mra-amount-lead">Tam dönüşüm varsayılırsa:</span>' : '') + (items.length ? items.map(function(p){ return chipHTML(state, model, p, true); }).join('') : '<span class="mra-zone-empty">' + z[2] + '</span>') + '</div>' +
         (z[0] === 'reactant' ? amountStripHTML(state, model) : '') + '</div>';
     }
     var sources = sourceGroups(model).map(function(g){
@@ -948,14 +963,31 @@
       '<div class="mra-toolbar"><p class="mra-label" id="mraHint">' + (draft.selected ? 'Şimdi bir kutuya dokun · vazgeçmek için taneciğe yeniden dokun' : 'Tanecikler nereden geliyor? · birini seç, sonra kutusuna dokun (veya sürükle)') + '</p></div>' +
       '<div class="mra-sources">' + sources + '</div>' +
       '<div class="mra-board">' + zoneHTML(zones[0]) + '<span class="mra-board-arrow" aria-hidden="true">→</span>' + zoneHTML(zones[1]) + '</div>' +
-      '<p class="mra-label mra-shelf-label">Denklemde yer almayanlar</p>' +
+      '<p class="mra-label mra-shelf-label">Bu net denklemde yer almayanlar</p>' +
       '<div class="mra-shelf">' + zoneHTML(zones[2]) + zoneHTML(zones[3]) + zoneHTML(zones[4]) + '</div>' +
       (model.equation ? '<details class="mra-target"><summary>' + window.MebiSVG.icon('info') + '<span>Takıldın mı? Hedef net tepkimeyi göster</span></summary>' + netReactionHTML(model) + '</details>' : '') +
     '</div>';
   }
 
-  function summary(state){
-    var model = data(state), draft = get(state);
+  // The first complete model and the cards that differ from the saved one, as readable text.
+  function development(state){
+    var model = data(state), draft = get(state), first = draft.firstModel;
+    if (!model || !first) return null;
+    function name(rec, k){
+      var v = rec.assignments[k], r = roles.filter(function(x){ return x[0] === v; })[0], a = AMOUNT_SUBS.filter(function(x){ return x[0] === (rec.amounts || {})[k]; })[0];
+      return (r ? r[1].replace(/\s*\(.*\)$/, '') : '—') + (v === 'reactant' && a ? ', ' + a[1] : '');
+    }
+    var changes = model.species.map(function(p){
+      var k = p.key || p.kind, was = name(first, k), now = name(draft, k);
+      // An amount asked only after the role was corrected is not a change of mind.
+      if (first.assignments[k] === draft.assignments[k] && !(first.amounts || {})[k]) return '';
+      return was === now ? '' : p.label + ': ' + was + ' → ' + now;
+    }).filter(Boolean);
+    return { summary: summary(state, first), changes: changes, createdAt: first.createdAt };
+  }
+
+  function summary(state, record){
+    var model = data(state), draft = record || get(state);
     if (!model) return '';
     return roles.map(function(role){
       var labels = model.species.filter(function(p){
@@ -973,12 +1005,15 @@
       var cards = container.querySelectorAll('[data-species-card="' + esc(p.key||p.kind) + '"]');
       cards.forEach(function(card){
         var userVal = draft.assignments[p.key||p.kind];
-        card.classList.remove('is-correct', 'is-incorrect', 'is-pending');
+        card.classList.remove('is-correct', 'is-incorrect', 'is-pending', 'is-amount-off');
         // A particle on the right zone still waiting for its kind (gas / solid …) is neither right nor wrong yet.
         if (PENDING.indexOf(userVal) >= 0 && zoneOf(userVal) === zoneOf(p.role)) {
           card.classList.add('is-pending');
-        } else if (userVal) {
-          if (userVal === p.role) {
+        } else if (userVal && draft.checked && draft.checked[p.key||p.kind] === choiceOf(draft, p)) {
+          var amount = draft.amounts[p.key||p.kind];
+          if (userVal === p.role && p.role === 'reactant' && amountAsked(p, model) && amount !== amountTruth(p)) {
+            card.classList.add('is-amount-off'); // right box, amount still open: no green mark
+          } else if (userVal === p.role) {
             card.classList.add('is-correct');
           } else {
             card.classList.add('is-incorrect');
@@ -1014,7 +1049,7 @@
         '<div class="equation-modal-card is-completion">' +
           '<button type="button" class="equation-modal-close" data-action="dismissCompletionModal" aria-label="Kapat" title="Kapat"><svg class="ikn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>' +
           '<div class="equation-modal-badge is-saved" aria-hidden="true">' + window.MebiSVG.icon('check') + '</div>' +
-          '<h3 id="equationCompletionTitle" class="equation-modal-title">Denklem Koleksiyonunuza Kaydedildi</h3>' +
+          '<h3 id="equationCompletionTitle" class="equation-modal-title">Denklem Laboratuvar Günlüğüne Kaydedildi</h3>' +
           '<p class="equation-modal-question">Şimdi ne yapmak istersiniz?</p>' +
           '<div class="equation-modal-actions is-choice-row">' +
             '<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-md" data-action="viewCollectionFromCompletion">' +
@@ -1073,7 +1108,7 @@
       if (!list.length) return '<span class="equation-empty-chip">—</span>';
       var inDraft = (eq.reactants || []).concat(eq.products || []).map(function(t){ return t.kind; });
       return list.map(function(p){
-        return '<button type="button" class="equation-source-chip' + (inDraft.indexOf(p.kind) >= 0 ? ' is-used' : '') + '" draggable="true" data-action="addEquationTerm" data-side="' + side + '" data-kind="' + esc(p.kind) + '" title="' + (side === 'reactants' ? 'Katılanlara ekle' : 'Ürünlere ekle') + '">' +
+        return '<button type="button" class="equation-source-chip' + (inDraft.indexOf(p.kind) >= 0 ? ' is-used' : '') + '" draggable="true" data-action="addEquationTerm" data-side="' + side + '" data-kind="' + esc(p.kind) + '" title="' + (side === 'reactants' ? 'Tepkenlere ekle' : 'Ürünlere ekle') + '">' +
           '<span class="equation-chip-drag" aria-hidden="true">' +
             '<svg viewBox="0 0 16 16" width="11" height="11" fill="currentColor">' +
               '<circle cx="5" cy="4" r="1.3"/><circle cx="11" cy="4" r="1.3"/>' +
@@ -1088,7 +1123,7 @@
 
     function renderSideTerms(side, terms){
       var isReactants = (side === 'reactants');
-      var placeholderLabel = isReactants ? 'Katılan ekle' : 'Ürün ekle';
+      var placeholderLabel = isReactants ? 'Tepken ekle' : 'Ürün ekle';
       var html = '';
 
       if (!terms || !terms.length) {
@@ -1107,7 +1142,7 @@
           '<div class="equation-coeff-spinner">' +
             '<input type="number" class="coeff-input" min="1" max="99" value="' + (term.coeff || 1) + '" data-side="' + side + '" data-index="' + idx + '" aria-label="' + formatFormula(sym) + ' katsayısı">' +
             '<div class="coeff-arrows">' +
-              '<button type="button" class="coeff-arrow coeff-up" data-action="stepEquationCoeff" data-side="' + side + '" data-index="' + idx + '" data-delta="1" aria-label="Katsayıyı arttır"><svg class="ikn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14.5 6-6 6 6"/></svg></button>' +
+              '<button type="button" class="coeff-arrow coeff-up" data-action="stepEquationCoeff" data-side="' + side + '" data-index="' + idx + '" data-delta="1" aria-label="Katsayıyı artır"><svg class="ikn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14.5 6-6 6 6"/></svg></button>' +
               '<button type="button" class="coeff-arrow coeff-down" data-action="stepEquationCoeff" data-side="' + side + '" data-index="' + idx + '" data-delta="-1" aria-label="Katsayıyı azalt"><svg class="ikn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg></button>' +
             '</div>' +
           '</div>' +
@@ -1120,7 +1155,7 @@
 
       // Add placeholder button at the end
       html += '<span class="equation-plus">+</span>' +
-        '<button type="button" class="equation-add-placeholder is-compact" data-action="quickAddPlaceholder" data-side="' + side + '" title="Yeni ' + (isReactants ? 'katılan' : 'ürün') + ' ekle">' +
+        '<button type="button" class="equation-add-placeholder is-compact" data-action="quickAddPlaceholder" data-side="' + side + '" title="Yeni ' + (isReactants ? 'tepken' : 'ürün') + ' ekle">' +
           '<span class="equation-add-icon">+</span>' +
           '<span>' + placeholderLabel + '</span>' +
         '</button>';
@@ -1144,7 +1179,7 @@
 
     var sgn = function(q){ return (q > 0 ? '+' : '') + q; };
     // Status line under the equation: the reason it is not done yet, in the learner's words.
-    var statusText = 'Türleri ekle: önce katılanlar, sonra ürünler.';
+    var statusText = 'Türleri ekle: önce tepkenler, sonra ürünler.';
     if (draft.equationFeedback && draft.equationFeedback.message) {
       statusText = draft.equationFeedback.message;
     } else if (cons.isComplete) {
@@ -1157,7 +1192,7 @@
     var isReadyToSave = verdict.ok && !draft.equationFeedback.error;
     // Job 7 · K: a left-over reactant is not written again in the equation.
     var leftover = model ? model.species.filter(function(p){ return p.role === 'reactant' && p.partial && amountAsked(p); }).map(function(p){ return formatFormula(p.label); }) : [];
-    var excessNote = leftover.length ? '<p class="eqa-aux eqa-excess-note">Artan ' + esc(leftover.join(' ve ')) + ' denkleme ayrıca yazılmaz: denklem yalnızca harcanan ve oluşan türlerin oranını gösterir.</p>' : '';
+    var excessNote = leftover.length ? '<p class="eqa-aux eqa-excess-note">' + (leftover.length > 1 ? 'Dengede çözeltide serbest kalan ' : 'Fazla olan ') + esc(leftover.join(' ve ')) + ' denkleme ayrıca yazılmaz: denklem yalnızca harcanan ve oluşan türlerin oranını gösterir.</p>' : '';
     var hasInlineError = !!(draft.error && draft.equationFeedback && draft.equationFeedback.error && draft.equationFeedback.message);
 
     // Balance strip: one pill per element (left | right), then charge and "shows the selected reaction".
@@ -1240,16 +1275,16 @@
         '<section class="eqa-tray" aria-labelledby="equationSourceTitle">' +
           '<p class="eqa-label" id="equationSourceTitle">Önceki modelimden · dokun ya da sürükle</p>' +
           '<div class="eqa-tray-row">' +
-            '<span class="eqa-group-label">Katılanlar</span>' +
-            '<div class="equation-source-chips" data-source-group="reactants">' + renderSourceChips(reactantsPool, 'reactants') + '</div>' +
-            '<span class="eqa-group-label">Ürünler</span>' +
-            '<div class="equation-source-chips" data-source-group="products">' + renderSourceChips(productsPool, 'products') + '</div>' +
+            '<div class="eqa-tray-group"><span class="eqa-group-label">Tepkenler</span>' +
+            '<div class="equation-source-chips" data-source-group="reactants">' + renderSourceChips(reactantsPool, 'reactants') + '</div></div>' +
+            '<div class="eqa-tray-group"><span class="eqa-group-label">Ürünler</span>' +
+            '<div class="equation-source-chips" data-source-group="products">' + renderSourceChips(productsPool, 'products') + '</div></div>' +
           '</div>' +
         '</section>' +
 
         '<div class="equation-draft-container eqa-canvas' + (verdict.ok ? ' is-balanced' : '') + '" id="equationDraftDropzone">' +
           '<div class="equation-draft-row">' +
-            '<div class="equation-side is-reactants" data-side="reactants" aria-label="Tepkimeye katılanlar tarafı">' + renderSideTerms('reactants', eq.reactants) + '</div>' +
+            '<div class="equation-side is-reactants" data-side="reactants" aria-label="Tepkenler tarafı">' + renderSideTerms('reactants', eq.reactants) + '</div>' +
             (reversible ? '<span class="eqa-arrow is-equilibrium" aria-label="dengede oluşturur" title="Tersinir tepkime: denge oku">⇌</span>' : '<span class="eqa-arrow" aria-label="oluşturur">⟶</span>') +
             '<div class="equation-side is-products" data-side="products" aria-label="Oluşan ürünler tarafı">' + renderSideTerms('products', eq.products) + '</div>' +
           '</div>' +
@@ -1261,7 +1296,7 @@
         '</div>' +
         '<p class="eqa-aux">Seyirci: <strong>' + spectatorsStr + '</strong><span aria-hidden="true">·</span>Çözücü: <strong>' + solventsStr + '</strong><span aria-hidden="true">·</span>Değişmeden kalan: <strong>' + remainingsStr + '</strong></p>' +
         excessNote +
-        (model && model.equation && model.equation.stepNote ? '<p class="eqa-aux eqa-step-note">' + esc(model.equation.stepNote) + '</p>' : '') +
+        (model && model.equation && model.equation.stepNote ? '<div class="eqa-step-note"><p>' + esc(model.equation.stepNote) + '</p>' + (model.equation.steps && model.equation.steps.length ? '<ol>' + model.equation.steps.map(function(t){ return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' : '') + '</div>' : '') +
       '</div>' +
 
       '<footer class="prediction-footer explanation-footer">' +
@@ -1271,8 +1306,8 @@
         '<div class="prediction-actions">' +
           '<button type="button" class="mebi-btn mebi-btn-secondary mebi-btn-sm" data-action="setModelSubView" data-arg="relationships">← Tanecik modelime dön</button>' +
           (isReadyToSave
-            ? '<button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm is-ready-to-collect" data-action="saveEquation">Denklemi Tepkime Koleksiyonuma Kaydet</button>'
-            : '<button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="checkEquation" disabled aria-disabled="true" title="Önce denkleminizi kurup atom ve yük korunumunu sağlayın">Denklemi Tepkime Koleksiyonuma Kaydet</button>') +
+            ? '<button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm is-ready-to-collect" data-action="saveEquation">Denklemi Laboratuvar Günlüğüne Kaydet</button>'
+            : '<button type="button" class="mebi-btn mebi-btn-primary mebi-btn-sm" data-action="checkEquation" disabled aria-disabled="true" title="Önce denkleminizi kurup atom ve yük korunumunu sağlayın">Denklemi Laboratuvar Günlüğüne Kaydet</button>') +
         '</div>' +
       '</footer>' +
       getModalsHTML(state, draft) +
@@ -1476,10 +1511,12 @@
         var found = model && model.species && model.species.find(function(p){ return p.kind === term.kind; });
         var sym = found ? found.label : ((window.MebiExplanationModel && window.MebiExplanationModel.symbol && window.MebiExplanationModel.symbol(term.kind)) || term.kind);
         var phase = model ? getSpeciesPhaseTag(found || term.kind, model, state) : '';
-        return (term.coeff > 1 ? term.coeff + ' ' : '') + formatFormula(sym) + phase;
+        return (term.coeff > 1 ? term.coeff : '') + formatFormula(sym) + phase;
       }).join(' + ');
     }
-    return side(equation.reactants) + ' → ' + side(equation.products);
+    // The arrow of the equation page (⇌ for reversible reactions) is kept in the record.
+    var recipe = model && model.model && model.model.recipe;
+    return side(equation.reactants) + (recipe && recipe.equilibrium ? ' ⇌ ' : ' → ') + side(equation.products);
   }
 
   window.MebiModel = {
@@ -1493,6 +1530,7 @@
     save: save,
     persist: persist,
     summary: summary,
+    development: development,
     validate: validate,
     assign: assign,
     setSubView: setSubView,

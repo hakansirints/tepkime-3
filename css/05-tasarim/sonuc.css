@@ -216,6 +216,12 @@
 :root[data-ekran="dikey"] #app .mebi-btn[data-kisa]::after { position: static !important; inset: auto !important; width: auto !important; height: auto !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; transform: none !important; }
 :root[data-ekran="dikey"] #app .masa-eylem-dugmeler > .mebi-btn-secondary[data-kisa]:not([data-geri]) { width: auto !important; min-width: max-content !important; }
 
+/* Dar telefonda günlüğün alt düğmeleri: yazılar sığsın diye simgeler gizlenir */
+@media (max-width: 385px) {
+  :root[data-ekran="dikey"] #app .masa[data-asama="gunluk"] :is(.collection-report-btn, .masa-eylem-dugmeler > .mebi-btn-primary) > svg { display: none !important; }
+  :root[data-ekran="dikey"] #app .masa[data-asama="gunluk"] .masa-eylem-dugmeler > .mebi-btn-primary { padding-inline: 6px !important; }
+}
+
 /* Öğretmen raporu menüsü: açıkken sayfanın yatay kaydırma çubuğu gizli; yatay telefonda iki sütun */
 body:has(.collection-report-pop) #mebiCapsuleScrollbars .capsule-rail[data-axis="x"] { visibility: hidden !important; }
 .collection-report-list input { accent-color: #1e40af !important; }
@@ -230,3 +236,8 @@ body:has(.collection-report-pop) #mebiCapsuleScrollbars .capsule-rail[data-axis=
 /* Model: süs oku dokunmayı kesmez */
 #app .mra-board-arrow { pointer-events: none !important; }
 }
+/* Tepken kutusu: tam dönüşüm varsayımı ve denge açıklaması; yalnız denetimden sonra eksik miktar işareti. */
+#app .mra-amount-lead { flex: none; font-size: 13.5px; color: var(--m2); }
+#app .mra-amounts .mra-amounts-eq { flex: 1 0 100%; color: var(--m); }
+#app .mra-amounts-q:empty { display: none; }
+#app .mra-chip-wrap.is-amount-off .mra-subs { border-color: #b45309 !important; }

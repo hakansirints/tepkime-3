@@ -288,4 +288,11 @@
 
 
 [data-theme="dark"] .gallery-setup-notice { color:#fcd34d; }
-
+/* Koşul değişince saklanan tahmin: uyarının altında açılır */
+.gallery-kept-prediction { flex: 1 0 100%; min-width: 0; text-align: left; font-size: 13px; line-height: 1.45; }
+.gallery-kept-prediction summary { min-height: 32px; display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 700; color: #1e40af; }
+.gallery-kept-prediction summary::before { content: '▸'; } .gallery-kept-prediction[open] summary::before { content: '▾'; }
+.gallery-kept-prediction .prediction-setup { margin: 0 0 6px; }
+.gallery-kept-prediction .prediction-summary-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 10px; padding: 7px 0; border-top: 1px solid var(--cizgi, #d5dde7); }
+.gallery-kept-prediction .prediction-summary-row p { grid-column: 1 / -1; margin: 2px 0 0; overflow-wrap: anywhere; }
+[data-theme="dark"] .gallery-kept-prediction summary { color: #93c5fd; }

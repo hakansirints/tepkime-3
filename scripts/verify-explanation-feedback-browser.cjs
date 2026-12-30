@@ -43,11 +43,14 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       assert.equal(await page.getAttribute('#toModelButton', 'data-action'), 'saveExplanationAndShowFeedback', name + ': save shows the feedback');
       await page.click('#toModelButton'); await page.waitForSelector('.exp-fb', { timeout: 8000 }); await page.waitForTimeout(300);
       const info = await page.evaluate(() => ({ levels: [...document.querySelectorAll('[data-fb-level]')].map(e => e.dataset.fbLevel), focus: document.activeElement.id, text: document.querySelector('.exp-fb').innerText, box: document.querySelector('.exp-fb').getBoundingClientRect().toJSON(), saved: TepkimeArenasi.state.explanation.revisions.slice(-1)[0].feedback }));
-      assert.deepEqual(info.levels, mistake ? ['partial', 'partial', 'teacher'] : ['same', 'same', 'teacher'], name + ': levels');
-      assert.deepEqual(info.saved, mistake ? { evidence: 'partial', particles: 'partial' } : { evidence: 'same', particles: 'same' }, name + ': levels saved for the teacher report');
+      assert.deepEqual(info.levels, mistake ? ['same', 'partial', 'teacher'] : ['same', 'same', 'teacher'], name + ': levels');
+      assert.deepEqual(info.saved, mistake ? { evidence: 'same', particles: 'partial' } : { evidence: 'same', particles: 'same' }, name + ': levels saved for the teacher report');
       assert.equal(info.focus, 'expFbTitle', name + ': focus moves into the card');
       assert(!/\d+\s*\/\s*\d+|puanın|Tam\b|Kısmi\b|Yetersiz/.test(info.text), name + ': no score, total or level word');
       assert(/Öğretmenin değerlendirir/.test(info.text), name + ': the written part is left to the teacher');
+      // Teacher review: one valid sign is enough; the unrecorded colour is offered for another look, never demanded.
+      if (mistake) assert(/doğru gözledin/.test(info.text) && /ilişkilendirilebilir/.test(info.text) && /Renk gözlemini yeniden inceleyebilirsin/.test(info.text), name + ': a valid sign is linked to the particles');
+      assert(!/bu deneyin kanıtı; gözlem kaydında/.test(info.text), name + ': no missing sign is asked for as evidence');
       if (mistake) assert(/I⁻ iyonuna yeniden bak/.test(info.text), name + ': the differing particle is named');
       assert(info.box.right <= vp.width + 1 && info.box.left >= -1, name + ': the feedback page fits the width (it scrolls with the task area)');
       await page.screenshot({ path: path.join(output, name + '.png') });

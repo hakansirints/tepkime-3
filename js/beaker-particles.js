@@ -1,4 +1,4 @@
-import {buildModel,template,COLORS,CHARGES,symbol,unique,isLattice,ionSlices,NAMES,ionicEquation,complexInfo} from './particle-models.js?v=d99efce3a5bf';
+import {buildModel,template,COLORS,CHARGES,symbol,unique,isLattice,ionSlices,NAMES,ionicEquation,complexInfo} from './particle-models.js?v=58fbd5e45466';
 
 /* Particle card: the lab stays macroscopic (the real beakers replay the pour and show the real
    effects) while a light 2D canvas inside the side card draws the particles. Every count comes
@@ -388,9 +388,9 @@ export function createBeakerParticles({THREE,camera,main,secondary,secondaryHome
    if(after!==before&&(after||before))rows.push('<div class="pc-row is-color"><b>Renk</b><div><p>'+(before?'Çözelti '+before:'Renksiz çözelti')+' → '+(after?after+' renge döndü':'renksizleşti')+'.</p></div></div>');
    for(const k of unique([...model.products,...model.spectators]).map(p=>p.kind).filter(k=>complexInfo(k))){const info=complexInfo(k);rows.push('<div class="pc-row is-complex"><b>Kompleks</b><div><span class="pc-tag">'+symbol(k)+'</span><p>'+info.geometry+(info.full?' · '+info.abbreviation+'; ayrıntılı yapı '+info.full:'')+'</p></div></div>')}
    // Ammine complexes: the precipitate/complex split is a teaching model, not a measured equilibrium.
-   if(model.recipe?.teachingModel)rows.push('<div class="pc-row is-eq"><b>Model</b><div><p>Amonyak miktarı arttıkça çökelti kısmen veya büyük ölçüde çözünerek kompleks iyon oluşturabilir.</p><p class="pc-qual">Öğretim modeli · gösterilen miktarlar ölçülmüş denge değeri değildir.</p></div></div>');
+   if(model.recipe?.teachingModel)rows.push('<div class="pc-row is-eq"><b>Model</b><div><p>'+(eq?.steps?.length?eq.stepNote:model.condition==='excess'?'Her damla fazla NH₃ ile karşılaşır; belirgin bir çökelti görülmeden kompleks iyonu oluşur.':'Amonyak miktarı arttıkça çökelti kısmen veya büyük ölçüde çözünerek kompleks iyon oluşturabilir.')+'</p><p class="pc-qual">Öğretim modeli · gösterilen miktarlar ölçülmüş denge değeri değildir.</p></div></div>');
    else if(model.recipe?.equilibrium)rows.push('<div class="pc-row is-eq"><b>Denge</b><div><p>'+(model.recipe.equilibriumNote||'Tepkime iki yönlüdür (⇌): ürünler oluşurken bir kısmı geri döner; tepkenlerin bir kısmı çözeltide kalır.')+'</p>'+(model.recipe.qualitative?'<p class="pc-qual">Nitel model · tanecik sayıları temsilidir; dönüşüm miktarı hesaplanmaz.</p>':'')+'</div></div>');
-   const eqHTML=eq?'<div class="pc-eq"><small>Net iyon denklemi</small><p>'+eq.equation+'</p>'+[eq.stepNote,rolesOpen?eq.catalyst:''].filter(Boolean).map(t=>'<small>'+t+'</small>').join('')+'</div>':'<div class="pc-eq is-none"><p>Bu modelde net değişim gösterilmiyor: iyonlar karıştı.</p></div>';
+   const eqHTML=eq?'<div class="pc-eq"><small>Net iyon denklemi</small><p>'+eq.equation+'</p>'+(eq.steps?.length?'<small class="pc-steps-title">Ara basamaklar</small><ol class="pc-step-list">'+eq.steps.map(t=>'<li>'+t+'</li>').join('')+'</ol>':'')+[eq.steps?.length?'':eq.stepNote,rolesOpen?eq.catalyst:''].filter(Boolean).map(t=>'<small>'+t+'</small>').join('')+'</div>':'<div class="pc-eq is-none"><p>Bu modelde net değişim gösterilmiyor: iyonlar karıştı.</p></div>';
    return rows.join('')+eqHTML+'<button type="button" class="pc-replay" data-action="openParticleInspection" data-arg="reaction">↻ '+(model.events.length?'Tepkimeyi':'Karışımı')+' yeniden izle</button>';
  }
  function paintCard(step){
@@ -403,7 +403,7 @@ export function createBeakerParticles({THREE,camera,main,secondary,secondaryHome
  function transientPhase(){
    const list=model.intermediates;if(!list?.length||view!=='reaction'||time>=15.95)return '';
    const made=Math.min(...list.map(p=>model.events[p.event].start)),used=Math.min(...list.map(p=>p.consumer.start)),gone=Math.max(...list.map(p=>p.consumer.start+p.consumer.duration));
-   return time<made?'':time<used?'Önce ara çökelti oluşuyor · NH₃ henüz az':time<gone?'NH₃ arttıkça çökelti çözünüyor · Kompleks iyon oluşuyor':'Çökelti tamamen çözündü · Kompleks iyon çözeltide';
+   return time<made?'':time<used?'Önce ara çökelti oluşuyor · NH₃ henüz az':time<gone?'NH₃ arttıkça çökelti çözünüyor · Kompleks iyon oluşuyor':'Çökelti çözündü · Kompleks iyon çözeltide';
  }
  function caption(){
    const solidFirst=model.initial.some(p=>p.source===0&&p.phase==='solid'),solidSecond=isSolidReagent(model.pair[1]),products=unique(model.products.filter(p=>p.kind!=='H2O')),reactants=[...model.reactedKinds].filter(k=>k!=='H2O').map(symbol);

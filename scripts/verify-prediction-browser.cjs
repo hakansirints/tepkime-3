@@ -181,7 +181,7 @@ const output=path.join(os.tmpdir(),'tepkime-prediction-qa');fs.mkdirSync(output,
    }
   }
   await enterStudentInputs(page, 'observation');
-  assert.equal(await page.locator('.observation-matrix .sign-choice[aria-pressed="true"]').count(),4);
+  assert.equal(await page.locator('.observation-matrix .sign-choice[aria-pressed="true"]').count(),5);
   assert(!/test/i.test(await page.locator('#observationNote').inputValue()));
   assert.equal(await page.evaluate(()=>TepkimeArenasi.state.observation.record),null);
   await page.locator('#observationNote').fill('Karışımın görünüşünü ve termometredeki son sıcaklığı kaydettim.');

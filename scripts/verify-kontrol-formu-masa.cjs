@@ -61,8 +61,8 @@ const server = http.createServer((req, res) => {
     // Gözlem alanı tek sütun: not alanı tablonun altında; masaüstünde kaydırmadan sığar.
     for (const [w, h] of [[844, 390], [390, 844], [1366, 768], [1760, 860]]) {
       await page.setViewportSize({ width: w, height: h }); await page.evaluate(() => TepkimeArenasi.render(false)); await card('gözlem ' + w);
-      const g = await page.evaluate(() => { const a = document.querySelector('.observation-signs').getBoundingClientRect(), b = document.querySelector('.observation-notes').getBoundingClientRect(), i = document.querySelector('.masa-yan-ic').parentElement; return { alt: b.top >= a.bottom, hiza: Math.abs(a.left - b.left) < 2 && Math.abs(a.width - b.width) < 3, tasma: document.documentElement.scrollWidth > innerWidth + 1, kayar: i.scrollHeight > i.clientHeight + 1 }; });
-      assert(g.alt && g.hiza && !g.tasma, 'not alanı tablonun altında ' + JSON.stringify([w, g])); if (w > 900) assert(!g.kayar, 'gözlem alanı kaydırmadan sığar ' + w);
+      const g = await page.evaluate(() => { const a = document.querySelector('.observation-signs').getBoundingClientRect(), b = document.querySelector('.observation-notes').getBoundingClientRect(), i = document.querySelector('.masa-yan-ic').parentElement; return { alt: b.top >= a.bottom, hiza: Math.abs(a.left - b.left) < 2 && Math.abs(a.width - b.width) < 3, tasma: document.documentElement.scrollWidth > innerWidth + 1, kayar: i.scrollHeight > i.clientHeight + 1, fazla: i.scrollHeight - i.clientHeight }; });
+      assert(g.alt && g.hiza && !g.tasma, 'not alanı tablonun altında ' + JSON.stringify([w, g])); if (w > 900) assert(!g.kayar, 'gözlem alanı kaydırmadan sığar ' + w + ' · fazla ' + g.fazla + ' px');
     }
 
     // Ölçüm alanı: dar hâlde kesik yazı yok; düğme genişletir, dışına tıklamak ve Esc daraltır.

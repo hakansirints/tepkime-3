@@ -29,7 +29,7 @@
     if(a.color==='yes')out.push(['color','Renk değişti']);
     if(a.temp==='up'||a.tempRise==='yes')out.push(['temp','Sıcaklık arttı'+(dT!=null?' (+'+num(dT)+' °C)':'')]);
     if(a.temp==='down'||a.tempFall==='yes')out.push(['temp','Sıcaklık düştü'+(dT!=null?' (−'+num(dT)+' °C)':'')]);
-    if(!out.length)out.push(['none','Gaz, çökelti, renk ya da sıcaklık değişimi görmedim']);
+    if(!out.length)out.push(['none','Kabarcık, çökelti, renk ya da sıcaklık değişimi görmedim']);
     return out;
   }
   function particles(state) { return window.MebiModel&&window.MebiModel.sourceParticles?window.MebiModel.sourceParticles(state):[]; }
@@ -42,7 +42,7 @@
     var seen=chemicalSigns.filter(function(k){return answers[k]==='yes';});
     var metal=state.activeReaction&&state.activeReaction.solidLabel;
     if(change==='physical'&&seen.length)out.push([false,'Fiziksel değişim seçtin ama '+seen.map(function(k){return metal&&k==='precipitate'?'yeni katı oluşumu':signName(k);}).join(', ')+' gözlemledin. Bu gözlem kararınla nasıl uyuşuyor?']);
-    if(change==='chemical'&&!seen.length&&answers.tempRise!=='yes'&&answers.tempFall!=='yes')out.push([false,'Kimyasal değişim seçtin ama gaz, çökelti, renk ya da sıcaklık değişimi işaretlemedin. Kararını hangi kanıta dayandırıyorsun?']);
+    if(change==='chemical'&&!seen.length&&answers.tempRise!=='yes'&&answers.tempFall!=='yes')out.push([false,'Kimyasal değişim seçtin ama kabarcık, çökelti, renk ya da sıcaklık değişimi işaretlemedin. Kararını hangi kanıta dayandırıyorsun?']);
     if(change==='unsure'||!text)return out;
     var picked=draft.picks.filter(function(k){return k!=='none';});
     if(picked.length)out.push(picked.some(function(k){return signWords[k]&&signWords[k].test(text);})?[true,'Seçtiğin kanıtı kullandın']:[false,'Seçtiğin kanıtı gerekçende de an']);
@@ -53,7 +53,7 @@
     else out.push([false,'Kanıtı sonuca bağla: “… gösteriyor, çünkü …”']);
     return out;
   }
-  function signName(key){return {gas:'gaz çıkışı',precipitate:'çökelti oluşumu',color:'renk değişimi'}[key]||key;}
+  function signName(key){return {gas:'kabarcık',precipitate:'çökelti oluşumu',color:'renk değişimi'}[key]||key;}
   function esc(value) { return String(value == null ? '' : value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function eligible(state) { return !!(state.predictionRecord && state.observation && state.observation.record && state.poured && state.labStep === 'observed'); }
   function entries() { var data = JSON.parse(window.localStorage.getItem(KEY) || '{}'); return data && typeof data === 'object' && !Array.isArray(data) ? data : {}; }
@@ -67,6 +67,9 @@
         state.explanation.picks = Array.isArray(saved.picks) ? saved.picks.slice() : [];
         state.explanation.particles = saved.particles && typeof saved.particles === 'object' ? Object.assign({}, saved.particles) : {};
         state.explanation.legacyAssignments = saved.legacyAssignments || saved.assignments || {};
+        state.explanation.gasFormed = saved.gasFormed || '';
+        state.explanation.bubbleProof = saved.bubbleProof || '';
+        state.explanation.bubbleWhy = typeof saved.bubbleWhy === 'string' ? saved.bubbleWhy : '';
         state.explanation.changeType = saved.changeType;
         state.explanation.revisions = Array.isArray(saved.revisions) ? saved.revisions : [];
         state.explanation.visits = Number(saved.visits) || 0;
@@ -102,7 +105,7 @@
   function plain(html) { var box=document.createElement('div');box.innerHTML=cleanHTML(html);return (box.textContent || '').trim(); }
   function persist(state) {
     var draft = get(state);
-    try { var data=entries(); data[draft.observationId]={observationId:draft.observationId,layoutVersion:3,html:cleanHTML(draft.html),picks:draft.picks,particles:draft.particles,legacyAssignments:draft.legacyAssignments,evidence:draft.evidence,changeType:draft.changeType,revisions:draft.revisions,visits:draft.visits,step:draft.step};window.localStorage.setItem(KEY,JSON.stringify(data));draft.storageError=false; }
+    try { var data=entries(); data[draft.observationId]={observationId:draft.observationId,layoutVersion:3,html:cleanHTML(draft.html),picks:draft.picks,particles:draft.particles,legacyAssignments:draft.legacyAssignments,evidence:draft.evidence,gasFormed:draft.gasFormed||'',bubbleProof:draft.bubbleProof||'',bubbleWhy:draft.bubbleWhy||'',changeType:draft.changeType,revisions:draft.revisions,visits:draft.visits,step:draft.step};window.localStorage.setItem(KEY,JSON.stringify(data));draft.storageError=false; }
     catch(e) { draft.storageError=true; }
   }
   function setStep(state,value) {
@@ -236,10 +239,19 @@
     var draft=get(state);
     return '<section class="exp-part" data-explanation-part="evidence" aria-labelledby="expPart1">'+partHead(1,'Ne gözledim?','Kanıt','kaydından seç')+
       '<div class="exp-picks" role="group" aria-labelledby="expPart1">'+evidenceOptions(state).map(function(o){var on=draft.picks.indexOf(o[0])>-1;return '<button type="button" class="exp-pick'+(on?' is-on':'')+'" data-explanation-pick="'+o[0]+'" aria-pressed="'+on+'">'+(on?'✓ ':'')+esc(o[1])+'</button>';}).join('')+'</div>'+
-      '<p class="exp-part-note">Yalnızca gözlem kaydındaki bulgular listelenir.</p>'+gasFormationHTML(state)+'</section>';
+      '<p class="exp-part-note">Yalnızca gözlem kaydındaki bulgular listelenir.</p>'+bubbleHTML(state)+gasFormationHTML(state)+'</section>';
   }
   // Teacher review: whether a gas formed is judged apart from the bubbles seen (a gas may first dissolve).
   var GAS_FORMED=[['yes','Gaz oluştu'],['no','Gaz oluşmadı'],['unsure','Emin değilim']];
+  // Teacher review: asked only when the student saw bubbles; bubbles alone do not prove a new gas.
+  var BUBBLE_PROOF=[['yes','Evet, kanıtlar'],['no','Hayır, tek başına kanıtlamaz'],['unsure','Emin değilim']];
+  function bubbleHTML(state){
+    var d=get(state),answers=state.observation&&state.observation.record&&state.observation.record.answers||{};
+    if(answers.gas!=='yes')return '';
+    return '<div class="exp-gas exp-bubble" role="radiogroup" aria-labelledby="expBubbleTitle"><span class="exp-gas-q" id="expBubbleTitle">Gözlemlediğin kabarcıklar yeni gaz oluşumunu tek başına kanıtlar mı? Neden?</span><span class="exp-seg">'+
+      BUBBLE_PROOF.map(function(o){var on=d.bubbleProof===o[0];return '<button type="button" role="radio" class="is-gas-'+o[0]+(on?' is-on':'')+'" data-explanation-bubble="'+o[0]+'" aria-checked="'+on+'">'+o[1]+'</button>';}).join('')+'</span>'+
+      '<input type="text" class="exp-bubble-why" id="expBubbleWhy" maxlength="200" aria-label="Neden?" placeholder="Neden? Kabarcık başka nereden gelebilir?" value="'+esc(d.bubbleWhy||'')+'"></div>';
+  }
   function gasFormationHTML(state){
     var v=get(state).gasFormed||'';
     return '<div class="exp-gas" role="radiogroup" aria-labelledby="expGasTitle"><span class="exp-gas-q" id="expGasTitle">Gaz oluştu mu? <small>Kabarcık görmek ya da görmemek tek başına karar vermez: gaz önce suda çözünebilir.</small></span><span class="exp-seg">'+
@@ -342,6 +354,12 @@
       document.querySelectorAll('[data-explanation-gas]').forEach(function(b){var on=b.dataset.explanationGas===d.gasFormed;b.classList.toggle('is-on',on);b.setAttribute('aria-checked',String(on));});
       persist(state);
     });});
+    document.querySelectorAll('[data-explanation-bubble]').forEach(function(button){button.addEventListener('click',function(){
+      var d=get(state);d.bubbleProof=button.dataset.explanationBubble;
+      document.querySelectorAll('[data-explanation-bubble]').forEach(function(b){var on=b.dataset.explanationBubble===d.bubbleProof;b.classList.toggle('is-on',on);b.setAttribute('aria-checked',String(on));});
+      persist(state);
+    });});
+    var bubbleWhy=document.getElementById('expBubbleWhy');if(bubbleWhy)bubbleWhy.addEventListener('input',function(){get(state).bubbleWhy=bubbleWhy.value.slice(0,200);persist(state);});
     document.querySelectorAll('[data-explanation-particle]').forEach(function(button){button.addEventListener('click',function(){
       var d=get(state),parts=button.dataset.explanationParticle.split('|');d.particles[parts[0]]=parts[1];
       button.parentNode.querySelectorAll('button').forEach(function(b){var on=b===button;b.classList.toggle('is-on',on);b.setAttribute('aria-checked',String(on));});

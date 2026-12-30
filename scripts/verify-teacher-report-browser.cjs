@@ -8,10 +8,10 @@ const enter = require('./student-inputs.cjs');
 const root = path.resolve(__dirname, '..'), output = path.join(root, 'artifacts', 'ogretmen-raporu'); fs.mkdirSync(output, { recursive: true });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.jpg': 'image/jpeg' };
 
-async function runExperiment(page, a, b) {
+async function runExperiment(page, a, b, condition) {
   const d = (x, arg) => page.evaluate(([x, arg]) => TepkimeArenasi.dispatch(x, arg), [x, arg]);
   await d('goPool'); await d('clickReagent', a); await d('clickReagent', b);
-  await page.waitForFunction(() => !TepkimeArenasi.state.isFilling); await d('startExperiment');
+  await page.waitForFunction(() => !TepkimeArenasi.state.isFilling); if (condition) await d('setSelectionCondition', condition); await d('startExperiment');
   await enter(page, 'prediction'); await d('savePrediction'); await d('beginExperiment');
   await page.evaluate(() => { const s = TepkimeArenasi.state; s.labStep = 'observed'; s.poured = true; s.experiment.transfer = 1; s.currentTemp = s.activeReaction.tempFinal; MebiObservation.reset(s); const r = MebiExperiment.reading(s); r.initial = { value: s.activeReaction.tempInit, tries: 1 }; r.final = { value: Math.round(s.activeReaction.tempFinal * 10) / 10, tries: 1 }; MebiObservation.showLab(s, false); TepkimeArenasi.render(false); });
   await enter(page, 'observation'); await d('saveObservation'); await d('toCard'); await page.waitForTimeout(300);
@@ -76,11 +76,11 @@ async function runExperiment(page, a, b) {
     assert(!/undefined|NaN|\bnull\b|\(\(/.test(info.text), 'clean report text');
     for (const t of ['Deney Raporu', 'Deney 1 / 3', 'Deneme Öğrenci', 'Tahmin, gözlem ve karşılaştırma', 'Bilimsel gözlemden farklı', 'Açıklama ve sitenin dönütü', 'Sitenin dönütü', 'Kanıt', 'Tanecik', 'Gerekçe', '___ / 8', 'Tanecik modeli ve denklem', 'Değerlendirme (0 · 1 · 2)', 'Gözlem', 'Kanıtla açıklama', 'Modeli geliştirme', 'Öğrencinin öz değerlendirmesi', 'uzunluğuna bakılarak doğru kabul edilmez', 'Öğretmen notu'])
       assert(info.first.includes(t), 'first page has ' + t);
-    assert(/Tükenen tepken[\s\S]*H₃O⁺/.test(info.first) && /Artan tepken/.test(info.first) && /CaCO₃/.test(info.first), 'CaCO₃ + HCl: used up and left over reactants');
+    assert(/Sınırlayıcı tepken[\s\S]*H₃O⁺/.test(info.first) && /Fazla olan tepken/.test(info.first) && /CaCO₃/.test(info.first), 'CaCO₃ + HCl: used up and left over reactants');
     assert(/Denklem:.*CaCO₃\(k\)/.test(info.first), 'equation without double parentheses');
     assert.equal(info.boxes, 4, 'four 0 · 1 · 2 boxes (one per criterion)');
     assert.equal(info.rubricRows, 6, 'rubric: header, four criteria and the total');
-    assert(/dengede; tükendi \/ arttı sorulmaz/.test(info.third), 'equilibrium page explains the missing question');
+    assert(/dengede; sınırlayıcı sorulmaz/.test(info.third), 'equilibrium page explains the missing question');
     await report.setViewportSize({ width: 900, height: 1200 });
     await report.locator('.sheet').first().screenshot({ path: path.join(output, 'rapor-sayfa-1.png') });
     await report.locator('.sheet').nth(2).screenshot({ path: path.join(output, 'rapor-sayfa-3-denge.png') });
@@ -112,6 +112,19 @@ async function runExperiment(page, a, b) {
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('[data-report-pop]').count(), 0, name + ': Escape closes the picker');
     }
+    // On a later visit (a new tab; a reload would bring the experiment back) no condition is chosen: the report still uses the one the experiment was done in.
+    const later = await browser.newContext({ viewport: { width: 1366, height: 768 } }), visit = async () => { const p = await later.newPage(); p.on('pageerror', e => errors.push(e.message)); return p; }; let again = await visit();
+    await again.addInitScript({ path: path.join(__dirname, 'test-fill.js') });
+    await again.addInitScript(() => localStorage.setItem('mebi_hide_welcome_modal', 'true'));
+    const ready = () => again.waitForFunction(() => window.TepkimeArenasi && window.LabScene && window.MebiTeacherReport);
+    await again.goto(base, { waitUntil: 'load' }); await ready();
+    await runExperiment(again, 'Cu(NO3)2', 'NH3', 'excess');
+    await again.close(); again = await visit(); await again.addInitScript(() => localStorage.setItem('mebi_hide_welcome_modal', 'true')); await again.goto(base, { waitUntil: 'load' }); await ready();
+    const kept = await again.evaluate(() => { const D = MebiData, before = D.reactionCondition('Cu(NO3)2', 'NH3'), html = MebiTeacherReport.build([0], ''); return { before, after: D.reactionCondition('Cu(NO3)2', 'NH3'), text: new DOMParser().parseFromString(html, 'text/html').body.textContent }; });
+    assert(/NH₃ \(50 mL · 0,50 M\)/.test(kept.text), 'excess NH₃ keeps its 0,50 M on a later visit');
+    assert(kept.text.includes('[Cu(NH₃)₄]²⁺') && !/CuNH3/.test(kept.text), 'product shown as a formula, not a code name');
+    assert(kept.before !== 'excess' && kept.after === kept.before, 'the report leaves the chosen condition as it was');
+    await later.close();
     assert.deepEqual(errors, [], 'page errors');
     console.log('verify-teacher-report-browser: ok', JSON.stringify({ eqPair, asked }));
   } finally { await browser.close(); server.close(); }

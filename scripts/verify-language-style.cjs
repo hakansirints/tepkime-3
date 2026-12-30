@@ -18,6 +18,8 @@ const RULES = {
   'büyük harfli madde adı': new RegExp(NAMES + ' (?:Hidrojen|Karbonat|Peroksit|İyodür|Nitrat|Klorür|Hidroksit|Asit|Çözeltisi|Oksit)', 'g'),
   '"giren" (tepken olmalı)': /[Tt]epkimeye giren|[Gg]iren madde/g,
   'kompleks iyon adı': /[Dd]iammin|[Tt]etraamin/g,
+  // Teacher review, last wording examples: "Belirgin değişmez", "Aktarılıyor"; one name for the notebook.
+  'eski ifade': /^Değişmez$|[Dd]ökülüyor|[Dd]ökmeye hazır|[Dd]ökme sırası|Katılanlar|[Aa]rttır|Tepkime Koleksiyon/gm,
   '3B açıklamasız': /3 [Bb]oyutlu|(?<!\()\b3B\b(?!\))/g
 };
 
@@ -33,6 +35,19 @@ titles.forEach(t => {
   const words = t.split(/[\s"–-]+/).filter(Boolean).slice(1).filter(w => /^[A-ZÇĞİÖŞÜ][a-zçğıöşü]+(?:\(|$|:|,)/.test(w) && !/[0-9₀-₉⁺⁻\[]/.test(w));
   assert.deepEqual(words, [], 'sentence case in title: ' + t);
 });
+// Teacher review: equations inside notes carry state symbols on every term, as the main equations do.
+{
+  const T = '(?:\\d+)?(?:\\[[^\\]]+\\][⁰¹²³⁴-⁹]*[⁺⁻]?|(?:[A-Z][a-z]?[₀-₉]*|\\((?:[A-Z][a-z]?[₀-₉]*)+\\)[₀-₉]*)+[⁰¹²³⁴-⁹]*[⁺⁻]?)(?:\\((?:suda|k|s|g)\\))?[↓↑]?', side = T + '(?:\\s\\+\\s' + T + ')*';
+  const EQ = new RegExp(side + '\\s*[→⇌]\\s*' + side, 'g'), bare = []; let n = 0;
+  for (const f of ['data', 'reasons', 'app']) fs.readFileSync(path.join(root, 'js', f + '.js'), 'utf8').split('\n').forEach((line, i) => {
+    if (/^\s*(?:\/\/|\*|\/\*)/.test(line)) return;
+    for (const m of line.matchAll(EQ)) {
+      if (m[0][0] === '[' || /[(A-Z]/.test(line[m.index + m[0].length] || '')) continue; // catalyst over the arrow; [Cu(NH₃)₄](NO₃)₂, [Ag(NH₃)₂]NO₃
+      n++; if (m[0].split(/→|⇌|\s\+\s/).some(t => !/\((?:suda|k|s|g)\)/.test(t))) bare.push(f + '.js:' + (i + 1) + ' ' + m[0]);
+    }
+  });
+  assert(n > 60, 'equations read: ' + n); assert.deepEqual(bare, [], 'every term has its state');
+}
 // Every reagent has a start appearance; every colour reaction an end appearance.
 D.REAGENTS.forEach(r => assert(r.look, 'start appearance for ' + r.id));
 Object.entries(D.REACTION_PAIRS).forEach(([k, r]) => { if ((r.obs || []).includes('color')) assert(r.colorEnd, 'end appearance for ' + k); });
@@ -65,8 +80,8 @@ Object.entries(D.REACTION_PAIRS).forEach(([k, r]) => { if ((r.obs || []).include
       check(key, 'gozlem', await text());
       await enter(page, 'observation'); await d('saveObservation'); await d('setObservationTab', 'compare'); await d('openScienceKey'); await page.waitForTimeout(100);
       const key2 = await text(); check(key, 'bilimsel-gozlem', key2);
-      assert(/Başlangıç: [^\n]+/.test(key2), 'colour row names the start appearance · ' + key);
-      if (/\nRenk\n[^\n]*\bVar\b/.test(key2)) assert(/Başlangıç: [^\n]+ → Son: [^\n]+/.test(key2), 'colour change names start and end · ' + key);
+      assert(/Başlangıçta [^\n]+/.test(key2), 'colour row names the start appearance · ' + key);
+      if (/\nRenk\n[^\n]*\bVar\b/.test(key2)) assert(/Başlangıçta [^\n]+; deney sonunda [^\n]+/.test(key2), 'colour change names start and end · ' + key);
       await d('toCard'); await page.waitForTimeout(150);
       check(key, 'acikla', await text());
     }

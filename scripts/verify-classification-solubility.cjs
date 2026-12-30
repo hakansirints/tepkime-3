@@ -14,7 +14,7 @@ for (const pair of [['NaOH', 'Pb(NO3)2'], ['NH3', 'Pb(NO3)2'], ['CaCl2', 'NaOH']
   assert.doesNotMatch(rx.pedagogicalNote, /\(Asit–Baz\)/, pair.join('+'));
 }
 const leadAmmonia = D.getReaction('NH3', 'Pb(NO3)2').pedagogicalNote;
-assert.match(leadAmmonia, /NH₃ \+ H₂O ⇌ NH₄⁺ \+ OH⁻/);
+assert.match(leadAmmonia, /NH₃\(suda\) \+ H₂O\(s\) ⇌ NH₄⁺\(suda\) \+ OH⁻\(suda\)/);
 assert.match(leadAmmonia, /1\. basamak.*2\. basamak/);
 
 assert.doesNotMatch(source, /suda çözünmeyen|etkileşerek çözünmeyen|yüzeyinde çözünmeyen/);
@@ -34,7 +34,7 @@ for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
 }
 assert.equal(none, 32, '30 default pairs plus dilute Cu(NO₃)₂ + HCl and H₂O₂ + HCl');
 const ammonia = D.getReaction('NH3', 'NaHCO3');
-assert.match(ammonia.conditionNote, /NH₃ \+ HCO₃⁻ ⇌ NH₄⁺ \+ CO₃²⁻/);
+assert.match(ammonia.conditionNote, /NH₃\(suda\) \+ HCO₃⁻\(suda\) ⇌ NH₄⁺\(suda\) \+ CO₃²⁻\(suda\)/);
 assert.match(ammonia.pedagogicalNote, /kimyasal değişim olmadığını kanıtlamaz/);
 // Teacher review: the possible surface conversion is for the teacher only, never in the student's note.
 assert.match(D.getReaction('CaCO3', 'Pb(NO3)2').teacherNote, /PbCO₃/);

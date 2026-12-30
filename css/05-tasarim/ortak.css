@@ -126,6 +126,10 @@
 #app .masa .sign-choice[aria-pressed="true"] { background: var(--secili) !important; border-color: var(--secili) !important; color: var(--secili-yazi) !important; }
 #app .masa .sign-slot small { font-size: 12px !important; color: var(--m2) !important; }
 #app .masa .sign-slot.is-on small { color: var(--m) !important; font-weight: 700 !important; }
+/* Sıcaklık seçenekleri: dar yerde yazılar iki satıra iner, geniş masaüstü panelinde tek satırda kalır; hiçbiri yanındakine değmez. */
+#app .masa .sign-temp { grid-template-columns: repeat(4, minmax(min-content, 1fr)) !important; column-gap: 4px !important; }
+#app .masa .sign-temp .sign-slot small { white-space: normal !important; text-align: center !important; line-height: 1.2 !important; }
+@media (min-width: 1340px) { :root[data-ekran="masa"] #app .masa .observation-signs .sign-temp { grid-template-columns: repeat(4, max-content) !important; column-gap: 8px !important; justify-content: end !important; margin-left: -28px !important; } :root[data-ekran="masa"] #app .masa .observation-signs .sign-temp .sign-slot small { white-space: nowrap !important; } }
 #app .masa .learning-matrix :is(th, td) { border-color: var(--cizgi) !important; background: transparent !important; }
 #app .masa .cmp-name { font-size: 16px !important; font-weight: 600 !important; color: var(--m) !important; }
 #app .masa .cmp-reason { display: block !important; overflow: visible !important; white-space: normal !important; text-overflow: clip !important; -webkit-line-clamp: none !important; max-height: none !important; font-size: 14px !important; line-height: 1.4 !important; font-style: normal !important; color: var(--m2) !important; }

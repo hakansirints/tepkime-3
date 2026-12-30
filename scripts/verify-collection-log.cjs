@@ -38,7 +38,7 @@ async function openLog(browser, port, viewport, mobile) {
     }
     const entry = (p, model) => ({ r1: p[0].f, r2: p[1].f, pair: [p[0].id, p[1].id].sort().join('|'), first: p[1].id, type: 'x', eq: 'Katyon: A⁺ · Anyon: B⁻', reaction: true, model });
     S.collection = [
-      entry(react, { type: 'particle-relationships', equationText: 'A⁺ + B⁻ → AB', savedAt: '2026-11-30T10:00:00Z' }),
+      entry(react, { type: 'particle-relationships', equationText: 'A⁺ + B⁻ → AB', development: { summary: 'Tepken: A⁺, B⁻', changes: ['B⁻: Tepken → Seyirci iyon'] }, savedAt: '2026-11-30T10:00:00Z' }),
       // An older entry without equationText: the readable equation is rebuilt from the stored terms.
       entry(none, { type: 'particle-relationships', equation: { reactants: [{ kind: 'Na+', coeff: 2 }], products: [{ kind: 'Cl-', coeff: 1 }] } })
     ];
@@ -75,6 +75,13 @@ async function run() {
     assert.equal(await d.page.locator('.gp-sekme').count(), 2, 'Özet and Modelim tabs (no sibling: no Karşılaştır)');
     assert.match(model, /Katyon/, 'model view lists the saved roles');
     assert.match(model, /A⁺ \+ B⁻ → AB/, 'model view shows the saved equation');
+    // Teacher review: what changed after the comparison and why; every self-assessment level shows its criterion.
+    assert.match(model, /B⁻: Tepken → Seyirci iyon/, 'the changed card is listed');
+    await d.page.fill('[data-model-change="0:what"]', 'B⁻ kartını'); await d.page.fill('[data-model-change="0:why"]', 'çözeltide aynı kaldı');
+    assert.deepEqual(await d.page.evaluate(() => JSON.parse(localStorage.getItem('tepkime_arenasi_collection'))[0].modelChange), { what: 'B⁻ kartını', why: 'çözeltide aynı kaldı' }, 'saved while typing');
+    await d.page.click('[data-arg="0:revision:2"]');
+    assert.equal(await d.page.inputValue('[data-model-change="0:what"]'), 'B⁻ kartını', 'the text stays after a redraw');
+    assert.deepEqual(await d.page.$$eval('.collection-self-opt', b => b.filter(x => x.children.length !== 2 || !x.children[1].textContent.trim() || x.scrollWidth > x.clientWidth + 1).length), 0, 'every level is described and fits');
     await d.page.keyboard.press('Escape'); assert.equal(await d.page.locator('.gunluk-pencere').count(), 0, 'Escape closes the detail window');
     // Older entry: equation rebuilt from terms.
     await d.page.locator('.collection-card').nth(1).click();
@@ -96,6 +103,35 @@ async function run() {
     await g.page.locator('h1.masa-baslik').click(); assert.equal(await open(), 'false', 'outside click closes');
     await g.page.clock.install(); await info.click(); await g.page.mouse.move(900, 700); await g.page.clock.runFor(10000); assert.equal(await open(), 'true', 'time to read');
     await g.page.clock.runFor(40000); assert.equal(await open(), 'false', 'closes by itself');
+    // Teacher review (Görsel 8): the saved equation keeps the arrow of the net equation, an experiment is counted
+    // under its main type, the two conditions are two records, and every stage header names the same experiment.
+    const kunye = await g.page.evaluate(() => {
+      const S = TepkimeArenasi.state, D = MebiData, bad = []; let n = 0, rev = 0;
+      for (const a of D.REAGENTS) for (const b of D.REAGENTS) {
+        if (a === b) continue;
+        for (const c of D.reactionConditions(a.id, b.id) || [{ id: null }]) {
+          D.setReactionCondition(a.id, b.id, c.id); const rx = D.getReaction(a.id, b.id); if (!rx || rx.typeCategory === 'none') continue;
+          const s = { ...S, selectedSlot1: a.id, selectedSlot2: b.id, activeReaction: rx, particleModel: null }, m = MebiModel.data(s);
+          const terms = r => m.species.filter(p => r(p.role) && p.coefficient > 0).map(p => ({ kind: p.kind, coeff: p.coefficient }));
+          const text = MebiModel.equationText(s, { reactants: terms(r => r === 'reactant'), products: terms(r => /^(gas|solid|water|other)$/.test(r)) });
+          if (!text) continue; n++; if (/⇌/.test(rx.netIonic)) rev++;
+          if (/⇌/.test(text) !== /⇌/.test(rx.netIonic)) bad.push(a.id + '+' + b.id + ' ' + text);
+          if (/[A-E] —/.test(D.typeText(rx))) bad.push(D.typeText(rx));
+        }
+        D.setReactionCondition(a.id, b.id, null);
+      }
+      const card = (condition, no) => ({ r1: 'Cu(NO₃)₂', r2: 'NH₃', pair: 'Cu(NO3)2|NH3', first: 'Cu(NO3)2', condition, experimentId: 'd' + no, type: 'x', eq: 'x', reaction: true });
+      S.collection = [card('limited', 1), card('excess', 2)]; S.collectionSelected = null; S.collectionFilter = 'complex'; TepkimeArenasi.render(false);
+      const cards = [...document.querySelectorAll('.collection-card')].map(e => e.innerText.replace(/\s+/g, ' '));
+      const counts = ['ppt', 'complex'].map(k => document.querySelector('.collection-filter-btn[data-arg="' + k + '"] small').textContent); S.collectionFilter = 'all';
+      D.setReactionCondition('Cu(NO3)2', 'NH3', 'excess');
+      const el = document.createElement('div'); el.innerHTML = MebiObservation.pairHTML({ ...S, selectedSlot1: 'Cu(NO3)2', selectedSlot2: 'NH3', predictionRecord: { id: 'd2' } }); D.setReactionCondition('Cu(NO3)2', 'NH3', null);
+      return { bad, n, rev, cards, counts, head: el.textContent };
+    });
+    assert.deepEqual(kunye.bad, [], 'arrows and type names'); assert(kunye.n >= 60 && kunye.rev >= 4, 'pairs checked: ' + kunye.n + ', reversible ' + kunye.rev);
+    assert.deepEqual(kunye.counts, ['1', '1'], 'limited NH₃ is çökelme, excess NH₃ is kompleksleşme');
+    assert.equal(kunye.cards.length, 1); assert.match(kunye.cards[0], /#002 .*Fazla NH₃ ara olay: çökelme/, 'the side event is on the card');
+    for (const part of [/Deney #002/, /Fazla NH₃/, /50 mL × 0,10 M/, /50 mL × 0,50 M/, /Aktarım: NH₃ → Cu\(NO₃\)₂/]) assert.match(kunye.head, part, 'stage header');
     // The pair name takes the colour of the reaction type, on the card and in the window, readable in both themes.
     await g.page.evaluate(() => {
       const S = TepkimeArenasi.state, R = MebiData.REAGENTS, seen = {};
@@ -143,6 +179,18 @@ async function run() {
     assert.equal(await m.page.evaluate(() => TepkimeArenasi.state.collectionSelected), null);
     assert.deepEqual(m.errors, [], 'no page errors on the phone');
     await m.page.close();
+    // Portrait phones: the footer buttons show their whole text ("Yeni Bir Deney Yap" was cut at both edges).
+    const v = await openLog(browser, port, { width: 390, height: 844 }, true);
+    await v.page.evaluate(() => { TepkimeArenasi.state.experimentCompleted = true; TepkimeArenasi.render(false); });
+    for (const width of [430, 390, 360, 320]) {
+      await v.page.setViewportSize({ width, height: 740 }); await v.page.waitForTimeout(300);
+      const fit = await v.page.$$eval('.masa-eylem [data-action="startNewExperiment"], .masa-eylem .collection-report-btn', els => els.map(b => {
+        const q = b.getBoundingClientRect(), inside = [...b.children].map(c => c.getBoundingClientRect()).filter(r => r.width).every(r => r.left >= q.left && r.right <= q.right);
+        return { text: b.dataset.kisa || b.textContent.trim(), ok: inside && b.scrollWidth <= b.clientWidth + 1 && q.right <= innerWidth };
+      }));
+      assert.equal(fit.length, 2); assert(fit.every(b => b.ok), width + ' px: ' + JSON.stringify(fit)); assert(fit.some(b => b.text === 'Yeni Deney'));
+    }
+    assert.deepEqual(v.errors, [], 'no page errors on the portrait phone'); await v.page.close();
     console.log('verify-collection-log: OK');
   } finally {
     await browser.close();

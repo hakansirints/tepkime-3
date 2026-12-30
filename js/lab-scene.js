@@ -1,16 +1,16 @@
 import * as THREE from 'three';
 window.THREE = THREE;
 globalThis.THREE = THREE;
-import { OrbitControls } from './vendor/three/OrbitControls.js?v=d99efce3a5bf';
-import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=d99efce3a5bf';
-import { createPowderMotion } from './powder-motion.js?v=d99efce3a5bf';
-import { createLiquidSurface } from './liquid-surface.js?v=d99efce3a5bf';
-import { createPourStream } from './pour-stream.js?v=d99efce3a5bf';
-import { createPowderPour } from './powder-pour.js?v=d99efce3a5bf';
-import { createGasEmitter } from './gas-emitter.js?v=d99efce3a5bf';
-import { createPrecipitate } from './precipitate.js?v=d99efce3a5bf';
-import { createFlatRenderer } from './flat-renderer.js?v=d99efce3a5bf';
-import { createColorField } from './color-field.js?v=d99efce3a5bf';
+import { OrbitControls } from './vendor/three/OrbitControls.js?v=58fbd5e45466';
+import { createBeakerFactory, BEAKER_RADIUS } from './beaker-model.js?v=58fbd5e45466';
+import { createPowderMotion } from './powder-motion.js?v=58fbd5e45466';
+import { createLiquidSurface } from './liquid-surface.js?v=58fbd5e45466';
+import { createPourStream } from './pour-stream.js?v=58fbd5e45466';
+import { createPowderPour } from './powder-pour.js?v=58fbd5e45466';
+import { createGasEmitter } from './gas-emitter.js?v=58fbd5e45466';
+import { createPrecipitate } from './precipitate.js?v=58fbd5e45466';
+import { createFlatRenderer } from './flat-renderer.js?v=58fbd5e45466';
+import { createColorField } from './color-field.js?v=58fbd5e45466';
 
 // Real load stages move the loading screen's progress (see the controller in index.html).
 function loaderProgress(value) { if (window.MebiLoader) window.MebiLoader.set(value); }
@@ -330,6 +330,18 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   tCyl(0.0042 * K, 0.0042 * K, 0.012 * K, tClip, thermometer, probeTip.x, clipY, probeTip.z);
   const rodTop = beakerTopY + 0.012 * K, rodLen = rodTop - probeTip.y;
   tCyl(0.0018 * K, 0.0018 * K, rodLen, materials.metal, thermometer, probeTip.x, probeTip.y + rodLen / 2, probeTip.z);
+  // The part of the rod inside a dark solution is lightened a little, so the measuring tip stays readable.
+  const probeInLiquid = mesh(new THREE.CylinderGeometry(0.0019 * K, 0.0019 * K, 1, 18), new THREE.MeshBasicMaterial({ color: '#dfeaee', transparent: true, opacity: 0, depthWrite: false }), thermometer);
+  probeInLiquid.name = 'probe-in-liquid'; probeInLiquid.renderOrder = 4; probeInLiquid.visible = false; probeInLiquid.castShadow = probeInLiquid.receiveShadow = false;
+  probeInLiquid.scale.y = rodLen; probeInLiquid.position.set(probeTip.x, probeTip.y + rodLen / 2, probeTip.z);
+  const probeColor = new THREE.Color(), probeSurface = new THREE.Vector3();
+  function lightProbe(liquid, color, opacity) {
+    const c = probeColor.set(color).getRGB({ r: 0, g: 0, b: 0 }, THREE.SRGBColorSpace), luma = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
+    const strength = liquid > 0.005 ? 0.5 * THREE.MathUtils.clamp((0.42 - luma) / 0.24, 0, 1) * Math.min(1, opacity / 0.66) : 0;
+    probeInLiquid.visible = strength > 0.01; if (!probeInLiquid.visible) return;
+    const top = Math.min(rodTop, main.group.localToWorld(probeSurface.set(0, main.floor + 0.002 + liquid, 0)).y), length = Math.max(0.001, top - probeTip.y);
+    probeInLiquid.material.opacity = strength; probeInLiquid.scale.y = length; probeInLiquid.position.y = probeTip.y + length / 2;
+  }
   tCyl(0.0046 * K, 0.0034 * K, 0.006 * K, tPlastic, thermometer, probeTip.x, rodTop + 0.003 * K, probeTip.z);
   tCyl(0.0046 * K, 0.0046 * K, 0.022 * K, tPlastic, thermometer, probeTip.x, rodTop + 0.017 * K, probeTip.z);
   tCyl(0.0024 * K, 0.0046 * K, 0.007 * K, tPlastic, thermometer, probeTip.x, rodTop + 0.0315 * K, probeTip.z);
@@ -358,10 +370,10 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     [80, 184, 288].forEach((bx, i) => {
       x.fillStyle = '#1b1f24'; x.beginPath(); x.arc(bx, 384, 42, 0, Math.PI * 2); x.fill();
       x.fillStyle = 'rgba(235,240,245,0.8)'; x.font = '700 19px Arial, sans-serif';
-      x.fillText(['ON/OFF', '°C/°F', 'HOLD'][i], bx, 452);
+      x.fillText(['AÇ/KAPA', '°C/°F', 'TUT'][i], bx, 452);
     });
     x.fillStyle = 'rgba(235,240,245,0.4)'; x.font = '600 14px Arial, sans-serif';
-    x.fillText('PROBE ▲', W / 2, 590);
+    x.fillText('SENSÖR ▲', W / 2, 590);
   })(faceCanvas.getContext('2d'), 368, 640);
   const faceTexture = new THREE.CanvasTexture(faceCanvas);
   faceTexture.colorSpace = THREE.SRGBColorSpace;
@@ -433,7 +445,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   let particleLoadError = false;
   function ensureParticleLayer() {
     if (particleLayer || particleLoading || particleLoadError) return;
-    particleLoading = import('./beaker-particles.js?v=d99efce3a5bf').then(module => {
+    particleLoading = import('./beaker-particles.js?v=58fbd5e45466').then(module => {
       particleLayer = module.createBeakerParticles({THREE,scene,renderer,camera,controls,main,secondary,secondaryHome,setTemperature});
       particleLayer.sync(state);resize();if (labHidden()) renderParticlesOnly(); else renderFrame();
     }).catch(error => {
@@ -484,7 +496,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   cameraTools.addEventListener('click',event => {
     const button = event.target.closest('[data-lab-camera]');
     if (!button || cameraTools.hidden) return;
-    if (button.dataset.labCamera === 'center') centerBeakers();
+    if (button.dataset.labCamera === 'center') { dkYakin = false; centerBeakers(); }
     else zoomCamera(button.dataset.labCamera === 'in');
   });
   document.body.appendChild(cameraTools);
@@ -563,9 +575,46 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   // hepsi: termometre ve iki beher (son okumaya kadar); karisimTermometre: termometre ve 1. beher.
   let dkSimdi = null, dkGecis = null;
   function dikeyEkran() { return FLAT || /^(dikey|yatay)$/.test(document.documentElement.dataset.ekran) || ekranBoy() > innerWidth || !!state?.explanationReview; }
+  // Telefonda sıcaklık yazılırken kamera yerinde kalır: canlı değer kutunun yanında yazar.
+  function telefonda() { return /^(dikey|yatay)$/.test(document.documentElement.dataset.ekran); }
+  function sicaklikYaziyor() { const a = document.activeElement; return telefonda() && (document.documentElement.dataset.klavye === 'acik' || !!(a && a.matches && a.matches('#app [data-temp-input]'))); }
+  // Termometreye dokununca yakınlaşır, bir daha dokununca geri döner.
+  let dkYakin = false;
   function dikeyDeney() { return dikeyEkran() && !!deskFocus(); }
-  function dikeyUygula(v) { dkSimdi = v; camera.setViewOffset(innerWidth, ekranBoy(), v.x, v.y, innerWidth / v.o, ekranBoy() / v.o); camera.updateProjectionMatrix(); }
-  function dikeyBirak() { if (!dkSimdi) return; dkSimdi = dkGecis = null; camera.clearViewOffset(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); }
+  // dkKay: Safari klavye açıkken görünen alanı aşağı kaydırır; sahne ekranda yerinde kalsın diye o kadar aşağı çizilir.
+  let dkKay = 0;
+  function dikeyUygula(v) { dkSimdi = v; camera.setViewOffset(innerWidth, ekranBoy(), v.x, v.y - dkKay / v.o, innerWidth / v.o, ekranBoy() / v.o); camera.updateProjectionMatrix(); }
+  function dikeyKaydir() {
+    const kay = sicaklikYaziyor() && window.visualViewport ? Math.max(0, window.visualViewport.offsetTop) : 0;
+    if (Math.abs(kay - dkKay) < .5) return;
+    dkKay = kay; if (dkSimdi) { dikeyUygula(dkSimdi); requestFrame(); }
+  }
+  // Yalnız ekran boyu değişince (klavye, Safari çubuğu) beher ekranda aynı yerde ve boyda kalır.
+  function dikeyBoyDegisti(eski, yeni) {
+    const v = dkGecis ? dkGecis.son : dkSimdi, k = yeni / eski; dkGecis = null;
+    dikeyUygula({ x: innerWidth / 2 - (innerWidth / 2 - v.x) * k, y: v.y * k, o: v.o / k });
+  }
+  function dikeyBirak() { dkYakin = false; if (!dkSimdi) return; dkSimdi = dkGecis = null; camera.clearViewOffset(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); }
+  function kadrajNoktalari() {
+    const ikisi = !dkYakin && deskFocus() !== 'karisimTermometre', points = dkYakin ? [] : vesselCorners(main);
+    if (ikisi) {
+      // Dökülürken 2. beher yerinden kalkar; kadraj hep masadaki yerine göre kurulur.
+      const p = secondary.group.position.clone(), q = secondary.group.quaternion.clone();
+      secondary.group.position.copy(secondaryHome); secondary.group.rotation.set(0, 0, 0);
+      points.push(...vesselCorners(secondary));
+      secondary.group.position.copy(p); secondary.group.quaternion.copy(q); secondary.group.updateWorldMatrix(true, true);
+    }
+    const kutu = new THREE.Box3().setFromObject(dkYakin ? thermoHead : thermometer);
+    for (const x of [kutu.min.x,kutu.max.x]) for (const y of [kutu.min.y,kutu.max.y]) for (const z of [kutu.min.z,kutu.max.z]) points.push(new THREE.Vector3(x,y,z));
+    return { points, ikisi };
+  }
+  // Yatayda panel açılıp kapanınca beherler yeni boş alana sığıyorsa kamera yerinde kalır.
+  let dkOdak = '';
+  function kadrajSigiyor(r) {
+    if (!dkSimdi || dkOdak !== deskFocus() + dkYakin || document.documentElement.dataset.ekran !== 'yatay') return false;
+    camera.updateMatrixWorld(); const b = projectedBounds(kadrajNoktalari().points);
+    return b.left >= r.left - 2 && b.right <= r.right + 2 && b.top >= r.top - 2 && b.bottom <= r.bottom + 2;
+  }
   function dikeyKadraj() {
     const rect = freeCameraRect(), pad = 6, sk = visibleRect(document.querySelector('.masa[data-sahne="true"] .masa-sahne')), once = dkSimdi;
     // "×12 hızlı" etiketi beherin altına sığsın (dikey telefonda dökerken sahne zaten uzar).
@@ -575,26 +624,17 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     else if (sk && (document.documentElement.dataset.ekran !== 'dikey' || state.explanationReview || (kl && state.labStep === 'observed'))) rect.bottom = Math.min(rect.bottom, sk.bottom - 36);
     moveCamera(home, focus, 1, viewFov.desk);
     camera.clearViewOffset(); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
-    const points = vesselCorners(main);
-    if (state.labStep !== 'observed' || state.explanationReview) {
-      // Dökülürken 2. beher yerinden kalkar; kadraj hep masadaki yerine göre kurulur.
-      const p = secondary.group.position.clone(), q = secondary.group.quaternion.clone();
-      secondary.group.position.copy(secondaryHome); secondary.group.rotation.set(0, 0, 0);
-      points.push(...vesselCorners(secondary));
-      secondary.group.position.copy(p); secondary.group.quaternion.copy(q); secondary.group.updateWorldMatrix(true, true);
-    }
-    const kutu = new THREE.Box3().setFromObject(thermometer);
-    for (const x of [kutu.min.x,kutu.max.x]) for (const y of [kutu.min.y,kutu.max.y]) for (const z of [kutu.min.z,kutu.max.z]) points.push(new THREE.Vector3(x,y,z));
+    const { points, ikisi } = kadrajNoktalari();
     const b = projectedBounds(points);
     // Dökerken 2. beher 1. beherin üstüne kalkar; ona baştan yer ayrılır ki kamera oynamasın.
-    const sahne = sk, kalkis = (state.labStep !== 'observed' || state.explanationReview) && !kl ? (document.documentElement.dataset.ekran === 'masa' ? 1.62 : 1.32) : 1;
+    const sahne = sk, kalkis = ikisi && !kl ? (document.documentElement.dataset.ekran === 'masa' ? 1.62 : 1.32) : 1;
     const gen = rect.right - rect.left - 2 * pad, yuk = rect.bottom - rect.top - 2 * pad;
     const h = b.bottom - b.top, tam = rect.bottom - (sahne ? sahne.top : rect.top) - pad;
     const o = Math.min(gen / (b.right - b.left), yuk / h, tam / (h * kalkis)), bosluk = Math.max(0, Math.min(yuk - h * o, tam - h * kalkis * o));
     // Artan yükseklik üstte kalır: dökülen beher oraya kalkar.
     const altY = rect.bottom - pad - bosluk * .3;
     const hedef = { x: (b.left + b.right) / 2 - (rect.left + rect.right) / 2 / o, y: b.bottom - altY / o, o };
-    activeView = 'desk'; closeView = false; state.labView = 'desk';
+    activeView = 'desk'; closeView = false; state.labView = 'desk'; dkOdak = deskFocus() + dkYakin;
     if (once && !reducedMotion.matches) { dkGecis = { bas: once, son: hedef, an: performance.now() }; dikeyUygula(once); } else { dkGecis = null; dikeyUygula(hedef); }
     cameraFraming = {safeRect:rect,frameRect:rect};
     requestFrame();
@@ -610,12 +650,12 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
       const deney = state && window.MebiExperiment.get(state);
       const itik = document.querySelector('#app .masa');
       if (itik && itik.style.translate && document.documentElement.dataset.klavye !== 'acik') return;
-      if (!dikeyDeney() || deney.safetyOpen || drag) return;
+      if (!dikeyDeney() || deney.safetyOpen || drag || (dkSimdi && sicaklikYaziyor())) return;
       // Yeniden izlemede (Açıkla) panel yerleşir yerleşmez kadraj kurulur; dökme o sırada başlamış olabilir.
       if (!state.explanationReview && ((dkSimdi && deney.mode !== 'idle') || pourCamera || (dkSimdi && !/^(ready|observed)$/.test(state.labStep)))) return;
-      const r = freeCameraRect(), a = [deskFocus(), innerWidth, ekranBoy(), ...[r.left, r.right, r.top, r.bottom].map(v => Math.round(v / 4))].join('|');
+      const r = freeCameraRect(), a = [deskFocus(), dkYakin, innerWidth, ekranBoy(), ...[r.left, r.right, r.top, r.bottom].map(v => Math.round(v / 4))].join('|');
       if (dkSimdi && a === dkAnahtar) return;
-      dkAnahtar = a; dikeyKadraj();
+      const kalsin = kadrajSigiyor(r); dkAnahtar = a; if (!kalsin) dikeyKadraj();
     }, 90);
   }
   document.addEventListener('transitionend', dikeyIzle); document.addEventListener('animationend', dikeyIzle);
@@ -690,7 +730,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     if (!document.querySelector('.masa[data-asama="deney"][data-sahne="true"]')) return null;
     // Geniş masaüstü: sahnede yer var; termometre ve iki beher hep birlikte görünür, okumada yakınlaşma olmaz
     // (değer Ölçüm alanındaki canlı ekran kopyasında da okunur).
-    if (dikeyEkran()) return state.labStep === 'observed' && !state.explanationReview ? 'karisimTermometre' : 'hepsi';
+    if (dikeyEkran()) return state.labStep === 'observed' && !state.explanationReview && !(telefonda() && window.MebiExperiment.needsFinalReading(state)) ? 'karisimTermometre' : 'hepsi';
     if (genisMasa()) return state.labStep === 'observed' ? 'karisimTermometre' : 'genel';
     const E = window.MebiExperiment, r = E && E.reading ? E.reading(state) : {};
     // Termometreye yalnız öğrenci sıcaklık kutusuna dokununca yaklaşılır; kaydedince adımın olağan görünümüne dönülür.
@@ -765,7 +805,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     const shade = x.createLinearGradient(0, 0, 0, 26); shade.addColorStop(0, 'rgba(0,0,0,0.22)'); shade.addColorStop(1, 'rgba(0,0,0,0)');
     x.fillStyle = shade; x.fillRect(0, 0, W, 26);
     x.font = '700 24px Arial, sans-serif'; x.textBaseline = 'middle'; x.textAlign = 'left';
-    x.fillStyle = 'rgba(30,45,32,0.12)'; x.fillText('HOLD', 30, 36); x.fillText('MAX', 112, 36); x.fillText('MIN', 178, 36);
+    x.fillStyle = 'rgba(30,45,32,0.12)'; x.fillText('TUT', 30, 36); x.fillText('MAKS', 100, 36); x.fillText('MİN', 178, 36);
     x.strokeStyle = ON; x.lineWidth = 3; x.strokeRect(W - 74, 26, 38, 20); x.fillStyle = ON; x.fillRect(W - 36, 31, 4, 10); x.fillRect(W - 70, 30, 26, 12);
     const text = value.toFixed(1), negative = text[0] === '-';
     const digits = text.replace('-', '').replace('.', '').split('');
@@ -790,13 +830,15 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     const h = ekranBoy();
     // Only a real viewport resize changes projection.
     if (w !== viewportWidth || h !== viewportHeight) {
+      const yalnizBoy = w === viewportWidth && viewportHeight > 0 && telefonda() && dkSimdi && dikeyDeney(), eskiBoy = viewportHeight;
       viewportWidth = w; viewportHeight = h;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, h < 650 ? 1.25 : 1.75));
       renderer.setSize(w, h);
       camera.aspect = w / h;
       camera.clearViewOffset();
       camera.updateProjectionMatrix();
-      if (dkSimdi) { dkSimdi = dkGecis = null; if (dikeyDeney()) { dikeyKadraj(); dikeyIzle(); } }
+      if (yalnizBoy) { dikeyBoyDegisti(eskiBoy, h); dikeyIzle(); }
+      else if (dkSimdi) { dkSimdi = dkGecis = null; if (dikeyDeney()) { dikeyKadraj(); dikeyIzle(); } }
     }
     refreshLayout();
   }
@@ -1012,6 +1054,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
       secondary.level = 0.52;
     }
     if (state.labStep !== lastStep) {
+      dkYakin = false;
       if (state.labStep === 'reacting') reactionStarted = performance.now();
       if (state.labStep === 'predict' || state.labStep === 'ready') {
         secondary.group.position.copy(secondaryHome);
@@ -1075,6 +1118,21 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
   window.addEventListener('pointerup', endDrag);
   window.addEventListener('pointercancel', endDrag);
   window.addEventListener('blur', () => { if (drag) endDrag({ pointerId:drag.pointerId }); });
+
+  let dokunus = null;
+  renderer.domElement.addEventListener('pointerdown', event => { dokunus = event.isPrimary ? { x:event.clientX, y:event.clientY, an:performance.now() } : null; });
+  renderer.domElement.addEventListener('pointerup', event => {
+    const d = dokunus; dokunus = null;
+    if (!d || !event.isPrimary || performance.now() - d.an > 500 || Math.hypot(event.clientX - d.x, event.clientY - d.y) > 10) return;
+    if (!telefonda() || !dkSimdi || !dikeyDeney() || sicaklikYaziyor() || pourCamera || !thermometer.visible) return;
+    if (!dkYakin) {
+      const box = new THREE.Box3().setFromObject(thermoHead), kose = [];
+      for (const x of [box.min.x,box.max.x]) for (const y of [box.min.y,box.max.y]) for (const z of [box.min.z,box.max.z]) kose.push(new THREE.Vector3(x,y,z));
+      const k = projectedBounds(kose);
+      if (event.clientX < k.left - 8 || event.clientX > k.right + 8 || event.clientY < k.top - 8 || event.clientY > k.bottom + 8) return;
+    }
+    dkYakin = !dkYakin; dikeyKadraj();
+  });
 
   function screenPoint(point) {
     projection.copy(point).project(camera);
@@ -1158,6 +1216,7 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     vessel.surface.material.color.set(color);
     vessel.powder.material.color.set(color);
     vessel.grains.material.color.set(color);
+    if (vessel === main) lightProbe(liquid, color, vessel.liquid.material.opacity);
   }
 
   function updateContents(vessel, reagent, level, angle = 0) {
@@ -1229,7 +1288,8 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     const inspecting = !!state?.particleInspection, reviewing = !!state?.explanationReview;
     if (pouring && !pourCamera) {
       pourCamera = true;
-      if (!inspecting) { if (dikeyDeney()) { if (!dkSimdi) dikeyKadraj(); } else { setView('desk'); state.labView = 'desk'; } }
+      const yakindi = dkYakin; dkYakin = false;
+      if (!inspecting) { if (dikeyDeney()) { if (!dkSimdi || yakindi) dikeyKadraj(); } else { setView('desk'); state.labView = 'desk'; } }
     } else if (!pouring && pourCamera) {
       pourCamera = false;
       // Partial pours keep the desk view; a finished transfer frames both beakers.
@@ -1537,7 +1597,20 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     state = recordedState;
     if (particleLayer) particleLayer.update(recordedState,displayState);
     renderer.render(scene, camera);
+    if (recordedState?.explanationReview) kareAl(recordedState.explanationReview, displayState.experiment.transfer);
     updateOverlays();
+  }
+  // Teacher review: the replay keeps three pictures of the mixing beaker (start, during pouring, end), taken
+  // from the same frame the student sees.
+  function kareAl(replay, transfer) {
+    const kare = replay.kare || (replay.kare = {});
+    const ad = replay.elapsed >= 9 ? 'end' : transfer >= .6 ? 'mid' : transfer === 0 && replay.elapsed > .15 ? 'start' : '';
+    if (!ad || kare[ad]) return;
+    const b = projectedBounds(vesselCorners(main)), canvas = renderer.domElement, k = canvas.width / innerWidth;
+    const pay = (b.right - b.left) * .06, x = b.left - pay, y = b.top - pay, g = b.right - b.left + 2 * pay, h = b.bottom - b.top + 2 * pay;
+    const out = document.createElement('canvas'); out.width = 220; out.height = Math.max(1, Math.round(220 * h / g));
+    out.getContext('2d').drawImage(canvas, x * k, y * k, g * k, h * k, 0, 0, out.width, out.height);
+    kare[ad] = out.toDataURL('image/jpeg', .86);
   }
 
   // Render on demand. Screens and dialogs that cover the whole laboratory keep the
@@ -1615,10 +1688,10 @@ new MutationObserver(()=>{const was=roomDark;applyRoomTheme();if(was!==roomDark)
     flat: FLAT,
     // js/experiment.js: sıcaklık kutusu odakta mı (termometre yakın planı).
     okumaOdagi: (acik) => { okumaOdak = !!acik; followDeskFocus(); },
-    kadrajYenile: () => { if (state) dikeyIzle(); },
+    kadrajYenile: () => { if (state) { dikeyKaydir(); dikeyIzle(); } },
     handlesTransfer: true,
     // Read-only scene values also allow the shared trajectory to be verified.
-    getTransferPose: () => ({ path:state && state.experiment ? state.experiment.path : 0, angle:secondary.group.rotation.z, position:secondary.group.position.toArray(), home:secondaryHome.toArray(), screen:screenPoint(secondary.group.position.clone().add(new THREE.Vector3(0,.20,0))), powder:secondary.powderMotion.summary, powderFlow:powderPour.summary().flowing, powderGrains:powderPour.summary(), liquids:[main,secondary].map(v=>({visible:v.liquid.visible,opacity:v.liquid.material.opacity,surface:v.surface.visible,surfaceOpacity:v.surface.material.opacity,surfaceVertices:v.liquidSurface?.summary?.vertices||0})), stream:liquidPour.summary(), effects:effectSummary(), spout:secondary.group.localToWorld(secondary.spoutPoint.clone()).toArray() }),
+    getTransferPose: () => ({ path:state && state.experiment ? state.experiment.path : 0, angle:secondary.group.rotation.z, position:secondary.group.position.toArray(), home:secondaryHome.toArray(), screen:screenPoint(secondary.group.position.clone().add(new THREE.Vector3(0,.20,0))), powder:secondary.powderMotion.summary, powderFlow:powderPour.summary().flowing, powderGrains:powderPour.summary(), liquids:[main,secondary].map(v=>({visible:v.liquid.visible,opacity:v.liquid.material.opacity,surface:v.surface.visible,surfaceOpacity:v.surface.material.opacity,surfaceVertices:v.liquidSurface?.summary?.vertices||0})), stream:liquidPour.summary(), effects:effectSummary(), probeLight:probeInLiquid.visible ? probeInLiquid.material.opacity : 0, spout:secondary.group.localToWorld(secondary.spoutPoint.clone()).toArray() }),
     sync,
     refreshLayout: () => { refreshLayout(); requestFrame(); },
     reactionStatus,

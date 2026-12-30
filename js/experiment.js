@@ -259,7 +259,7 @@
     if (state.labStep === 'observed') return needsFinalReading(state) && reading(state).initial ? 'Son okuma bekleniyor' : 'Tamamlandı';
     if (state.labStep === 'reacting') return 'Tepkime sürüyor';
     if (e.transfer >= 1) return 'Aktarıldı';
-    return e.transfer > 0 || e.mode !== 'idle' ? 'Dökülüyor' : 'Hazır';
+    return e.transfer > 0 || e.mode !== 'idle' ? 'Aktarılıyor' : 'Hazır';
   }
   /* Virtual reaction condition (only ratio-dependent pairs). It is chosen in the Seç step and
    * saved with the prediction; before pouring it may only be changed by going back to Seç
@@ -292,9 +292,11 @@
     var initialUnit = a.solid ? 'g' : 'mL', sourceUnit = b.solid ? 'g' : 'mL', digits = function(solid) { return solid ? 3 : 1; }; // fixed decimals: live values keep a constant width
     var finished = state.labStep === 'observed', ts = temperatureScale(t);
     var mixtureValue = !a.solid || !b.solid ? 'volume' : 'inputGrams', mixtureUnit = mixtureValue === 'volume' ? 'mL' : 'g';
-    var conc = (!a.solid || !b.solid) ? '<span class="experiment-concentrations" aria-label="Giriş Esaslı Nominal Derişim">' + (!a.solid ? '<span data-experiment-value="concentration1">' + (q.concentration1 == null ? '—' : number(q.concentration1,3)) + '</span>' : '') + (!a.solid && !b.solid ? ' / ' : '') + (!b.solid ? '<span data-experiment-value="concentration2">' + (q.concentration2 == null ? '—' : number(q.concentration2,3)) + '</span>' : '') + ' M</span>' : '';
+    // Teacher review: derived values are named, matched with their substance and marked as "no reaction assumed".
+    var concItem = function(r, n) { var v = q['concentration' + n]; return r.solid ? '' : '<span class="olcum-derisim-deger"><b>' + esc(r.f) + '</b> <span data-experiment-value="concentration' + n + '">' + (v == null ? '—' : number(v,3)) + '</span> M</span>'; };
+    var conc = (!a.solid || !b.solid) ? '<div class="experiment-concentrations olcum-derisim"><small>Başlangıç miktarlarına göre hesaplanan derişim (tepkime yok varsayımı)</small>' + concItem(a,1) + concItem(b,2) + '</div>' : '';
     // The solid in the mixture is already shown by its own row (initial or transferred grams).
-    var mixtureWhere = mixtureValue === 'volume' ? conc : 'kuru katılar';
+    var mixtureWhere = mixtureValue === 'volume' ? '' : 'kuru katılar';
     var finalLabel = t.estimated ? 'Son (tahmini)' : 'Son';
     // Yeni düzen: the left 'Ölçüm alanı' panel. Temperature (the student's own readings and the open reading form) first, then the beakers.
     return '<section class="experiment-live-data experiment-rows" data-layout="vertical" aria-labelledby="experimentLiveTitle"><header class="experiment-card-heading"><strong id="experimentLiveTitle">Ölçüm alanı</strong><span class="experiment-status" data-experiment-status>' + statusText(state) + '</span>' +
@@ -305,7 +307,7 @@
       rowHTML('is-source', '<strong class="experiment-formula">' + esc(b.f) + '</strong>', 'aktarılan / kalan' + (b.solid ? '' : ' · ' + number(q.molarity2,2) + ' M'),'<span data-experiment-value="' + movedKey + '">' + number(q[movedKey],digits(b.solid)) + '</span> / <span data-experiment-value="' + sourceKey + '">' + number(q[sourceKey],digits(b.solid)) + ' ' + sourceUnit + '</span>',
         barHTML(sourceKey,'İkinci Beherde Kalan Miktar',q[sourceKey],b.solid ? m2 : 50,sourceUnit,'is-split ' + (b.solid ? 'is-solid' : 'is-liquid'))) +
       rowHTML('experiment-card-mixture', '<strong>Karışım</strong>', mixtureWhere, '<span data-experiment-value="' + mixtureValue + '">' + number(q[mixtureValue],digits(mixtureValue === 'inputGrams')) + ' ' + mixtureUnit + '</span>',
-        barHTML(mixtureValue,'Karışım Miktarı',q[mixtureValue],mixtureValue === 'volume' ? 100 : massScale,mixtureUnit,'is-mixture')) +
+        barHTML(mixtureValue,'Karışım Miktarı',q[mixtureValue],mixtureValue === 'volume' ? 100 : massScale,mixtureUnit,'is-mixture') + conc) +
       '<p class="olcum-not">Yaklaşık model verisi · termometre ±0,5 °C</p></section>';
   }
   // Job 4: the bench panel no longer prints the thermometer's value; the student reads it on the
@@ -333,13 +335,13 @@
   /* Ready-to-pour card: the mixture line (reactants with state symbols and amounts, products
    * unknown), the student's own locked prediction as four "watch while pouring" signs, one
    * primary action and small secondary actions. It never reveals the expected result. */
-  var POUR_SIGNS = [['gas','Gaz','gas'],['precipitate','Çökelti','precipitate'],['color','Renk','color'],['temp','Sıcaklık','temp']];
+  var POUR_SIGNS = [['gas','Kabarcık','gas'],['precipitate','Yeni katı','precipitate'],['color','Renk','color'],['temp','Sıcaklık','temp']];
   function amountText(reagent, partner) {
     var amount = initialAmount(reagent, partner);
     return reagent.solid ? number(amount.solidGrams,1) + ' g' : number(amount.solutionMl,0) + ' mL · ' + number(amount.molarity,2) + ' M';
   }
   function signValue(key, choice) {
-    if (key === 'temp') return { up:['artar',true], down:['düşer',true], flat:['değişmez',false], unsure:['kararsız',false] }[choice] || ['—',false];
+    if (key === 'temp') return { up:['artar',true], down:['düşer',true], flat:['belirgin değişmez',false], unsure:['kararsız',false] }[choice] || ['—',false];
     return { yes:['evet',true], no:['hayır',false], unsure:['kararsız',false] }[choice] || ['—',false];
   }
   function signsHTML(state, title, label) {
@@ -361,7 +363,7 @@
   function elapsedText(ms) { var s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
   function liveProgress(state) {
     var e = get(state);
-    if (state.labStep === 'pouring') return { label:'Dökülüyor', percent:clamp(e.transfer,0,1) * 100 };
+    if (state.labStep === 'pouring') return { label:'Aktarılıyor', percent:clamp(e.transfer,0,1) * 100 };
     return { label:'Değişimleri izle', percent:e.watchSince ? clamp((Date.now() - e.watchSince) / WATCH_MS,0,1) * 100 : 0 };
   }
   function liveCardHTML(state) {
@@ -439,6 +441,10 @@
   function updateReviewCard(replay, state) {
     var card = document.querySelector('#benchDock.review-card, .deney-tekrar');
     if (!card || !replay) return;
+    card.querySelectorAll('[data-kare]').forEach(function(f) {
+      var src = replay.kare && replay.kare[f.dataset.kare], img = f.querySelector('img');
+      if (src ? img.getAttribute('src') !== src : !img.hidden) { if (src) img.src = src; else img.removeAttribute('src'); img.hidden = !src; f.classList.toggle('is-dolu', !!src); }
+    });
     var done = replay.elapsed >= REPLAY_SECONDS, set = function(el, text) { if (el && el.textContent !== text) el.textContent = text; };
     set(card.querySelector('[data-review-elapsed]'), elapsedText(replay.elapsed * 1000));
     var bar = card.querySelector('[data-review-bar]'); if (bar) bar.style.width = Math.min(100, replay.elapsed / REPLAY_SECONDS * 100).toFixed(1) + '%';

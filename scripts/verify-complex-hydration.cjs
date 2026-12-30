@@ -1,9 +1,9 @@
 // Hydration and complex-ion geometry in the particle templates (permanent regression check):
 //  - a hydration water turns its O end to a cation and an H end to an anion, without overlap;
-//  - every NH₃ in a complex points its N at the metal, every axial water its O;
-//  - [Ag(NH₃)₂]⁺ is linear; [Cu(NH₃)₄(H₂O)₂]²⁺ has 4 planar NH₃ at 90° and 2 axial waters;
-//  - metal–N and metal–O coordination bonds are tagged so they can be drawn differently;
-//  - the student is told that [Cu(NH₃)₄]²⁺ is the high-school abbreviation.
+//  - every NH₃ in a complex points its N at the metal;
+//  - [Ag(NH₃)₂]⁺ is linear; [Cu(NH₃)₄]²⁺ has 4 planar NH₃ at 90° and no water: the short formula is
+//    used on every screen (teacher report, 29.12.2026), so the drawing holds exactly the written atoms;
+//  - metal–N coordination bonds are tagged so they can be drawn differently.
 // The live scene repeats the hydration/donor checks frame by frame (verify-complex-hydration-browser.cjs).
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm'), assert = require('node:assert/strict');
 (async () => {
@@ -21,16 +21,16 @@ const fs = require('node:fs'), path = require('node:path'), vm = require('node:v
   const agAngle = dot(unit(pos(ag, agBonds[0][1])), unit(pos(ag, agBonds[1][1])));
   assert(agAngle < -0.999, 'Ag complex is not linear');
 
-  // [Cu(NH₃)₄(H₂O)₂]²⁺
+  // [Cu(NH₃)₄]²⁺
   const cu = api.template('CuNH3'), cuN = cu.bonds.filter(b => b[3] === 'N'), cuO = cu.bonds.filter(b => b[3] === 'O');
-  assert.equal(cuN.length, 4, 'Cu–N bonds'); assert.equal(cuO.length, 2, 'Cu–O bonds');
+  assert.equal(cuN.length, 4, 'Cu–N bonds'); assert.equal(cuO.length, 0, 'Cu–O bonds');
   cuN.forEach(([m, n]) => { assert.equal(cu.atoms[n].element, 'N'); assert(Math.abs(pos(cu, n)[1]) < 1e-9, 'NH₃ out of the equatorial plane'); donorFaces(cu, m, n, [n + 1, n + 2, n + 3], 'Cu–NH₃'); });
   for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { const c = dot(unit(pos(cu, cuN[i][1])), unit(pos(cu, cuN[j][1]))); assert(Math.abs(c) < 1e-6 || c < -0.999, 'equatorial NH₃ not at 90°/180°'); }
-  cuO.forEach(([m, o]) => { assert.equal(cu.atoms[o].element, 'O'); const u = unit(pos(cu, o)); assert(Math.abs(Math.abs(u[1]) - 1) < 1e-6, 'water not axial'); donorFaces(cu, m, o, [o + 1, o + 2], 'Cu–OH₂'); });
+  assert.equal(cu.atoms.map(a => a.element).sort().join(''), 'Cu' + 'H'.repeat(12) + 'NNNN', 'drawn atoms differ from [Cu(NH₃)₄]²⁺');
   assert.equal(api.symbol('CuNH3'), '[Cu(NH₃)₄]²⁺');
   const info = api.complexInfo('CuNH3');
-  assert(info.full.includes('(H₂O)₂') && /kısaltma/i.test(info.abbreviation), 'abbreviation note missing');
-  assert(/doğrusal/.test(api.complexInfo('AgNH3').geometry) && /eksenel/.test(info.geometry), 'geometry names missing');
+  assert(!info.full && !/H₂O/.test(info.geometry), 'hydrated formula shown next to the short one');
+  assert(/doğrusal/.test(api.complexInfo('AgNH3').geometry) && /kare düzlem/.test(info.geometry), 'geometry names missing');
 
   // Hydration waters.
   const dirs = [[.94, .34, 0], [-.94, .34, 0], [0, -.34, .94], [0, -.34, -.94], [0, 1, 0]];

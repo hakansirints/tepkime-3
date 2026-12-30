@@ -111,7 +111,7 @@ for (const a of D.REAGENTS) for (const b of D.REAGENTS) {
 {
   const lim = run('Cu(NO3)2', 'NH3', 'limited').snapshot();
   near(lim.ppt.formed, 2.5, .01, 'Cu(OH)2 at 1:1'); near(lim.complex, 0, 1e-9, 'no complex at 1:1'); near(lim.free['Cu(NO3)2'], 2.5, .01, 'Cu2+ left');
-  assert.deepEqual([...D.getReaction('Cu(NO3)2', 'NH3', 'limited').obs], ['precipitate']);
+  assert.deepEqual([...D.getReaction('Cu(NO3)2', 'NH3', 'limited').obs], ['precipitate', 'color'], 'the light-blue solid counts as a colour change, as with NaOH');
   const t = S.createTracker({ r1: 'Cu(NO3)2', r2: 'NH3', condition: 'excess' });
   let peak = 0;
   for (let i = 0; i <= 80; i++) peak = Math.max(peak, t.step(.05, i / 80).ppt.formed);
@@ -126,6 +126,8 @@ for (const a of D.REAGENTS) for (const b of D.REAGENTS) {
   r.settle(3, .04);
   assert(r.snapshot().complex > 0, 'first Cu drops into NH3 form the complex');
 }
+// The same solid has one colour in every experiment.
+assert.equal(new Set([['NaOH'], ['NH3', 'limited'], ['NH3', 'excess']].map(([b, c]) => D.getReaction('Cu(NO3)2', b, c).precipColor)).size, 1, 'Cu(OH)2 has one colour');
 // Ag⁺ + NH₃. Limited: all Ag⁺ as brown Ag₂O. Excess: Ag₂O first, then clear [Ag(NH₃)₂]⁺.
 {
   const lim = run('AgNO3', 'NH3', 'limited').snapshot();
@@ -137,6 +139,9 @@ for (const a of D.REAGENTS) for (const b of D.REAGENTS) {
   assert(peak > .5, 'excess NH3: Ag2O forms first: ' + peak);
   near(ex.ppt.formed, 0, 1e-6, 'Ag2O dissolves'); near(ex.complex, 5, .01, 'all Ag complexed'); near(ex.free.NH3, 15, .01, 'NH3 left');
   assert.deepEqual([...D.getReaction('AgNO3', 'NH3', 'limited').obs], ['precipitate', 'color']);
+  assert.deepEqual([...D.getReaction('AgNO3', 'NH3', 'excess').obs], ['precipitate', 'color'], 'the brown solid that forms and dissolves counts as a colour change');
+  assert.deepEqual([...D.colorWhere(D.getReaction('AgNO3', 'NH3', 'excess'))], ['precipitate']);
+  assert.deepEqual([...D.colorWhere(D.getReaction('NH3', 'AgNO3', 'excess'))], [], 'no brown solid in the other order');
 }
 // Excess NH₃ answer key follows the pouring order: metal salt poured into the excess NH₃
 // never meets a shortage of NH₃, so no transient precipitate forms.
@@ -232,7 +237,8 @@ for (const [m, c] of [['Cu(NO3)2', 'limited'], ['Cu(NO3)2', 'excess'], ['AgNO3',
   }
   assert.equal(S.finalAmounts(m, 'NH3', c).qualitative, true);
 }
-assert(/hidratlı \[Cu\(NH₃\)₄\(H₂O\)₂\]²⁺/.test(D.getReaction('Cu(NO3)2', 'NH3', 'excess').pedagogicalNote));
+// Teacher report (29.12.2026): one notation on every screen, the short [Cu(NH₃)₄]²⁺.
+for (const [a, b] of [['Cu(NO3)2', 'NH3'], ['NH3', 'Cu(NO3)2']]) assert(!/\(H₂O\)₂/.test(JSON.stringify(D.getReaction(a, b, 'excess'))), 'hydrated complex formula: ' + a + ' + ' + b);
 // Ksp is two-way: dilution dissolves part of the precipitate; atoms stay balanced throughout.
 for (const [a, b] of [['HCl', 'Pb(NO3)2'], ['CaCl2', 'NaOH'], ['Pb(NO3)2', 'KI']]) {
   const t = S.createTracker({ r1: a, r2: b }), p = t.profile, k = p.ppt.ksp;

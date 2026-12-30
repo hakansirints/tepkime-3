@@ -21,7 +21,7 @@ const TYPES = {
   coating: { geo: 'grain',  size: [.003, .006], opacity: 1,   rough: .9,  metal: 0,   sink: .05, turb: .15 }
 };
 
-function geometryFor(kind) {
+export function geometryFor(kind) {
   if (kind === 'plate') return new THREE.CylinderGeometry(1, 1, .16, 6);
   if (kind === 'needle') return new THREE.BoxGeometry(.22, 1.8, .22);
   if (kind === 'blob') {             // irregular, lumpy gel flocs rather than smooth balls
@@ -29,7 +29,11 @@ function geometryFor(kind) {
     for (let i = 0; i < p.count; i++) { const k = 1 + .22 * Math.sin(p.getX(i) * 5.1) * Math.cos(p.getY(i) * 4.3 + p.getZ(i) * 3.7); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * .8, p.getZ(i) * k); }
     g.computeVertexNormals(); return g;
   }
-  if (kind === 'clump') return new THREE.IcosahedronGeometry(1, 1);
+  if (kind === 'clump') {            // angular, uneven lumps: a smooth white ball would read as a gas bubble
+    const g = new THREE.IcosahedronGeometry(1, 1), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + .3 * Math.sin(x * 9.1 + 1) * Math.cos(y * 7.7) + .2 * Math.sin(z * 11 + x * 3); p.setXYZ(i, x * k, y * k * .72, z * k); }
+    g.computeVertexNormals(); return g;
+  }
   return new THREE.IcosahedronGeometry(1, 0);
 }
 
@@ -141,11 +145,14 @@ export function createPrecipitate(parent, vessel, options = {}) {
     for (const k of Object.keys(meshes)) meshes[k].count = 0;
     if (t) {
       const mesh = meshes[kind], m = materials[kind];
-      m.color.set(ppt.color); m.roughness = t.rough; m.metalness = t.metal; m.opacity = t.opacity; m.depthWrite = t.opacity >= 1;
+      m.color.set(ppt.color); if (kind === 'clump') m.color.multiplyScalar(.7);   // matte solid, a shade below the white haze
+      m.roughness = t.rough; m.metalness = t.metal; m.opacity = t.opacity; m.depthWrite = t.opacity >= 1;
       mesh.count = list.length;
       list.forEach((p, i) => {
         dummy.position.set(p.x, p.y, p.z); dummy.rotation.set(p.rx, p.ry, p.rx * .3);
-        dummy.scale.setScalar(p.size * p.grow); dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix);
+        dummy.scale.setScalar(p.size * p.grow);
+        if (kind === 'clump') { const f = p.sink * 9973 % 1; dummy.scale.x *= .7 + f * .7; dummy.scale.z *= 1.3 - f * .6; }
+        dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix);
       });
       mesh.instanceMatrix.needsUpdate = true;
     }

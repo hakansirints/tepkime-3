@@ -83,7 +83,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
         assert(r.btn, name + ': ' + r.key + ' has a Neden? button');
         if (r.open) assert(r.text.length > 30 && !/undefined|NaN/.test(r.text), name + ': ' + r.key + ' reason text');
       }
-      if (pair[0] === 'AgNO3') assert(rel.some(r => r.key === 'gas' && r.rel === 'different' && r.open), name + ': the differing gas row is open');
+      if (pair[0] === 'AgNO3') assert(rel.some(r => r.key === 'gas' && r.rel === 'air' && r.open), name + ': the air-bubble row is open but not marked as different');
       assert.equal(await page.evaluate(() => document.activeElement.id), 'scienceKeyTitle', name + ': focus moves to the reasons');
       const fit = await page.evaluate(() => { const r = document.querySelector('.acikla-kart-kutu').getBoundingClientRect(); return r.top >= -1 && r.bottom <= innerHeight + 1 && r.left >= -1 && r.right <= innerWidth + 1; });
       assert(fit, name + ': dialog fits the viewport');
@@ -92,10 +92,12 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       // 4 · a matching row opens on request and takes focus
       const same = rel.find(r => r.rel === 'same');
       if (same) {
+        await page.evaluate(() => { window.__card = document.querySelector('.acikla-kart-kutu'); window.__panel = document.querySelector('.key-panel'); });
         await page.click(`.acikla-kart-kutu .key-why-btn[data-arg="${same.key}"]`); await page.waitForTimeout(300);
         assert.equal(await page.evaluate(() => document.activeElement.id), 'keyWhy-' + same.key, name + ': opened reason gets focus');
         assert.equal(await page.locator('.acikla-kart-kutu .key-why').count(), 1, name + ': opening one closes the other');
         assert.equal(await page.getAttribute(`.acikla-kart-kutu .key-why-btn[data-arg="${same.key}"]`, 'aria-expanded'), 'true', name + ': button says open');
+        assert(await page.evaluate(() => window.__card === document.querySelector('.acikla-kart-kutu') && window.__panel === document.querySelector('.key-panel')), name + ': the card is not drawn again');
         if (firstDiff) assert.equal(await page.locator(`.acikla-kart-kutu .key-why-btn.is-read[data-arg="${firstDiff.key}"]`).count(), 1, name + ': read row keeps its mark');
         await page.screenshot({ path: path.join(output, name + '-3-istege-bagli.png') });
         // pressing it again closes it; the button keeps focus
@@ -124,6 +126,48 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       assert.deepEqual(errors, [], name + ': no page errors');
       await page.close();
     }
+    // Teacher's-eye review: what each "Neden?" says must fit the result of the chosen condition and pouring order.
+    const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
+    await page.addInitScript({ path: require('node:path').join(__dirname, 'test-fill.js') });
+    await page.addInitScript(() => { localStorage.clear(); localStorage.setItem('mebi_hide_welcome_modal', 'true'); });
+    await page.goto(`http://127.0.0.1:${port}/index.html`, { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => window.TepkimeArenasi && window.MebiReasons);
+    const R = await page.evaluate(() => {
+      const out = {}, ids = MebiData.REAGENTS.map(r => r.id);
+      for (const a of ids) for (const b of ids) if (a !== b) for (const c of (MebiData.reactionConditions(a, b) || [{ id: null }])) {
+        if (c.id) MebiData.setReactionCondition(a, b, c.id);
+        const rx = MebiReasons.forPair(a, b); if (!rx) continue;
+        out[a + '>' + b + (c.id ? '|' + c.id : '')] = Object.fromEntries(Object.entries(rx.rows).map(([k, v]) => [k, v.text]));
+        if (c.id) MebiData.setReactionCondition(a, b, null);
+      }
+      return out;
+    });
+    for (const [k, r] of Object.entries(R)) for (const [row, text] of Object.entries(r)) assert(text.length > 20 && !/undefined|NaN|null/.test(text), k + ' ' + row + ': ' + text);
+    for (const k of ['Cu(NO3)2>NH3|excess', 'NH3>Cu(NO3)2|excess']) { assert.match(R[k].color, /\[Cu\(NH₃\)₄\]²⁺.*koyu mavi/, k); assert.match(R[k].temp, /Kompleks oluşumu/, k); }
+    for (const k of ['Cu(NO3)2>NH3|excess', 'AgNO3>NH3|excess']) assert.match(R[k].precipitate, /yeniden çözünür/, k);
+    assert.match(R['AgNO3>NH3|excess'].color, /Ag₂O kahverengidir/);
+    assert.match(R['Cu(NO3)2>NH3|limited'].color, /Cu\(OH\)₂ katısının rengidir/);
+    assert.match(R['Cu(NO3)2>HCl|concentrated'].color, /\[CuCl₄\]²⁻/); assert.doesNotMatch(R['Cu(NO3)2>HCl|concentrated'].temp, /Tepkime olmaz/);
+    for (const k of ['HCl>NaHCO3', 'NaHCO3>HCl']) assert.doesNotMatch(R[k].gas, /katı/, k);
+    assert.match(R['KI>Cu(NO3)2'].color, /yükseltger\./); assert.match(R['KI>Cu(NO3)2'].precipitate, /Cu⁺/);
+    assert.doesNotMatch(R['NaHCO3>Na2CO3'].precipitate, /suda çözünür/);
+    assert.doesNotMatch(R['Cu(NO3)2>CaCO3'].temp, /açığa çıktıkça/);
+    // The reasons follow the condition when the same pair is done again in one visit.
+    const d = (a, arg) => page.evaluate(([a, arg]) => TepkimeArenasi.dispatch(a, arg), [a, arg]);
+    for (const [cond, delta] of [['excess', '+1,1'], ['limited', '+0,3']]) {
+      await d('goPool'); await d('clickReagent', 'Cu(NO3)2'); await d('clickReagent', 'NH3');
+      await page.waitForFunction(() => !TepkimeArenasi.state.isFilling); await d('closeSafetyNotice'); await d('setSelectionCondition', cond); await d('startExperiment');
+      await page.evaluate(() => { MebiTestFill.fill(); TepkimeArenasi.dispatch('savePrediction'); }); await page.waitForTimeout(300); await d('beginExperiment');
+      await page.evaluate(() => { const s = TepkimeArenasi.state; s.labStep = 'observed'; s.poured = true; s.experiment.transfer = 1; s.currentTemp = s.activeReaction.tempFinal; MebiObservation.reset(s); TepkimeArenasi.render(false); });
+      await page.waitForTimeout(300); await page.evaluate(() => MebiTestFill.fill()); await d('saveObservationAndProceed');
+      await page.waitForFunction(() => TepkimeArenasi.state.observation.tab === 'compare' && !TepkimeArenasi.state.saveTransition);
+      await d('toCard'); await page.waitForTimeout(500); await page.evaluate(() => MebiTestFill.fill()); await page.click('#toModelButton');
+      await page.waitForSelector('.exp-fb', { timeout: 8000 }); await d('feedbackToReasons');
+      await page.waitForSelector('.key-why-btn[data-arg="temp"]'); await page.waitForTimeout(500);
+      if (!(await page.locator('#keyWhy-temp').count())) await page.click('.key-why-btn[data-arg="temp"]');
+      await page.waitForTimeout(300); assert((await page.textContent('#keyWhy-temp')).includes(delta), cond + ': the reason belongs to this condition');
+    }
+    await page.close();
     console.log('verify-reasons-browser: ok');
   } finally {
     await browser.close(); server.close();

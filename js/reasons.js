@@ -44,7 +44,8 @@
         (p.note && /yavaş/.test(p.note) && p.catalyst !== 'KI' ? ' Bu derişimde hızlanma azdır; kabarcıklar geç ve seyrek görünür.' : '');
       if (p.gas.species === 'O2') return 'Ag⁺ iyonları H₂O₂ ile tepkimeye girer; H₂O₂ yükseltgenirken O₂ gazı oluşur ve kabarcık olarak çıkar. Tepkime yavaş olduğu için kabarcıklar geç ve seyrek görünür.';
       if (p.special === 'carbonate') return 'H₃O⁺ iyonları önce CO₃²⁻’yi HCO₃⁻’e, sonra HCO₃⁻’i CO₂ ve suya dönüştürür. CO₂ suda az çözündüğü için fazlası kabarcık olarak çıkar.';
-      if (has('NaHCO3')) return join(sd.left.filter(function(x) { return !/HCO₃/.test(x); })) + ' iyonları karbonatı katı olarak bağlar. Bu sırada HCO₃⁻ iyonları CO₃²⁻, CO₂ ve suya dönüşür (2HCO₃⁻ → CO₃²⁻ + CO₂ + H₂O). CO₂ suda az çözündüğü için fazlası kabarcık olarak çıkar.' + sparse;
+      if (has('NaHCO3') && has('HCl')) return 'H₃O⁺ iyonları HCO₃⁻ iyonlarıyla tepkimeye girince CO₂ ve su oluşur (HCO₃⁻(suda) + H₃O⁺(suda) → CO₂(g) + 2H₂O(s)). CO₂ suda az çözündüğü için fazlası kabarcık olarak çıkar.';
+      if (has('NaHCO3')) return join(sd.left.filter(function(x) { return !/HCO₃/.test(x); })) + ' iyonları karbonatı katı olarak bağlar. Bu sırada HCO₃⁻ iyonları CO₃²⁻, CO₂ ve suya dönüşür (2HCO₃⁻(suda) → CO₃²⁻(suda) + CO₂(g) + H₂O(s)). CO₂ suda az çözündüğü için fazlası kabarcık olarak çıkar.' + sparse;
       var partner = sd.left.filter(function(x) { return x !== 'CaCO₃' && !/HCO₃|CO₃/.test(x); });
       return (partner.length ? join(partner) + ' iyonları ' : '') + (CARBONATE[carbon] || 'karbonat') + (carbon === 'CaCO3' ? ' ile' : ' iyonlarıyla') + ' tepkimeye girince ' + g + ' oluşur. ' + g + ' suda az çözündüğü için fazlası kabarcık olarak çıkar.' + sparse;
     }
@@ -66,24 +67,29 @@
       if (has('NaHCO3')) return 'HCO₃⁻ iyonlarından oluşan CO₃²⁻ iyonları ' + join(sd.left.filter(function(x) { return !/HCO₃/.test(x); })) + ' ile birleşince ' + ppt + ' oluşur. ' + ppt + ' suda ' + soluble(ppt) + ' çözündüğü için çözeltiden katı olarak ayrılır.' + slow;
       var ions = sd.left.filter(function(x) { return x !== 'NH₃'; });
       if (has('NH3')) ions = ions.concat('OH⁻');
-      return (has('NH3') ? 'NH₃ suda OH⁻ iyonları oluşturur. ' : '') + join(ions) + ' iyonları bir araya gelince ' + ppt + ' oluşur. ' + ppt + ' suda ' + soluble(ppt) + ' çözündüğü için çözeltiden katı olarak ayrılır.' + slow;
+      if (has('KI') && has('Cu(NO3)2')) return 'Cu²⁺ iyonları I⁻ iyonlarından elektron alarak Cu⁺’ya indirgenir. Cu⁺ ve I⁻ iyonları birleşince CuI oluşur. CuI suda çok az çözündüğü için çözeltiden katı olarak ayrılır.';
+      return (has('NH3') ? 'NH₃ suda OH⁻ iyonları oluşturur. ' : '') + join(ions) + ' iyonları bir araya gelince ' + ppt + ' oluşur. ' + ppt + ' suda ' + soluble(ppt) + ' çözündüğü için çözeltiden katı olarak ayrılır.' + slow + (c.complex ? ' NH₃ fazla olduğu için bu katı sonra ' + c.complex + ' iyonunu oluşturarak yeniden çözünür.' : '');
     }
     if (has('CaCO3') && c.oc.gas) return 'CaCO₃ katısı asitte çözünerek harcanır. Oluşan Ca²⁺ ve Cl⁻ iyonları suda çözündüğü için yeni bir katı oluşmaz.';
     if (has('CaCO3')) return 'Kaptaki beyaz katı başlangıçta eklenen CaCO₃’tır; tepkimeye girmeden kalır. Yeni bir katı oluşmaz.';
+    if (c.dry) return 'İki madde de katıdır ve ortamda su yoktur; aralarında tepkime gözlenmez. Kaptaki beyaz katı başlangıçta eklenen tozların karışımıdır.';
     if (!c.active || c.rx.typeCategory === 'none') return (c.solid ? 'Eklenen ' + c.solid.f + ' katısı suda çözünür. ' : '') + 'Karışımdaki iyonlar birbirleriyle suda çözünen bileşikler oluşturur; bu yüzden katı ayrılmaz.';
     return 'Tepkimenin ürünleri suda çözünür; çözeltiden ayrılan bir katı olmaz.';
   }
 
   function colorReason(c) {
     var oc = c.oc, has = c.has, ppt = c.ppt, p = c.p, where = oc.colorWhere || [], cu = has('Cu(NO3)2');
+    if (cu && c.complex) return 'Cu²⁺ iyonları NH₃ ile birleşerek ' + c.complex + ' iyonunu oluşturur. Deney sonundaki koyu mavi renk bu iyondan gelir.';
+    if (cu && has('HCl') && c.active) return 'Cl⁻ derişimi yüksek olduğu için Cu²⁺ iyonlarının bir kısmı [CuCl₄]²⁻ iyonuna dönüşür. Bu iyon sarıdır; kalan mavi Cu²⁺ ile birlikte çözelti sarı-yeşil görünür.';
+    if (c.complex && oc.precipitate) return 'Karıştırma sırasında oluşan Ag₂O kahverengidir. NH₃ fazla olduğu için çözünür ve renksiz ' + c.complex + ' iyonu oluşur; deney sonunda çözelti renksizdir.';
     if (oc.color && where.indexOf('precipitate') > -1 && where.indexOf('solution') < 0)
       return 'Gördüğün renk oluşan ' + (ppt === 'Ag' ? 'metalik gümüşün' : ppt + ' katısının') + ' rengidir; renk çözeltiden değil, oluşan katıdan gelir.';
-    if (oc.color && has('KI') && cu) return 'Cu²⁺ iyonları I⁻ iyonlarını I₂’ye yükseltgenir. Kahverengi renk çözeltideki I₂’den gelir; mavi Cu²⁺ harcandığı için mavi renk kaybolur.';
+    if (oc.color && has('KI') && cu) return 'Cu²⁺ iyonları I⁻ iyonlarını I₂’ye yükseltger. Kahverengi renk çözeltideki I₂’den gelir. Cu²⁺ iyonlarının bir kısmı harcanır; kalanların mavisi koyu kahverengi içinde seçilmez.';
     if (oc.color && has('KI')) return 'Ayrışma sırasında I⁻ iyonlarının bir kısmı I₂’ye yükseltgenir. I₂ çözeltiye sarı-kahverengi renk verir.';
     if (cu && !c.active) return 'Mavi renk Cu²⁺ iyonlarından gelir. Tepkime olmadığı için Cu²⁺ yalnızca seyrelir; mavi biraz açılır ama yeni bir renk oluşmaz.';
     if (cu && p && p.catalyst) return 'Cu²⁺ burada katalizördür; harcanmaz. Mavi renk Cu²⁺ iyonlarından gelir ve yalnızca seyrelir, yeni bir renk oluşmaz.';
+    if (c.dry) return 'İki toz da beyazdır ve aralarında tepkime gözlenmez; renk değişmez.';
     if (cu && has('HCl')) return 'Mavi renk Cu²⁺ iyonlarından gelir. Cl⁻ bu derişimde rengi belirgin biçimde değiştirmez; mavi yalnızca seyrelir.';
-    if (cu) return 'Oluşan ' + ppt + ' açık mavidir ve çözeltide Cu²⁺ kalır. Mavinin tonu açılır ama yeni bir renk ortaya çıkmaz.';
     if (oc.precipitate) return 'Oluşan ' + ppt + ' beyazdır, diğer ürünler renksizdir. Bu yüzden belirgin bir renk değişimi olmaz.';
     if (c.active && c.rx.typeCategory !== 'none') return 'Tepken ve ürün tanecikleri renksizdir; bu yüzden renk değişmez.';
     return 'Karışımdaki iyonların hepsi renksizdir ve yeni madde oluşmaz; renk değişmez.';
@@ -91,8 +97,9 @@
 
   // Which process gives or takes the heat, from the temperature model's heat terms.
   function tempReason(c) {
-    var th = S().thermal(c.id1, c.id2), terms = th.terms || [], d = c.delta;
-    if (!terms.length) return 'Tepkime olmaz ve çözünürken ısı alan ya da veren bir katı da yok. Isı alışverişi olmadığı için sıcaklık değişmez.';
+    var th = S().thermal(c.id1, c.id2, D().reactionCondition(c.id1, c.id2)), terms = th.terms || [], d = c.delta;
+    if (!terms.length && c.active) return 'Bu tepkimenin ısısı modelde hesaplanmaz; derişik asidin seyrelmesi de ısı verebilir. Bu yüzden bu koşulda kesin bir ısınma ya da soğuma sonucu verilmez.';
+    if (!terms.length) return 'Tepkime olmaz ve çözünürken ısı alan ya da veren bir katı da yok. Isı alışverişi olmadığı için sıcaklık belirgin değişmez.';
     var exo = terms.filter(function(t) { return t.q < 0; }).sort(function(a, b) { return a.q - b.q; });
     var endo = terms.filter(function(t) { return t.q > 0; }).sort(function(a, b) { return b.q - a.q; });
     var main = d >= 0 ? exo[0] : endo[0], other = d >= 0 ? endo[0] : exo[0], text, balanced = false, weaker = false;
@@ -106,7 +113,7 @@
     if (D().isNoticeableTemperatureChange(d)) return text + (d > 0 ? ' Açığa çıkan ısı çözeltiyi ısıtır: ΔT ≈ ' + signed(d) + ' °C.' : ' Bu ısı çözeltiden alındığı için sıcaklık düşer: ΔT ≈ ' + signed(d) + ' °C.');
     var limit = String(D().temperature.noticeable.toFixed(1)).replace('.', ',');
     return text + (balanced || weaker ? ' Sonuçta' : ' Ama ısı miktarı küçüktür;') + ' ΔT ≈ ' + signed(d) + ' °C, ' + limit + ' °C eşiğinin altında kalır.' +
-      (th.slow ? ' Tepkime yavaş olduğu için ısı açığa çıktıkça çevreye kaçar.' : '');
+      (th.slow ? (d < 0 ? ' Tepkime yavaş olduğu için bu sırada çevreden ısı alınır ve fark daha da azalır.' : ' Tepkime yavaş olduğu için ısı açığa çıktıkça çevreye kaçar.') : '');
   }
 
   /* { pair, title, type, net, rows: { gas|precipitate|color|temp: { value, text } } } for one pair. */
@@ -121,6 +128,8 @@
       solid: a && a.solid ? a : b && b.solid ? b : null,
       carbon: ids.filter(function(id) { return CARBONATE[id]; })[0],
       ppt: p && p.ppt && p.ppt.species,
+      dry: !!(a && a.solid && b && b.solid),
+      complex: (rx.typeCategories || [rx.typeCategory]).indexOf('complex') > -1 && ids.indexOf('NH3') > -1 ? rx.mainProductSymbol : '',
       delta: Math.round(((rx.tempFinal || 0) - (rx.tempInit || 0)) * 10) / 10
     };
     var tempValue = oc.temp === 'up' ? 'Arttı' : oc.temp === 'down' ? 'Azaldı' : 'Eşiğin altında';

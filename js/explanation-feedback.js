@@ -6,7 +6,7 @@
    it gets a guiding question and is left to the teacher. No score or total is shown. */
 (function(window) {
   'use strict';
-  var SIGN = { gas:'gaz çıkışı', precipitate:'katı oluşumu', color:'renk değişimi', temp:'sıcaklık değişimi' };
+  var SIGN = { gas:'kabarcık', precipitate:'katı oluşumu', color:'renk değişimi', temp:'sıcaklık değişimi' };
   function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
   function list(items) { return items.length < 2 ? items.join('') : items.slice(0, -1).join(', ') + ' ve ' + items[items.length - 1]; }
   function capital(t) { return t ? t.charAt(0).toLocaleUpperCase('tr-TR') + t.slice(1) : t; }
@@ -18,40 +18,66 @@
     var rows = window.MebiObservation.scienceKeyRows(state, state.observation.record);
     return rows.filter(function(r) { return r.value === 'yes' || r.value === 'up' || r.value === 'down'; });
   }
+  // Teacher review (Belirti, kanıt ve gerekçe): the number of findings is not measured. One valid sign of a new
+  // substance is enough; a sign the student did not record is only offered for another look; temperature alone is
+  // never expected as evidence (dissolving and dilution change it too).
+  function evidenceLink(state) {
+    var words = state.activeReaction && state.activeReaction.evidenceWords;
+    if (words && words.link) return words.link;
+    var changed = E().particles(state).filter(function(p) { return p.role === 'reactant'; }).map(function(p) { return p.label; });
+    var made = (window.MebiModel.productParticles ? window.MebiModel.productParticles(state) : []).map(function(p) { return p.label; });
+    if (!changed.length) return '';
+    return list(changed) + (changed.length > 1 ? ' taneciklerinin tepkimeye girip ' : ' taneciğinin tepkimeye girip ') + (made.length ? list(made) : 'yeni türler') + ' oluşturmasıyla';
+  }
   function evidenceRow(state, draft) {
-    var rows = scienceSigns(state), sci = rows.map(function(r) { return r.key; });
+    var rx = state.activeReaction || {}, answers = (state.observation.record && state.observation.record.answers) || {};
+    var rows = scienceSigns(state), sci = rows.map(function(r) { return r.key; }), sciChem = sci.filter(function(k) { return k !== 'temp'; });
     var labels = {}; E().evidenceOptions(state).forEach(function(o) { labels[o[0]] = o[1]; });
     var picks = draft.picks.filter(function(k) { return labels[k]; });
     var real = picks.filter(function(k) { return k !== 'none'; });
     var same = real.filter(function(k) { return sci.indexOf(k) > -1; }), extra = real.filter(function(k) { return sci.indexOf(k) < 0; });
-    var missing = sci.filter(function(k) { return real.indexOf(k) < 0; });
+    // Bubbles seen while pouring may be air; that is not a wrong observation, only not evidence of a gas.
+    var airBubble = extra.indexOf('gas') > -1;
+    if (airBubble) { extra = extra.filter(function(k) { return k !== 'gas'; }); real = real.filter(function(k) { return k !== 'gas'; }); }
+    var good = same.filter(function(k) { return k !== 'temp'; });
     var all = window.MebiObservation.scienceKeyRows(state, state.observation.record);
     var absent = all.filter(function(r) { return sci.indexOf(r.key) < 0 && r.key !== 'temp'; }).map(function(r) { return signName(state, r.key); });
     var science = rows.length ? rows.map(function(r) { return r.text; }).join(' ') + (absent.length ? ' ' + capital(list(absent)) + ' gözlenmez.' : '')
-      : 'Bu deneyde gaz, katı, renk ya da belirgin sıcaklık değişimi gözlenmez.';
-    var level, text;
-    if (!sci.length) {
-      level = !real.length ? 'same' : 'different';
-      text = !real.length ? 'Belirgin bir belirti görmediğini doğru kaydettin. Değişimin türüne karar vermek için tanecik modeline bak.'
-        : capital(list(extra.map(function(k) { return signName(state, k); }))) + ' bu deneyde gözlenmez. Deneyi tekrar gözle ve termometreye yeniden bak.';
-    } else if (!missing.length && !extra.length) {
-      level = 'same';
-      text = capital(list(same.map(function(k) { return signName(state, k); }))) + ' kanıtını doğru seçtin.';
-    } else if (same.length) {
-      level = 'partial';
-      text = capital(list(same.map(function(k) { return signName(state, k); }))) + ' kanıtını doğru seçtin.' +
-        (missing.length ? ' ' + capital(list(missing.map(function(k) { return signName(state, k); }))) + ' de bu deneyin kanıtı; gözlem kaydında var mıydı?' : '') +
-        (extra.length ? ' ' + capital(list(extra.map(function(k) { return signName(state, k); }))) + ' bu deneyde gözlenmez.' : '');
-    } else {
-      level = 'different';
-      text = (real.length ? capital(list(real.map(function(k) { return signName(state, k); }))) + ' bu deneyde gözlenmez. ' : 'Gözlem kaydında bilimsel gözlemle örtüşen bir belirti yok. ') +
-        'Deneyi tekrar gözle: ' + list(missing.map(function(k) { return signName(state, k); })) + ' görülüyor mu?';
+      : 'Bu deneyde kabarcık, katı, renk ya da belirgin sıcaklık değişimi gözlenmez.';
+    var tempRow = rows.filter(function(r) { return r.key === 'temp'; })[0], tempDown = tempRow ? tempRow.value === 'down' : answers.temp === 'down';
+    var tempWord = tempDown ? 'Sıcaklık azalması' : 'Sıcaklık artışı';
+    var words = rx.evidenceWords || {};
+    var seen = { gas:'kabarcık oluşumunu', precipitate:rx.solidTransient ? 'geçici katı oluşumunu' : 'yeni katı oluşumunu', color:'renk değişimini', temp:tempDown ? 'sıcaklık azalmasını' : 'sıcaklık artışını' };
+    var look = { gas:'kabarcık', precipitate:rx.solidTransient ? 'geçici katı' : 'yeni katı', color:'renk', temp:'sıcaklık' };
+    function noticed(keys) {
+      if (keys.length === 1 && words[keys[0]]) return words[keys[0]] + ' doğru gözledin.';
+      return capital(list(keys.map(function(k) { return seen[k]; }))) + ' doğru gözledin.';
     }
+    // Signs of the experiment that the student's own record does not have.
+    function again(keys) { return keys.length ? ' ' + capital(list(keys.map(function(k) { return look[k]; }))) + ' gözlemini yeniden inceleyebilirsin.' : ''; }
+    var unseen = sciChem.filter(function(k) { return answers[k] !== 'yes'; }), left = sciChem.filter(function(k) { return answers[k] === 'yes' && real.indexOf(k) < 0; });
+    var wrong = extra.length ? ' ' + capital(list(extra.map(function(k) { return signName(state, k); }))) + ' bu deneyde gözlenmez.' : '';
+    var link = evidenceLink(state), level, text;
+    if (good.length) {
+      level = extra.length ? 'partial' : 'same';
+      text = noticed(good) + (link ? ' Bu ' + (good.length > 1 ? 'bulgular' : 'bulgu') + ', ' + link + ' ilişkilendirilebilir.' : '') + wrong + again(unseen);
+    } else if (sciChem.length) {
+      level = same.length ? 'partial' : 'different';
+      text = (same.length ? noticed(same) : '') + wrong +
+        (left.length ? ' Kaydındaki ' + list(left.map(function(k) { return signName(state, k); })) + ' bulgusunun değişen taneciklerle ilişkisini düşün.' : '') + again(unseen);
+    } else {
+      var tempMissed = !!tempRow && answers.temp !== tempRow.value;
+      level = extra.length ? 'different' : tempMissed ? 'partial' : 'same';
+      text = (same.length ? noticed(same) : !real.length && !tempMissed ? 'Belirgin bir belirti görmediğini doğru kaydettin.' : '') + wrong + (tempMissed ? again(['temp']) : '') +
+        ' Değişimin türüne karar vermek için tanecik modeline bak.';
+    }
+    if (airBubble) { if (level === 'same') level = 'partial'; text += ' Gördüğün kabarcıklar dökerken karışan havadan gelebilir; tek başına yeni gaz kanıtı değildir.'; }
     // The colour of a new solid is the solid's colour, not the solution's (report, AgNO₃–KI example).
     if (sci.indexOf('color') > -1 && sci.indexOf('precipitate') > -1 && /katının rengi/.test(science) && real.indexOf('color') > -1) text += ' Renk değişimi çözeltide değil, katıda.';
-    return { key:'evidence', name:'Kanıt', q:'Ne gözledim?', level:level, text:text, science:science,
+    if (tempRow || real.indexOf('temp') > -1) text += ' ' + tempWord + ' tek başına kimyasal tepkimenin kanıtı değildir.';
+    return { key:'evidence', name:'Kanıt', q:'Ne gözledim?', level:level, text:text.trim(), science:science,
       mine:picks.length ? picks.map(function(k) { return '<span class="fb-chip">' + esc(labels[k]) + '</span>'; }).join('') : '<em>Seçim yok</em>',
-      why:'Seçtiğin bulgular bilimsel gözlemle karşılaştırıldı.' };
+      why:'Kaç bulgu seçtiğine değil, seçtiğin bulgunun değişen taneciklerle ilişkisine bakılır.' };
   }
   function particleRow(state, draft) {
     var parts = E().particles(state), changedOk = [], keptOk = [], wrong = [];
@@ -87,7 +113,7 @@
     var products = window.MebiModel.productParticles ? window.MebiModel.productParticles(state) : [];
     // The observed signs in an observer's words: "sarı çökelti", "gaz kabarcıkları", "sıcaklık artışı".
     var signs = scienceSigns(state).map(function(r) {
-      if (r.key === 'precipitate') return r.text.replace(/ oluşur\.$/, '').toLocaleLowerCase('tr-TR');
+      if (r.key === 'precipitate') return r.look.toLocaleLowerCase('tr-TR');
       if (r.key === 'gas') return 'gaz kabarcıkları';
       if (r.key === 'temp') return r.value === 'up' ? 'sıcaklık artışı' : 'sıcaklık azalması';
       return 'renk değişimi';
@@ -105,7 +131,9 @@
         // Teacher review: a pair may carry its own student-level explanation (H₂O₂ + OH⁻ ⇌ HO₂⁻ + H₂O).
         (state.activeReaction && state.activeReaction.scienceExplanation ? esc(state.activeReaction.scienceExplanation) + ' Yeni bir tür oluştuğu için değişim kimyasaldır.' : 'Tanecik modeline göre ' + link + '; yeni madde oluştuğu için değişim kimyasaldır.');
     signs = strongSigns.length ? strongSigns : signs;
-    var first = signs[0];
+    // The guiding question names the student's own chosen finding, not one they did not record.
+    var own = { gas:'kabarcık oluşumu', precipitate:'katı oluşumu', color:'renk değişimi' }, sciKeys = scienceSigns(state).map(function(r) { return r.key; });
+    var first = ['gas', 'precipitate', 'color'].filter(function(k) { return draft.picks.indexOf(k) > -1 && sciKeys.indexOf(k) > -1; }).map(function(k) { return own[k]; })[0];
     return { key:'reason', name:'Gerekçe', q:'Kanıt ↔ dönüşüm bağı', level:'teacher', science:science,
       text:'Yazdığın metin otomatik değerlendirilmez. Kendine sor: gerekçen, ' + (first ? first + ' kanıtını' : 'kanıtını') + ' değişen taneciklere bağlıyor mu?',
       mine:'“' + esc(window.MebiExplanation.plainText(draft.html)) + '”', why:'Bu bölümü öğretmenin değerlendirir.' };

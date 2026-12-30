@@ -85,7 +85,8 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
       if (shots) await page.screenshot({ path: path.join(shots, 'devam-' + step + '.png') });
       if (step === 'girişten') { await page.evaluate(() => TepkimeArenasi.dispatch('resumeExperiment')); assert.equal(await page.evaluate(() => TepkimeArenasi.state.screen), 'model'); }
       if (step === 'dokme') { await page.evaluate(() => TepkimeArenasi.dispatch('triggerPour')); await page.waitForFunction(() => TepkimeArenasi.state.labStep === 'observed', null, { timeout: 40000 }); }
-      // An ordinary reload starts clean: the kept experiment is used once.
+      // The browser's own reload keeps the step too (user request); what was kept is used once.
+      const shown = await look(); await page.reload(); await ready(flat); assert.deepEqual(await look(), shown, step + ': tarayıcı yenilemesinde deney aynı dönmedi');
       assert.equal(await page.evaluate(() => sessionStorage.getItem('mebi-simple-lab-resume')), null);
     }
     assert.deepEqual(errors, []); await context.close();

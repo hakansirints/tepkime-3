@@ -109,7 +109,7 @@ function dene([parca, kac]) {
     window.MebiExperiment.reading(S()).final = { value: S().currentTemp, tries: 1 }; d('openObservationCard');
     ok(say('[data-action^="saveObservation"]'), 'gözlem kaydet düğmesi'); ok(!var_('observation-comparison-head'), 'karşılaştırma henüz kapalı');
     d('toCard'); adim(2);
-    prediction.items.forEach(q => d('setObservationChoice', q.key + ':unsure')); window.MebiObservation.setNote(S(), 'Bu denemede gözlediğim bulguları kaydettim.');
+    prediction.items.forEach(q => d('setObservationChoice', q.key + ':unsure')); d('setObservationChoice', 'solidEnd:unsure'); window.MebiObservation.setNote(S(), 'Bu denemede gözlediğim bulguları kaydettim.');
     d('saveObservation'); adim(2); ok(S().observation.record, 'gözlem kaydı'); d('setObservationTab', 'compare'); ok(say('[data-action="toCard"]'), 'Açıkla düğmesi');
     d('toCard'); adim(3); cift++;
   }

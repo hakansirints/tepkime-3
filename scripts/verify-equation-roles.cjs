@@ -77,8 +77,22 @@ const D = context.MebiData, S = context.MebiStoichiometry;
     assert.equal(kinds(m.intermediates), [solid, 'NH4'].sort().join(','), `${metal}: intermediates ${kinds(m.intermediates)}`);
     assert(m.products.every(p => p.kind === complex || p.kind === 'H2O') && m.products.some(p => p.kind === complex), `${metal}: final products ${kinds(m.products)}`);
     assert(!m.spectators.some(p => p.kind === 'Cu' || p.kind === 'Ag'), `${metal}: no free metal ion left`);
-    assert(/ara çökelti/.test(PM.ionicEquation(m).stepNote) && PM.ionicEquation(m).stepNote.includes(PM.symbol(solid)), `${metal}: step note names the precipitate`);
+    const note = PM.ionicEquation(m);
+    assert(/^Başlangıçta .* bir çökelti oluşabilir\. Amonyak yeterince fazla olduğunda çökelti çözünür/.test(note.stepNote), `${metal}: teacher's explanation`);
+    assert(note.steps.length === 2 && note.steps[0].includes('→ ' + PM.symbol(solid) + '(k)') && note.steps[1].startsWith(PM.symbol(solid) + '(k)'), `${metal}: two steps through the precipitate`);
+    assert.deepEqual(PM.transientStepsOf(PM.symbol(complex)).steps, note.steps, `${metal}: the log shows the same steps`);
+    // Each step on its own, then their sum against the net equation: atoms and charge.
+    const net = {}, side = list => { const r = { charge: 0 }; for (const [kind, n] of list) { r.charge += n * (PM.CHARGES[kind] || 0); for (const x of PM.template(kind).atoms) r[x.element] = (r[x.element] || 0) + n; } return r; };
+    m.recipe.transient.forEach((s, i) => {
+      assert.deepEqual(side(Object.entries(s.consume)), side(s.produce), `${metal}: step ${i + 1} conserves atoms and charge`);
+      for (const [k, n] of Object.entries(s.consume)) net[k] = (net[k] || 0) - n;
+      for (const [k, n] of s.produce) net[k] = (net[k] || 0) + n;
+    });
+    const want = {}; for (const [k, n] of Object.entries(m.recipe.consume)) want[k] = -n; for (const [k, n] of m.recipe.produce) want[k] = n;
+    const times = net[complex] / want[complex], left = Object.keys(net).filter(k => net[k]);
+    assert(left.length === Object.keys(want).length && left.every(k => net[k] === times * want[k]), `${metal}: the steps add up to the net equation ${JSON.stringify(net)}`);
     const reverse = PM.buildModel('NH3', metal, [{ moles: .025 }, { moles: .005 }], 'excess');
+    assert.equal(PM.ionicEquation(reverse).steps.length, 0, `${metal}: no steps when poured into NH₃`);
     assert.equal(reverse.intermediates.length, 0, `${metal}: metal poured into NH₃ has no transient precipitate`);
     assert.equal(PM.buildModel(metal, 'NH3', [{ moles: .005 }, { moles: .005 }], 'limited').intermediates.length, 0, `${metal}: limited NH₃ keeps its own precipitate`);
   }
@@ -92,8 +106,9 @@ const D = context.MebiData, S = context.MebiStoichiometry;
   }
   {
     const cu = PM.ionicEquation(PM.buildModel('Cu(NO3)2', 'NH3', [{ moles: .005 }, { moles: .025 }], 'excess'));
-    assert(cu.equation.includes('⇌') && /Cu\(OH\)₂\(k\) \+ 2NH₄⁺\(suda\)/.test(cu.stepNote), 'excess NH₃: net ⇌');
-    assert(/→ Cu\(OH\)₂\(k\)/.test(cu.stepNote) && /⇌ \[Cu/.test(cu.stepNote), 'precipitation step →, dissolution step ⇌');
+    assert(cu.equation.includes('⇌') && /Cu\(OH\)₂\(k\) \+ 2NH₄⁺\(suda\)/.test(cu.steps[0]), 'excess NH₃: net ⇌');
+    assert(/→ Cu\(OH\)₂\(k\)/.test(cu.steps[0]) && /⇌ \[Cu/.test(cu.steps[1]), 'precipitation step →, dissolution step ⇌');
+    assert(cu.steps[1].endsWith('[Cu(NH₃)₄]²⁺(suda) + 2H₂O(s)'), 'dissolution step gives the two waters back: ' + cu.steps[1]);
     assert(!PM.ionicEquation(PM.buildModel('Cu(NO3)2', 'NH3', [{ moles: .005 }, { moles: .005 }], 'limited')).equation.includes('⇌'), 'limited NH₃ precipitate keeps →');
   }
   // H₃O⁺ notation everywhere the particle model uses hydronium.

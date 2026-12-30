@@ -99,7 +99,7 @@
     if (o.tab === 'compare' && o.record) return O.setReflection(state, reflection(state, o.record));
     ensureReadings(state);
     var out = window.MebiPrediction.outcomes(rx), temp = observedTemp(state), s = solid(rx);
-    ['gas', 'precipitate', 'color'].forEach(function(key) { O.setChoice(state, key + ':' + (out[key] ? 'yes' : 'no')); });
+    ['gas', 'precipitate', 'solidEnd', 'color'].forEach(function(key) { O.setChoice(state, key + ':' + (out[key] ? 'yes' : 'no')); });
     O.setChoice(state, 'temp:' + temp);
     if (out.color) (out.colorWhere.length ? out.colorWhere : ['solution']).forEach(function(w) { O.setChoice(state, 'colorWhere:' + w); });
     var seen = [];

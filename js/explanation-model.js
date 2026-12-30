@@ -1,4 +1,4 @@
-import {buildModel, template, COLORS, CHARGES, LABELS, symbol, unique, isLattice, latticeSection, complexInfo, ionicEquation} from './particle-models.js?v=d99efce3a5bf';
+import {buildModel, template, COLORS, CHARGES, LABELS, symbol, unique, isLattice, latticeSection, complexInfo, ionicEquation,transientStepsOf} from './particle-models.js?v=58fbd5e45466';
 
 // Share the laboratory's chemical model; never infer spectators from leftover quantity.
 function build(state) {
@@ -81,5 +81,5 @@ function notationAliases(){
   aliases['H+']='H⁺';
   return aliases;
 }
-window.MebiExplanationModel = {build, thumbnail, notationAliases, template, CHARGES, LABELS, symbol, COLORS, isLattice, complexInfo};
+window.MebiExplanationModel = {build, thumbnail, notationAliases, template, CHARGES, LABELS, symbol, COLORS, isLattice, complexInfo, transientStepsOf};
 if (['card','model'].includes(window.TepkimeArenasi?.state.screen)) window.TepkimeArenasi.render(false);

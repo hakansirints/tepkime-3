@@ -28,7 +28,7 @@ const root=path.resolve(__dirname,'..'),output=path.join(root,'artifacts','expla
       assert.equal(new Set(colours).size,1,'Tools share one calm style: '+colours.join(' | '));
       // The separate record section is gone: the "Gözlem Kaydım" tool carries four glyphs (temperature once) and reads them out.
       assert.equal(await page.locator('.nrx-record,.nrx-record-chip,.nrx-quote').count(),0);
-      assert.equal(await page.locator('.nrx-tool.is-obs .nrx-record-sum .nrx-glyph').count(),4);
+      assert.equal(await page.locator('.nrx-tool.is-obs .nrx-record-sum .nrx-glyph').count(),5);
       assert.equal(await page.locator('.nrx-tool.is-obs .nrx-glyph[data-v="unsure"],.nrx-tool.is-obs .nrx-glyph[data-v="none"]').count(),0);
       assert.match(await page.locator('.nrx-tool.is-obs').getAttribute('aria-description'),/^Kabarcık .+, Sıcaklık .+$/);
       const small=viewport.width<=1024&&viewport.height<650;
@@ -61,7 +61,7 @@ const root=path.resolve(__dirname,'..'),output=path.join(root,'artifacts','expla
       // "Deneyi Tekrar Gözle": laboratuvara dönüş masada; yan panelde tekrar paneli ve gözlem kaydı, altta duraklat / baştan izle / dön.
       await page.locator('.nrx-tool.is-lab').evaluate(b=>b.click());await page.waitForSelector('.masa[data-gorunum="tekrar"]');/* Yatay telefonda tekrar paneli dar şeride katlanır (deney.css, A + B); şeride dokununca açılır. */if(await page.locator('.masa[data-gorunum="tekrar"][data-yan-durum="kapali"] .deney-yan-serit').isVisible())await page.locator('.deney-yan-serit').evaluate(b=>b.click());await page.waitForSelector('.masa[data-gorunum="tekrar"] .deney-tekrar');
       const dock=page.locator('.deney-tekrar'),bar=page.locator('.masa[data-gorunum="tekrar"] .masa-eylem-dugmeler');
-      assert.equal(await dock.locator('.deney-belirti').count(),4);assert.equal(await dock.locator('.review-glyph').count(),4);
+      assert.equal(await dock.locator('.deney-belirti').count(),5);assert.equal(await dock.locator('.review-glyph').count(),5);
       assert(await page.locator('.masa[data-gorunum="tekrar"] .masa-sahne').isVisible(),'The lab scene is shown again');
       assert(await bar.locator('[data-action="closeExplanationExperiment"]').isVisible(),'Return button in the action bar');
       if(!small){

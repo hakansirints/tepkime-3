@@ -43,7 +43,9 @@
 #app .observation-compare-layout .cmp-glyph[data-v="up"] { background:#e11d48; }
 #app .observation-compare-layout .cmp-glyph[data-v="down"] { background:#2563eb; }
 #app .observation-compare-layout .cmp-glyph[data-v="flat"] { background:#fff; color:var(--cmp-ink); box-shadow:inset 0 0 0 1.5px var(--cmp-ink); }
-#app .observation-compare-layout .cmp-sign small { font-size:12px; color:#556275; white-space:nowrap; }
+#app .observation-compare-layout .cmp-sign small { font-size:12px; line-height:1.25; color:#556275; white-space:normal; overflow-wrap:normal; word-break:normal; text-wrap:balance; }
+/* Narrow phones: the captions need the room of the cell's side padding to keep a word whole. */
+@media (max-width:480px) { #app .observation-compare-layout .observation-comparison-table tbody td { padding-left:1px !important; padding-right:1px !important; } #app .observation-compare-layout .observation-comparison-table .cmp-name { overflow-wrap:normal; } }
 
 /* Status: "= Aynı", "≠ Farklı", "? Kararsız" — no right/wrong colours. Same and undecided stay a quiet
    grey; only a difference is lifted in blue, as something to look into, with a link to the reflection. */
@@ -132,7 +134,7 @@
 @keyframes key-in { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:none; } }
 
 
-[data-theme="dark"] #app .observation-compare-layout .key-why-btn.is-open .key-why-read { color:#042f2e; }
+[data-theme="dark"] #app .observation-compare-layout .key-why-btn.is-open .key-why-read { color:#34d399; }
 [data-theme="dark"] #app .observation-compare-layout .key-why-read { color:#34d399; }
 @media (max-width:560px) { #app .observation-compare-layout .key-cta { flex-wrap:wrap; } #app .observation-compare-layout .key-open { width:100%; } }
 /* Layout A: own record left (table, note, reflection), scientific observation alone on the right.

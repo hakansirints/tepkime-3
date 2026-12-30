@@ -5,7 +5,7 @@
 export const COLORS={H:'#FFFFFF',O:'#FF0D0D',N:'#3050F8',C:'#333333',Na:'#AB5CF2',K:'#EC4899',Cl:'#1FF01F',Ca:'#00E676',Ag:'#C0C0C0',Pb:'#575961',Cu:'#C88033',I:'#940094'};
 const atomicRadii={H:.0090,O:.0165,N:.0170,C:.0175,Cu:.0195,Na:.0240,Cl:.0250,Ca:.0255,Ag:.0288,Pb:.0305,K:.0315,I:.0340};
 export const CHARGES={H3O:1,Na:1,K:1,Cl:-1,I:-1,Ca:2,Ag:1,Pb:2,Cu:2,OH:-1,NO3:-1,HCO3:-1,CO3:-2,NH4:1,HO2:-1,CuCl4:-2,AgNH3:1,CuNH3:2};
-const FORMULAS={AgNH3:'AgN2H6',CuNH3:'CuN4H16O2',CuCl4:'CuCl4',malachite:'Cu2CO5H2',AgMetal:'Ag'};
+const FORMULAS={AgNH3:'AgN2H6',CuNH3:'CuN4H12',CuCl4:'CuCl4',malachite:'Cu2CO5H2',AgMetal:'Ag'};
 // Spoken names for the species tag shown next to a highlighted particle in the 3D beaker.
 export const NAMES={H2O:'su molekülü',H3O:'hidronyum iyonu',H2O2:'hidrojen peroksit molekülü',Na:'sodyum iyonu',K:'potasyum iyonu',Cl:'klorür iyonu',I:'iyodür iyonu',Ca:'kalsiyum iyonu',Ag:'gümüş iyonu',Pb:'kurşun(II) iyonu',Cu:'bakır(II) iyonu',OH:'hidroksit iyonu',NO3:'nitrat iyonu',HCO3:'hidrojen karbonat iyonu',CO3:'karbonat iyonu',NH3:'amonyak molekülü',NH4:'amonyum iyonu',HO2:'hidroperoksit iyonu',CO2:'karbon dioksit molekülü',O2:'oksijen molekülü',Cl2:'klor molekülü',I2:'iyot molekülü',AgMetal:'gümüş metali',AgCl:'gümüş klorür',AgI:'gümüş iyodür',PbI2:'kurşun(II) iyodür',PbCl2:'kurşun(II) klorür',CaCO3:'kalsiyum karbonat',NaHCO3:'sodyum hidrojen karbonat',Na2CO3:'sodyum karbonat',PbCO3:'kurşun(II) karbonat','Pb(OH)2':'kurşun(II) hidroksit','Ca(OH)2':'kalsiyum hidroksit','Cu(OH)2':'bakır(II) hidroksit',Ag2O:'gümüş oksit',Ag2CO3:'gümüş karbonat',CuI:'bakır(I) iyodür',malachite:'bazik bakır karbonat',CuCl4:'tetraklorokuprat(II) iyonu',AgNH3:'diamingümüş(I) iyonu',CuNH3:'tetraaminbakır(II) iyonu'};
 export const LABELS={H2O:'H₂O',H3O:'H₃O⁺',H2O2:'H₂O₂',Na:'Na⁺',K:'K⁺',Cl:'Cl⁻',I:'I⁻',Ca:'Ca²⁺',Ag:'Ag⁺',Pb:'Pb²⁺',Cu:'Cu²⁺',OH:'OH⁻',NO3:'NO₃⁻',HCO3:'HCO₃⁻',CO3:'CO₃²⁻',NH3:'NH₃',NH4:'NH₄⁺',HO2:'HO₂⁻',CO2:'CO₂',O2:'O₂',Cl2:'Cl₂',I2:'I₂',AgMetal:'Ag',AgCl:'AgCl',AgI:'AgI',PbI2:'PbI₂',PbCl2:'PbCl₂',CaCO3:'CaCO₃',NaHCO3:'NaHCO₃',Na2CO3:'Na₂CO₃',PbCO3:'PbCO₃','Pb(OH)2':'Pb(OH)₂','Ca(OH)2':'Ca(OH)₂','Cu(OH)2':'Cu(OH)₂',Ag2O:'Ag₂O',Ag2CO3:'Ag₂CO₃',CuI:'CuI',malachite:'Cu₂CO₃(OH)₂',CuCl4:'[CuCl₄]²⁻',AgNH3:'[Ag(NH₃)₂]⁺',CuNH3:'[Cu(NH₃)₄]²⁺'};
@@ -54,9 +54,9 @@ export function template(name){
  if(name==='Ag2CO3')return T[name]=combine([['CO3',[0,0,0]],['Ag',[.030,0,0]],['Ag',[-.030,0,0]]]);
  if(name==='malachite')return T[name]=combine([['CO3',[0,0,0]],['Cu',[.028,0,0]],['Cu',[-.028,0,0]],['OH',[.050,0,0]],['OH',[-.050,0,0]]]);
  if(name==='CuCl4')return T[name]=combine([['Cu',[0,0,0]],...[[.030,.020,.020],[-.030,.020,.020],[0,-.028,.028],[0,-.012,-.032]].map(p=>['Cl',p])]);
- // Coordination bonds carry a 4th field: 'N' (metal–NH₃) or 'O' (metal–axial water).
+ // Coordination bonds carry a 4th field: 'N' (metal–NH₃).
  if(name==='AgNH3'){const centers=[[-.038,0,0],[.038,0,0]],result=combine([['Ag',[0,0,0]],...centers.map(p=>ligand('NH3',p))]);centers.forEach((_,i)=>result.bonds.push([0,1+i*4,1,'N']));return T[name]=result}
- if(name==='CuNH3'){const eq=[[.036,0,0],[-.036,0,0],[0,0,.036],[0,0,-.036]],result=combine([['Cu',[0,0,0]],...eq.map(p=>ligand('NH3',p)),ligand('H2O',[0,.046,0]),ligand('H2O',[0,-.046,0])]);eq.forEach((_,i)=>result.bonds.push([0,1+i*4,1,'N']));result.bonds.push([0,17,1,'O'],[0,20,1,'O']);return T[name]=result}
+ if(name==='CuNH3'){const eq=[[.036,0,0],[-.036,0,0],[0,0,.036],[0,0,-.036]],result=combine([['Cu',[0,0,0]],...eq.map(p=>ligand('NH3',p))]);eq.forEach((_,i)=>result.bonds.push([0,1+i*4,1,'N']));return T[name]=result}
  if(IONIC[name]){const ions=IONIC[name],positions=ions.length===2?[[-.024,0,0],[.024,0,0]]:ions.map((_,i)=>[Math.cos(i/ions.length*Math.PI*2)*.030,Math.sin(i/ions.length*Math.PI*2)*.024,0]);return T[name]=combine(ions.map((n,i)=>[n,positions[i]]))}
  if(atomicRadii[name])return T[name]=molecule([[name,0,0]],[]);
  throw new Error('Unknown particle species: '+name);
@@ -150,16 +150,25 @@ export function ionicEquation(model){
  const stay=unique(model.spectators.filter(p=>CHARGES[p.kind]&&!model.recipe.consume[p.kind]&&p.kind!==model.recipe.catalyst)).map(p=>symbol(p.kind));
  const join=list=>list.length>1?list.slice(0,-1).join(', ')+' ve '+list[list.length-1]:list[0]||'';
  // Carbonate: the card keeps one line (the step that dominates for this pouring order) and names the other.
- const stepNote=model.recipe.transient?'Önce az NH₃ ile ara çökelti oluşur: '+text(model.recipe.transient[0])+'. NH₃ arttıkça çökelti çözünür: '+text(model.recipe.transient[1],true)+'.'
+ const chain=model.recipe.transient?transientSteps(model.pair[0]):null;
+ const stepNote=chain?chain.intro
   :!model.recipe.carbonate?'':model.recipe.step==='toHCO3'
-  ?'Asit fazla olduğu yerde ikinci basamak da yürür: '+text(CARBONATE_STEPS.toCO2)+'. Bu dökme sırasında az CO₂ çıkar.'
+  ?'Asit fazla olduğu yerde ikinci basamak da yürür: '+text(CARBONATE_STEPS.toCO2)+'. Bu aktarım sırasında az CO₂ çıkar.'
   :'İki basamakta yürür: '+text(CARBONATE_STEPS.toHCO3)+', ardından '+text(CARBONATE_STEPS.toCO2)+'. Asit fazla olduğu için ikisi de tamamlanır.';
- return{equation:text(model.recipe),remain:stay.length?join(stay)+' çözeltide kalır':'',catalyst:model.recipe.catalyst?symbol(model.recipe.catalyst)+' katalizör olarak korunur':'',stepNote};
+ return{equation:text(model.recipe),remain:stay.length?join(stay)+' çözeltide kalır':'',catalyst:model.recipe.catalyst?symbol(model.recipe.catalyst)+' katalizör olarak korunur':'',stepNote,steps:chain?chain.steps:[]};
 }
+// The intermediate steps of an excess-NH₃ experiment: one source for the equation page, the particle view and the log.
+export function transientSteps(metal){
+ const t=TRANSIENT[metal];if(!t)return null;
+ const side=list=>list.map(([kind,n])=>(n>1?n:'')+symbol(kind)+(IONIC[kind]||kind==='Ag2O'?'(k)':kind==='H2O'?'(s)':'(suda)')).join(' + ');
+ return{intro:t.intro,complex:symbol(t.steps[1].produce[0][0]),steps:t.steps.map((r,i)=>side(Object.entries(r.consume))+(i?' ⇌ ':' → ')+side(r.produce))};
+}
+// The same steps found from the complex they end in (the lab log keeps only the reaction card).
+export function transientStepsOf(complex){for(const metal of Object.keys(TRANSIENT)){const t=transientSteps(metal);if(t.complex===complex)return t}return null}
 // Complex ions: geometry and the high-school abbreviation shown to the student.
 const COMPLEX_INFO={
  AgNH3:{metal:'Ag',geometry:'doğrusal · N–Ag–N 180°',bonds:['N']},
- CuNH3:{metal:'Cu',geometry:'4 NH₃ düzlemde + 2 eksenel H₂O',full:'[Cu(NH₃)₄(H₂O)₂]²⁺',abbreviation:'Kısaltma',bonds:['N','O']}
+ CuNH3:{metal:'Cu',geometry:'4 NH₃, Cu²⁺ çevresinde kare düzlemde',bonds:['N']}
 };
 export function complexInfo(kind){return COMPLEX_INFO[kind]||null}
 // One hydration water next to an ion, in template units relative to the ion centre:
@@ -211,13 +220,13 @@ reaction('CaCl2','Na2CO3',{Ca:1,CO3:1},[['CaCO3',1,solid]]);
 reaction('NaOH','AgNO3',{Ag:2,OH:2},[['Ag2O',1,solid],['H2O',1,aq]]);
 reaction('NaOH','Cu(NO3)2',{Cu:1,OH:2},[['Cu(OH)2',1,solid]]);
 reaction('NH3','AgNO3',{Ag:1,NH3:2},[['AgNH3',1,aq]],{equilibrium:true,teachingModel:true});
-reaction('NH3','Cu(NO3)2',{Cu:1,NH3:4,H2O:2},[['CuNH3',1,aq]],{equilibrium:true,teachingModel:true,condition:'Fazla NH₃ varlığında [Cu(NH₃)₄(H₂O)₂]²⁺ kompleksi oluşur (az NH₃ ortamında geçici Cu(OH)₂ çökeleği oluşabilir). Kısaca [Cu(NH₃)₄]²⁺ şeklinde yazılır; bu model, taneciklerin yapısını ve değişimini temsil eder; ölçekli değildir.'});
+reaction('NH3','Cu(NO3)2',{Cu:1,NH3:4},[['CuNH3',1,aq]],{equilibrium:true,teachingModel:true,condition:'Fazla NH₃ varlığında [Cu(NH₃)₄]²⁺ kompleksi oluşur (az NH₃ ortamında geçici Cu(OH)₂ çökeleği oluşabilir). Bu model, taneciklerin yapısını ve değişimini temsil eder; ölçekli değildir.'});
 // Virtual conditions (stoichiometry.js): a recipe keyed "pair#condition" replaces the pair recipe;
 // null means no reaction under that condition. Amounts come from the caller (initialAmount).
 const conditionRecipes={};
 function conditional(a,b,condition,consume,produce,options={}){conditionRecipes[key(a,b)+'#'+condition]=consume?{consume,produce,...options}:null}
 conditional('NH3','Cu(NO3)2','limited',{Cu:1,NH3:2,H2O:2},[['Cu(OH)2',1,solid],['NH4',2,aq]],{teachingModel:true,condition:'Sınırlı NH₃ (1 : 1): amonyak kompleks için yetmez; açık mavi Cu(OH)₂ çöker ve Cu²⁺ iyonlarının bir kısmı çözeltide kalır.'});
-conditional('NH3','Cu(NO3)2','excess',{Cu:1,NH3:4,H2O:2},[['CuNH3',1,aq]],{equilibrium:true,teachingModel:true,condition:'Fazla NH₃ (0,50 M): önce oluşan Cu(OH)₂ çözünür ve [Cu(NH₃)₄(H₂O)₂]²⁺ kompleksi oluşur. Kısaca [Cu(NH₃)₄]²⁺ şeklinde yazılır; bu model, taneciklerin yapısını ve değişimini temsil eder; ölçekli değildir. Artan NH₃ molekülleri çözeltide kalır.'});
+conditional('NH3','Cu(NO3)2','excess',{Cu:1,NH3:4},[['CuNH3',1,aq]],{equilibrium:true,teachingModel:true,condition:'Fazla NH₃ (0,50 M): önce oluşan Cu(OH)₂ çözünür ve [Cu(NH₃)₄]²⁺ kompleksi oluşur. Bu model, taneciklerin yapısını ve değişimini temsil eder; ölçekli değildir. Artan NH₃ molekülleri çözeltide kalır.'});
 conditional('NH3','AgNO3','limited',{Ag:2,NH3:2,H2O:1},[['Ag2O',1,solid],['NH4',2,aq]],{teachingModel:true,condition:'Sınırlı NH₃ (1 : 1): amonyak kompleks için yetmez; kahverengi Ag₂O çöker ve çökelti çözünmez.'});
 conditional('NH3','AgNO3','excess',{Ag:1,NH3:2},[['AgNH3',1,aq]],{equilibrium:true,teachingModel:true,condition:'Fazla NH₃ (0,50 M): önce oluşan Ag₂O çözünür ve berrak [Ag(NH₃)₂]⁺ kompleksi oluşur; artan NH₃ molekülleri çözeltide kalır.'});
 conditional('HCl','Cu(NO3)2','dilute',null);
@@ -258,8 +267,8 @@ function carbonatePlan(first,second,available){
 // Excess NH₃ poured into a metal solution: the first drops meet the metal in excess, so the hydroxide/oxide
 // precipitates first and dissolves into the complex as more NH₃ arrives. Atom and charge balanced per step.
 const TRANSIENT={
- 'Cu(NO3)2':{metal:'Cu',per:1,steps:[{consume:{Cu:1,NH3:2,H2O:2},produce:[['Cu(OH)2',1,solid],['NH4',2,aq]]},{consume:{'Cu(OH)2':1,NH4:2,NH3:2},produce:[['CuNH3',1,aq]]}]},
- AgNO3:{metal:'Ag',per:2,steps:[{consume:{Ag:2,NH3:2,H2O:1},produce:[['Ag2O',1,solid],['NH4',2,aq]]},{consume:{Ag2O:1,NH4:2,NH3:2},produce:[['AgNH3',2,aq],['H2O',1,aq]]}]}
+ 'Cu(NO3)2':{metal:'Cu',per:1,intro:'Başlangıçta açık mavi bir çökelti oluşabilir. Amonyak yeterince fazla olduğunda çökelti çözünür ve koyu mavi renkli kompleks iyonu oluşur.',steps:[{consume:{Cu:1,NH3:2,H2O:2},produce:[['Cu(OH)2',1,solid],['NH4',2,aq]]},{consume:{'Cu(OH)2':1,NH4:2,NH3:2},produce:[['CuNH3',1,aq],['H2O',2,aq]]}]},
+ AgNO3:{metal:'Ag',per:2,intro:'Başlangıçta kahverengi bir çökelti oluşabilir. Amonyak yeterince fazla olduğunda çökelti çözünür ve renksiz kompleks iyonu oluşur.',steps:[{consume:{Ag:2,NH3:2,H2O:1},produce:[['Ag2O',1,solid],['NH4',2,aq]]},{consume:{Ag2O:1,NH4:2,NH3:2},produce:[['AgNH3',2,aq],['H2O',1,aq]]}]}
 };
 reaction('Na2CO3','Cu(NO3)2',{Cu:2,CO3:2,H2O:1},[['malachite',1,solid],['CO2',1,gas]]);
 export function inventory(items){const result={charge:0,atoms:{}};for(const item of items){result.charge+=CHARGES[item.kind]||0;for(const atom of template(item.kind).atoms)result.atoms[atom.element]=(result.atoms[atom.element]||0)+1}return result}

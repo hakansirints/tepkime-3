@@ -85,6 +85,25 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
         if (other) expect('other reaction', { reactants: terms(Object.entries(other.recipe.consume)), products: terms(other.recipe.produce.map(e => [e[0], e[1]])) }, ['mismatch', 'spectator', 'catalyst', 'twice']);
         const list = D.reactionConditions(a, b); if (list) D.setReactionCondition(a, b, list[0].id);
       }
+      // Teacher report (29.12.2026): Cu²⁺ + 4NH₃ ⇌ [Cu(NH₃)₄]²⁺ is accepted as written, counted from the
+      // formula on screen (Cu 1, N 4, H 12, no O, charge +2), and adding 2H₂O on the left is refused.
+      D.setReactionCondition('NH3', 'Cu(NO3)2', 'excess');
+      for (const [a, b] of [['Cu(NO3)2', 'NH3'], ['NH3', 'Cu(NO3)2']]) {
+        const short = judge(a, b, { reactants: terms([['Cu', 1], ['NH3', 4]]), products: terms([['CuNH3', 1]]) }).v;
+        const rows = short.cons.atomRows.map(r => r.element + r.left + '|' + r.right).join(' ') + ' q' + short.cons.chargeRow.left + '|' + short.cons.chargeRow.right;
+        if (!short.ok || rows !== 'Cu1|1 H12|12 N4|4 q2|2') out.problems.push('copper short equation ' + a + '>' + b + ': ' + short.code + ' ' + rows);
+        const wet = judge(a, b, { reactants: terms([['Cu', 1], ['NH3', 4], ['H2O', 2]]), products: terms([['CuNH3', 1]]) }).v;
+        if (wet.ok || wet.code !== 'atoms') out.problems.push('copper equation with 2H₂O ' + a + '>' + b + ': ' + wet.code);
+        const m = MebiModel.data({ ...base, selectedSlot1: a, selectedSlot2: b });
+        if (m.species.filter(p => p.kind === 'H2O').map(p => p.role).join() !== 'solvent') out.problems.push('copper: water card other than the solvent ' + a + '>' + b);
+      }
+      D.setReactionCondition('NH3', 'Cu(NO3)2', D.reactionConditions('NH3', 'Cu(NO3)2')[0].id);
+      // The counter reads the written formula; the drawn particle must hold the same atoms.
+      for (const kind of Object.keys(MebiExplanationModel.LABELS)) {
+        const drawn = {}; MebiExplanationModel.template(kind).atoms.forEach(x => { drawn[x.element] = (drawn[x.element] || 0) + 1; });
+        const counted = judge('NH3', 'Cu(NO3)2', { reactants: terms([[kind, 1]]), products: terms([[kind, 1]]) }).v.cons.atomRows.map(r => r.element + r.left).sort().join();
+        if (counted !== Object.keys(drawn).map(e => e + drawn[e]).sort().join()) out.problems.push(kind + ': formula and drawing differ (' + counted + ')');
+      }
       // HCl + Na₂CO₃ in both pouring orders: the dominant step follows the stoichiometry and every
       // proton-transfer step (CO₃²⁻ → HCO₃⁻, HCO₃⁻ → CO₂, both together) is a valid equation.
       out.carbonate = {};

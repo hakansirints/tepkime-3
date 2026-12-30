@@ -258,3 +258,5 @@ body[data-particle-lab="hidden"].lab-3d-active #app[data-screen="lab"] #benchDoc
 
 [data-theme="dark"] #app .pc-card .pc-labels[aria-pressed="true"]{background:#0c2a3d;border-color:#0369a1;color:#7dd3fc}
 [data-theme="dark"] #app .pc-lab-label{background:#0c2a3d;border-color:#0369a1;color:#bae6fd}
+#app .pc-card .pc-eq .pc-steps-title{margin-top:5px;font-weight:700}
+#app .pc-card .pc-step-list{list-style:decimal;margin:1px 0 0;padding-left:18px;text-align:left;font-size:12px;line-height:1.4;color:var(--pc-mute)}

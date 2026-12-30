@@ -84,6 +84,43 @@ async function runExperiment(page, condition) {
     await d('setCollectionTab', 'summary');
     assert.equal(await page.locator('.gp-iki').count(), 0, 'comparison closes');
 
+    // Changing the condition keeps the prediction, and the student can open it under the notice.
+    await d('goPool'); await d('clickReagent', 'Cu(NO3)2'); await d('clickReagent', 'NH3'); await page.waitForFunction(() => !TepkimeArenasi.state.isFilling); await d('closeSafetyNotice');
+    await d('startExperiment'); await enter(page, 'prediction'); await d('savePrediction'); await d('beginExperiment'); await d('changeCondition');
+    assert.equal(await page.evaluate(() => LabScene.available ? LabScene.getTransferPose().probeLight : 0), 0, 'pale solution leaves the probe alone');
+    const kept = page.locator('.gallery-kept-prediction');
+    assert.equal(await kept.getAttribute('open'), null, 'closed at first'); await kept.locator('summary').click();
+    const keptText = await kept.innerText(); assert.match(keptText, /Koşul: Sınırlı NH₃/); assert.match(keptText, /Kabarcık[\s\S]*Sıcaklık/);
+    await d('setSelectionCondition', 'excess'); await d('startExperiment'); await enter(page, 'prediction'); await d('savePrediction'); await d('beginExperiment');
+    assert.equal(await page.evaluate(() => TepkimeArenasi.state.keptPrediction), null, 'cleared with the new prediction');
+    // The four temperature captions ("Belirgin değişmedi") do not run into each other.
+    await page.evaluate(() => { const s = TepkimeArenasi.state; s.labStep = 'observed'; s.poured = true; s.experiment.transfer = 1; s.currentTemp = s.activeReaction.tempFinal; MebiObservation.reset(s); const r = MebiExperiment.reading(s); r.initial = { value: 22, tries: 1 }; r.final = { value: 23.1, tries: 1 }; MebiObservation.showLab(s, false); TepkimeArenasi.render(false); });
+    // The probe stays readable in the dark blue solution; a pale one needs no help. Solid lumps are not round like bubbles.
+    if (await page.evaluate(() => LabScene.available)) {
+      await page.waitForFunction(() => LabScene.getTransferPose().probeLight > .25, null, { timeout: 15000 });
+      const spread = await page.evaluate(async () => { const p = (await import(new URL('js/precipitate.js', location.href).href)).geometryFor('clump').attributes.position, r = []; for (let i = 0; i < p.count; i++) r.push(Math.hypot(p.getX(i), p.getY(i), p.getZ(i))); return Math.max(...r) / Math.min(...r); });
+      assert(spread > 1.5, 'lumps look like round bubbles ' + spread);
+    }
+    for (const width of [1760, 1366, 1024, 390, 360]) {
+      await page.setViewportSize({ width, height: 800 }); await page.waitForTimeout(500);
+      const b = await page.$$eval('.sign-temp small', els => els.map(e => { const r = document.createRange(); r.selectNodeContents(e); const q = r.getBoundingClientRect(); return [e.textContent, q.left, q.right]; }));
+      assert.equal(b.length, 4); assert.equal(b[2][0], 'Belirgin değişmedi'); assert(b.slice(1).every((x, i) => x[1] >= b[i][2]), width + ' px captions overlap ' + JSON.stringify(b));
+    }
+
+    // Phone report: nor do the captions of the comparison table, upright or sideways.
+    await page.setViewportSize({ width: 390, height: 800 }); await enter(page, 'observation');
+    await page.evaluate(() => { const r = JSON.parse(JSON.stringify(TepkimeArenasi.state.predictionRecord)); r.answers.temp.choice = 'flat'; TepkimeArenasi.state.predictionRecord = r; }); await d('setObservationChoice', 'temp:flat'); await d('saveObservationAndProceed');
+    await page.waitForFunction(() => TepkimeArenasi.state.observation.tab === 'compare' && !TepkimeArenasi.state.saveTransition);
+    for (const [width, height] of [[320, 568], [368, 700], [430, 932], [667, 375], [844, 390], [932, 430]]) {
+      await page.setViewportSize({ width, height }); await page.waitForTimeout(500);
+      const hits = await page.evaluate(() => [...document.querySelectorAll('.observation-comparison-row')].flatMap(tr => {
+        const L = [...tr.querySelectorAll('.cmp-sign small, .cmp-where, .comparison-result')].map(e => { const r = document.createRange(); r.selectNodeContents(e); return [e.textContent, r.getBoundingClientRect()]; }).filter(x => x[1].width);
+        return L.flatMap(([t, a], i) => L.slice(i + 1).filter(([, c]) => Math.min(a.right, c.right) - Math.max(a.left, c.left) > .5 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 1).map(c => t + ' x ' + c[0]));
+      }));
+      assert.deepEqual(hits, [], width + 'x' + height + ' comparison captions overlap');
+    }
+    assert((await page.locator('.cmp-sign small').allTextContents()).some(t => /Belirgin değişmedi/.test(t)), 'the long caption was on screen');
+
     assert.deepEqual(errors, [], 'page errors');
     console.log('verify-collection-records-browser: ok', JSON.stringify(list.map(c => c.key)));
   } finally { await browser.close(); server.close(); }

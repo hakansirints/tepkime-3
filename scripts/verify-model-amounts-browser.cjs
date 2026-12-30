@@ -71,12 +71,15 @@ async function toModel(page, a, b) {
       const species = await page.evaluate(() => MebiModel.data(TepkimeArenasi.state).species.map(p => ({ key: p.key || p.kind, role: p.role })));
       for (const p of species) await assignModelRole(page, p.key, p.role);
       assert.deepEqual(await page.$$eval('[data-mra-amount$="|used"]', b => b.map(x => x.dataset.mraAmount.split('|')[0]).sort()), ['CaCO3', 'H3O'], name + ': asked for the two reactants, not water');
+      assert.equal(await page.locator('#modelCard .is-correct, #modelCard .is-incorrect').count(), 0, name + ': placing alone shows no mark');
+      assert.deepEqual(await page.$$eval('#modelCard .mra-zone', z => z.filter(x => [...x.querySelectorAll('*')].some(e => e.getBoundingClientRect().right > x.getBoundingClientRect().right + 1)).map(x => x.dataset.mraZone)), [], name + ': choices stay inside their box');
       const strip = await page.textContent('[data-mra-amounts]');
       assert.match(strip, /CaCO₃ 10,0 mmol/, name + ': CaCO₃ amount'); assert.match(strip, /H₃O⁺ 5,0 mmol/, name + ': H₃O⁺ amount'); assert.match(strip, /0,1 M HCl/, name + ': from HCl'); assert.match(strip, /1 CaCO₃ : 2 H₃O⁺/, name + ': ratio');
       await page.click('#saveModelToEquationBtn'); await page.waitForTimeout(400);
       assert.equal(await page.evaluate(() => TepkimeArenasi.state.particleModel.subView), 'relationships', name + ': no save without the amounts');
-      assert.match(await page.textContent('#modelStatus'), /tükendi mi, arttı mı/, name + ': asks for the amounts');
+      assert.match(await page.textContent('#modelStatus'), /sınırlayıcı mı, fazla olan mı/, name + ': asks for the amounts');
 
+      assert.equal(await page.locator('[data-species-card="CaCO3"].is-correct').count(), 0, name + ': no green mark while the amount is open');
       // A differing choice: CaCO₃ "tükendi" → a hint with the numbers, not "yanlış".
       await page.click('[data-mra-amount="CaCO3|used"]'); await page.click('[data-mra-amount="H3O|used"]');
       await page.click('#saveModelToEquationBtn'); await page.waitForTimeout(400);
@@ -88,10 +91,13 @@ async function toModel(page, a, b) {
       await page.click('[data-mra-amount="CaCO3|left"]');
       assert.equal(await page.getAttribute('[data-mra-amount="CaCO3|left"]', 'aria-pressed'), 'true', name + ': choice pressed');
       await page.evaluate(() => TepkimeArenasi.dispatch('checkModel')); await page.waitForTimeout(200);
-      assert.match(await page.textContent('#modelStatus'), /H₃O⁺ tükendi; CaCO₃ tepkimeye girdi ama bir bölümü arttı/, name + ': summary');
+      assert.match(await page.textContent('#modelStatus'), /Tam dönüşüm varsayılırsa sınırlayıcı: H₃O⁺; fazla olan: CaCO₃/, name + ': summary');
       await page.screenshot({ path: path.join(output, name + '-2-uyumlu.png') });
       await page.click('#saveModelToEquationBtn'); await page.waitForFunction(() => TepkimeArenasi.state.particleModel.subView === 'equation', null, { timeout: 8000 });
       assert.deepEqual(await page.evaluate(() => TepkimeArenasi.state.particleModel.revisions.slice(-1)[0].amounts), { CaCO3: 'left', H3O: 'used' }, name + ': amounts saved with the model');
+      // Teacher review: the first model is kept and the corrected card is named for the notebook and the report.
+      const dev = await page.evaluate(() => MebiModel.development(TepkimeArenasi.state));
+      assert.deepEqual(dev.changes, ['CaCO₃: Tepken, sınırlayıcı → Tepken, fazla olan'], name + ': the corrected choice is recorded');
       if (await page.locator('[data-action="closeModelHelpModal"]').count()) { await d('closeModelHelpModal'); await page.waitForTimeout(300); }
 
       // K: unbalanced draft → numbers in the tip, amber pills, the excess note.
@@ -99,7 +105,7 @@ async function toModel(page, a, b) {
       await page.waitForTimeout(300);
       const tip = await page.textContent('.equation-status-text');
       assert.match(tip, /H: solda 3, sağda 2/, name + ': H counts'); assert.match(tip, /Yük: solda \+1, sağda \+2/, name + ': charge');
-      assert.match(await page.textContent('.eqa-excess-note'), /Artan CaCO₃ denkleme ayrıca yazılmaz/, name + ': excess note');
+      assert.match(await page.textContent('.eqa-excess-note'), /Fazla olan CaCO₃ denkleme ayrıca yazılmaz/, name + ': excess note');
       const pill = await page.evaluate(() => getComputedStyle(document.querySelector('.eqa-pill.is-unequal')).color);
       assert(!/rgb\(190, 18, 60\)/.test(pill), name + ': not the old red');
       await page.screenshot({ path: path.join(output, name + '-3-denklem.png') });

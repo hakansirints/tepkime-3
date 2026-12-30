@@ -146,7 +146,11 @@ export function createFlatRenderer() {
   function flakes(mesh) {
     const shape = FLAKES[mesh.name];
     instances(mesh, (x, y, r, i) => {
-      ctx.beginPath(); ctx.ellipse(x, y, Math.max(.5, r * shape[0]), Math.max(.5, r * shape[1]), (i * 2.4) % 3.14, 0, 6.2832);
+      ctx.beginPath();
+      if (mesh.name === 'precipitate-clump') {      // uneven, angular lumps, unlike the round gas bubbles
+        for (let k = 0; k < 6; k++) { const a = i * 2.4 + k * 1.0472, q = Math.max(.6, r * (.62 + .38 * Math.abs(Math.sin(i * 1.7 + k * 2.3)))); ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q * .8); }
+        ctx.closePath();
+      } else ctx.ellipse(x, y, Math.max(.5, r * shape[0]), Math.max(.5, r * shape[1]), (i * 2.4) % 3.14, 0, 6.2832);
       ctx.fillStyle = css(mesh.material.color, mesh.material.opacity); ctx.fill();
       ctx.lineWidth = .5; ctx.strokeStyle = 'rgba(30,44,46,.22)'; ctx.stroke();
     });
@@ -222,6 +226,7 @@ export function createFlatRenderer() {
     const body = liquid(main);
     plumes(named['color-plume'], body);
     turbidity(named['precipitate-turbidity']);
+    const probe = named['probe-in-liquid']; if (shown(probe)) solid(probe, probe.material.opacity, .1);
     parts.flakes.forEach(flakes);
     bubbles(named['pour-air-bubbles']); bubbles(named['reaction-gas-bubbles']);
     surface(main); rings(parts.rings); bubbles(named['reaction-gas-caps']);

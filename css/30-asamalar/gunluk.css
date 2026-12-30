@@ -337,3 +337,18 @@
 :root[data-theme="dark"] .masa[data-asama="gunluk"] [data-tur="redox"] { --tur: #b9a5fc; }
 :root[data-theme="dark"] .masa[data-asama="gunluk"] [data-tur="complex"] { --tur: #22d3ee; }
 .masa[data-asama="gunluk"] .collection-card[data-tur] .collection-card-formula, .masa[data-asama="gunluk"] .gp-kimlik[data-tur] .collection-detail-formula { color: var(--tur); }
+
+.masa[data-asama="gunluk"] .collection-step { display: block; }
+
+/* Öğretmen incelemesi: düzeylerin ölçüt açıklaması düğmede yazar; model geliştirme alanı "Modelim" sekmesinde. */
+:root[data-ekran="masa"] .masa[data-asama="gunluk"] .gp-govde:not(.is-genis) { grid-template-columns: minmax(0, 1fr) 330px; }
+.gp-yan .collection-self-name small { color: var(--log-mute); font-size: 12.5px; font-weight: 500; }
+.gp-yan .collection-self-opts { flex-direction: column; }
+.gp-yan .collection-self-opt { display: flex; gap: 8px; align-items: baseline; width: 100%; padding: 6px 10px; text-align: left; white-space: normal; }
+.gp-yan .collection-self-opt b { flex: 0 0 84px; font-weight: 700; }
+.gp-yan .collection-self-opt span { min-width: 0; font-weight: 500; }
+.gelisim { margin-top: 14px; }
+.gelisim-ilk summary { padding: 6px 0; cursor: pointer; color: var(--log-ink); font-size: 14px; font-weight: 600; }
+.gelisim-fark { display: flex; flex-direction: column; gap: 2px; margin: 4px 0 10px; color: var(--log-ink); font-size: 14px; }
+.gelisim-kutu { display: block; margin-top: 10px; color: var(--log-ink); font-size: 14px; font-weight: 600; }
+.gelisim-kutu textarea { display: block; box-sizing: border-box; width: 100%; min-height: 60px; margin-top: 4px; padding: 8px 10px; border: 1px solid #94a3b8; border-radius: 8px; background: var(--log-card); color: var(--log-ink); font: 500 14px/1.45 inherit; font-family: inherit; resize: vertical; }

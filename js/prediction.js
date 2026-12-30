@@ -6,8 +6,8 @@
   var NOTICEABLE = (window.MebiData && window.MebiData.temperature && window.MebiData.temperature.noticeable) || 1;
   var NOTICEABLE_TEXT = NOTICEABLE.toFixed(1).replace('.', ',') + ' °C';
   var items = [
-    { key:'gas', label:'Gaz çıkışı', detail:'Yeni gaz oluşumu', icon:'gas', prompt:'Bu maddelerle ilgili hangi bilgin kararını destekliyor?' },
-    { key:'precipitate', label:'Çökelti oluşumu', detail:'Yeni bir katı oluşumu', icon:'precipitate', prompt:'Yeni bir katı bekliyor musun? Neden?' },
+    { key:'gas', label:'Kabarcık', detail:'Karıştırma sırasında veya sonrasında kabarcık gözlemlemeyi bekliyor musun?', icon:'gas', prompt:'Bu maddelerle ilgili hangi bilgin kararını destekliyor?' },
+    { key:'precipitate', label:'Yeni katı oluşumu', detail:'Karıştırma sırasında yeni bir katı bekliyor musun?', icon:'precipitate', prompt:'Yeni bir katı bekliyor musun? Neden?' },
     { key:'color', label:'Renk değişimi', detail:'Başlangıca göre değişim', icon:'color', prompt:'Başlangıç renklerini ve karışımı nasıl düşünüyorsun?' },
     { key:'tempRise', label:'Sıcaklık artışı', detail:'Son sıcaklık en az ' + NOTICEABLE_TEXT + ' yüksek', icon:'temp', prompt:'Sıcaklığın artacağını neden düşünüyor veya düşünmüyorsun?' },
     { key:'tempFall', label:'Sıcaklık düşmesi', detail:'Son sıcaklık en az ' + NOTICEABLE_TEXT + ' düşük', icon:'temp', prompt:'Sıcaklığın düşeceğini neden düşünüyor veya düşünmüyorsun?' }
@@ -18,7 +18,7 @@
   // `items` stays the five observable signs; a saved record also carries tempRise / tempFall
   // derived from this one answer. The observation card asks the same single question.
   var SAVED_TEXT = 'Tahminin kaydedildi. Deneyden sonra kendi gözleminle karşılaştıracaksın.';
-  var tempOptions = [{value:'up',label:'Artar',short:'Artar',glyph:'↑'},{value:'down',label:'Azalır',short:'Azalır',glyph:'↓'},{value:'flat',label:'Belirgin değişmez',short:'Değişmez',glyph:'≈'},{value:'unsure',label:'Kararsızım',short:'Kararsız',glyph:'?'}];
+  var tempOptions = [{value:'up',label:'Artar',short:'Artar',glyph:'↑'},{value:'down',label:'Azalır',short:'Azalır',glyph:'↓'},{value:'flat',label:'Belirgin değişmez',short:'Belirgin değişmez',glyph:'≈'},{value:'unsure',label:'Kararsızım',short:'Kararsız',glyph:'?'}];
   var tempQuestion = { key:'temp', label:'Sıcaklık değişimi', detail:'Son sıcaklık ilk sıcaklığa göre?', icon:'temp', prompt:'Sıcaklığın nasıl değişeceğini neden böyle düşünüyorsun?' };
   // Round choice button shared by the prediction and observation cards (C style).
   function choiceButtonHTML(o) {
@@ -172,7 +172,7 @@
     return true;
   }
   function outcomes(reaction) {
-    return { gas:reaction.obs.indexOf('gas') !== -1, precipitate:reaction.obs.indexOf('precipitate') !== -1, color:reaction.obs.indexOf('color') !== -1,
+    return { gas:reaction.obs.indexOf('gas') !== -1, precipitate:reaction.obs.indexOf('precipitate') !== -1, solidEnd:!!reaction.solidEnd, color:reaction.obs.indexOf('color') !== -1,
       tempRise:!!reaction.hasTempRise, tempFall:!!reaction.hasTempFall, temp:reaction.hasTempRise ? 'up' : reaction.hasTempFall ? 'down' : 'flat',
       colorWhere:window.MebiData && window.MebiData.colorWhere ? window.MebiData.colorWhere(reaction) : [] };
   }
@@ -217,6 +217,10 @@
     return '<details class="prediction-history"><summary>Bu tarayıcıdaki tahmin kayıtları (' + records.length + ')</summary>' + records.slice().reverse().map(function(record) {
       return '<details class="prediction-history-record"><summary>' + record.pair.map(function(id) { return esc(window.MebiData.getReagent(id).f); }).join(' + ') + ' · ' + esc(new Date(record.createdAt).toLocaleString('tr-TR')) + ' · ' + (record.startedAt ? 'Deney öncesi kayıt' : 'Deney henüz başlamadı') + '</summary>' + answersHTML(record.answers) + '</details>';
     }).join('') + '</details>';
+  }
+  // The prediction kept when the condition is changed: readable in Seç, under the notice (closed at first).
+  function keptHTML(record) {
+    return record && record.answers ? '<details class="gallery-kept-prediction"><summary>Önceki tahminimi gör</summary>' + setupHTML(record.setup) + answersHTML(record.answers) + '</details>' : '';
   }
   function decisionListHTML(state) {
     var answers = state.predictionRecord.answers;
@@ -308,5 +312,5 @@
     if (editable(state)) updateStatus(state);
   }
   window.MebiPrediction = { items:items, questions:questions, tempOptions:tempOptions, choiceButtonHTML:choiceButtonHTML, tempChoicesHTML:tempChoicesHTML, reagentPairHTML:reagentPairHTML, reset:reset, setChoice:setChoice, setReason:setReason, toggleNone:toggleNone, complete:complete, save:save, edit:edit, begin:begin,
-    started:started, outcomes:outcomes, matches:matches, render:render, parts:parts, lockedMatrix:lockedMatrix, reviewHTML:reviewHTML, wireInputs:wireInputs, decisionListHTML:decisionListHTML };
+    started:started, outcomes:outcomes, matches:matches, render:render, parts:parts, lockedMatrix:lockedMatrix, reviewHTML:reviewHTML, keptHTML:keptHTML, wireInputs:wireInputs, decisionListHTML:decisionListHTML };
 })(window);

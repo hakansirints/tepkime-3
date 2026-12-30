@@ -2,7 +2,7 @@
 (function(window){
  'use strict';
  function eligible(state){return !!(state.predictionRecord&&state.observation&&state.observation.record&&state.selectedSlot1&&state.selectedSlot2)}
- function buttons(view){return '<div class="beaker-particle-modes" role="group" aria-label="Beherlerde tanecik görünümü">'+[['before','Dökülmeden önce'],['reaction','Tepkimeyi izle']].map(([key,label])=>'<button type="button" class="mebi-btn mebi-btn-sm '+(key===view?'mebi-btn-primary':'mebi-btn-secondary')+'" data-action="openParticleInspection" data-arg="'+key+'" aria-pressed="'+(key===view)+'">'+window.MebiSVG.icon(key==='before'?'beakerIc':'eye')+label+'</button>').join('')+'</div>'}
+ function buttons(view){return '<div class="beaker-particle-modes" role="group" aria-label="Beherlerde tanecik görünümü">'+[['before','Aktarmadan önce'],['reaction','Tepkimeyi izle']].map(([key,label])=>'<button type="button" class="mebi-btn mebi-btn-sm '+(key===view?'mebi-btn-primary':'mebi-btn-secondary')+'" data-action="openParticleInspection" data-arg="'+key+'" aria-pressed="'+(key===view)+'">'+window.MebiSVG.icon(key==='before'?'beakerIc':'eye')+label+'</button>').join('')+'</div>'}
  function segment(step){return '<div class="pp-seg pc-steps" role="group" aria-label="Tanecik görünümü aşaması">'+[['before','Önce','Karıştırmadan önce'],['reaction','Tepkime','Tepkimeyi izle'],['after','Sonra','Tepkime sonrası']].map(([key,label,full])=>'<button type="button" class="'+(key===step?'is-on':'')+'" data-action="openParticleInspection" data-arg="'+key+'" aria-pressed="'+(key===step)+'" title="'+full+'">'+label+'</button>').join('')+'</div>'}
  function stepOf(p){return p.view==='before'?'before':(p.time||0)>=15.95?'after':'reaction'}
  function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -15,7 +15,7 @@
   function item(r) {
     var kind = r.solid ? 'powder' : r.id === 'Cu(NO3)2' ? 'blue' : 'clear';
     var amount = r.solid ? 'katı · 5 g' : 'suda · 50 mL';
-    return '<div class="pair-badge-item"><span class="pair-badge-thumb is-' + kind + '"><img src="image/reagents/' + kind + '.webp?v=d99efce3a5bf" width="640" height="440" alt=""></span><div class="pair-badge-info"><strong class="pair-badge-name">' + r.f + '</strong><span class="pair-badge-desc">' + r.name + ' · ' + amount + '</span></div></div>';
+    return '<div class="pair-badge-item"><span class="pair-badge-thumb is-' + kind + '"><img src="image/reagents/' + kind + '.webp?v=58fbd5e45466" width="640" height="440" alt=""></span><div class="pair-badge-info"><strong class="pair-badge-name">' + r.f + '</strong><span class="pair-badge-desc">' + r.name + ' · ' + amount + '</span></div></div>';
   }
   return '<div class="beaker-particle-pair-badge" id="beakerParticlePairBadge" aria-label="İncelenen tepkime">' + item(r1) + '<span class="pair-badge-plus" aria-hidden="true">+</span>' + item(r2) + '</div>';
  }

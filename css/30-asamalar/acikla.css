@@ -365,7 +365,7 @@
 #app .observation-compare-layout .key-why-chev { flex:none; transition:transform .2s; }
 #app .observation-compare-layout .key-why-btn.is-open .key-why-chev { transform:rotate(180deg); }
 #app .observation-compare-layout .key-why-read { font-size:12px; font-weight:900; color:#047857; }
-#app .observation-compare-layout .key-why-btn.is-open .key-why-read { color:#fff; }
+#app .observation-compare-layout .key-why-btn.is-open .key-why-read { color:#047857; }
 @media (prefers-reduced-motion:reduce) { #app .observation-compare-layout .key-why-chev { transition:none; } }
 #app .observation-compare-layout .key-why-btn:focus-visible { outline:3px solid #38bdf8; outline-offset:2px; }
 [data-theme="dark"] #app .observation-compare-layout :is(.key-why, .key-why-btn) { background:#0f172a; }
@@ -809,3 +809,9 @@ body[data-particle-lab="hidden"] #app .pc-card.pc-sayfa .pc-scale-note { grid-ar
 [data-theme="dark"] #app .acikla-kart-alt { border-color: #334155; background: #0f172a; }
 [data-theme="dark"] #app .acikla-kart .observation-compare-layout { --cmp-mute: #b4bfcd; }
 [data-theme="dark"] #app .acikla-kart :is(.cmp-delta, .cmp-section-label, .observation-comparison-table thead th, .cmp-match-note) { color: #b4bfcd !important; }
+
+#explanationCard .exp-bubble .exp-seg { max-width:100%; }
+@media (max-width:600px) { #explanationCard .exp-bubble .exp-seg { display:flex; width:100%; } #explanationCard .exp-bubble .exp-seg button { flex:1 1 0; min-width:0; padding-left:6px; padding-right:6px; white-space:normal; line-height:1.25; } }
+#explanationCard .exp-bubble-why { flex:1 0 100%; width:100%; box-sizing:border-box; min-width:0; min-height:40px; padding:8px 11px; border:1px solid #cbd5e1; border-radius:8px; background:#fff; color:#0f172a; font:inherit; font-size:14px; }
+#explanationCard .exp-bubble-why:focus-visible { outline:2px solid #2563eb; outline-offset:1px; }
+[data-theme="dark"] #explanationCard .exp-bubble-why { background:#0f1b2b; border-color:#334155; color:#e2e8f0; }

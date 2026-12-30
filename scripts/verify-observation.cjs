@@ -19,10 +19,10 @@ assert.equal(o.setChoice(state,'temp:yes'),false);assert.equal(o.setChoice(state
 for(const [choice,rise,fall] of [['up','yes','no'],['down','no','yes'],['unsure','unsure','unsure'],['flat','no','no']]){assert(o.setChoice(state,'temp:'+choice));const a=o.get(state).answers;assert.deepEqual([a.temp,a.tempRise,a.tempFall],[choice,rise,fall]);}
 assert(o.render(state).includes('data-observation-control="temp-flat"')&&!o.render(state).includes('data-observation-control="tempRise-yes"'),'The observation card shows one temperature row');
 assert(o.render(state).includes(p.questions.find(q=>q.key==='temp').detail),'Same temperature wording as the prediction card');
-assert.equal((o.render(state).match(/data-observation-hint="/g)||[]).length,4,'Four observation-language starters under the note');assert(!/koku/i.test(o.render(state)),'No smell starter: students do not smell laboratory chemicals');
+assert.equal((o.render(state).match(/data-observation-hint="/g)||[]).length,5,'Five observation-language starters under the note');assert(!/koku/i.test(o.render(state)),'No smell starter: students do not smell laboratory chemicals');
 assert(o.render(state).includes('prediction-pair is-chips'),'Reagent chips in the observation header');
 // Older callers that set the two rows still cannot record both a rise and a fall.
-o.setChoice(state,'tempRise:yes');o.setChoice(state,'tempFall:yes');assert.equal(o.get(state).answers.tempRise,null);assert.equal(o.get(state).answers.temp,'down');o.setChoice(state,'temp:flat');
+o.setChoice(state,'tempRise:yes');o.setChoice(state,'tempFall:yes');assert.equal(o.get(state).answers.tempRise,null);assert.equal(o.get(state).answers.temp,'down');o.setChoice(state,'temp:flat');o.setChoice(state,'solidEnd:no');
 o.setNote(state,'<script>unsafe</script> Kabarcık görmedim.');assert(o.render(state).includes('&lt;script&gt;unsafe&lt;/script&gt;'));
 // Job 4: the record needs the student's two thermometer readings (taken at the bench).
 assert.equal(o.save(state),false,'No record without the thermometer readings');assert(o.get(state).message.includes('termometreden oku'));
@@ -37,10 +37,10 @@ assert.equal(o.saveReflection(state),false);o.setReflection(state,'Termometre ve
 const updatedRecord=JSON.stringify(o.get(state).record);assert.equal(JSON.stringify(state.predictionRecord),originalPrediction);
 o.get(state).record=null;o.get(state);assert.equal(JSON.stringify(o.get(state).record),updatedRecord,'A restored navigation snapshot reloads the updated record');
 o.reset(state);assert.notEqual(o.get(state).attemptId,firstId);assert.equal(o.complete(state),0);assert.equal(o.get(state).record,null);assert.equal(JSON.parse(storage.get('tepkime_arenasi_observations_v1')).length,1,'Restart keeps previous local records');
-p.items.forEach(i=>o.setChoice(state,i.key+':unsure'));o.setNote(state,'İkinci denememde bulgulardan emin değilim.');assert(o.save(state));assert(o.setTab(state,'compare'));assert(o.render(state).includes('Gözlemimden emin değilim'));assert.equal(JSON.parse(storage.get('tepkime_arenasi_observations_v1')).length,2);
-o.reset(state);failWrites=true;p.items.forEach(i=>o.setChoice(state,i.key+':no'));o.setNote(state,'Bu denemede gözlemimi kaydettim.');assert(o.save(state));assert.equal(o.get(state).storageError,true);assert(o.render(state).includes('kalıcı kayıt yapılamadı'));assert(o.get(state).record,'Storage failure must not lose the current session record');
+[...p.items,{key:'solidEnd'}].forEach(i=>o.setChoice(state,i.key+':unsure'));o.setNote(state,'İkinci denememde bulgulardan emin değilim.');assert(o.save(state));assert(o.setTab(state,'compare'));assert(o.render(state).includes('Gözlemimden emin değilim'));assert.equal(JSON.parse(storage.get('tepkime_arenasi_observations_v1')).length,2);
+o.reset(state);failWrites=true;[...p.items,{key:'solidEnd'}].forEach(i=>o.setChoice(state,i.key+':no'));o.setNote(state,'Bu denemede gözlemimi kaydettim.');assert(o.save(state));assert.equal(o.get(state).storageError,true);assert(o.render(state).includes('kalıcı kayıt yapılamadı'));assert(o.get(state).record,'Storage failure must not lose the current session record');
 // "Renk nerede değişti?": asked only after a seen colour change; solution and precipitate together, "unsure" alone.
-failWrites=false;o.reset(state);p.items.forEach(i=>o.setChoice(state,i.key+':no'));o.setNote(state,'Renk değişimini inceledim.');
+failWrites=false;o.reset(state);[...p.items,{key:'solidEnd'}].forEach(i=>o.setChoice(state,i.key+':no'));o.setNote(state,'Renk değişimini inceledim.');
 assert(!o.render(state).includes('observation-where-row'),'No follow-up while the colour row is not "Gözledim"');assert.equal(o.setChoice(state,'colorWhere:solution'),false,'Where needs a seen colour change');
 o.setChoice(state,'color:yes');assert(o.render(state).includes('data-observation-control="colorWhere-precipitate"'),'Follow-up opens under the colour row');
 assert.equal(o.save(state),false,'A seen colour change needs a place');assert(o.get(state).message.includes('Renk nerede'));assert(o.get(state).errors.rows.color);
@@ -57,4 +57,6 @@ assert.deepEqual(W('KI','Pb(NO3)2'),['precipitate'],'PbI₂: yellow solid, colou
 assert.deepEqual(W('H2O2','KI'),['solution']);assert.deepEqual(W('Cu(NO3)2','HCl','concentrated'),['solution']);assert.deepEqual(W('AgNO3','HCl'),[],'White AgCl: no colour change');
 assert.deepEqual(W('Cu(NO3)2','NH3','excess'),['solution','precipitate'],'NH₃ onto Cu²⁺: transient blue solid, then deep blue solution');assert.deepEqual(W('NH3','Cu(NO3)2','excess'),['solution'],'Cu²⁺ into excess NH₃: no precipitate');
 assert.deepEqual([...p.outcomes(context.MebiData.getReaction('KI','Pb(NO3)2')).colorWhere],['precipitate'],'Outcomes carry the place');
+// Teacher review: a solid that forms and dissolves again is told apart from one that stays.
+for(const [a,b,c,during,end] of [['Cu(NO3)2','NH3','excess',true,false],['AgNO3','NH3','excess',true,false],['AgNO3','HCl',undefined,false,true],['KI','Pb(NO3)2',undefined,false,true]]){const r=context.MebiData.getReaction(a,b,c);assert.equal(!!r.solidTransient,during,a+' + '+b+': transient solid');assert.equal(!!r.solidEnd,end,a+' + '+b+': solid at the end');}
 console.log(JSON.stringify({passed:true,checks:['colour follow-up: solution / coloured precipitate','experiment completion guard','blank form and evidence validation','temperature contradiction','student answers distinct from model outcomes','actual thermometer snapshot','escaped free text','original prediction protection','local persistence and restored navigation','reflection without overwriting observation','separate restart attempts','storage failure fallback']}));

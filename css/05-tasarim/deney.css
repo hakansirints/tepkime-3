@@ -269,6 +269,21 @@
   :root[data-ekran="masa"] #app .masa-yan .observation-notes { gap: 2px !important; padding-top: 2px !important; margin-top: 0 !important; }
 }
 
+/* Beş soru satırı (Yeni katı ve Kalan katı ayrı): alçak masaüstünde yine kaydırmadan sığar. */
+@media (max-height: 880px) and (min-width: 1200px) {
+  :root[data-ekran="masa"] #app .masa-yan .observation-matrix .obs-sign-col { width: 46% !important; }
+  :root[data-ekran="masa"] #app .masa-yan .observation-matrix .obs-col-yes { width: 16% !important; }
+  :root[data-ekran="masa"] #app .masa-yan .observation-matrix :is(.obs-col-no, .obs-col-unsure) { width: 19% !important; }
+  :root[data-ekran="masa"] #app .masa-yan .observation-matrix tbody tr :is(th, td) { padding-top: 4px !important; padding-bottom: 4px !important; }
+  :root[data-ekran="masa"] #app .masa-yan .observation-note-chips-head { display: none !important; }
+}
+@media (max-height: 800px) and (min-width: 1200px) {
+  :root[data-ekran="masa"] #app .masa-yan .observation-matrix thead th.learning-choice-heading { font-size: 13px !important; }
+  :root[data-ekran="masa"] #app .masa-yan .observation-note-chip > summary { padding: 2px 7px 2px 3px !important; font-size: 12px !important; }
+  :root[data-ekran="masa"] #app .masa-yan .observation-hints { gap: 4px !important; }
+  :root[data-ekran="masa"] #app .masa-yan .observation-hints > * { padding: 2px 6px !important; font-size: 12px !important; }
+}
+
 /* Model notu etiketleri: tek çerçeve */
 #app .masa-yan .observation-note-chip { border: 0 !important; padding: 0 !important; background: transparent !important; box-shadow: none !important; }
 

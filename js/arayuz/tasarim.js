@@ -63,7 +63,7 @@
 })();
 /* Dikey telefon: geri düğmesi ok simgesi, uzun ana düğme kısa yazı. Asıl yazı düğmede durur (ekran okuyucu onu okur); kısası CSS ile gösterilir. */
 (function () {
-  var KISA = { 'Tanecik Modelini Kaydet ve Denklemi Kur': 'Kaydet ve Denklemi Kur →', 'Denklemi Tepkime Koleksiyonuma Kaydet': 'Denklemi Kaydet', 'Modelimi ve sonucumu kaydet': 'Sonucumu Kaydet', 'Net değişimi incele': 'Net değişim', 'Model Aşamasına Geç': 'Modele Geç →', 'Gözlemlerin Nedenleri': 'Nedenleri Gör', 'Kaydet ve Gerekçeleri Gör': 'Kaydet ve Gör', 'Kaydet ve Dönütü Gör': 'Kaydet ve Dönütü Gör', 'Tepkenleri değiştir': '', 'Yeniden başlat': '' };
+  var KISA = { 'Tanecik Modelini Kaydet ve Denklemi Kur': 'Kaydet ve Denklemi Kur →', 'Denklemi Laboratuvar Günlüğüne Kaydet': 'Denklemi Kaydet', 'Modelimi ve sonucumu kaydet': 'Sonucumu Kaydet', 'Net değişimi incele': 'Net değişim', 'Model Aşamasına Geç': 'Modele Geç →', 'Gözlemlerin Nedenleri': 'Nedenleri Gör', 'Kaydet ve Gerekçeleri Gör': 'Kaydet ve Gör', 'Kaydet ve Dönütü Gör': 'Kaydet ve Dönütü Gör', 'Yeni Bir Deney Yap': 'Yeni Deney', 'Tepkenleri değiştir': '', 'Yeniden başlat': '' };
   var ANAHTAR = {}; Object.keys(KISA).forEach(function (x) { ANAHTAR[x.replace(/\s/g, '').toLocaleLowerCase('tr')] = KISA[x]; });
   function ata(b, ad, v) { if (b.getAttribute(ad) !== v) b.setAttribute(ad, v); }
   function yaz() {

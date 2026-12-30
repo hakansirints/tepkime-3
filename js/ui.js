@@ -188,16 +188,7 @@
     var isPortrait = (window.innerHeight > window.innerWidth) || (window.matchMedia && window.matchMedia('(orientation: portrait)').matches);
     var isMobileOrTablet = (window.innerWidth <= 900) || (window.innerHeight <= 600 && window.innerWidth <= 1024);
     document.body.classList.toggle('mebi-mobile-landscape', !isPortrait && isMobileOrTablet);
-    if (isPortrait) return;
-    var hideWelcome = false;
-    try {
-      hideWelcome = (localStorage.getItem('mebi_hide_welcome_modal') === 'true');
-    } catch (e) {}
-    if (!isWelcomeOpened && !hideWelcome) {
-      setTimeout(function() {
-        openWelcomeModal();
-      }, 300);
-    }
+    // Turning the phone never opens the guide: it opens by itself only when the site is first opened (see below).
   }
 
   /* ----------------- 6.5. ÖĞRENCİ BAŞLANGIÇ REHBERİ POP-UP KARTI ----------------- */
