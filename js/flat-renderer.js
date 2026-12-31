@@ -150,6 +150,13 @@ export function createFlatRenderer() {
       if (mesh.name === 'precipitate-clump') {      // uneven, angular lumps, unlike the round gas bubbles
         for (let k = 0; k < 6; k++) { const a = i * 2.4 + k * 1.0472, q = Math.max(.6, r * (.62 + .38 * Math.abs(Math.sin(i * 1.7 + k * 2.3)))); ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q * .8); }
         ctx.closePath();
+      } else if (mesh.name === 'precipitate-blob') {      // gelatinous solid: a ragged, cotton-like tuft without an outline
+        for (let k = 0; k < 5; k++) {
+          const a = i * 2.4 + k * 1.2566, far = k ? r * (.45 + .4 * Math.abs(Math.sin(i * 1.3 + k * 2.1))) : 0, q = Math.max(.5, r * (.34 + .3 * Math.abs(Math.sin(i * 2.9 + k * 1.7))));
+          const px = x + Math.cos(a) * far * 1.25, py = y + Math.sin(a) * far * .8;
+          ctx.moveTo(px + q, py); ctx.ellipse(px, py, q, q * .72, 0, 0, 6.2832);
+        }
+        ctx.fillStyle = css(mesh.material.color, Math.min(1, mesh.material.opacity + .22)); ctx.fill(); return;
       } else ctx.ellipse(x, y, Math.max(.5, r * shape[0]), Math.max(.5, r * shape[1]), (i * 2.4) % 3.14, 0, 6.2832);
       ctx.fillStyle = css(mesh.material.color, mesh.material.opacity); ctx.fill();
       ctx.lineWidth = .5; ctx.strokeStyle = 'rgba(30,44,46,.22)'; ctx.stroke();
